@@ -12,7 +12,7 @@
           {
             nativeBuildInputs = [
               bun
-              vite
+              # vite # not required
               jdk # jdk 21
               (pkgs.writeShellScriptBin "init" ''
                 #!/usr/bin/env bash
