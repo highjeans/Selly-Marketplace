@@ -16,6 +16,7 @@
           {
             nativeBuildInputs = with pkgs; [
               # vite # not required
+              unstable.bun
               jdk # jdk 21
               (pkgs.writeShellScriptBin "init" ''
                 #!/usr/bin/env bash
@@ -24,8 +25,7 @@
                 cd ../backend
                 ./mvnw clean install
               '')
-            ] ++ (with unstable;
-              [ bun ]);
+            ];
 
             buildInputs = [ ];
 
