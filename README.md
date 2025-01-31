@@ -59,7 +59,6 @@ Now you should be able to enter the directory of the team project and run `nix d
 % nix develop # this may take a while when running for the first time as it downloads the flake inputs and programs
 % echo $DEV_ENV_LOADED
 You have successfully loaded into the dev environment! # you should be able to see this to verify that you are in the dev environment
-/nix/store/738z8xcfqmxd60dc74n02bmc8awa0mrg-bun-1.2.0/bin/bun
 ```
 
 ### Use direnv to automatically enter dev environment (optional)
