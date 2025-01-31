@@ -1,8 +1,4 @@
-# teamproject24 template application
-
-This application was generated using JHipster 8.7.3 for the team project 2024-2025 module at the university of Birmingham.
-
-# Team X
+# Team 15 
 
 TODO:
 
@@ -11,6 +7,7 @@ TODO:
 2. Add your name below:
 
    - Tahasin M. txm245@student.bham.ac.uk
+   - Hux L. hxl407@student.bham.ac.uk
    - <!-- this is a comment: delete this (and Alice and Bob), add your name and email  -->
 
 3. Modify [gdpr-policy.component.html](src/main/webapp/app/gdpr-policy/gdpr-policy.component.html) to add your team number (replace X) and team members to the contact section.
