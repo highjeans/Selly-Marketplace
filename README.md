@@ -2,15 +2,13 @@
 
 TODO:
 
-1. Add your team number above (replace X)
-
-2. Add your name below:
+1. Add your name below:
 
    - Tahasin M. txm245@student.bham.ac.uk
    - Hux L. hxl407@student.bham.ac.uk
    - <!-- this is a comment: delete this (and Alice and Bob), add your name and email  -->
 
-3. Modify [gdpr-policy.component.html](src/main/webapp/app/gdpr-policy/gdpr-policy.component.html) to add your team number (replace X) and team members to the contact section.
+2. Modify [gdpr-policy.component.html](src/main/webapp/app/gdpr-policy/gdpr-policy.component.html) to add your team number (replace X) and team members to the contact section.
 
 <!-- this is a comment: delete lines TODO: and 1. 2. 3. once done... -->
 
@@ -22,7 +20,7 @@ To run the code from this repository requires at least:
 
 The development environment is managed by a nix dev shell which will provide you with all* the tools you need to be able to run the project. Using nix with a flake.lock ensures that both the Linux and MacOS platforms will retain version parity.
 
-<small>all: PostgreSQL 16+ will need to be installed on your local machine (with your preferred package manager) and have it's service running with a "team15" database owned by the `postgres` user which should also have `postgres` as it's password</small>
+<sub>all: PostgreSQL 16+ will need to be installed on your local machine (with your preferred package manager) and have it's service running with a "team15" database owned by the `postgres` user which should also have `postgres` as it's password</sub>
 
 ### Install and configure nix
 On non-nixos machines run the following in your preferred shell.
