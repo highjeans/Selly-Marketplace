@@ -9,7 +9,7 @@ TODO:
    - Joshua R. jxr133@student.bham.ac.uk
    - Jamal B. jxb1498@student.bham.ac.uk 
    - Frederick S. fxs309@student.bham.ac.uk
-   - <!-- this is a comment: delete this (and Alice and Bob), add your name and email  -->
+   - Samuel S. sxa1832@student.bham.ac.uk
 
 2. Modify [gdpr-policy.component.html](src/main/webapp/app/gdpr-policy/gdpr-policy.component.html) to add your team number (replace X) and team members to the contact section.
 
