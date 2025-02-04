@@ -29,6 +29,7 @@
 
             buildInputs = [ ];
 
+            DEV_ENV_LOADED = "You have successfully loaded into the dev environment!";
           };
       });
 }
