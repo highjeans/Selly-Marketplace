@@ -6,6 +6,7 @@ TODO:
 
    - Tahasin M. txm245@student.bham.ac.uk
    - Hux L. hxl407@student.bham.ac.uk
+   - Vivan W. vxw397@student.bham.ac.uk
    - Joshua R. jxr133@student.bham.ac.uk
    - Jamal B. jxb1498@student.bham.ac.uk 
    - Frederick S. fxs309@student.bham.ac.uk

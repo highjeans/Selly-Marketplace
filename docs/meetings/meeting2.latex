@@ -1,0 +1,29 @@
+\documentclass[
+    meeting-number=2,
+    location=UG04,
+    meeting-lead=Vivan,
+    note-taker=Vivan,
+    attendees={Vivan, Hux, Muaz, Jamal, Joshua, Frederick},
+    ext-attendees={Hao (Our TA)},
+    next-datetime={Monday, 3rd February, 2025},
+    next-location={TLB}
+]{meeting}
+
+\begin{meeting}
+    \begin{agenda}
+        \item Discuss ideas and tech stack change with TA
+        \item Split idea into 7 entities
+        \item Discuss policy proposal
+        \item Clear up any confusions about the module
+    \end{agenda}
+    \begin{actions}
+        \action{Hux} Will write up the tech stack change proposal (More info below)
+        \action{Muaz} Will setup the development environment
+        \action{Hux} Will make part of the tech stack (frontend and backend templates)
+        \action{Vivan} Will finish the rest of the setup for the new tech stack (docker, ci/cd, anything else that is needed)
+        \action{Vivan} Will setup Spring Security to mimic JHipster having it already setup and ready to use
+        \action{Everyone} Will start on their entities and mockups and commits to the readme
+    \end{actions}
+    \section*{Tech Stack}
+    After a lot of discussion, we decided to go with React as the frontend and Springboot as the backend, without the use of JHipster. We will also be styling our frontend with TailwindCSS as its a very popular CSS utilities library.\\
+\end{meeting}
