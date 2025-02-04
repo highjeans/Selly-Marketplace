@@ -9,6 +9,7 @@ TODO:
    - Tahasin M. txm245@student.bham.ac.uk
    - Hux L. hxl407@student.bham.ac.uk
    - Vivan W. vxw397@student.bham.ac.uk
+   - Samuel S. sxa1832@student.bham.ac.uk
    - <!-- this is a comment: delete this (and Alice and Bob), add your name and email  -->
 
 3. Modify [gdpr-policy.component.html](src/main/webapp/app/gdpr-policy/gdpr-policy.component.html) to add your team number (replace X) and team members to the contact section.
