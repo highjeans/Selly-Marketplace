@@ -1,5 +1,6 @@
 package bham.team.team15.entities;
 
+import java.util.Comparator;
 import jakarta.persistence.Column;
 
 /**
@@ -55,7 +56,28 @@ public class Tag {
         }
 
         return prev[m];
+    }
 
+    /**
+     * Most similar (and highest popularity) tags at the start of the list.
+     * 
+     * @return A {@link Comparator} used to sort a list of tags.
+     */
+    public Comparator<Tag> byRecomendation() {
+        return (l, r) -> {
+            // This might need memoization.
+            final var dl = l.levenshteinDistance(this);
+            final var dr = r.levenshteinDistance(this);
+
+            // Tags with the same distance are ranked by popularity.
+            if (dl == dr) {
+                // Popularity ascending
+                return -l.getPopularity().compareTo(r.getPopularity());
+            }
+
+            // Distance descending
+            return Integer.compare(dl, dr);
+        };
     }
 
     public String getTagName() {
@@ -87,7 +109,12 @@ public class Tag {
 
         final var other = (Tag) obj;
 
-        return other.getTagName().equals(this.getTagName());
+        return other.getTagName().equalsIgnoreCase(this.getTagName());
+    }
+
+    @Override
+    public String toString() {
+        return this.getTagName();
     }
 
 }
