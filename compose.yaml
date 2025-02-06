@@ -1,0 +1,10 @@
+services:
+  frontend:
+    container_name: frontend
+    build:
+      context: ./frontend/
+      dockerfile: ./frontend/Dockerfile
+
+  database:
+    image: postgres:17
+    container_name: postgres
