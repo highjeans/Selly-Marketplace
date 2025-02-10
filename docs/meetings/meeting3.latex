@@ -5,8 +5,8 @@
     note-taker=Hux,
     attendees={Vivan, Hux, Muaz, Jamal, Joshua, Frederick, Samuel},
     ext-attendees={Hao (Our TA)},
-    next-datetime={Thursday, 6th February, 2025},
-    next-location={TLB}
+    next-datetime={Thursday, 10th February, 2025},
+    next-location={CS Atrium}
 ]{meeting}
 
 \begin{meeting}

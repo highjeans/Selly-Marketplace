@@ -1,0 +1,70 @@
+\documentclass[
+    meeting-number=4,
+    location={CS Atrium},
+    meeting-lead=Jamal,
+    note-taker=Hux,
+    attendees={Hux, Muaz, Jamal, Joshua, Frederick, Samuel},
+    ext-attendees={},
+    next-datetime={Thursday, 13th February, 2025},
+    next-location={Y19 UG04}
+]{meeting}
+
+\begin{meeting}
+  \begin{agenda}
+    \item Finalize rankings for M1
+    \item Discuss expanding the service beyond UoB.
+  \end{agenda}
+  \section{Discussion}
+  The ranking we decided upon was:
+  \begin{itemize}
+    \item[1.0]\textbf{Hux}: They wrote up the teamwork policy proposal and tech
+      stack change proposal, created high quality mock-ups and took a leadership
+      role in team meetings.
+    \item[1.1]\textbf{Freddy:} He created the most detailed and high quality
+      mock-ups of all the team and provided detailed plans on the team kanban
+      board.
+    \item[1.2]\textbf{Muaz}: Used a nix development shell to ensure that all
+      team members had the correct version of every dependency.
+    \item[1.3]\textbf{Vivan}: although his mock-ups were lower quality he
+      made up for it by creating a template for team meeting notes and ensuring
+      that Muaz's development environment was installed properly for all team
+      members. He also spent a lot of time trying to create a containerisation
+      for the project using Nix but ultimately failed. However since we are
+      ranking based on effort put in rather than the outcomes (see our teamwork
+      document) this still contributes to his ranking.
+    \item[1.4]\textbf{Jamal}: His mock-ups were high quality and detailed.
+    \item[1.5]\textbf{Josh}: Josh did nothing wrong but unfortunately the people
+      above them in the ranking put in more time and effort than necessary
+      leading to a higher ranking.
+    \item[1.6]\textbf{Samuel}: Sam was unavailable to contribute for the first
+      four days but informed the rest of the team in advance so this means that
+      his ranking is still close to the rest of the team.
+  \end{itemize}
+  
+  Freddy presented the group with three options: limit support for only
+  Birmingham, have different universities host their own instance of the app
+  with information/branding loaded into the instance from a configuration
+  file and storing a list of supported universities on the database (locking
+  routes to only access data for your university). We decided that the third
+  option is the ideal solution and easier than the second option. However if we
+  do not have time to implement it we can write a document about how we would
+  hypothetically implement it as part of "what could we do to improve our app".
+
+  We also discussed using a system of stars to review sellers or a simpler
+  "positive or negative" system where the seller's profile displays what percentage 
+  of the reviews are positive. The main benefit of the percentage system is that
+  it is easier to intuit the number of reviews the seller has received. However
+  if the number of reviews is displayed alongside the average star rating you
+  can have this information as well as the visual intuitive clarity of a star
+  rating system.
+  
+  \begin{actions}
+    \action{Hux} Write up ranking, finish containerisation.
+    \action{Muaz} finish CI/CD.
+    \action{Freddy} Colour Aliases and Navbar/Footer
+    \action{Samuel} Feedback and app description.
+    \action{Josh} Assemble JDL.
+    \action{Jamal} Ensure other team members work is ready for M1 submission and
+    submit it.
+  \end{actions}
+\end{meeting}
