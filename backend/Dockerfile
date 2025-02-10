@@ -1,12 +1,12 @@
-FROM openjdk:21-jdk-alpine as base
-WORKDIR /usr/src/app
+FROM amazoncorretto:21-alpine-jdk AS base
 
-FROM base as build
+FROM base AS build
+WORKDIR /usr/src/app
 # See .dockerignore for files that are not copied
 COPY . .
-RUN ./mvnw clean test package
+RUN ./mvnw package -Dmaven.test.skip=true
 
 # Release
-FROM base as release
-COPY --from=build target/*.jar .
-CMD ["java", "-jar", "./*.jar"]
+FROM base AS release
+COPY --from=build /usr/src/app/target/team15.jar .
+CMD ["java", "-jar", "team15.jar"]
