@@ -12,7 +12,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.2.0
-      - run: cd frontend
-      - run: bun install # install deps
-      - run: bunx eslint . # run eslint and show errors
-      - run: bun test # run tests
+      - run: |
+          cd frontend
+          bun install # install deps
+          bunx eslint . # run eslint and show errors
+          bun test # run tests
