@@ -5,9 +5,11 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
+        "preview": "vite preview",
         "build": "tsc -b && vite build",
         "lint": "eslint .",
-        "preview": "vite preview"
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.0.4",
