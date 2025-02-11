@@ -15,7 +15,7 @@ function CustomLink({ text, to }: { text: string; to: string }) {
 function Footer() {
     return (
         <div className="bg-secondary-1 flex flex-col flex-wrap py-4">
-            <div className="mx-auto flex w-full max-w-6xl">
+            <div className="mx-auto w-full max-w-6xl">
                 <div className="flex w-full flex-col gap-8 px-4 sm:px-16">
                     <div className="flex w-full flex-row flex-wrap justify-between gap-y-4">
                         <div className="flex min-w-[320px] flex-col">

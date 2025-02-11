@@ -26,5 +26,5 @@
         Helvetica,
         Arial,
         sans-serif;
-    color: #ff0000;
+    color: #ff0000; /* To avoid accidently not setting the color */
 }
