@@ -23,4 +23,4 @@ RUN bunx vite build
 FROM nginx:alpine
 COPY --from=prerelease /usr/src/app/dist/ /usr/share/nginx/html/
 COPY nginx.conf /usr/local/nginx/conf/
-CMD [ "nginx", "-g", "daemon off;" ]
+CMD [ "nginx", "-c", "/usr/local/nginx/conf/nginx.conf" ]
