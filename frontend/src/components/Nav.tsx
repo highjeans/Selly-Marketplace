@@ -10,7 +10,7 @@ function Avatar({ url, name }: { url?: string; name: string }) {
 
 function Nav() {
     return (
-        <div className="mx-auto h-16 w-full max-w-4xl">
+        <div className="mx-auto h-16 w-full max-w-6xl">
             <div className="my-4 flex w-full flex-row items-center justify-between px-4 sm:px-16">
                 <Link to="/" className="text-secondary-1 text-xl font-bold">
                     Selly Marketplace
