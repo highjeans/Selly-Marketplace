@@ -21,6 +21,7 @@ function Notifications({ count }: { count: number }) {
     );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function Avatar({ url, name }: { url?: string; name: string }) {
     return (
         <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
@@ -53,7 +54,7 @@ function MobileNav({
                 )}
             >
                 <X
-                    className="text-secondary-1 absolute top-4 right-4"
+                    className="text-secondary-1 absolute top-4 right-4 cursor-pointer"
                     onClick={() => setMobileNavOpen(false)}
                 />
                 <Link to="/listings" className="text-secondary-1">
