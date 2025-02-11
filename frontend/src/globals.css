@@ -2,5 +2,11 @@
 @import 'tailwindcss';
 
 :root {
-    font-family: DM Sans, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    font-family:
+        DM Sans,
+        system-ui,
+        Avenir,
+        Helvetica,
+        Arial,
+        sans-serif;
 }
