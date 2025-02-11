@@ -1,7 +1,7 @@
+import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { Mail, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { twMerge } from 'tailwind-merge';
 
 function Notifications({ count }: { count: number }) {
     return (
@@ -38,20 +38,19 @@ function MobileNav({
     setMobileNavOpen: (open: boolean) => void;
 }) {
     return (
-        <div
-            className={twMerge(
-                'transition-color absolute top-0 left-0 flex h-full w-full bg-[#00000099] duration-300',
-                mobileNavOpen
-                    ? 'bg-[#00000099]'
-                    : 'pointer-events-none bg-transparent'
-            )}
-            onClick={() => setMobileNavOpen(false)}
+        <Dialog
+            open={mobileNavOpen}
+            onClose={() => setMobileNavOpen(false)}
+            transition
+            className="relative z-50"
         >
-            <div
-                className={twMerge(
-                    'bg-primary-4 absolute top-0 flex h-full w-80 transform flex-col gap-2 p-4 transition-transform duration-300',
-                    mobileNavOpen ? 'translate-x-0' : '-translate-x-80'
-                )}
+            <DialogBackdrop
+                transition
+                className="fixed inset-0 bg-[#000000] opacity-30 transition-opacity duration-300 data-[closed]:opacity-0"
+            />
+            <DialogPanel
+                transition
+                className="bg-primary-4 fixed inset-y-0 left-0 flex w-80 max-w-xs translate-x-0 flex-col gap-2 p-4 transition-transform duration-200 data-[closed]:-translate-x-full"
             >
                 <X
                     className="text-secondary-1 absolute top-4 right-4 cursor-pointer"
@@ -66,8 +65,8 @@ function MobileNav({
                 <Link to="/profile" className="text-secondary-1">
                     Profile
                 </Link>
-            </div>
-        </div>
+            </DialogPanel>
+        </Dialog>
     );
 }
 
