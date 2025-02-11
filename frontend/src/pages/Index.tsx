@@ -1,5 +1,5 @@
-function App() {
-    return <p>Selly</p>;
+function Index() {
+    return <p className="text-secondary-1">Woah! This is the index.</p>;
 }
 
-export default App;
+export default Index;

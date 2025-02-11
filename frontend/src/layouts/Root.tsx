@@ -1,10 +1,18 @@
 import { Outlet } from 'react-router';
 
+import Nav from '../components/Nav';
+import Footer from '../components/Footer';
+
 function RootLayout() {
     return (
-        <div>
-            <h1>Root layout</h1>
-            <Outlet />
+        <div className="flex h-[100dvh] w-full flex-col">
+            <Nav />
+            <div className="flex w-full flex-grow flex-col items-center">
+                <div className="my-8 flex w-full max-w-4xl flex-grow flex-col px-4 sm:px-16">
+                    <Outlet />
+                </div>
+            </div>
+            <Footer />
         </div>
     );
 }
