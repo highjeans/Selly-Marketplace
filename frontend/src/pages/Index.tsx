@@ -98,7 +98,7 @@ function Index() {
             <h1 className="text-secondary-1">
                 Welcome to the component testing land!
             </h1>
-            <div className="flex flex-row gap-8">
+            <div className="flex flex-row flex-wrap gap-8">
                 <Buttons />
                 <BirthdayForm />
             </div>
