@@ -21,12 +21,12 @@
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true,
         "noUncheckedSideEffectImports": true,
-	
-	/* Alias */
-	"baseUrl": "./",
-	"paths": {
-	    "@/*": ["src/*"]
-	}
+
+        /* Alias */
+        "baseUrl": "./",
+        "paths": {
+            "@/*": ["src/*"]
+        }
     },
     "include": ["src"]
 }

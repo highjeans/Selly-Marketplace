@@ -2,7 +2,7 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 function Login() {
     const [form, setForm] = useState<{
@@ -59,6 +59,7 @@ function Login() {
                         variant="primary"
                         className="w-full"
                         disabled={!form.email || !form.password}
+                        type="submit"
                     >
                         Sign In
                     </Button>
