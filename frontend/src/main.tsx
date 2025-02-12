@@ -6,18 +6,25 @@ import './globals.css';
 
 import RootLayout from '@/layouts/Root.tsx';
 
-import Index from '@/pages/Index.tsx';
-import NotFound from '@/pages/NotFound.tsx';
-import GDPRPolicy from '@/pages/GDPRPolicy.tsx';
+import IndexPage from '@/pages/Index.tsx';
+import GDPRPolicyPage from '@/pages/GDPRPolicy.tsx';
+
+import LoginPage from './pages/auth/Login';
+
+import NotFoundPage from '@/pages/NotFound.tsx';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<RootLayout />}>
-                    <Route index element={<Index />} />
-                    <Route path="gdpr-policy" element={<GDPRPolicy />} />
-                    <Route path="*" element={<NotFound />} />
+                    <Route index element={<IndexPage />} />
+
+                    <Route path="gdpr-policy" element={<GDPRPolicyPage />} />
+
+                    <Route path="login" element={<LoginPage />} />
+
+                    <Route path="*" element={<NotFoundPage />} />
                 </Route>
             </Routes>
         </BrowserRouter>
