@@ -1,8 +1,8 @@
 import { CakeSlice } from 'lucide-react';
-import Button from '../components/common/Button';
-import Input from '../components/common/Input';
+import Button from '@/components/common/Button';
+import Input from '@/components/common/Input';
 import { useState } from 'react';
-import Label from '../components/common/Label';
+import Label from '@/components/common/Label';
 
 function Buttons() {
     const [cake, setCake] = useState(0);

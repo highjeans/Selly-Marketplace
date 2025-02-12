@@ -4,11 +4,11 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 
 import './globals.css';
 
-import RootLayout from './layouts/Root.tsx';
+import RootLayout from '@/layouts/Root.tsx';
 
-import Index from './pages/Index.tsx';
-import NotFound from './pages/NotFound.tsx';
-import GDPRPolicy from './pages/GDPRPolicy.tsx';
+import Index from '@/pages/Index.tsx';
+import NotFound from '@/pages/NotFound.tsx';
+import GDPRPolicy from '@/pages/GDPRPolicy.tsx';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
