@@ -58,6 +58,15 @@
       <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>org.liquibase</groupId>
+      <artifactId>liquibase-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.liquibase.ext</groupId>
+      <artifactId>liquibase-hibernate5</artifactId>
+      <version>4.27.0</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -66,6 +75,20 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.liquibase</groupId>
+        <artifactId>liquibase-maven-plugin</artifactId>
+        <configuration>
+          <!-- These must match the values in application.properties -->
+          <username>team15</username>
+          <password>team15</password>
+          <!-- Liquibase database URL always matches the url used by spring.
+          This url is loaded in using environment variables. -->
+          <url>${env.SPRING_DATASOURCE_URL}</url>
+          <changeLogFile>classpath:changelogs/changelog.xml</changeLogFile>
+          <outputChangeLogFile>classpath:changelogs/changelog_out.xml</outputChangeLogFile>
+        </configuration>
       </plugin>
     </plugins>
   </build>
