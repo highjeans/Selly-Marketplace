@@ -4,27 +4,22 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 
 import './globals.css';
 
-import RootLayout from '@/layouts/Root.tsx';
+import RootLayout from '@/layouts/root.tsx';
 
-import IndexPage from '@/pages/Index.tsx';
-import GDPRPolicyPage from '@/pages/GDPRPolicy.tsx';
-
-import LoginPage from './pages/auth/Login';
-
-import NotFoundPage from '@/pages/NotFound.tsx';
+import Index from '@/pages/index';
+import GDPRPolicy from '@/pages/gdpr-policy';
+import Login from '@/pages/auth/login';
+import NotFound from '@/pages/not-found';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<RootLayout />}>
-                    <Route index element={<IndexPage />} />
-
-                    <Route path="gdpr-policy" element={<GDPRPolicyPage />} />
-
-                    <Route path="login" element={<LoginPage />} />
-
-                    <Route path="*" element={<NotFoundPage />} />
+                    <Route index element={<Index />} />
+                    <Route path="gdpr-policy" element={<GDPRPolicy />} />
+                    <Route path="login" element={<Login />} />
+                    <Route path="*" element={<NotFound />} />
                 </Route>
             </Routes>
         </BrowserRouter>
