@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 
 import './globals.css';
 
@@ -10,6 +10,14 @@ import Index from '@/pages/index';
 import GDPRPolicy from '@/pages/gdpr-policy';
 import Login from '@/pages/auth/login';
 import NotFound from '@/pages/not-found';
+
+import { useAuth } from './hooks/useAuth';
+
+const ProtectedRoute = () => {
+    const user = useAuth();
+    if (!user.jwt) return <Navigate to="/login" />;
+    return <Outlet />;
+};
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
