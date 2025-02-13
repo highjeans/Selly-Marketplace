@@ -1,0 +1,18 @@
+package bham.team.team15.repositories;
+
+import bham.team.team15.entities.User;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface UserRepository extends CrudRepository<User, UUID> {
+    Optional<User> findById(UUID id);
+    Optional<User> findByEmail(String email);
+    Optional<User> findByActivationCode(String activationCode);
+    Optional<User> findByResetCode(String resetCode);
+    List<User> findAllByActivatedIsFalseAndActivationCodeIsNotNull();
+}
