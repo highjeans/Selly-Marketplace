@@ -22,5 +22,5 @@ We acknowledge that all team members must contribute a "database entity oriented
 1. <b>Muaz</b>:
 1. <b>Josh</b>:
 1. <b>Jamal</b>:
-1. <b>Sam</b>:
+1. <b>Sam</b>: I agree with the tech stack changes and acknowledge the above.
 
