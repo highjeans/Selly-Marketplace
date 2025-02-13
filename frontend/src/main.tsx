@@ -13,9 +13,10 @@ import NotFound from '@/pages/not-found';
 
 import { useAuth } from './hooks/useAuth';
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const ProtectedRoute = () => {
-    const user = useAuth();
-    if (!user.jwt) return <Navigate to="/login" />;
+    const auth = useAuth();
+    if (!auth.jwt) return <Navigate to="/login" />;
     return <Outlet />;
 };
 
