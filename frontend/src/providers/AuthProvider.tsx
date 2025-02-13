@@ -1,26 +1,20 @@
-import { Jwt } from 'jsonwebtoken';
-import { createContext, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext<{
-    jwt: Jwt | null;
+    token: string | null;
     user: User | null;
-    fetchUser: () => User | null;
     attemptSignUp: (
         fullName: string,
         email: string,
         password: string
-    ) => { jwt: Jwt; user: User } | null;
-    attemptSignIn: (
-        email: string,
-        password: string
-    ) => { jwt: Jwt; user: User } | null;
+    ) => boolean;
+    attemptSignIn: (email: string, password: string) => boolean;
     logout: () => void;
 }>({
-    jwt: null,
+    token: null,
     user: null,
-    fetchUser: () => null,
-    attemptSignUp: () => null,
-    attemptSignIn: () => null,
+    attemptSignUp: () => false,
+    attemptSignIn: () => false,
     logout: () => {},
 });
 
@@ -29,42 +23,38 @@ type User = {
 };
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const [jwt, setJwt] = useState<Jwt | null>(null);
+    const [token, setToken] = useState<string | null>(
+        localStorage.getItem('jwt')
+    );
     const [user, setUser] = useState<User | null>(null);
-
-    const fetchUser = (): User | null => {
-        // todo: fetch user
-        return null;
-    };
 
     const attemptSignUp = (
         fullName: string,
         email: string,
         password: string
-    ): { jwt: Jwt; user: User } | null => {
-        // todo: attempt to sign up
-        return null;
+    ): boolean => {
+        return false;
     };
 
-    const attemptSignIn = (
-        email: string,
-        password: string
-    ): { jwt: Jwt; user: User } | null => {
-        // todo: attempt to login
-        return null;
+    const attemptSignIn = (email: string, password: string): boolean => {
+        return false;
     };
 
     const logout = () => {
-        setJwt(null);
+        setToken(null);
         setUser(null);
+        localStorage.removeItem('jwt');
     };
+
+    useEffect(() => {
+        // fetch user. if jwt is invalid, clear jwt
+    }, [token]);
 
     return (
         <AuthContext.Provider
             value={{
-                jwt,
+                token,
                 user,
-                fetchUser,
                 attemptSignUp,
                 attemptSignIn,
                 logout,

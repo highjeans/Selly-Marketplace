@@ -1,6 +1,8 @@
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
+
+import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -12,12 +14,13 @@ function Login() {
         email: '',
         password: '',
     });
-
     const [formError, setFormError] = useState<string | null>(null);
+
+    const auth = useAuth();
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setFormError('Not yet implemented.');
+        auth.attemptSignIn(form.email, form.password);
     };
 
     return (

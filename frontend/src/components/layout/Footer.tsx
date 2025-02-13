@@ -39,8 +39,8 @@ function Footer() {
                                     text="GDPR Policy"
                                     to="/gdpr-policy"
                                 />
-                                <CustomLink text="Sign Up" to="/auth/signup" />
-                                <CustomLink text="Log In" to="/auth/login" />
+                                <CustomLink text="Sign Up" to="/signup" />
+                                <CustomLink text="Log In" to="/login" />
                                 <CustomLink
                                     text="View Listings"
                                     to="/listings"
