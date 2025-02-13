@@ -18,7 +18,7 @@ We acknowledge that all team members must contribute a "database entity oriented
 
 1. <b>Hux</b>: I agree to this tech stack change and acknowledge the above.
 1. <b>Vivan</b>: I agree to this tech stack change and acknowledge the above.
-1. <b>Freddy</b>:
+1. <b>Freddy</b>: I agree to this tech stack change and acknowledge the above.
 1. <b>Muaz</b>:
 1. <b>Josh</b>:
 1. <b>Jamal</b>:
