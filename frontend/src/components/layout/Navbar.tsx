@@ -1,0 +1,107 @@
+import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
+import { Mail, Menu, X } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+
+function Notifications({ count }: { count: number }) {
+    return (
+        <div className="relative">
+            <Mail
+                width={28}
+                height={28}
+                strokeWidth={2}
+                className="text-secondary-2"
+            />
+            {count > 0 && (
+                <div className="bg-red-1 text-light-gray-1 absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-sm">
+                    {count}
+                </div>
+            )}
+        </div>
+    );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function Avatar({ url, name }: { url?: string; name: string }) {
+    return (
+        <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
+            {name.length > 0 ? name[0] : '?'}
+        </div>
+    );
+}
+
+function MobileNav({
+    mobileNavOpen,
+    setMobileNavOpen,
+}: {
+    mobileNavOpen: boolean;
+    setMobileNavOpen: (open: boolean) => void;
+}) {
+    return (
+        <Dialog
+            open={mobileNavOpen}
+            onClose={() => setMobileNavOpen(false)}
+            transition
+            className="relative z-50"
+        >
+            <DialogBackdrop
+                transition
+                className="fixed inset-0 bg-[#000000] opacity-30 transition-opacity duration-300 data-[closed]:opacity-0"
+            />
+            <DialogPanel
+                transition
+                className="bg-primary-4 fixed inset-y-0 left-0 flex w-80 max-w-xs translate-x-0 flex-col gap-2 p-4 transition-transform duration-200 data-[closed]:-translate-x-full"
+            >
+                <X
+                    className="text-secondary-1 absolute top-4 right-4 cursor-pointer"
+                    onClick={() => setMobileNavOpen(false)}
+                />
+                <Link to="/listings" className="text-secondary-1">
+                    Listings
+                </Link>
+                <Link to="/notifications" className="text-secondary-1">
+                    Notifications
+                </Link>
+                <Link to="/profile" className="text-secondary-1">
+                    Profile
+                </Link>
+            </DialogPanel>
+        </Dialog>
+    );
+}
+
+function Nav() {
+    const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+    return (
+        <>
+            <div className="mx-auto h-16 w-full max-w-6xl">
+                <div className="my-4 flex w-full flex-row items-center justify-between px-4 sm:px-16">
+                    <Link to="/" className="text-secondary-1 text-xl font-bold">
+                        Selly Marketplace
+                    </Link>
+                    <div className="hidden flex-row items-center gap-8 sm:flex">
+                        <Link to="/notifications">
+                            <Notifications count={5} />
+                        </Link>
+                        <Link to="/profile">
+                            <Avatar name="fred" />
+                        </Link>
+                    </div>
+                    <div className="flex sm:hidden">
+                        <Menu
+                            className="text-secondary-1"
+                            onClick={() => setMobileNavOpen(!mobileNavOpen)}
+                        />
+                    </div>
+                </div>
+            </div>
+            <MobileNav
+                mobileNavOpen={mobileNavOpen}
+                setMobileNavOpen={setMobileNavOpen}
+            />
+        </>
+    );
+}
+
+export default Nav;
