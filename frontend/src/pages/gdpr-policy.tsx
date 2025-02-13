@@ -149,7 +149,7 @@ function GDPRPolicy() {
                     <li>Student 2: fxs309&#64;student.bham.ac.uk</li>
                     <li>Student 3: vxw397&#64;student.bham.ac.uk</li>
                     <li>Student 4: txm245&#64;student.bham.ac.uk</li>
-                    <li>Student 5: student5&#64;student.bham.ac.uk</li>
+                    <li>Student 5: jxr133&#64;student.bham.ac.uk</li>
                     <li>Student 6: student6&#64;student.bham.ac.uk</li>
                     <li>Student 7: student7&#64;student.bham.ac.uk</li>
                 </ul>
