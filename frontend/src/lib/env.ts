@@ -4,6 +4,7 @@ import { z } from 'zod';
 const env = createEnv({
     clientPrefix: 'VITE_',
     client: {
+        VITE_PUBLIC_URL: z.string().url(),
         VITE_API_URL: z.string().url(),
     },
     runtimeEnv: import.meta.env,
