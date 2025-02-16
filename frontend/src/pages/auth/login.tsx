@@ -119,7 +119,7 @@ function Login() {
                         )}
                     </div>
                     <Link
-                        to="/reset-password"
+                        to="/forgot-password"
                         className="text-secondary-3 hover:text-secondary-2 text-sm"
                     >
                         Forgot your password?

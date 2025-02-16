@@ -33,9 +33,11 @@ function Avatar({ url, name }: { url?: string; name: string }) {
 }
 
 function MobileNav({
+    isLoggedIn,
     mobileNavOpen,
     setMobileNavOpen,
 }: {
+    isLoggedIn: boolean;
     mobileNavOpen: boolean;
     setMobileNavOpen: (open: boolean) => void;
 }) {
@@ -58,16 +60,33 @@ function MobileNav({
                     className="text-secondary-1 absolute top-4 right-4 cursor-pointer"
                     onClick={() => setMobileNavOpen(false)}
                 />
-                <Link to="/notifications" className="text-secondary-1">
-                    <Button variant="secondary" className="w-full">
-                        Notifications
-                    </Button>
-                </Link>
-                <Link to="/profile" className="text-secondary-1">
-                    <Button variant="primary" className="w-full">
-                        Profile
-                    </Button>
-                </Link>
+                {isLoggedIn ? (
+                    <>
+                        <Link to="/notifications">
+                            <Button variant="secondary" className="w-full">
+                                Notifications
+                            </Button>
+                        </Link>
+                        <Link to="/profile">
+                            <Button variant="primary" className="w-full">
+                                Profile
+                            </Button>
+                        </Link>
+                    </>
+                ) : (
+                    <>
+                        <Link to="/login">
+                            <Button variant="secondary" className="w-full">
+                                Login
+                            </Button>
+                        </Link>
+                        <Link to="/signup">
+                            <Button variant="primary" className="w-full">
+                                Sign Up
+                            </Button>
+                        </Link>
+                    </>
+                )}
             </DialogPanel>
         </Dialog>
     );
@@ -121,6 +140,7 @@ function Nav() {
                 </div>
             </div>
             <MobileNav
+                isLoggedIn={isLoggedIn()}
                 mobileNavOpen={mobileNavOpen}
                 setMobileNavOpen={setMobileNavOpen}
             />

@@ -42,6 +42,10 @@ function Footer() {
                                 <CustomLink text="Login" to="/login" />
                                 <CustomLink text="Sign Up" to="/signup" />
                                 <CustomLink
+                                    text="Forgot Password"
+                                    to="/forgot-password"
+                                />
+                                <CustomLink
                                     text="View Listings"
                                     to="/listings"
                                 />

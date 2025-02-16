@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Link, redirect } from 'react-router';
+import { Link, Navigate, redirect, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 const ForgotPasswordFormData = z.object({
@@ -27,13 +27,14 @@ function ForgotPassword() {
     });
 
     const auth = useAuth();
+    const navigate = useNavigate();
 
     const onSubmit: SubmitHandler<TForgotPasswordFormData> = async (data) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        const res = await auth.attemptSignIn(data.email, '');
+        const res = await auth.attemptResetPassword(data.email);
         if (res.success) {
-            redirect('/profile');
+            navigate('/forgot-password/success');
         } else {
             setError('root', {
                 type: 'manual',
@@ -41,6 +42,8 @@ function ForgotPassword() {
             });
         }
     };
+
+    if (auth.isLoggedIn()) return <Navigate to="/profile" />;
 
     return (
         <div className="flex flex-grow items-center justify-center">

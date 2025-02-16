@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Link, Navigate, redirect } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 const SignUpFormData = z
@@ -61,6 +61,7 @@ function SignUp() {
     }, [password, confirmPassword, setError, clearErrors]);
 
     const auth = useAuth();
+    const navigate = useNavigate();
 
     const onSubmit: SubmitHandler<TSignUpFormData> = async (data) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -71,7 +72,7 @@ function SignUp() {
             data.password
         );
         if (res.success) {
-            redirect('/signup/success');
+            navigate('/signup/success');
         } else {
             setError('root', {
                 type: 'manual',

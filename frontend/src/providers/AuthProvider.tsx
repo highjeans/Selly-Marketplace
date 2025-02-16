@@ -13,6 +13,10 @@ const AuthContext = createContext<{
         email: string,
         password: string
     ) => Promise<{ success: boolean; error?: string }>;
+    attemptResetPassword: (
+        email: string
+    ) => Promise<{ success: boolean; error?: string }>;
+
     logout: () => void;
 }>({
     token: null,
@@ -22,6 +26,9 @@ const AuthContext = createContext<{
         return { success: false };
     },
     attemptSignIn: async () => {
+        return { success: false };
+    },
+    attemptResetPassword: async () => {
         return { success: false };
     },
     logout: () => {},
@@ -45,8 +52,8 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         success: boolean;
         error?: string;
     }> => {
-        setToken('token');
-        return { success: false, error: 'This feature is not implemented' };
+        // return { success: false, error: 'This feature is not implemented' };
+        return { success: true };
     };
 
     const attemptSignIn = async (
@@ -57,7 +64,18 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         error?: string;
     }> => {
         setToken('token');
-        return { success: false, error: 'This feature is not implemented' };
+        // return { success: false, error: 'This feature is not implemented' };
+        return { success: true };
+    };
+
+    const attemptResetPassword = async (
+        email: string
+    ): Promise<{
+        success: boolean;
+        error?: string;
+    }> => {
+        // return { success: false, error: 'This feature is not implemented' };
+        return { success: true };
     };
 
     const logout = () => {
@@ -78,6 +96,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 isLoggedIn: () => token !== null,
                 attemptSignUp,
                 attemptSignIn,
+                attemptResetPassword,
                 logout,
             }}
         >
