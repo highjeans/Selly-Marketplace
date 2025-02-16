@@ -9,8 +9,13 @@ import RootLayout from '@/layouts/root.tsx';
 
 import Index from '@/pages/index';
 import GDPRPolicy from '@/pages/gdpr-policy';
+
 import Login from '@/pages/auth/login';
-import SignUp from './pages/auth/signup';
+import SignUp from '@/pages/auth/signup';
+import SignUpSuccess from '@/pages/auth/signup-success';
+import ForgotPassword from './pages/auth/forgot-password';
+import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
+
 import NotFound from '@/pages/not-found';
 
 import AuthProvider from './providers/AuthProvider';
@@ -27,6 +32,18 @@ createRoot(document.getElementById('root')!).render(
 
                         <Route path="login" element={<Login />} />
                         <Route path="signup" element={<SignUp />} />
+                        <Route
+                            path="signup/success"
+                            element={<SignUpSuccess />}
+                        />
+                        <Route
+                            path="forgot-password"
+                            element={<ForgotPassword />}
+                        />
+                        <Route
+                            path="forgot-password/success"
+                            element={<ForgotPasswordSuccess />}
+                        />
 
                         <Route path="*" element={<NotFound />} />
                         <Route element={<ProtectedRoute />}>

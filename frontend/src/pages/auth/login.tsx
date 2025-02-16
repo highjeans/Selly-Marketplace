@@ -45,7 +45,7 @@ function Login() {
 
     return (
         <div className="flex flex-grow items-center justify-center">
-            <div className="my-8 flex min-w-sm flex-col gap-4">
+            <div className="my-8 flex w-full max-w-sm flex-col gap-4">
                 <div className="flex flex-col">
                     <h1 className="text-secondary-1 text-2xl font-medium">
                         Login to your account
