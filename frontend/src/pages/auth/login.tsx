@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Link, redirect } from 'react-router';
+import { Link, Navigate, redirect } from 'react-router';
 import { z } from 'zod';
 
 const LoginFormData = z.object({
@@ -42,6 +42,8 @@ function Login() {
             });
         }
     };
+
+    if (auth.isLoggedIn()) return <Navigate to="/profile" />;
 
     return (
         <div className="flex flex-grow items-center justify-center">

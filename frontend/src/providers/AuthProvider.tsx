@@ -3,6 +3,7 @@ import { createContext, useEffect, useState } from 'react';
 const AuthContext = createContext<{
     token: string | null;
     user: User | null;
+    isLoggedIn: () => boolean;
     attemptSignUp: (
         fullName: string,
         email: string,
@@ -16,6 +17,7 @@ const AuthContext = createContext<{
 }>({
     token: null,
     user: null,
+    isLoggedIn: () => false,
     attemptSignUp: async () => {
         return { success: false };
     },
@@ -43,6 +45,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         success: boolean;
         error?: string;
     }> => {
+        setToken('token');
         return { success: false, error: 'This feature is not implemented' };
     };
 
@@ -53,6 +56,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         success: boolean;
         error?: string;
     }> => {
+        setToken('token');
         return { success: false, error: 'This feature is not implemented' };
     };
 
@@ -71,6 +75,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             value={{
                 token,
                 user,
+                isLoggedIn: () => token !== null,
                 attemptSignUp,
                 attemptSignIn,
                 logout,

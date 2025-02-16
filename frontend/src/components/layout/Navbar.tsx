@@ -1,7 +1,9 @@
+import { useAuth } from '@/hooks/useAuth';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
-import { Mail, Menu, X } from 'lucide-react';
+import { LogIn, Mail, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import Button from '@/components/common/Button';
 
 function Notifications({ count }: { count: number }) {
     return (
@@ -50,20 +52,21 @@ function MobileNav({
             />
             <DialogPanel
                 transition
-                className="bg-primary-4 fixed inset-y-0 left-0 flex w-80 max-w-xs translate-x-0 flex-col gap-2 p-4 transition-transform duration-200 data-[closed]:-translate-x-full"
+                className="bg-primary-4 fixed inset-y-0 left-0 flex h-full w-80 max-w-xs translate-x-0 flex-col justify-end gap-2 p-4 transition-transform duration-200 data-[closed]:-translate-x-full"
             >
                 <X
                     className="text-secondary-1 absolute top-4 right-4 cursor-pointer"
                     onClick={() => setMobileNavOpen(false)}
                 />
-                <Link to="/listings" className="text-secondary-1">
-                    Listings
-                </Link>
                 <Link to="/notifications" className="text-secondary-1">
-                    Notifications
+                    <Button variant="secondary" className="w-full">
+                        Notifications
+                    </Button>
                 </Link>
                 <Link to="/profile" className="text-secondary-1">
-                    Profile
+                    <Button variant="primary" className="w-full">
+                        Profile
+                    </Button>
                 </Link>
             </DialogPanel>
         </Dialog>
@@ -73,20 +76,41 @@ function MobileNav({
 function Nav() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+    const { isLoggedIn } = useAuth();
+
     return (
         <>
-            <div className="mx-auto h-16 w-full max-w-6xl">
+            <div className="mx-auto flex h-16 w-full max-w-6xl items-center">
                 <div className="my-4 flex w-full flex-row items-center justify-between px-4 sm:px-16">
                     <Link to="/" className="text-secondary-1 text-xl font-bold">
                         Selly Marketplace
                     </Link>
                     <div className="hidden flex-row items-center gap-8 sm:flex">
-                        <Link to="/notifications">
-                            <Notifications count={5} />
-                        </Link>
-                        <Link to="/profile">
-                            <Avatar name="fred" />
-                        </Link>
+                        {isLoggedIn() ? (
+                            <>
+                                <Link to="/notifications">
+                                    <Notifications count={5} />
+                                </Link>
+                                <Link to="/profile">
+                                    <Avatar name="fred" />
+                                </Link>
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    to="/login"
+                                    className="text-secondary-3 hover:text-secondary-2"
+                                >
+                                    Login
+                                </Link>
+                                <Link to="/signup">
+                                    <Button className="flex flex-row items-center gap-2 px-6 py-2">
+                                        <LogIn width={16} height={16} />
+                                        Sign Up
+                                    </Button>
+                                </Link>
+                            </>
+                        )}
                     </div>
                     <div className="flex sm:hidden">
                         <Menu
