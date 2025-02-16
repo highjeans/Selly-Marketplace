@@ -10,6 +10,7 @@ import RootLayout from '@/layouts/root.tsx';
 import Index from '@/pages/index';
 import GDPRPolicy from '@/pages/gdpr-policy';
 import Login from '@/pages/auth/login';
+import SignUp from './pages/auth/signup';
 import NotFound from '@/pages/not-found';
 
 import AuthProvider from './providers/AuthProvider';
@@ -23,7 +24,10 @@ createRoot(document.getElementById('root')!).render(
                     <Route path="/" element={<RootLayout />}>
                         <Route index element={<Index />} />
                         <Route path="gdpr-policy" element={<GDPRPolicy />} />
+
                         <Route path="login" element={<Login />} />
+                        <Route path="signup" element={<SignUp />} />
+
                         <Route path="*" element={<NotFound />} />
                         <Route element={<ProtectedRoute />}>
                             <Route path="protected" element={<Index />} />

@@ -3,6 +3,7 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import { useState } from 'react';
 import Label from '@/components/common/Label';
+import env from '@/lib/env';
 
 function Buttons() {
     const [cake, setCake] = useState(0);
@@ -101,7 +102,14 @@ function Index() {
             <div className="flex flex-row flex-wrap gap-8">
                 <Buttons />
                 <BirthdayForm />
+                <div className="flex flex-row gap-2">
+                    <div className="bg-primary-1 h-8 w-8"></div>
+                    <div className="bg-primary-2 h-8 w-8"></div>
+                    <div className="bg-primary-3 h-8 w-8"></div>
+                    <div className="bg-primary-4 h-8 w-8"></div>
+                </div>
             </div>
+            {env.VITE_API_URL}
         </div>
     );
 }
