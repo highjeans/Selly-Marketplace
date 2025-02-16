@@ -7,7 +7,7 @@ function SignUpSuccess() {
                 </h1>
                 <p className="text-secondary-1">
                     You have successfully signed up. Please check your email to
-                    verify your account.
+                    activate your account.
                 </p>
                 <p className="text-secondary-4 mt-4 italic">
                     You can close this tab now.
