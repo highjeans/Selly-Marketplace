@@ -11,7 +11,7 @@ import { z } from 'zod';
 
 const LoginFormData = z.object({
     email: z.string().email(),
-    password: z.string(),
+    password: z.string().min(8),
 });
 
 type TLoginFormData = z.infer<typeof LoginFormData>;

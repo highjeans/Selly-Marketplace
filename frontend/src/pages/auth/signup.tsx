@@ -14,8 +14,8 @@ const SignUpFormData = z
     .object({
         fullName: z.string(),
         email: z.string().email(),
-        password: z.string(),
-        confirmPassword: z.string(),
+        password: z.string().min(8),
+        confirmPassword: z.string().min(8),
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: 'Passwords do not match',
