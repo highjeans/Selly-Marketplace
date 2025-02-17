@@ -1,30 +1,37 @@
 package bham.team.team15.entities;
 
-import java.util.Comparator;
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import org.springframework.lang.NonNull;
 
 /**
  * Tag: a tag that can be applied to a product (eg: "laptop", "as-new", "ps5").
  */
+@Entity
 public class Tag {
     /**
      * The actual text of the tag (eg: "laptop")
      */
-    @Column(length = 20, nullable = false, unique = true)
+    @Column(length = 20, nullable = false, updatable = false)
+    @Id
     private String tagName;
 
     /**
-     * The {@link popularity} of a tag is the number of products that are tagged
+     * The popularity of a tag is the number of products that are tagged
      * with it.
-     *
+     * <p>
      * This is stored in the database because when the number of products is very
      * large it will become very expensive to compute.
      */
     @Column(nullable = false)
-    private Long popularity = 0l;
+    private Long popularity = 0L;
+
 
     /// https://en.wikipedia.org/wiki/Levenshtein_distance
     public int levenshteinDistance(Tag other) {
+    /// [Levenshtein Distance](https://en.wikipedia.org/wiki/Levenshtein_distance) to another tag.
+    public int levenshteinDistance(@NonNull Tag other) {
         final var n = this.getTagName().length();
         final var m = other.getTagName().length();
 
@@ -58,28 +65,6 @@ public class Tag {
         return prev[m];
     }
 
-    /**
-     * Most similar (and highest popularity) tags at the start of the list.
-     * 
-     * @return A {@link Comparator} used to sort a list of tags.
-     */
-    public Comparator<Tag> byRecomendation() {
-        return (l, r) -> {
-            // This might need memoization.
-            final var dl = l.levenshteinDistance(this);
-            final var dr = r.levenshteinDistance(this);
-
-            // Tags with the same distance are ranked by popularity.
-            if (dl == dr) {
-                // Popularity ascending
-                return -l.getPopularity().compareTo(r.getPopularity());
-            }
-
-            // Distance descending
-            return Integer.compare(dl, dr);
-        };
-    }
-
     public String getTagName() {
         return tagName;
     }
@@ -103,11 +88,9 @@ public class Tag {
             return true;
         }
 
-        if (!(obj instanceof Tag)) {
+        if (!(obj instanceof Tag other)) {
             return false;
         }
-
-        final var other = (Tag) obj;
 
         return other.getTagName().equalsIgnoreCase(this.getTagName());
     }
