@@ -6,6 +6,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import './globals.css';
 
 import RootLayout from '@/layouts/root.tsx';
+import AuthProvider from './providers/AuthProvider';
 
 import Index from '@/pages/index';
 import GDPRPolicy from '@/pages/gdpr-policy';
@@ -18,7 +19,6 @@ import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 
 import NotFound from '@/pages/not-found';
 
-import AuthProvider from './providers/AuthProvider';
 import ProtectedRoute from './components/ProtectedRoute';
 
 createRoot(document.getElementById('root')!).render(

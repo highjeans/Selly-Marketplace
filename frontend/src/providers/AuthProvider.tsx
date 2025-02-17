@@ -44,10 +44,11 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     );
     const [user, setUser] = useState<User | null>(null);
 
+    /* eslint-disable @typescript-eslint/no-unused-vars */
     const attemptSignUp = async (
-        fullName: string,
-        email: string,
-        password: string
+        _fullName: string,
+        _email: string,
+        _password: string
     ): Promise<{
         success: boolean;
         error?: string;
@@ -57,8 +58,8 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const attemptSignIn = async (
-        email: string,
-        password: string
+        _email: string,
+        _password: string
     ): Promise<{
         success: boolean;
         error?: string;
@@ -69,7 +70,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const attemptResetPassword = async (
-        email: string
+        _email: string
     ): Promise<{
         success: boolean;
         error?: string;
@@ -77,6 +78,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // return { success: false, error: 'This feature is not implemented' };
         return { success: true };
     };
+    /* eslint-enable @typescript-eslint/no-unused-vars */
 
     const logout = () => {
         setToken(null);

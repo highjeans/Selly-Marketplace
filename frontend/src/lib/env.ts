@@ -7,7 +7,7 @@ const env = createEnv({
         VITE_PUBLIC_URL: z.string().url(),
         VITE_API_URL: z.string().url(),
     },
-    runtimeEnv: import.meta.env,
+    runtimeEnv: process.env,
     emptyStringAsUndefined: true,
 });
 

@@ -23,8 +23,7 @@ function Notifications({ count }: { count: number }) {
     );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function Avatar({ url, name }: { url?: string; name: string }) {
+function Avatar({ name }: { name: string }) {
     return (
         <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
             {name.length > 0 ? name[0] : '?'}
