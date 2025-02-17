@@ -4,6 +4,7 @@
 This policy is an extension to the conservative policy on generative AI. It has been extended by generic values and more specific policy on pull requests, ranking and more.
 
 We meet in person at the 14:00 lab on Thursdays (with our teaching assistant) and at least one other time per week in person or online.
+Time sheets only need to be signed when the team is having issues with over/under working, if they are being signed then they should be signed every meeting.
 
 ## Team values:
 

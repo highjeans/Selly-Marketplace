@@ -1,0 +1,26 @@
+\documentclass[
+    meeting-number=3,
+    location=UG04,
+    meeting-lead=Hux,
+    note-taker=Hux,
+    attendees={Vivan, Hux, Muaz, Jamal, Joshua, Frederick, Samuel},
+    ext-attendees={Hao (Our TA)},
+    next-datetime={Thursday, 10th February, 2025},
+    next-location={CS Atrium}
+]{meeting}
+
+\begin{meeting}
+  \begin{agenda}
+    \item Discuss what needs to be done for Milestone 1. 
+  \end{agenda}
+  \begin{actions}
+    \action{Samuel} Combine mock-ups into a single mock-up document. Create a 
+      mock-up feedback form. Compile a list of "Users" and send out.
+    \action{Freddy} Set up gdpr.html to be a React component and create header
+    and footer that is standard across the app.
+    \action{Vivan} Spring Security, create User system.
+    \action{Muaz} Research and set up Github actions. Find info about the
+    school's Azure runners from Canvas (CI/CD master-class PDF).
+    \action{Hux} Containerise Application with Postgres and Nginx
+  \end{actions}
+\end{meeting}
