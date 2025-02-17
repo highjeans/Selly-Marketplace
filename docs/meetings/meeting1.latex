@@ -1,0 +1,51 @@
+\documentclass[
+  meeting-numbers=1,
+  location=Virtual,
+  meeting-lead=Hux,
+  note-taker=Hux,
+  attendees={Hux, Muaz, Josh, Jamal, Vivan},
+  next-datetime={2pm on the 30th of January},
+  next-location={the Team Project lab session},
+  ext-attendees={N/A}
+]{meeting}
+
+\begin{meeting}
+  \begin{agenda}
+    \item Brainstorm project ideas.
+    \item Develop a shortlist of ideas to propose to our TA.
+    \item Assign Tech-Stack proposals to each shortlist item.
+  \end{agenda}
+  \section*{Discussion}
+  Our shortlist is: 
+  \begin{itemize}
+    \item "Selly Marketplace" A service similar to facebook marketplace that
+      will allow students to connect and sell things to each other. 
+    \item Assignment project management system: Module organisers can create
+      projects where students can allocate roles, create internal deadlines,
+      split the project into tasks and identify blocking tasks.
+  \end{itemize}
+  After sketching out the crows foot database diagram for both, we found that
+  the "Selly Marketplace" idea had sufficient entities and although each entity
+  could be relatively simple, as a whole the app was sufficiently complex. On
+  the other hand we found that the project management system was sufficiently
+  complicated but this complexity was spread over too few entities making
+  vertical slicing more difficult. 
+
+  Both of these shortlist projects would fit well in the following
+  \textbf{potential}
+  tech stack: A \textit{Java Springboot} backend over a \textit{PostgreSQL} database with a
+  frontend written in \textit{Typescript} using the \textit{ReactJS} web 
+  framework with styling support from \textit{TailwindCSS}. This differs from
+  the default stack in two major ways; firstly \textit{Angular} has been
+  replaced with \textit{React} because our team is more familiar with this
+  framework; secondly we are considering avoiding \textit{JHipster} and working
+  with \textit{Springboot} directly although we are yet to completely settle on
+  this decision. Previous students have found that an external tool making
+  changes to their codebase made their project feel out of their control and
+  \textit{JHipster} would often erase their work accidentally. By avoiding
+  tools that alter our codebase during development (rather than at compile
+  time) we can ensure that at least one member of the team is responsible for
+  and understands every change. However this would lead to more development time
+  being spent on writing boilerplate. At our next meeting we intend to come to
+  an agreement on this point and formally finalise our tech stack.\\
+\end{meeting}

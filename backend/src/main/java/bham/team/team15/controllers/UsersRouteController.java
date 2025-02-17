@@ -1,0 +1,93 @@
+package bham.team.team15.controllers;
+
+import bham.team.team15.controllers.helpers.LoginVM;
+import bham.team.team15.controllers.helpers.SignupVM;
+import bham.team.team15.entities.User;
+import bham.team.team15.services.UserService;
+import bham.team.team15.utils.JwtUtils;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/users")
+public class UsersRouteController {
+    private static final Logger LOG = LoggerFactory.getLogger(UsersRouteController.class);
+    private final UserService userService;
+    private final AuthenticationManagerBuilder authenticationManager;
+    private final JwtEncoder jwtEncoder;
+
+    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager, JwtEncoder jwtEncoder) {
+        this.userService = userService;
+        this.authenticationManager = authenticationManager;
+        this.jwtEncoder = jwtEncoder;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<JWTToken> login(@RequestBody LoginVM loginDetails) {
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(loginDetails.getEmail(), loginDetails.getPassword());
+        Authentication authentication = authenticationManager.getObject().authenticate(auth);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String jwt = createToken(authentication);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(jwt);
+        return new ResponseEntity<>(new JWTToken(jwt), headers, HttpStatus.OK);
+    }
+
+    @PostMapping("/signup/activate")
+    public String activate(@RequestParam String token) {
+        if (userService.activateUser(token).isEmpty()) {
+            throw new RuntimeException("No User account is associated with the provided token");
+        }
+        return "redirect:/"; // TODO: Use actual "dashboard" path
+    }
+
+    @PostMapping("/signup")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void signup(@RequestBody SignupVM userDetails) {
+        User user = userService.registerUser(userDetails);
+        // TODO: Send activation Email
+    }
+
+    private String createToken(Authentication authentication) {
+        String authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(" "));
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuedAt(now)
+                .expiresAt(now.plus(7, ChronoUnit.DAYS))
+                .subject(authentication.getName())
+                .claim("auth", authorities)
+                .build();
+        JwsHeader jwsHeader = JwsHeader.with(JwtUtils.JWT_ALGORITHM).build();
+        return jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
+    }
+
+    public static class JWTToken {
+        private String token;
+        public JWTToken(String token) {
+            this.token = token;
+        }
+
+        @JsonProperty("token")
+        public String getToken() {
+            return token;
+        }
+        public void setToken(String token) {
+            this.token = token;
+        }
+    }
+}

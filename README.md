@@ -1,20 +1,18 @@
-# teamproject24 template application
-
-This application was generated using JHipster 8.7.3 for the team project 2024-2025 module at the university of Birmingham.
-
-# Team X
+# Team 15 
 
 TODO:
 
-1. Add your team number above (replace X)
+1. Add your name below:
 
-2. Add your name below:
+   - Tahasin M. txm245@student.bham.ac.uk
+   - Hux L. hxl407@student.bham.ac.uk
+   - Vivan W. vxw397@student.bham.ac.uk
+   - Joshua R. jxr133@student.bham.ac.uk
+   - Jamal B. jxb1498@student.bham.ac.uk 
+   - Frederick S. fxs309@student.bham.ac.uk
+   - Sam S. sxa1832@student.bham.ac.uk
 
-   - Alice S. example@student.bham.ac.uk
-   - Bob S. example@student.bham.ac.uk
-   - <!-- this is a comment: delete this (and Alice and Bob), add your name and email  -->
-
-3. Modify [gdpr-policy.component.html](src/main/webapp/app/gdpr-policy/gdpr-policy.component.html) to add your team number (replace X) and team members to the contact section.
+2. Modify [gdpr-policy.component.html](src/main/webapp/app/gdpr-policy/gdpr-policy.component.html) to add your team number (replace X) and team members to the contact section.
 
 <!-- this is a comment: delete lines TODO: and 1. 2. 3. once done... -->
 
@@ -23,42 +21,99 @@ TODO:
 To run the code from this repository requires at least:
 
 - `git` - any modern version - to clone this repository
-- `java` JDK v21 - to run the SpringBoot backend
-- `node` LTS v20 - to run the Angular frontend and other `npm` commands
-- `jhipster` v8.7.3 - to run the JDL code generation
-- `docker` - any modern version - to run a dockerised version of the application
 
-There will be a development enviroment provided on the course.
+The development environment is managed by a nix dev shell which will provide you with all* the tools you need to be able to run the project. Using nix with a flake.lock ensures that both the Linux and MacOS platforms will retain version parity.
 
-### Install JHipster 8.7.3
+<sub>all: PostgreSQL 16+ will need to be installed on your local machine (with your preferred package manager) and have it's service running with a "team15" database owned by the `postgres` user which should also have `postgres` as it's password</sub>
 
-After installing node do:
+### Install and configure nix
+On non-nixos machines run the following in your preferred shell.
 
-```
-npm install -g generator-jhipster@8.7.3
+```sh
+sh <(curl -L https://nixos.org/nix/install) --daemon
 ```
 
-### Verify software versions
+Follow the prompts and enter `y` for all prompts
 
-each of the following commands will help you verify the installation:
+After installing nix you need to restart your shell (open and close your terminal) and test whether the nix command is accessible and you should get an output.
 
-````
-% git --version
-git version 2.39.3 (Apple Git-146)
+```sh
+% which nix
+/run/current-system/sw/bin/nix
+```
 
-% java --version
-OpenJDK Runtime Environment Temurin-21.0.4+7 (build 21.0.4+7-LTS)
-OpenJDK 64-Bit Server VM Temurin-21.0.4+7 (build 21.0.4+7-LTS, mixed mode)```
+If you get an error or nothing is printed this means that nix has not been installed successfully.
 
-% node --version
-v20.18.1
+To enter the dev shell you first need to enable the `nix-command` and `flakes`. To do so, with your preferred editor append the following to `/etc/nix/nix.conf`
 
-jhipster --version
-8.7.3
+```conf
+experimental-features = nix-command flakes
+```
 
-% docker --version
-Docker version 27.4.0, build bde2b89
-````
+For NixOS machines you can add the following to your `/etc/nixos/configuration.nix` and rebuild your system
+```nix
+nix.settings.experimental-features = [ "nix-command" " flakes" ];
+```
+
+Now you should be able to enter the directory of the team project and run `nix develop` to enter the dev shell.
+```sh
+% cd team15 # enter team project
+% nix develop # this may take a while when running for the first time as it downloads the flake inputs and programs
+% echo $DEV_ENV_LOADED
+You have successfully loaded into the dev environment! # you should be able to see this to verify that you are in the dev environment
+```
+
+### Use direnv to automatically enter dev environment (optional)
+
+Typing `nix-develop` each time you enter the team project folder may get tiring so there is a `.envrc` at the root of the project which allows for `direnv` to automatically enter the dev shell. This will also put you into a `zsh` shell rather than a `bash` shell if you have `zsh` set as your shell.
+
+#### Install direnv
+You can install direnv with your distro's package manager but it is recommended that you do so with nix which you should already have installed by running the following command
+
+```sh
+nix profile install nixpkgs#nix-direnv nixpkgs#direnv
+```
+
+#### Add shell hook
+
+If you are on zsh add the following to your `~/.zshrc`
+```sh
+eval "$(direnv hook zsh)"
+```
+
+and if you are on bash, add the following to your `~/.bashrc`
+
+```sh
+eval "$(direnv hook bash)"
+```
+
+#### Restart shell and whitelist project
+
+After restarting your shell you should navigate to this project's directory and run `direnv allow` to whitelist this folder to be automatically loaded.
+
+```sh
+% cd team15
+% direnv allow
+```
+
+After running direnv allow your shell should automatically load the dev environment.
+You can verify whether you are in the dev environment by running the following
+
+``` sh
+% echo $DEV_ENV_LOADED
+You have successfully loaded into the dev environment! # if you don't see this output then you are NOT in the dev environment
+```
+
+If the dev environment does not load then you may have forgotten to add your shell hook.
+
+### Build programs
+
+After entering the dev shell you can build the front end and backend sequentially by running the init script (available inside flake.nix)
+
+```sh
+% init
+```
+
 
 # Run the application
 

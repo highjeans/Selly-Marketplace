@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import 'tailwindcss';
+
+@theme {
+    --color-*: initial;
+    --color-primary-1: #634836;
+    --color-primary-2: #955b32;
+    --color-primary-3: #efdebd;
+    --color-primary-4: #f3eed7;
+    --color-secondary-1: #1d1d1d;
+    --color-secondary-2: #4d4642;
+    --color-secondary-3: #73675f;
+    --color-secondary-4: #a59a8c;
+    --color-secondary-5: #cbbeac;
+    --color-green-1: #86a27a;
+    --color-yellow-1: #d3ba78;
+    --color-red-1: #b66a6a;
+    --color-blue-1: #6a8d9b;
+    --color-light-gray-1: #f0f0f0;
+}
+
+:root {
+    font-family:
+        DM Sans,
+        system-ui,
+        Avenir,
+        Helvetica,
+        Arial,
+        sans-serif;
+    color: #ff0000; /* To avoid accidently not setting the color */
+}
