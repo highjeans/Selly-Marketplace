@@ -10,13 +10,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Service
 public class TagService {
-    final TagRepository tagRepository;
-    final Logger logger = LoggerFactory.getLogger(TagService.class);
+    private final TagRepository tagRepository;
+    private final Logger logger = LoggerFactory.getLogger(TagService.class);
 
     public TagService(TagRepository tagRepository) {
         this.tagRepository = tagRepository;
@@ -45,6 +46,7 @@ public class TagService {
         };
         final Runnable ifNotFound = () -> {
             try {
+                logger.info("Trying to register a new tag: {}", tagName);
                 this.tagRepository.save(new Tag(tagName));
             } catch (ConstraintViolationException ignored) {
                 // If the tag name was invalid.
@@ -64,5 +66,9 @@ public class TagService {
         };
         this.tagRepository.findById(tagName).ifPresentOrElse(ifFound,
                 () -> logger.warn("Trying to delete a tag that does not exist: {}", tagName));
+    }
+
+    public Optional<Tag> getTag(String tagName) {
+        return this.tagRepository.findById(tagName);
     }
 }
