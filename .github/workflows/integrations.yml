@@ -3,7 +3,7 @@ on: [push, pull_request]
 jobs:
   frontend-lint-and-test:
     name: frontend-lint-and-test
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
