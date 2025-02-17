@@ -43,7 +43,8 @@ public class UserService {
         user.setActivated(false);
         user.setActivationCode(UUID.randomUUID().toString());
         Set<Authorities> authorities = new HashSet<>();
-        authoritiesRepository.findByName(AuthenticationRoles.USER.toString()).ifPresent(authorities::add);
+        authoritiesRepository.findByName(AuthenticationRoles.ROLE_USER.toString()).ifPresent(authorities::add);
+        user.setRoles(authorities);
         userRepository.save(user);
         return user;
     }

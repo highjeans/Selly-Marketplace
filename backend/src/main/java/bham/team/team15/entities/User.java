@@ -96,6 +96,20 @@ public class User implements Serializable {
     }
 
     @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", fullName='" + fullName + '\'' +
+                ", email='" + email + '\'' +
+                ", password='" + password + '\'' +
+                ", activationCode='" + activationCode + '\'' +
+                ", activated=" + activated +
+                ", roles=" + roles +
+                ", resetCode='" + resetCode + '\'' +
+                '}';
+    }
+
+    @Override
     public int hashCode() {
         return getClass().hashCode();
     }

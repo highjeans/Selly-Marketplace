@@ -18,12 +18,12 @@ public class SpaWebFilter extends OncePerRequestFilter {
         // Request URI includes the contextPath if any, removed it.
         String path = request.getRequestURI().substring(request.getContextPath().length());
         if (
-                !path.startsWith("/api") && // TODO: change to match routes
-                        !path.startsWith("/management") &&
-                        !path.startsWith("/v3/api-docs") &&
-                        !path.startsWith("/h2-console") &&
-                        !path.contains(".") &&
-                        path.matches("/(.*)")
+                !path.startsWith("/users") && // TODO: change to match routes
+                        !path.startsWith("/test") //&&
+//                        !path.startsWith("/v3/api-docs") &&
+//                        !path.startsWith("/h2-console") &&
+//                        !path.contains(".") &&
+//                        path.matches("/(.*)")
         ) {
             request.getRequestDispatcher("/index.html").forward(request, response);
             return;

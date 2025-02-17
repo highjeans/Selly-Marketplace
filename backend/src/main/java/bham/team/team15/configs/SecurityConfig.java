@@ -9,6 +9,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -19,10 +20,7 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
@@ -39,7 +37,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class SecurityConfig {
 
     private final Environment env;
-    private static final Logger LOG = LoggerFactory.getLogger(UserService.class);
+    private static final Logger LOG = LoggerFactory.getLogger(SecurityConfig.class);
 
     public SecurityConfig(Environment env) {
         this.env = env;
@@ -52,6 +50,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc) throws Exception {
+        LOG.debug(jwtKey);
         http
                 .cors(withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
@@ -66,10 +65,10 @@ public class SecurityConfig {
 //                                        )
 //                                )
                 )
-                .securityMatcher("/test/")
                 .authorizeHttpRequests(authz ->
                         authz
-                                .requestMatchers("/users/**").permitAll()
+                                .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
+                                .requestMatchers(mvc.pattern("/test/str")).authenticated()
 //                                .requestMatchers(mvc.pattern("/index.html"), mvc.pattern("/assets/*.js"), mvc.pattern("/assets/*.css"), mvc.pattern("/assets/*.png"), mvc.pattern("/*.svg"), mvc.pattern("/*.ico")).permitAll() // Frontend routes if necessary
                                 // Below are how requests are matched in jhipster, make sure to do something similar when adding permits
                                 // You can even permit or require authentication for a route but in a specific http method, as seen a few lines later
@@ -109,7 +108,9 @@ public class SecurityConfig {
         return new MvcRequestMatcher.Builder(introspector);
     }
 
-    private String jwtKey = "test";
+    // Decoded string from base64 MUST BE AT LEAST 32 CHARACTERS LONG
+    @Value("${jwt-key}")
+    private String jwtKey;
 
     @Bean
     public JwtDecoder jwtDecoder(SecurityMetersService metersService) {
