@@ -55,7 +55,7 @@ function Login() {
                     <h2 className="text-secondary-2 text-sm">
                         Don't have an account yet?{' '}
                         <Link
-                            to="/auth/register"
+                            to="/signup"
                             className="text-secondary-3 hover:text-secondary-2"
                         >
                             Sign up
