@@ -10,6 +10,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 @Service
@@ -19,12 +20,6 @@ public class TagService {
 
     public TagService(TagRepository tagRepository) {
         this.tagRepository = tagRepository;
-    }
-
-    public void pruneTags() {
-        this.tagRepository
-                .deleteTagsByPopularityLessThan(1L)
-                .forEachRemaining(d -> logger.info("Pruned tag: {}", d.getTagName()));
     }
 
     public Page<Tag> recommendations(Tag tag, PageRequest pageRequest) {
@@ -44,18 +39,30 @@ public class TagService {
     }
 
     public void registerTag(String tagName) {
-        if (this.tagRepository.existsByTagName(tagName)) {
+        final Consumer<Tag> ifFound = tag -> {
             logger.info("Tag already exists: {}", tagName);
-            // Through JPA magic this alters the data on the table?
-            this.tagRepository.findById(tagName)
-                    .ifPresent(tag -> tag.setPopularity(tag.getPopularity() + 1));
-            return;
-        }
+            tag.setPopularity(tag.getPopularity() + 1);
+        };
+        final Runnable ifNotFound = () -> {
+            try {
+                this.tagRepository.save(new Tag(tagName));
+            } catch (ConstraintViolationException ignored) {
+                // If the tag name was invalid.
+                logger.error("{} is not a valid tag name.", tagName);
+            }
+        };
+        this.tagRepository.findById(tagName).ifPresentOrElse(ifFound, ifNotFound);
+    }
 
-        try {
-            this.tagRepository.save(new Tag(tagName));
-        } catch (ConstraintViolationException e) {
-            logger.error("{} is an invalid tag name.", tagName);
-        }
+    public void unRegisterTag(String tagName) {
+        final Consumer<Tag> ifFound = tag -> {
+            if (tag.getPopularity() > 1)
+                tag.setPopularity(tag.getPopularity() - 1);
+            else
+                // Delete tag if it is unused.
+                this.tagRepository.delete(tag);
+        };
+        this.tagRepository.findById(tagName).ifPresentOrElse(ifFound,
+                () -> logger.warn("Trying to delete a tag that does not exist: {}", tagName));
     }
 }
