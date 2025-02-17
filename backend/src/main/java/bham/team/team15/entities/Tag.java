@@ -27,9 +27,18 @@ public class Tag {
     @Column(nullable = false)
     private Long popularity = 0L;
 
+    protected Tag() {}
 
-    /// https://en.wikipedia.org/wiki/Levenshtein_distance
-    public int levenshteinDistance(Tag other) {
+    /**
+     * WARNING: Does not check if this is a valid/unique tag.
+     * Catch ConstraintViolationException whenever you save a Tag created in this way.
+     * @param tagName The name of the tag.
+     */
+    public Tag(String tagName) {
+        this.tagName = tagName;
+        this.popularity = 1L;
+    }
+
     /// [Levenshtein Distance](https://en.wikipedia.org/wiki/Levenshtein_distance) to another tag.
     public int levenshteinDistance(@NonNull Tag other) {
         final var n = this.getTagName().length();
