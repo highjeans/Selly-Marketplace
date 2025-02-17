@@ -68,7 +68,7 @@ function MobileNav({
                         </Link>
                         <Link to="/profile">
                             <Button variant="primary" className="w-full">
-                                Profile
+                                Your Profile
                             </Button>
                         </Link>
                     </>
@@ -80,7 +80,11 @@ function MobileNav({
                             </Button>
                         </Link>
                         <Link to="/signup">
-                            <Button variant="primary" className="w-full">
+                            <Button
+                                variant="primary"
+                                className="flex w-full flex-row items-center justify-center gap-2"
+                            >
+                                <LogIn width={16} height={16} />
                                 Sign Up
                             </Button>
                         </Link>
