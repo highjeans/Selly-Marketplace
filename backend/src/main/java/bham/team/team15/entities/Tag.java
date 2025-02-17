@@ -3,7 +3,6 @@ package bham.team.team15.entities;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import org.springframework.lang.NonNull;
 
 /**
  * Tag: a tag that can be applied to a product (eg: "laptop", "as-new", "ps5").
@@ -37,41 +36,6 @@ public class Tag {
     public Tag(String tagName) {
         this.tagName = tagName;
         this.popularity = 1L;
-    }
-
-    /// [Levenshtein Distance](https://en.wikipedia.org/wiki/Levenshtein_distance) to another tag.
-    public int levenshteinDistance(@NonNull Tag other) {
-        final var n = this.getTagName().length();
-        final var m = other.getTagName().length();
-
-        // Trivial Cases
-        if (n == 0)
-            return m;
-        if (m == 0)
-            return n;
-
-        int[] prev = new int[m + 1], curr = new int[m + 1];
-        for (int i = 0; i < prev.length; i++)
-            prev[i] = i;
-
-        for (int i = 0; i < n; i++) {
-            curr[0] = i + 1;
-            for (int j = 0; j < m; j++) {
-                final int substituteCost;
-                if (this.getTagName().charAt(i) == other.getTagName().charAt(j)) {
-                    substituteCost = prev[j];
-                } else {
-                    substituteCost = prev[j] + 1;
-                }
-
-                final int delInsCost = Math.min(prev[j + 1] + 1, curr[j] + 1);
-                curr[j + 1] = Math.min(substituteCost, delInsCost);
-            }
-
-            prev = curr.clone();
-        }
-
-        return prev[m];
     }
 
     public String getTagName() {

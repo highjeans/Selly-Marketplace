@@ -6,13 +6,11 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 @Service
 public class TagService {
@@ -23,20 +21,15 @@ public class TagService {
         this.tagRepository = tagRepository;
     }
 
+    /**
+     * Note: this is not the desired implementation, spring cannot let you sort by anything but table columns.
+     * Even using {@code Sort.sort(Tag.class).by(t -> fun(t))}.
+     * @param tag The tag you want to get recommendations for.
+     * @param pageRequest Pagination data, used to "infinitely" scroll the list of tags.
+     * @return All tags that start with the input tag, descending popularity.
+     */
     public Page<Tag> recommendations(Tag tag, PageRequest pageRequest) {
-        // Function to get the distance to the input tag.
-        final Function<Tag, Integer> distanceToQuery = t -> tag.levenshteinDistance(tag);
-
-        // Sort by distance and then popularity.
-        final var typedSort = Sort.sort(Tag.class);
-        final var sortingStrategy = typedSort.by(distanceToQuery).ascending()
-                .and(typedSort.by(Tag::getPopularity).descending());
-
-        // Extend the existing page request to sort like this.
-        final var pageRequestSorted = pageRequest.withSort(sortingStrategy);
-
-        // Get all tags, sorted as intended and paged as given by the input.
-        return this.tagRepository.findAll(pageRequestSorted);
+        return this.tagRepository.findByTagNameStartsWithIgnoreCaseOrderByPopularityDesc(tag.getTagName(), pageRequest);
     }
 
     public void registerTag(String tagName) {
