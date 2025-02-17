@@ -31,19 +31,19 @@ createRoot(document.getElementById('root')!).render(
                         <Route path="gdpr-policy" element={<GDPRPolicy />} />
 
                         <Route path="login" element={<Login />} />
-                        <Route path="signup" element={<SignUp />} />
-                        <Route
-                            path="signup/success"
-                            element={<SignUpSuccess />}
-                        />
-                        <Route
-                            path="forgot-password"
-                            element={<ForgotPassword />}
-                        />
-                        <Route
-                            path="forgot-password/success"
-                            element={<ForgotPasswordSuccess />}
-                        />
+
+                        <Route path="signup">
+                            <Route index element={<SignUp />} />
+                            <Route path="success" element={<SignUpSuccess />} />
+                        </Route>
+
+                        <Route path="forgot-password">
+                            <Route index element={<ForgotPassword />} />
+                            <Route
+                                path="success"
+                                element={<ForgotPasswordSuccess />}
+                            />
+                        </Route>
 
                         <Route path="*" element={<NotFound />} />
                         <Route element={<ProtectedRoute />}>
