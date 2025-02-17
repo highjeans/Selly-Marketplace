@@ -1,0 +1,114 @@
+import Button from '@/components/common/Button';
+import Input from '@/components/common/Input';
+import Label from '@/components/common/Label';
+
+import { useAuth } from '@/hooks/useAuth';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { Link, Navigate, useNavigate } from 'react-router';
+import { z } from 'zod';
+
+const ForgotPasswordFormData = z.object({
+    email: z.string().email(),
+});
+
+type TForgotPasswordFormData = z.infer<typeof ForgotPasswordFormData>;
+
+function ForgotPassword() {
+    const {
+        register,
+        handleSubmit,
+        setError,
+        clearErrors,
+        formState: { isSubmitting, isDirty, isValid, errors },
+    } = useForm<TForgotPasswordFormData>({
+        resolver: zodResolver(ForgotPasswordFormData),
+    });
+
+    const auth = useAuth();
+    const navigate = useNavigate();
+
+    const onSubmit: SubmitHandler<TForgotPasswordFormData> = async (data) => {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        const res = await auth.attemptResetPassword(data.email);
+        if (res.success) {
+            navigate('/forgot-password/success');
+        } else {
+            setError('root', {
+                type: 'manual',
+                message: res.error || 'An error occurred',
+            });
+        }
+    };
+
+    if (auth.isLoggedIn()) return <Navigate to="/profile" />;
+
+    return (
+        <div className="flex flex-grow items-center justify-center">
+            <div className="my-8 flex w-full max-w-sm flex-col gap-4">
+                <div className="flex flex-col">
+                    <h1 className="text-secondary-1 text-2xl font-medium">
+                        Recover your account
+                    </h1>
+                    <h2 className="text-secondary-2 text-sm">
+                        Remembered your password?{' '}
+                        <Link
+                            to="/login"
+                            className="text-secondary-3 hover:text-secondary-2"
+                        >
+                            Login
+                        </Link>
+                    </h2>
+                </div>
+                <form
+                    className="flex flex-col gap-4"
+                    onSubmit={handleSubmit(onSubmit)}
+                    onChange={() => clearErrors('root')}
+                >
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                            type="email"
+                            placeholder="Your email"
+                            disabled={isSubmitting}
+                            {...register('email')}
+                        />
+                        {errors.email && (
+                            <p className="text-red-1 text-sm">
+                                {errors.email.message}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                        <Button
+                            variant="primary"
+                            className="flex w-full items-center justify-center"
+                            type="submit"
+                            disabled={!isDirty || !isValid || isSubmitting}
+                        >
+                            {isSubmitting ? (
+                                <Loader2
+                                    width={20}
+                                    height={20}
+                                    className="animate-spin"
+                                />
+                            ) : (
+                                'Recover'
+                            )}
+                        </Button>
+                        {errors.root && (
+                            <p className="text-red-1 text-sm">
+                                {errors.root.message}
+                            </p>
+                        )}
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
+
+export default ForgotPassword;

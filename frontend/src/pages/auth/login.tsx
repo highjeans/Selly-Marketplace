@@ -3,75 +3,126 @@ import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
 
 import { useAuth } from '@/hooks/useAuth';
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { Link, Navigate, redirect } from 'react-router';
+import { z } from 'zod';
+
+const LoginFormData = z.object({
+    email: z.string().email(),
+    password: z.string().min(8),
+});
+
+type TLoginFormData = z.infer<typeof LoginFormData>;
 
 function Login() {
-    const [form, setForm] = useState<{
-        email: string;
-        password: string;
-    }>({
-        email: '',
-        password: '',
+    const {
+        register,
+        handleSubmit,
+        setError,
+        clearErrors,
+        formState: { isSubmitting, isDirty, isValid, errors },
+    } = useForm<TLoginFormData>({
+        resolver: zodResolver(LoginFormData),
     });
-    const [formError, setFormError] = useState<string | null>(null);
 
     const auth = useAuth();
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        auth.attemptSignIn(form.email, form.password);
+    const onSubmit: SubmitHandler<TLoginFormData> = async (data) => {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        const res = await auth.attemptSignIn(data.email, data.password);
+        if (res.success) {
+            redirect('/profile');
+        } else {
+            setError('root', {
+                type: 'manual',
+                message: res.error || 'An error occurred',
+            });
+        }
     };
+
+    if (auth.isLoggedIn()) return <Navigate to="/profile" />;
 
     return (
         <div className="flex flex-grow items-center justify-center">
-            <div className="border-primary-2 flex min-w-md flex-col gap-2 rounded-lg border p-4">
-                <h1 className="text-secondary-1 text-xl font-medium">
-                    Sign in
-                </h1>
-                <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-                    <div className="flex flex-col">
+            <div className="my-8 flex w-full max-w-sm flex-col gap-4">
+                <div className="flex flex-col">
+                    <h1 className="text-secondary-1 text-2xl font-medium">
+                        Login to your account
+                    </h1>
+                    <h2 className="text-secondary-2 text-sm">
+                        Don't have an account yet?{' '}
+                        <Link
+                            to="/signup"
+                            className="text-secondary-3 hover:text-secondary-2"
+                        >
+                            Sign up
+                        </Link>
+                    </h2>
+                </div>
+                <form
+                    className="flex flex-col gap-4"
+                    onSubmit={handleSubmit(onSubmit)}
+                    onChange={() => clearErrors('root')}
+                >
+                    <div className="flex flex-col gap-1">
                         <Label htmlFor="email">Email</Label>
                         <Input
-                            type="string"
+                            type="email"
                             placeholder="Your email"
-                            onChange={(e) => {
-                                setFormError(null);
-                                setForm({
-                                    ...form,
-                                    email: e.target.value as string,
-                                });
-                            }}
+                            disabled={isSubmitting}
+                            {...register('email')}
                         />
+                        {errors.email && (
+                            <p className="text-red-1 text-sm">
+                                {errors.email.message}
+                            </p>
+                        )}
                     </div>
-                    <div className="flex flex-col">
-                        <Label htmlFor="email">Password</Label>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="password">Password</Label>
                         <Input
-                            type="string"
+                            type="password"
                             placeholder="Your password"
-                            onChange={(e) => {
-                                setFormError(null);
-                                setForm({
-                                    ...form,
-                                    password: e.target.value as string,
-                                });
-                            }}
+                            disabled={isSubmitting}
+                            {...register('password')}
                         />
+                        {errors.password && (
+                            <p className="text-red-1 text-sm">
+                                {errors.password.message}
+                            </p>
+                        )}
                     </div>
-                    <Button
-                        variant="primary"
-                        className="w-full"
-                        disabled={!form.email || !form.password}
-                        type="submit"
-                    >
-                        Sign In
-                    </Button>
-                    <p className="text-red-1 h-fit text-sm">{formError}</p>
+                    <div className="flex flex-col gap-1">
+                        <Button
+                            variant="primary"
+                            className="flex w-full items-center justify-center"
+                            type="submit"
+                            disabled={!isDirty || !isValid || isSubmitting}
+                        >
+                            {isSubmitting ? (
+                                <Loader2
+                                    width={20}
+                                    height={20}
+                                    className="animate-spin"
+                                />
+                            ) : (
+                                'Login'
+                            )}
+                        </Button>
+                        {errors.root && (
+                            <p className="text-red-1 text-sm">
+                                {errors.root.message}
+                            </p>
+                        )}
+                    </div>
                     <Link
-                        to="/auth/reset-password"
+                        to="/forgot-password"
                         className="text-secondary-3 hover:text-secondary-2 text-sm"
                     >
-                        Reset your password
+                        Forgot your password?
                     </Link>
                 </form>
             </div>
