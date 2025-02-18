@@ -3,7 +3,6 @@ package bham.team.team15.configs;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import bham.team.team15.services.SecurityMetersService;
-import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
@@ -12,25 +11,29 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.env.Environment;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
 import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.util.Collection;
 
 @Configuration
 @EnableWebSecurity
@@ -54,7 +57,7 @@ public class SecurityConfig {
         http
                 .cors(withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-                .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
+//                .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
                 .headers(headers ->
                         headers
                                 .frameOptions(FrameOptionsConfig::sameOrigin)
@@ -68,7 +71,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authz ->
                         authz
                                 .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
-                                .requestMatchers(mvc.pattern("/test/str")).authenticated()
+                                .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/error")).permitAll()
 //                                .requestMatchers(mvc.pattern("/index.html"), mvc.pattern("/assets/*.js"), mvc.pattern("/assets/*.css"), mvc.pattern("/assets/*.png"), mvc.pattern("/*.svg"), mvc.pattern("/*.ico")).permitAll() // Frontend routes if necessary
                                 // Below are how requests are matched in jhipster, make sure to do something similar when adding permits
                                 // You can even permit or require authentication for a route but in a specific http method, as seen a few lines later
@@ -92,7 +96,6 @@ public class SecurityConfig {
 //                                .requestMatchers(mvc.pattern("/management/prometheus")).permitAll()
 //                                .requestMatchers(mvc.pattern("/management/**")).hasAuthority(AuthoritiesConstants.ADMIN)
                 )
-                .formLogin(form -> form.loginPage(/* TODO: add env for frontend url */ "http://localhost:5173/login"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions ->
                         exceptions
@@ -145,5 +148,20 @@ public class SecurityConfig {
     private SecretKey getSecretKey() {
         byte[] keyBytes = Base64.from(jwtKey).decode();
         return new SecretKeySpec(keyBytes, 0, keyBytes.length, JwtUtils.JWT_ALGORITHM.getName());
+    }
+
+    @Bean
+    public Converter<Jwt, Collection<GrantedAuthority>> jwtAuthoritiesConverter() {
+        JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();
+        converter.setAuthoritiesClaimName("auth");
+        converter.setAuthorityPrefix("");
+        return converter;
+    }
+
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter(Converter<Jwt, Collection<GrantedAuthority>> jwtAuthoritiesConverter) {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwtAuthoritiesConverter);
+        return converter;
     }
 }

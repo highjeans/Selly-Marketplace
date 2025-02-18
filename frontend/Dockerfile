@@ -1,4 +1,4 @@
-FROM oven/bun:1.0.20-alpine AS base
+FROM oven/bun:1.2.0-alpine AS base
 WORKDIR /usr/src/app
 
 # Install dependencies into temporary directory.
