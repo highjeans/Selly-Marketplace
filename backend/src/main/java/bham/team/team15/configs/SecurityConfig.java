@@ -146,4 +146,19 @@ public class SecurityConfig {
         byte[] keyBytes = Base64.from(jwtKey).decode();
         return new SecretKeySpec(keyBytes, 0, keyBytes.length, JwtUtils.JWT_ALGORITHM.getName());
     }
+
+    @Bean
+    public Converter<Jwt, Collection<GrantedAuthority>> jwtAuthoritiesConverter() {
+        JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();
+        converter.setAuthoritiesClaimName("auth");
+        converter.setAuthorityPrefix("ROLE_");
+        return converter;
+    }
+
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter(Converter<Jwt, Collection<GrantedAuthority>> jwtAuthoritiesConverter) {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwtAuthoritiesConverter);
+        return converter;
+    }
 }
