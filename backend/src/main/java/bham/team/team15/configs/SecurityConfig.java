@@ -3,7 +3,6 @@ package bham.team.team15.configs;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import bham.team.team15.services.SecurityMetersService;
-import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
@@ -28,7 +27,6 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
 import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
@@ -59,7 +57,7 @@ public class SecurityConfig {
         http
                 .cors(withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-                .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
+//                .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
                 .headers(headers ->
                         headers
                                 .frameOptions(FrameOptionsConfig::sameOrigin)
@@ -98,7 +96,6 @@ public class SecurityConfig {
 //                                .requestMatchers(mvc.pattern("/management/prometheus")).permitAll()
 //                                .requestMatchers(mvc.pattern("/management/**")).hasAuthority(AuthoritiesConstants.ADMIN)
                 )
-                .formLogin(form -> form.loginPage(/* TODO: add env for frontend url */ "http://localhost:5173/login"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions ->
                         exceptions
@@ -157,7 +154,7 @@ public class SecurityConfig {
     public Converter<Jwt, Collection<GrantedAuthority>> jwtAuthoritiesConverter() {
         JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();
         converter.setAuthoritiesClaimName("auth");
-        converter.setAuthorityPrefix("ROLE_");
+        converter.setAuthorityPrefix("");
         return converter;
     }
 
