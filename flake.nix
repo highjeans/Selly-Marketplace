@@ -29,9 +29,6 @@
 
             buildInputs = [ ];
 
-            # You must have a database named "team15" in your local Postgres
-            SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/team15";
-
             DEV_ENV_LOADED = "You have successfully loaded into the dev environment!";
           };
       });
