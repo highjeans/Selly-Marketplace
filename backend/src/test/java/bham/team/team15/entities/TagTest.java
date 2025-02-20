@@ -13,14 +13,14 @@ public class TagTest {
         Tag ex1 = new Tag(), ex2 = new Tag();
 
         ex1.setPopularity(20L);
-        ex1.setTagName("example1");
+        ex1.setTagName(new Tag.TagName("example1"));
 
         ex2.setPopularity(15L);
-        ex2.setTagName("example2");
+        ex2.setTagName(new Tag.TagName("example2"));
 
         assertNotEquals(ex1, ex2);
 
-        ex2.setTagName("example1");
+        ex2.setTagName(new Tag.TagName("example1"));
         assertEquals(ex1, ex2);
     }
 
