@@ -65,6 +65,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         error?: string;
     }> => {
         setToken('token');
+        localStorage.setItem('jwt', 'token');
         // return { success: false, error: 'This feature is not implemented' };
         return { success: true };
     };
