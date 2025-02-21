@@ -94,7 +94,9 @@ jobs:
 
       - name: Deploy and clean docker
         run: |
+          # it needs  to be built to ensure that it's not using the last cached version
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }} "
+            docker compose -f ~/team-project/compose.yaml build
             docker compose -f ~/team-project/compose.yaml up -d
             docker system prune --force --filter 'until=24h'
           "
