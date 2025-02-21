@@ -20,7 +20,7 @@ COPY . .
 
 # Buld for production (put tests here too?)
 ENV NODE_ENV=production
-RUN bunx vite build
+RUN bun run build
 
 # Create an NGINX server to host the frontend and proxy to the backend.
 FROM nginx:alpine
