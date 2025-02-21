@@ -67,8 +67,8 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           echo "$ED25519_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          # why does he think we need this?
-          # chmod 600 ~/.ssh/id_ed25519
+          # we do infact need that
+          chmod 600 ~/.ssh/id_ed25519
           eval $(ssh-agent -s)
           ssh-add ~/.ssh/id_ed25519
 
