@@ -4,6 +4,9 @@ services:
     build:
       context: ./frontend/
     # Change to `80:80` when running on Azure
+      args:
+        VITE_PUBLIC_URL: "https://test.com/"
+        VITE_API_URL: "https://test.com/"
     ports:
       - 8000:80
     restart: always

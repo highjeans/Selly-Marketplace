@@ -1,6 +1,9 @@
 FROM oven/bun:1.2.0-alpine AS base
 WORKDIR /usr/src/app
 
+ARG VITE_PUBLIC_URL
+ARG VITE_API_URL
+
 # Install dependencies into temporary directory.
 # Increases caching and saves build time.
 FROM base AS install
