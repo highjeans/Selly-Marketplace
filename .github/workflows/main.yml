@@ -93,7 +93,7 @@ jobs:
       - name: Deploy and clean docker
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }} "
-            docker compose -f ~/team-project up -d
+            docker compose -f ~/team-project/compose.yaml up -d
             docker system prune --force --filter 'until=24h'
           "
 
