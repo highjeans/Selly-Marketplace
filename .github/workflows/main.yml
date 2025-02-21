@@ -1,9 +1,10 @@
-name: Integration tests
+name: Main workflow
 on:
   push:
     branches:
       - dev
       - main
+      - misc/cicd
   pull_request:
     branches:
       - '**'
@@ -32,3 +33,11 @@ jobs:
           java-version: '21'
       - name: Run maven tests
         run: cd backend && ./mvnw test
+  
+  build-docker-compose:
+    name: Build docker compose file # this is currently just a test
+    runs-on: self-hosted
+    needs: [backend-test, frontend-lint-and-test]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
