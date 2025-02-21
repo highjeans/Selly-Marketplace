@@ -87,7 +87,6 @@ jobs:
       - name: Transfer files to the server
         run: |
           scp -o StrictHostKeyChecking=no -r . ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
-            - name: Deploy and clean Docker
 
       # NOTE: skipped step here is "Install the app", this might be necessary later so I will leave a note here
 
