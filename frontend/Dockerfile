@@ -1,5 +1,8 @@
-FROM oven/bun:1.2.0-alpine AS base
+FROM oven/bun:1.2.0 AS base
 WORKDIR /usr/src/app
+
+ARG VITE_PUBLIC_URL
+ARG VITE_API_URL
 
 # Install dependencies into temporary directory.
 # Increases caching and saves build time.
@@ -17,7 +20,7 @@ COPY . .
 
 # Buld for production (put tests here too?)
 ENV NODE_ENV=production
-RUN bunx vite build
+RUN bun run build
 
 # Create an NGINX server to host the frontend and proxy to the backend.
 FROM nginx:alpine
