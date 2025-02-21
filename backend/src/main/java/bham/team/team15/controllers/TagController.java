@@ -20,7 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @RestController
 @Validated
-@RequestMapping(Tag.TagName.TAG_PARAM_NAME)
+@RequestMapping("tag")
 public class TagController {
     private final TagService tagService;
 
@@ -36,12 +36,12 @@ public class TagController {
      */
     @GetMapping(value = "/regex")
     public String tagNameRegex() {
-        return Tag.TagName.TAG_NAME_REGEX;
+        return Tag.TAG_NAME_REGEX;
     }
 
-    @GetMapping(value = "/complete/")
+    @GetMapping(value = "/complete/{tag}")
     public ResponseEntity<Page<Tag>> recommendations(
-            @RequestParam(Tag.TagName.TAG_PARAM_NAME) Tag.TagName tag,
+            @PathVariable("tag") String tag,
             @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
             @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset
     ) {
@@ -56,8 +56,8 @@ public class TagController {
     /**
      * Prefer to use a {@link TagService} (autowired in) over this route.
      */
-    @PostMapping(value = "/register/")
-    public ResponseEntity<Long> register(@RequestParam(Tag.TagName.TAG_PARAM_NAME) Tag.TagName tag) {
+    @PostMapping(value = "/register/{tag}")
+    public ResponseEntity<Long> register(@PathVariable("tag") String tag) {
         try {
             logger.info("Registering new tag: {}", tag);
             final var popularity = this.tagService.registerTag(tag);
@@ -70,8 +70,8 @@ public class TagController {
     /**
      * Prefer to use a {@link TagService} (autowired in) over this route.
      */
-    @DeleteMapping(value = "/unregister/")
-    public ResponseEntity<Long> unRegister(@RequestParam(Tag.TagName.TAG_PARAM_NAME) Tag.TagName tag) {
+    @DeleteMapping(value = "/unregister/{tag}")
+    public ResponseEntity<Long> unRegister(@PathVariable("tag") String tag) {
         try {
             final var popularity = this.tagService.unRegisterTag(tag);
             return ResponseEntity.status(popularity == 0 ? HttpStatus.NO_CONTENT : HttpStatus.OK).body(popularity);

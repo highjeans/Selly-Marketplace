@@ -21,6 +21,7 @@ public class TagServiceUnMockedTest {
     private TagRepository tagRepository;
 
     @BeforeEach
+    @Transactional
     void setUp() {
         tagService = new TagService(tagRepository);
         tagRepository.deleteAll();
@@ -29,20 +30,20 @@ public class TagServiceUnMockedTest {
     @Test
     @Transactional
     void recommendations() {
-        var xbox = new Tag(new Tag.TagName("xbox"));
+        var xbox = new Tag("xbox");
         xbox.setPopularity(4L);
-        var playStation = new Tag(new Tag.TagName("playstation"));
+        var playStation = new Tag("playstation");
         playStation.setPopularity(5L);
-        var ps4 = new Tag(new Tag.TagName("playstation4"));
+        var ps4 = new Tag("playstation4");
         ps4.setPopularity(2L);
-        var ps5 = new Tag(new Tag.TagName("playstation5"));
+        var ps5 = new Tag("playstation5");
         ps5.setPopularity(3L);
-        var playMobile  = new Tag(new Tag.TagName("play-mobile"));
+        var playMobile  = new Tag("play-mobile");
         playMobile.setPopularity(1L);
-        var playingCards = new Tag(new Tag.TagName("playing cards"));
+        var playingCards = new Tag("playing-cards");
         playingCards.setPopularity(2L);
 
-        final var test = new Tag.TagName("play");
+        final var test = "play";
 
         tagRepository.saveAll(List.of(playStation, xbox, ps4, ps5, playMobile, playingCards));
 

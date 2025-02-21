@@ -3,7 +3,6 @@ package bham.team.team15.services;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.repositories.TagRepository;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
@@ -32,8 +31,8 @@ public class TagService {
      * @param pageRequest Pagination data, used to "infinitely" scroll the list of tags.
      * @return All tags that start with the input tag, descending popularity.
      */
-    public Page<Tag> recommendations(@Valid Tag.TagName tag, Pageable pageRequest) {
-        return this.tagRepository.findByTagNameStartsWithOrderByPopularityDesc(tag, pageRequest);
+    public Page<Tag> recommendations(@Tag.TagName String tag, Pageable pageRequest) {
+        return this.tagRepository.findByNameStartsWithOrderByPopularityDesc(tag, pageRequest);
     }
 
     /**
@@ -44,7 +43,7 @@ public class TagService {
      * Note: If a tag was newly created its popularity will be 1.
      */
     @Transactional
-    public Long registerTag(@Valid Tag.TagName tagName) {
+    public Long registerTag(@Tag.TagName String tagName) {
         final Consumer<Tag> ifFound = tag -> {
             logger.info("Tag already exists: {}", tagName);
             tag.setPopularity(tag.getPopularity() + 1);
@@ -68,21 +67,25 @@ public class TagService {
      * Note: a value of zero may represent "no tag found".
      */
     @Transactional
-    public Long unRegisterTag(@Valid Tag.TagName tagName) {
+    public Long unRegisterTag(@Tag.TagName String tagName) {
+        logger.info("Trying to unregister a tag: {}", tagName);
         final Consumer<Tag> ifFound = tag -> {
-            if (tag.getPopularity() > 1)
+            if (tag.getPopularity() > 1) {
                 tag.setPopularity(tag.getPopularity() - 1);
-            else
+                logger.info("\t{} now has popularity: {}", tag, tag.getPopularity());
+            } else {
                 // Delete tag if it is unused.
+                logger.info("\tDeleting tag: {}", tag);
                 this.tagRepository.delete(tag);
+            }
         };
         this.tagRepository.findById(tagName).ifPresentOrElse(ifFound,
-                () -> logger.warn("Trying to delete a tag that does not exist: {}", tagName));
+                () -> logger.warn("\tTrying to delete a tag that does not exist: {}", tagName));
 
         return this.getTag(tagName).map(Tag::getPopularity).orElse(0L);
     }
 
-    public Optional<Tag> getTag(@Valid Tag.TagName tagName) {
+    public Optional<Tag> getTag(@Tag.TagName String tagName) {
         return this.tagRepository.findById(tagName);
     }
 }

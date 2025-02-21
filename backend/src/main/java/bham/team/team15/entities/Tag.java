@@ -1,14 +1,17 @@
 package bham.team.team15.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.*;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.Payload;
+import jakarta.validation.constraints.Positive;
 import org.springframework.lang.NonNull;
 
+import static java.lang.annotation.ElementType.*;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.Objects;
 
 /**
@@ -19,11 +22,9 @@ public class Tag {
     /**
      * The actual text of the tag (eg: "laptop")
      */
-    @Column(length = 20, nullable = false, updatable = false)
     @Id
-    private String tagName;
-    @EmbeddedId
-    private @Valid TagName tagName;
+    @Column(nullable = false, updatable = false,length = 20) // Should match the number in the regex
+    private @TagName String name;
 
     /**
      * The popularity of a tag is the number of products that are tagged
@@ -32,26 +33,19 @@ public class Tag {
      * This is stored in the database because when the number of products is very
      * large it will become very expensive to compute.
      */
+    @Positive
     @Column(nullable = false)
-    private Long popularity = 0L;
+    private Long popularity = 1L;
 
     protected Tag() {
     }
 
-    /**
-     * @param tagName The name of the tag.
-     */
-    public Tag(@Valid TagName tagName) {
-        this.tagName = tagName;
-        this.popularity = 1L;
+    public Tag(@TagName String name) {
+        this.name = name;
     }
 
-    public TagName getTagName() {
-        return tagName;
-    }
-
-    public void setTagName(final @Valid TagName tag) {
-        this.tagName = tag;
+    public @TagName String getTagName() {
+        return this.name;
     }
 
     public Long getPopularity() {
@@ -75,33 +69,29 @@ public class Tag {
 
     @Override
     public String toString() {
-        return this.getTagName().toString();
+        return this.getTagName();
     }
 
-    @Embeddable
-    public record TagName(
-            @NotBlank
-            @NonNull
-            @Pattern(regexp = TAG_NAME_REGEX)
-            @Column(nullable = false, updatable = false, length = 20)
-            String name) {
-        public static final String TAG_NAME_REGEX = "^[a-z0-9-]{3,20}$";
-        public static final String TAG_PARAM_NAME = "tag";
+    public static final String TAG_NAME_REGEX = "^[a-z0-9-]{3,20}$";
 
-        @Override
-        public boolean equals(Object o) {
-            if (!(o instanceof TagName(String other_name))) return false;
-            return Objects.equals(name(), other_name);
-        }
+    /**
+     * Add this annotation to a string to force it to be a valid tag name.
+     */
+    @Target({FIELD, PARAMETER, CONSTRUCTOR, METHOD, TYPE_USE})
+    @Retention(RetentionPolicy.RUNTIME)
+    @Constraint(validatedBy = {TagNameValidator.class})
+    public @interface TagName {
+        String message() default "Invalid tag name.";
 
-        @Override
-        public int hashCode() {
-            return Objects.hashCode(name());
-        }
+        Class<?>[] groups() default {};
 
+        Class<? extends Payload>[] payload() default {};
+    }
+
+    public static class TagNameValidator implements ConstraintValidator<TagName, String> {
         @Override
-        public String toString() {
-            return name;
+        public boolean isValid(String s, ConstraintValidatorContext constraintValidatorContext) {
+            return s != null && s.matches(TAG_NAME_REGEX);
         }
     }
 }

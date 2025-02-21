@@ -31,7 +31,7 @@ class TagServiceMockedTest {
     @Test
     void registerTag() {
         // Prepare info
-        final Tag.TagName tagName = new Tag.TagName("sunday");
+        final @Tag.TagName String tagName= "sunday";
 
         var tagPop2 = new Tag(tagName);
         tagPop2.setPopularity(2L);
@@ -60,15 +60,15 @@ class TagServiceMockedTest {
         assertEquals(2L, res.get().getPopularity());
 
         // Perform extra mock assertions.
-        verify(tagRepository, times(5)).findById(any(Tag.TagName.class));
+        verify(tagRepository, times(5)).findById(anyString());
         verify(tagRepository, times(1)).save(any(Tag.class));
     }
 
     @Test
     void unRegisterTag() {
         // Make relevant data
-        final var tagName = new Tag.TagName("sunday");
-        final var badName = new Tag.TagName("NOT FOUND");
+        final @Tag.TagName String tagName = "sunday";
+        final @Tag.TagName String badName = "NOT FOUND";
         var tagWithPopularity = new Tag(tagName);
         tagWithPopularity.setPopularity(2L);
 
@@ -76,6 +76,7 @@ class TagServiceMockedTest {
         when(tagRepository.findById(tagName))
                 .thenReturn(Optional.of(tagWithPopularity))
                 .thenReturn(Optional.of(tagWithPopularity))
+                .thenReturn(Optional.of(new Tag(tagName)))
                 .thenReturn(Optional.of(new Tag(tagName)))
                 .thenReturn(Optional.of(new Tag(tagName)))
                 .thenReturn(Optional.of(new Tag(tagName)))
@@ -107,8 +108,8 @@ class TagServiceMockedTest {
 
     @Test
     void getTag() {
-        final var test = new Tag.TagName("test");
-        final var not_found = new Tag.TagName("not-found");
+        final @Tag.TagName String test = "test";
+        final @Tag.TagName String not_found = "not-found";
         when(tagRepository.findById(test)).thenReturn(Optional.of(new Tag(test)));
         when(tagRepository.findById(not_found)).thenReturn(Optional.empty());
 
@@ -118,6 +119,6 @@ class TagServiceMockedTest {
         final var no_tag = tagService.getTag(not_found);
         assertFalse(no_tag.isPresent());
 
-        verify(tagRepository, times(2)).findById(any(Tag.TagName.class));
+        verify(tagRepository, times(2)).findById(anyString());
     }
 }
