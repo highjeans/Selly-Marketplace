@@ -1,5 +1,12 @@
 name: Integration tests
-on: push
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+    branches:
+      - '**'
 jobs:
   frontend-lint-and-test:
     name: frontend-lint-and-test
