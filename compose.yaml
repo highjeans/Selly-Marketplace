@@ -3,10 +3,9 @@ services:
     container_name: frontend
     build:
       context: ./frontend/
-    # Change to `80:80` when running on Azure
       args:
-        VITE_PUBLIC_URL: "https://test.com/"
-        VITE_API_URL: "https://test.com/"
+        VITE_PUBLIC_URL: "https://test.com/" # TODO: Replace with real value
+        VITE_API_URL: "https://backend:8080/"
     ports:
       - 80:80
     restart: always
