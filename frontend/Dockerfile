@@ -1,4 +1,4 @@
-FROM oven/bun:1.2.0-alpine AS base
+FROM oven/bun:1.2.0 AS base
 WORKDIR /usr/src/app
 
 ARG VITE_PUBLIC_URL
