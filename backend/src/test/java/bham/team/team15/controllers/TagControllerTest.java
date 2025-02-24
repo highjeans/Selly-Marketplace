@@ -13,8 +13,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
@@ -74,8 +74,15 @@ class TagControllerTest {
 
     @Test
     @Transactional
-    void unRegister() {
-
+    void unRegister() throws Exception {
+        this.mockMvc.perform(delete("/tag/unregister/invalid_name"))
+                .andExpect(status().isBadRequest());
+       this.mockMvc.perform(delete("/tag/unregister/xbox"))
+               .andExpect(status().isOk())
+               .andExpect(content().string("3"));
+       this.mockMvc.perform(delete("/tag/unregister/play-mobile"))
+               .andExpect(status().isNoContent()).andExpect(content().string("0"));
+       assertTrue(this.tagRepository.findById("play-mobile").isEmpty());
     }
 
     @Test
