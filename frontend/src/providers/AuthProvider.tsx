@@ -92,7 +92,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         error?: string;
     }> => {
         const res = await fetch(
-            env.VITE_API_URL + '/users/signup/callback?' + token,
+            env.VITE_API_URL + '/users/signup/activate?token=' + token,
             {
                 method: 'POST',
             }
@@ -112,7 +112,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         success: boolean;
         error?: string;
     }> => {
-        const res = await fetch(env.VITE_API_URL + '/users/signup', {
+        const res = await fetch(env.VITE_API_URL + '/users/login', {
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -127,9 +127,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return { success: false, error: 'Failed to sign in' };
         }
 
-        const body = await res.json();
+        const body = (await res.json()) as { token: string };
+        setToken(body.token);
+        localStorage.setItem('jwt', body.token);
 
-        setToken(body.jwt);
         return { success: true };
     };
 
@@ -189,7 +190,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     useEffect(() => {
-        // fetch user. if jwt is invalid, clear jwt
+        setUser({ userId: '123' });
     }, [token]);
 
     return (
