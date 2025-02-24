@@ -27,12 +27,12 @@ public class TagService {
      * Note: this is not the desired implementation, spring cannot let you sort by anything but table columns.
      * Even using {@code Sort.sort(Tag.class).by(t -> fun(t))}.
      *
-     * @param tag         The tag you want to get recommendations for.
+     * @param startswith         The tag you want to get recommendations for.
      * @param pageRequest Pagination data, used to "infinitely" scroll the list of tags.
      * @return All tags that start with the input tag, descending popularity.
      */
-    public Page<Tag> recommendations(@Tag.TagName String tag, Pageable pageRequest) {
-        return this.tagRepository.findByNameStartsWithOrderByPopularityDesc(tag, pageRequest);
+    public Page<Tag> recommendations( String startswith, Pageable pageRequest) {
+        return this.tagRepository.findByNameStartsWithOrderByPopularityDesc(startswith, pageRequest);
     }
 
     /**

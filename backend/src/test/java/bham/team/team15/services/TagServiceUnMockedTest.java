@@ -43,7 +43,7 @@ public class TagServiceUnMockedTest {
         var playingCards = new Tag("playing-cards");
         playingCards.setPopularity(2L);
 
-        final var test = "play";
+        final var test = "pl";
 
         tagRepository.saveAll(List.of(playStation, xbox, ps4, ps5, playMobile, playingCards));
 

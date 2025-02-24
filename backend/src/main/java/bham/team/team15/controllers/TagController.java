@@ -45,12 +45,8 @@ public class TagController {
             @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
             @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset
     ) {
-        try {
-            final var tags = this.tagService.recommendations(tag, PageRequest.of(offset, count));
-            return ResponseEntity.ok(tags);
-        } catch (ConstraintViolationException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
+        final var tags = this.tagService.recommendations(tag, PageRequest.of(offset, count));
+        return ResponseEntity.ok(tags);
     }
 
     /**

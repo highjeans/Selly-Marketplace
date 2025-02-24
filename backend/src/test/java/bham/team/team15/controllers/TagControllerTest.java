@@ -55,7 +55,7 @@ class TagControllerTest {
     @Transactional
     void recommendations() throws Exception {
         this.mockMvc.perform(get("/tag/complete/invalid_request"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
         this.mockMvc.perform(get("/tag/complete/play")).andExpect(status().isOk());
     }
 
