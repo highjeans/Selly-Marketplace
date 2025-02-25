@@ -1,4 +1,5 @@
 import env from '@/lib/env';
+import { jwtDecode } from 'jwt-decode';
 import { createContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext<{
@@ -49,7 +50,8 @@ const AuthContext = createContext<{
 });
 
 type User = {
-    userId: string;
+    email: string;
+    roles: string[];
 };
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -183,6 +185,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         return { success: true };
     };
+
     const logout = () => {
         setToken(null);
         setUser(null);
@@ -190,7 +193,38 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     useEffect(() => {
-        setUser({ userId: '123' });
+        const check = async () => {
+            try {
+                const res = await fetch(env.VITE_API_URL + '/users/check', {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                });
+
+                if (!res.ok) {
+                    setToken(null);
+                    setUser(null);
+                    localStorage.removeItem('jwt');
+                    return;
+                }
+
+                const decoded: {
+                    sub: string;
+                    exp: number;
+                    auth: string[];
+                    iat: number;
+                } = jwtDecode(token!);
+
+                setUser({
+                    email: decoded.sub,
+                    roles: decoded.auth,
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        if (token) check();
     }, [token]);
 
     return (
