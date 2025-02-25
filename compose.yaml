@@ -5,7 +5,7 @@ services:
       context: ./frontend/
       args:
         VITE_PUBLIC_URL: "https://test.com/" # TODO: Replace with real value
-        VITE_API_URL: "https://backend:8080/"
+        VITE_API_URL: "http://team15.bham.team/api"
     ports:
       - 80:80
     restart: always
