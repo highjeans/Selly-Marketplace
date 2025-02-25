@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.stream.Collectors;
+import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -35,6 +35,11 @@ public class UsersRouteController {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
+    }
+
+    @GetMapping("/check")
+    public String check() {
+        return "";
     }
 
     @PostMapping("/login")
@@ -64,7 +69,7 @@ public class UsersRouteController {
     }
 
     private String createToken(Authentication authentication) {
-        String authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(" "));
+        List<String> authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuedAt(now)

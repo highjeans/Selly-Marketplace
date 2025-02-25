@@ -30,8 +30,6 @@ function ForgotPassword() {
     const navigate = useNavigate();
 
     const onSubmit: SubmitHandler<TForgotPasswordFormData> = async (data) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
         const res = await auth.attemptResetPassword(data.email);
         if (res.success) {
             navigate('/forgot-password/success');

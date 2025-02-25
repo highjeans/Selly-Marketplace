@@ -8,6 +8,7 @@ import GDPRPolicy from '@/pages/gdpr-policy';
 import Login from '@/pages/auth/login';
 import SignUp from '@/pages/auth/signup';
 import SignUpSuccess from '@/pages/auth/signup-success';
+import SignUpActivate from './pages/auth/signup-activate';
 import ForgotPassword from './pages/auth/forgot-password';
 import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 
@@ -30,6 +31,7 @@ function Router() {
                     <Route path="signup">
                         <Route index element={<SignUp />} />
                         <Route path="success" element={<SignUpSuccess />} />
+                        <Route path="activate" element={<SignUpActivate />} />
                     </Route>
 
                     <Route path="forgot-password">
