@@ -2,73 +2,90 @@ import env from "@/lib/env";
 import React, { Reducer, ChangeEventHandler, KeyboardEventHandler, useEffect, useState } from "react";
 
 // The reducer used to add and remove tags:
-type TagAction = {toAdd: string, key: "add"} 
-               | {removeAt: number, key: "remove"};
-export const tagEditorReducer: Reducer<string[], TagAction> = (st,action) => {
-  if (action.key === "add")
-    return st.concat(action.toAdd);
+type TagAction = { toAdd: string, key: "add" }
+| { removeAt: number, key: "remove" };
+export const tagEditorReducer: Reducer<string[], TagAction> = (st, action) => {
+  if (action.key === "add") return st.concat(action.toAdd);
 
-  const front = st.slice(0,action.removeAt);
+  const front = st.slice(0, action.removeAt);
   const rest = st.slice(action.removeAt + 1, st.length);
   return front.concat(rest);
 }
 
-// The component for a single tag.
-type TagProps = {text: string, onDelete?: () => void}
-const Tag: React.FC<TagProps> = ({text, onDelete}) => 
-  onDelete === undefined 
-    ? <span>{text}</span>
-    : <button onClick={onDelete}>{text}</button>;
+// Tags can either be clicked themselves or have a clickable delete button:
+type TagFunctionality = { key: "click", onclick: React.MouseEventHandler }
+| { key: "delete", ondelete: () => void }
+type TagFunctionalityMaker = (t:string,i:number) => TagFunctionality
+
+// The component for a single tag:
+type TagProps = { text: string, functionality: TagFunctionality }
+const Tag: React.FC<TagProps> = ({ text, functionality }) =>
+  functionality.key === "click"
+    ? <span onClick={functionality.onclick}>{text}</span>
+    : <span>{text}<button onClick={functionality.ondelete}>X</button></span>
 
 // Tag editor component:
-type TagsEditProps = {reducer: [string[], React.Dispatch<TagAction>]};
-export const TagsEditor: React.FC<TagsEditProps> = ({reducer}) => {
+type TagsEditProps = { reducer: [string[], React.Dispatch<TagAction>] };
+export const TagsEditor: React.FC<TagsEditProps> = ({ reducer }) => {
+  const [tags, updateTags] = reducer;
 
+  // Get the regex used to validate tags from the backend:
   const [regex, setRegex] = useState<RegExp | undefined>(undefined);
   const getRegex = async () => {
     const res = await fetch(env.VITE_API_URL + "/tag/regex");
-    if(!res.ok) return; // TODO: Handle Error
+    if (!res.ok) return; // TODO: Handle Error
     const regexTxt = await res.text();
     setRegex(new RegExp(regexTxt));
   }
-  useEffect(() => {getRegex()}, []);
+  useEffect(() => { getRegex() }, []);
 
+  // Use the input element as a controlled component:
   const [text, setText] = useState("");
   const controlComponent: ChangeEventHandler<HTMLInputElement> = e => {
-      e.preventDefault;
-      setText(e.currentTarget.value)
-    };
+    e.preventDefault;
+    setText(e.currentTarget.value)
+  };
 
-  const mkRemove = (i: number) => () => reducer[1]({key: "remove",removeAt: i});
+  // Functionality generator that removes the tag:
+  const mkRemove: TagFunctionalityMaker = (_, i) => 
+    ( {
+      key: "delete",
+      ondelete: () => updateTags({ key: "remove", removeAt: i })
+    } );
 
+
+  // Handle keys being pressed:
   const keyPress: KeyboardEventHandler<HTMLInputElement> = e => {
     switch (e.key) {
       case "Enter":
         e.preventDefault();
         if (!regex?.test(text)) break; // TODO: show they can't
-        reducer[1]({key: "add", toAdd: text});
+        updateTags({ key: "add", toAdd: text });
         setText("");
         break;
       default:
         break;
     }
   };
-  return (<div key="taginputcontainer">
-    <TagsViewer tags={reducer[0]} makeOnDelete={mkRemove}/>
-    <input key="taginput" onChange={controlComponent} value={text} onKeyDown={keyPress}/>
+
+  // Output:
+  return (<div className="" key="taginputcontainer">
+    <TagsViewer tags={tags} mkFunct={mkRemove} />
+    <input key="taginput" onChange={controlComponent} value={text} onKeyDown={keyPress} />
   </div>)
 };
 
 // View a list of strings as tags:
 type TagViewerProps = {
   tags: string[],
-  makeOnDelete?: (i: number) => () => void,
+  mkFunct?: TagFunctionalityMaker
 };
-
-export const TagsViewer: React.FC<TagViewerProps> = ({tags,makeOnDelete}) =>  {
-  const extra = makeOnDelete ? {display: "inline"} : undefined;
-  const showTag = (t: string,i: number) =>
-    <Tag key={i} text={t} onDelete={makeOnDelete?.(i)}/>;
-  return <div style={extra}>{tags.map(showTag)}</div>
+const defaultMkFunct: TagFunctionalityMaker = (t,_) => ({
+  key: "click",
+  onclick: _ => alert(`TODO: Navigate to "search for ${t}".`)
+});
+export const TagsViewer: React.FC<TagViewerProps> = ({ tags, mkFunct = defaultMkFunct }) => {
+  const showTag = (t: string, i: number) => 
+    <Tag key={i} text={t} functionality={mkFunct(t, i)} />;
+  return <div>{tags.map(showTag)}</div>
 }
-
