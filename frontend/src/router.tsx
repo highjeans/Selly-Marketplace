@@ -37,6 +37,14 @@ function Router() {
                         />
                     </Route>
 
+                    <Route path="profile">
+                        <Route index element = {<Profile/>}/>
+                        <Route path=":profileid" element = {<Profile/>}/>
+
+                    </Route>
+
+                    <Route path="editProfile" element={<EditProfile/>}/>
+
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
