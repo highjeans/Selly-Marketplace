@@ -37,6 +37,11 @@ public class UsersRouteController {
         this.jwtEncoder = jwtEncoder;
     }
 
+    @GetMapping("/check")
+    public String check() {
+        return "";
+    }
+
     @PostMapping("/login")
     public ResponseEntity<JWTToken> login(@RequestBody LoginVM loginDetails) {
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(loginDetails.getEmail(), loginDetails.getPassword());
