@@ -10,7 +10,8 @@ import SignUp from '@/pages/auth/signup';
 import SignUpSuccess from '@/pages/auth/signup-success';
 import ForgotPassword from './pages/auth/forgot-password';
 import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
-
+import Profile from './pages/profile';
+import EditProfile from './pages/editProfile';
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
 
