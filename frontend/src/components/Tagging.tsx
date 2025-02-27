@@ -1,5 +1,7 @@
 import env from "@/lib/env";
+import { Paged } from "@/lib/paged";
 import React, { Reducer, ChangeEventHandler, KeyboardEventHandler, useEffect, useState } from "react";
+import {z} from 'zod';
 
 // The reducer used to add and remove tags:
 type TagAction = { toAdd: string, key: "add" }
@@ -53,6 +55,20 @@ export const TagsEditor: React.FC<TagsEditProps> = ({ reducer }) => {
       ondelete: () => updateTags({ key: "remove", removeAt: i })
     } );
 
+  // Fetch recommendations when input changes:
+  const [cmpltns, setcmpltns] = useState<string[]>([]);
+  const complete = async () => {
+    if (text.length === 0) { setcmpltns([]); return; }
+    if (!regex) return; // TODO: Handle Error
+    const tag = z.object({popularity: z.number().gte(1),tagName:z.string().regex(regex)})
+    const res = await fetch(env.VITE_API_URL + `/tag/complete/${text}`);
+    if (!res.ok) return; // TODO: Handle Error
+    const parsed = Paged(tag).safeParse(await res.json());
+    if (!parsed.success) return; // TODO: Handle Error
+    setcmpltns(parsed.data.content.map(x => x.tagName));
+  };
+  useEffect(() => { complete() }, [text])
+
 
   // Handle keys being pressed:
   const keyPress: KeyboardEventHandler<HTMLInputElement> = e => {
@@ -69,9 +85,10 @@ export const TagsEditor: React.FC<TagsEditProps> = ({ reducer }) => {
   };
 
   // Output:
-  return (<div className="" key="taginputcontainer">
+  return (<div className="flex" key="taginputcontainer">
     <TagsViewer tags={tags} mkFunct={mkRemove} />
     <input key="taginput" onChange={controlComponent} value={text} onKeyDown={keyPress} />
+    <div>Completions: {cmpltns}</div>
   </div>)
 };
 
