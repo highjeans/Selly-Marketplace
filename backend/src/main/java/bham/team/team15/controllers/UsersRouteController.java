@@ -6,6 +6,7 @@ import bham.team.team15.entities.User;
 import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -43,7 +44,7 @@ public class UsersRouteController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<JWTToken> login(@RequestBody LoginVM loginDetails) {
+    public ResponseEntity<JWTToken> login(@Valid @RequestBody LoginVM loginDetails) {
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(loginDetails.getEmail(), loginDetails.getPassword());
         Authentication authentication = authenticationManager.getObject().authenticate(auth);
         SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -63,7 +64,7 @@ public class UsersRouteController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public void signup(@RequestBody SignupVM userDetails) {
+    public void signup(@Valid @RequestBody SignupVM userDetails) {
         User user = userService.registerUser(userDetails);
         // TODO: Send activation Email
     }
