@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig(async ({ mode }) => {
-    process.env = loadEnv(mode, process.cwd());
+    process.env = loadEnv(mode, process.cwd(), 'VITE_');
     await import('./src/lib/env');
 
     return {
@@ -12,6 +12,9 @@ export default defineConfig(async ({ mode }) => {
             alias: {
                 '@': new URL('./src', import.meta.url).pathname,
             },
+        },
+        define: {
+            'process.env': process.env,
         },
     };
 });
