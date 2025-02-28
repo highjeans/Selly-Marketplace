@@ -1,9 +1,9 @@
 package bham.team.team15.repositories;
 
-import bham.team.team15.entities.ListingImage;
+import bham.team.team15.entities.ListingPicture;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface ListingImageRepository extends JpaRepository<ListingImage, Long> {
+public interface ListingPictureRepository extends JpaRepository<ListingPicture, Long> {
 }
