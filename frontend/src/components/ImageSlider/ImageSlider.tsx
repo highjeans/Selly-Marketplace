@@ -27,9 +27,9 @@ export function ImageSlider({images} : ImageSliderProps) {
     }
 
     return (
-        <div className="relative">
-            <div>
-                <img src={images[listingImageIndex]} width="1050" height="200"/>
+        <div style={{width: "100%", height: "100%", position: "relative"}}>
+            <div style={{objectFit: "contain", maxWidth: "100%", aspectRatio: "4:5"}}>
+                <img src={images[listingImageIndex]} alt={""} width="1100"/>
             </div>
 
             <div className="absolute top-0 h-full w-full justify-between items-center flex px-5">
@@ -39,6 +39,11 @@ export function ImageSlider({images} : ImageSliderProps) {
                 <button onClick={goRight}>
                     <CircleChevronRight color="black" width={chevronWidth} height={chevronHeight}/>
                 </button>
+            </div>
+            <div style={{ display: "flex", maxWidth: "6em", aspectRatio: "4:5"}}>
+                {images.map((image, imageIndex) =>
+                    <img key={"LImage " + imageIndex} src={image} />
+                )}
             </div>
         </div>
     )
