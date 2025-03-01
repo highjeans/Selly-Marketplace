@@ -7,6 +7,7 @@ type ImageSliderProps = {
 
 const chevronWidth = 50;
 const chevronHeight = 50;
+const mainImgHeight = "35rem"
 
 export function ImageSlider({images} : ImageSliderProps) {
     const [listingImageIndex, setListingImageIndex] = useState(0);
@@ -26,23 +27,25 @@ export function ImageSlider({images} : ImageSliderProps) {
         setListingImageIndex(rightIndex);
     }
 
+
     return (
-        <div style={{width: "100%", height: "100%", position: "relative"}}>
-            <div style={{objectFit: "contain", maxWidth: "100%", aspectRatio: "4:5"}}>
-                <img src={images[listingImageIndex]} alt={""} width="1100"/>
+        <div style={{position: "relative"}}>
+            <div style={{width: "100%", height: mainImgHeight, objectFit: "cover", display: "flex", justifyContent: "center", backgroundColor: "#cbbeac"}}>
+                <img src={images[listingImageIndex]} alt={""} height="35rem"/>
             </div>
 
-            <div className="absolute top-0 h-full w-full justify-between items-center flex px-5">
+            <div className="absolute top-0 h-full w-full justify-between items-center flex px-5" style={{height: mainImgHeight}}>
                 <button onClick={goLeft}>
-                    <CircleChevronLeft color="black" width={chevronWidth} height={chevronHeight}/>
+                    <CircleChevronLeft color="#1d1d1d" fill="white" width={chevronWidth} height={chevronHeight}/>
                 </button>
                 <button onClick={goRight}>
-                    <CircleChevronRight color="black" width={chevronWidth} height={chevronHeight}/>
+                    <CircleChevronRight color="#1d1d1d" fill="white" width={chevronWidth} height={chevronHeight}/>
                 </button>
             </div>
-            <div style={{ display: "flex", maxWidth: "6em", aspectRatio: "4:5"}}>
+
+            <div style={{ display: "flex", maxWidth: "8em", aspectRatio: "4:5"}}>
                 {images.map((image, imageIndex) =>
-                    <img key={"LImage " + imageIndex} src={image} />
+                    <img key={"LImage " + imageIndex} src={image}/>
                 )}
             </div>
         </div>
