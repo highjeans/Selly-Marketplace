@@ -14,7 +14,7 @@ import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
-import ListingImages from "@/pages/listing-images.tsx";
+import ListingPictures from "@/pages/listing-pictures.tsx";
 import CreateListingImages from '@/pages/create-listing-images.tsx';
 
 function Router() {
@@ -42,8 +42,8 @@ function Router() {
                     </Route>
 
                     <Route path="listing-images">
-                        <Route index element = {<ListingImages/>}/>
-                        <Route path=":productid" element = {<ListingImages/>}/>
+                        <Route index element = {<ListingPictures/>}/>
+                        <Route path=":productid" element = {<ListingPictures/>}/>
                     </Route>
 
                     <Route path="create-listing-images">
