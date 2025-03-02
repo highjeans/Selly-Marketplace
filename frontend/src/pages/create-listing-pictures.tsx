@@ -1,6 +1,6 @@
 import ScrollableImageUploads from '@/components/ListingImage/ScrollableImageUploads.tsx';
 
-function CreateListingImages() {
+function CreateListingPictures() {
 
     return (
         <>
@@ -9,4 +9,4 @@ function CreateListingImages() {
     );
 }
 
-export default CreateListingImages;
+export default CreateListingPictures;
