@@ -32,6 +32,10 @@ public class UserService {
         this.authoritiesRepository = authoritiesRepository;
     }
 
+    public Optional<User> findById(UUID id) {
+        return userRepository.findById(id);
+    }
+
     public User registerUser(SignupVM loginDetails) {
         userRepository.findByEmail(loginDetails.getEmail().toLowerCase()).ifPresent(user -> {
             throw new RuntimeException("You already have an account registered with this email");
