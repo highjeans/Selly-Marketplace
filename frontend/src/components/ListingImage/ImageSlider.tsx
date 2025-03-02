@@ -20,7 +20,13 @@ export function ImageSlider({images} : ImageSliderProps) {
             // If we are at the first image and go left we end up at the final image
             const finalImage = images.length - 1;
             setListingImageIndex(finalImage);
-            setFirstVisibleImageIndex(finalImage - (maxImagesAcrossBottom - 1));
+
+            const newIndex = finalImage - (maxImagesAcrossBottom - 1);
+            if (newIndex < 0) {
+                setFirstVisibleImageIndex(0);
+            } else {
+                setFirstVisibleImageIndex(finalImage - (maxImagesAcrossBottom - 1));
+            }
         } else {
             // Otherwise move 1 image to the left
             const leftIndex = (listingImageIndex - 1);
