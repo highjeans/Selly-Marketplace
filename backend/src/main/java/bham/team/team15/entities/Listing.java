@@ -3,6 +3,7 @@ package bham.team.team15.entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -34,7 +35,7 @@ public class Listing {
             cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
             fetch = FetchType.EAGER)
     @JoinTable
-    private Set<Tag> tags;
+    private Set<Tag> tags = new HashSet<>();
 
     public UUID getId() {
         return id;

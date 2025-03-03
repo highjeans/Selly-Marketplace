@@ -13,7 +13,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 @Service
 @Validated
@@ -91,6 +94,7 @@ public class ListingService {
                     specificVM.getValue()
             ));
         }
+        listing.setSpecifics(specifics);
 
         // Unregister all tags that are on the original but not the update VM:
         for (var tag : listing.getTags())
@@ -98,15 +102,12 @@ public class ListingService {
                 this.tagService.unRegisterTag(tag.getTagName());
         // Register all tags that are on the update VM but not the original:
         final var newTags = new HashSet<Tag>();
-        for (var tagName : listingDetails.getTags())
-            if (!listing.hasTagName(tagName)) {
-                this.tagService.unRegisterTag(tagName);
-                this.tagService.getTag(tagName).ifPresent(newTags::add);
-            }
+        for (var tagName : listingDetails.getTags()) {
+            if (!listing.hasTagName(tagName)) this.tagService.registerTag(tagName);
+            this.tagService.getTag(tagName).ifPresent(newTags::add);
+        }
         listing.setTags(newTags);
-        // Convert all tag names to tags:
 
-        listing.setSpecifics(specifics);
         listingRepository.save(listing);
     }
 
