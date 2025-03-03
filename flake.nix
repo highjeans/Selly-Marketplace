@@ -29,10 +29,7 @@
 
             buildInputs = [ ];
 
-            VITE_API_URL = "https://localhost:8080/";
-            VITE_PUBLIC_URL = "https://test.com"; # TODO: Replace with real value
             DEV_ENV_LOADED = "You have successfully loaded into the dev environment!";
           };
       });
 }
-
