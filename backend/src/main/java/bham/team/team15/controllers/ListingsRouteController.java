@@ -2,17 +2,23 @@ package bham.team.team15.controllers;
 
 import bham.team.team15.controllers.helpers.listing.ListingVM;
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +45,11 @@ public class ListingsRouteController {
         public PublicListingSpecific (String name, String value) {
             this.name = name;
             this.value = value;
+        }
+
+        public PublicListingSpecific(ListingSpecific specific) {
+            this.name = specific.getName();
+            this.value = specific.getValue();
         }
 
         @JsonProperty
@@ -78,6 +89,16 @@ public class ListingsRouteController {
             this.specifics = specifics;
             this.authorId = authorId;
             this.authorName = authorName;
+        }
+
+        public PublicListing(Listing listing) {
+            this.publicId = listing.getPublicId();
+            this.title = listing.getTitle();
+            this.description = listing.getDescription();
+            this.askingPrice = listing.getAskingPrice();
+            this.specifics = listing.getSpecifics().stream().map(PublicListingSpecific::new).toList();
+            this.authorId = listing.getUser().getId();
+            this.authorName = listing.getUser().getFullName();
         }
 
         @JsonProperty
@@ -153,18 +174,7 @@ public class ListingsRouteController {
                 listingDetails
         );
 
-        return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(
-                listing.getPublicId(),
-                listing.getTitle(),
-                listing.getDescription(),
-                listing.getAskingPrice(),
-                listing.getSpecifics().stream().map((specific) -> new PublicListingSpecific(
-                        specific.getName(),
-                        specific.getValue()
-                )).toList(),
-                listing.getUser().getId(),
-                listing.getUser().getFullName()
-        ));
+        return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(listing));
     }
 
     @GetMapping("/{listingId}")
@@ -172,20 +182,14 @@ public class ListingsRouteController {
         Optional<User> user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
         Optional<Listing> listing = this.listingService.getListing(listingId);
 
-        return listing.map(value -> ResponseEntity.status(HttpStatus.OK).body(
-                new PublicListing(
-                        value.getPublicId(),
-                        value.getTitle(),
-                        value.getDescription(),
-                        value.getAskingPrice(),
-                        value.getSpecifics().stream().map((specific) -> new PublicListingSpecific(
-                                specific.getName(),
-                                specific.getValue()
-                        )).toList(),
-                        user.isEmpty() ? null : value.getUser().getId(),
-                        user.isEmpty() ? null : value.getUser().getFullName()
-                )
-        )).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        return listing.map(value -> {
+            final var body = new PublicListing(value);
+            if (user.isEmpty()) {
+                body.setAuthorId(null);
+                body.setAuthorName(null);
+            }
+            return ResponseEntity.status(HttpStatus.OK).body(body);
+        }).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
 
     }
 
@@ -204,18 +208,7 @@ public class ListingsRouteController {
         );
 
 
-        return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(
-                actualListing.getPublicId(),
-                actualListing.getTitle(),
-                actualListing.getDescription(),
-                actualListing.getAskingPrice(),
-                actualListing.getSpecifics().stream().map((specific) -> new PublicListingSpecific(
-                        specific.getName(),
-                        specific.getValue()
-                )).toList(),
-                actualListing.getUser().getId(),
-                actualListing.getUser().getFullName()
-        ));
+        return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(actualListing));
     }
 
     @DeleteMapping("/{listingId}")
@@ -227,6 +220,23 @@ public class ListingsRouteController {
 
         listingService.deleteListing(listing.get().getPublicId());
         return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+    @GetMapping("/{searchType}/{searchFor}")
+    public ResponseEntity<Page<PublicListing>> search(
+            @PathVariable("searchType") ListingService.SearchType searchType,
+            @PathVariable("searchFor") @NonNull String searchFor,
+            @PositiveOrZero@RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
+            @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset
+    ) {
+        final String errMsg = "Invalid search type! Must be one of: title, description, tag";
+        if (searchType == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errMsg);
+
+        final var page = this.listingService
+                .search(searchFor,searchType, PageRequest.of(count,offset))
+                .map(PublicListing::new);
+
+        return ResponseEntity.status(HttpStatus.OK).body(page);
     }
 
 }

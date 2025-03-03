@@ -10,6 +10,10 @@ import bham.team.team15.repositories.ListingRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -17,6 +21,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
 
 @Service
 @Validated
@@ -123,4 +128,25 @@ public class ListingService {
         listingRepository.deleteById(listing.getId());
     }
 
+    public enum SearchType {TITLE, DESCRIPTION, TAG}
+    @SuppressWarnings("Convert2Lambda")
+    public static Converter<String,SearchType> searchTypeConverter = new Converter<>() {
+        @Override
+        public SearchType convert(String source) {
+            try {
+                return SearchType.valueOf(source.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+    };
+    public Page<Listing> search(@NonNull String searchFor, @NonNull SearchType searchType, Pageable paging) {
+        final BiFunction<String, Pageable, Page<Listing>> searchFunction = switch (searchType) {
+            case TITLE -> this.listingRepository::findByTitleContainingIgnoreCase;
+            case DESCRIPTION -> this.listingRepository::findByDescriptionContainingIgnoreCase;
+            case TAG -> this.listingRepository::findByTags_NameContains;
+        };
+
+        return searchFunction.apply(searchFor, paging);
+    }
 }
