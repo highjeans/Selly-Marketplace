@@ -1,8 +1,7 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.listing.CreateListingVM;
+import bham.team.team15.controllers.helpers.listing.ListingVM;
 import bham.team.team15.controllers.helpers.listing.ListingSpecificVM;
-import bham.team.team15.controllers.helpers.listing.UpdateListingVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.User;
@@ -39,17 +38,17 @@ public class ListingService {
     }
 
     @Transactional
-    public Listing createListing(User user, CreateListingVM createListingVM) {
+    public Listing createListing(User user, ListingVM listingDetails) {
         Listing listing = new Listing(
                 user,
                 generatePublicId(),
-                createListingVM.getTitle(),
-                createListingVM.getDescription(),
-                createListingVM.getAskingPrice()
+                listingDetails.getTitle(),
+                listingDetails.getDescription(),
+                listingDetails.getAskingPrice()
         );
 
         Set<ListingSpecific> specifics = new HashSet<>();
-        for (ListingSpecificVM specificVM : createListingVM.getSpecifics()) {
+        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),
@@ -63,16 +62,16 @@ public class ListingService {
     }
 
     @Transactional
-    public void updateListing(UpdateListingVM updateListingVM) {
-        Listing listing = listingRepository.findByPublicId(updateListingVM.getPublicId())
+    public void updateListing(String publicId, ListingVM listingDetails) {
+        Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
 
-        listing.setTitle(updateListingVM.getTitle());
-        listing.setDescription(updateListingVM.getDescription());
-        listing.setAskingPrice(updateListingVM.getAskingPrice());
+        listing.setTitle(listingDetails.getTitle());
+        listing.setDescription(listingDetails.getDescription());
+        listing.setAskingPrice(listingDetails.getAskingPrice());
 
         Set<ListingSpecific> specifics = new HashSet<>();
-        for (ListingSpecificVM specificVM : updateListingVM.getSpecifics()) {
+        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),

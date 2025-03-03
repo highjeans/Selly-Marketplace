@@ -1,6 +1,6 @@
 package bham.team.team15.controllers.helpers.listing;
 
-public class CreateListingVM {
+public class ListingVM {
 
     private String title;
     private String description;

@@ -68,6 +68,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         success: boolean;
         error?: string;
     }> => {
+        console.log(env.VITE_API_URL);
         const res = await fetch(env.VITE_API_URL + '/users/signup', {
             headers: {
                 'Content-Type': 'application/json',
