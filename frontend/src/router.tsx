@@ -12,6 +12,9 @@ import SignUpActivate from './pages/auth/signup-activate';
 import ForgotPassword from './pages/auth/forgot-password';
 import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 
+import NewListing from './pages/listings/new-listing';
+import Listing from './pages/listings/listing';
+
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
 import ListingPictures from "@/pages/listing-pictures.tsx";
@@ -39,6 +42,11 @@ function Router() {
                             path="success"
                             element={<ForgotPasswordSuccess />}
                         />
+                    </Route>
+
+                    <Route path="listings/:listingId" element={<Listing />} />
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="new-listing" element={<NewListing />} />
                     </Route>
 
                     <Route path="listing-pictures">

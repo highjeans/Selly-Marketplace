@@ -1,0 +1,135 @@
+package bham.team.team15.entities;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Positive;
+
+import java.util.Set;
+import java.util.UUID;
+
+@Entity
+@Table(name = "listings")
+public class Listing {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(nullable = false, updatable = false, length = 6) private String publicId;
+    @Column(nullable = false, length = 32) private String title;
+    @Column(nullable = false, length = 1000) private String description;
+    @Positive @Column(nullable = false) private double askingPrice;
+
+    @OneToMany(
+            mappedBy = "listing",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.EAGER
+    )
+    private Set<ListingSpecific> specifics;
+
+    @ManyToMany(
+            cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
+            fetch = FetchType.EAGER)
+    @JoinTable
+    private Set<Tag> tags;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public String getPublicId() {
+        return publicId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public double getAskingPrice() {
+        return askingPrice;
+    }
+
+    public void setAskingPrice(double askingPrice) {
+        this.askingPrice = askingPrice;
+    }
+
+    public Set<ListingSpecific> getSpecifics() {
+        return specifics;
+    }
+
+    public void setSpecifics(Set<ListingSpecific> specifics) {
+        this.specifics = specifics;
+    }
+
+    public Listing() {
+    }
+
+    public Listing(User user, String publicId, String title, String description, double askingPrice) {
+        this.user = user;
+        this.publicId = publicId;
+        this.title = title;
+        this.description = description;
+        this.askingPrice = askingPrice;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Listing listing = (Listing) obj;
+        return id.equals(listing.id);
+    }
+
+    @Override
+    public String toString() {
+        return "Listing{" +
+                "id=" + id +
+                ", publicId='" + publicId + '\'' +
+                ", title='" + title + '\'' +
+                ", description='" + description + '\'' +
+                ", askingPrice=" + askingPrice +
+                '}';
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+    public Set<Tag> getTags() {
+        return tags;
+    }
+
+    public boolean hasTagName(@Tag.TagName String tagName) {
+        for (var tag : this.getTags())
+            if (tag.getTagName().equals(tagName)) return true;
+        return false;
+    }
+
+    public void setTags(Set<Tag> tags) {
+        this.tags = tags;
+    }
+}
