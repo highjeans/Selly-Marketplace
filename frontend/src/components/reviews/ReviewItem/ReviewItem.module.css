@@ -1,0 +1,27 @@
+.reviewContainer {
+    border: 1px solid #634836;
+    border-radius: 5px;
+    padding: 1px;
+    margin: 2px;
+    background-color: rgba(155, 160, 248, 0.95);
+    color: #4d4642;
+
+}
+
+.reviewHeader {
+     margin: 2px 0 0 2px;
+     font-family: 'DM Sans', sans-serif;
+    color: #1a1a1a;
+
+ }
+
+.reviewText {
+    font-family: 'DM Sans', sans-serif;
+    padding: 0;
+    color: #ffffff;
+    margin: 2px;
+    font-size: 0.8rem;
+}
+
+
+
