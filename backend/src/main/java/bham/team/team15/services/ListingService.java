@@ -13,10 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @Validated
@@ -122,7 +119,7 @@ public class ListingService {
         for (var tag : listing.getTags())
             this.tagService.unRegisterTag(tag.getTagName());
 
-        listingRepository.delete(listing);
+        listingRepository.deleteById(listing.getId());
     }
 
 }

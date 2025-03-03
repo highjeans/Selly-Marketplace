@@ -14,9 +14,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
 
 @RestController
 @RequestMapping("/listings")
@@ -32,19 +32,50 @@ public class ListingsRouteController {
         this.listingService = listingService;
     }
 
+    public static class PublicListingSpecific {
+        private String name;
+        private String value;
+
+        public PublicListingSpecific (String name, String value) {
+            this.name = name;
+            this.value = value;
+        }
+
+        @JsonProperty
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        @JsonProperty
+        public String getValue() {
+            return value;
+        }
+
+        public void setValue(String value) {
+            this.value = value;
+        }
+
+    }
+
     public static class PublicListing {
         private String publicId;
         private String title;
         private String description;
         private double askingPrice;
+        private List<PublicListingSpecific> specifics;
         private UUID authorId;
         private String authorName;
 
-        public PublicListing(String publicId, String title, String description, double askingPrice, UUID authorId, String authorName) {
+        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, UUID authorId, String authorName) {
             this.publicId = publicId;
             this.title = title;
             this.description = description;
             this.askingPrice = askingPrice;
+            this.specifics = specifics;
             this.authorId = authorId;
             this.authorName = authorName;
         }
@@ -86,6 +117,15 @@ public class ListingsRouteController {
         }
 
         @JsonProperty
+        public List<PublicListingSpecific> getSpecifics() {
+            return specifics;
+        }
+
+        public void setSpecifics(List<PublicListingSpecific> specifics) {
+            this.specifics = specifics;
+        }
+
+        @JsonProperty
         public UUID getAuthorId() {
             return authorId;
         }
@@ -105,7 +145,7 @@ public class ListingsRouteController {
 
     }
 
-    @PostMapping("/listings")
+    @PostMapping()
     public ResponseEntity<PublicListing> createListing(Authentication authentication, @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Listing listing = this.listingService.createListing(
@@ -113,17 +153,21 @@ public class ListingsRouteController {
                 listingDetails
         );
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new PublicListing(
+        return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(
                 listing.getPublicId(),
                 listing.getTitle(),
                 listing.getDescription(),
                 listing.getAskingPrice(),
+                listing.getSpecifics().stream().map((specific) -> new PublicListingSpecific(
+                        specific.getName(),
+                        specific.getValue()
+                )).toList(),
                 listing.getUser().getId(),
                 listing.getUser().getFullName()
         ));
     }
 
-    @GetMapping("/listings/{listingId}")
+    @GetMapping("/{listingId}")
     public ResponseEntity<PublicListing> getListing(Authentication authentication, @PathVariable("listingId") String listingId) {
         Optional<User> user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
         Optional<Listing> listing = this.listingService.getListing(listingId);
@@ -134,6 +178,10 @@ public class ListingsRouteController {
                         value.getTitle(),
                         value.getDescription(),
                         value.getAskingPrice(),
+                        value.getSpecifics().stream().map((specific) -> new PublicListingSpecific(
+                                specific.getName(),
+                                specific.getValue()
+                        )).toList(),
                         user.isEmpty() ? null : value.getUser().getId(),
                         user.isEmpty() ? null : value.getUser().getFullName()
                 )
@@ -141,8 +189,8 @@ public class ListingsRouteController {
 
     }
 
-    @PutMapping("/listings/{listingId}")
-    public ResponseEntity<PublicListing> updateListing(Authentication authentication, @PathVariable("listingId") String listingId, ListingVM listingDetails) {
+    @PutMapping("/{listingId}")
+    public ResponseEntity<PublicListing> updateListing(Authentication authentication, @PathVariable("listingId") String listingId, @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Optional<Listing> listing = this.listingService.getListing(listingId);
         if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -156,23 +204,29 @@ public class ListingsRouteController {
         );
 
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new PublicListing(
+        return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(
                 actualListing.getPublicId(),
                 actualListing.getTitle(),
                 actualListing.getDescription(),
                 actualListing.getAskingPrice(),
+                actualListing.getSpecifics().stream().map((specific) -> new PublicListingSpecific(
+                        specific.getName(),
+                        specific.getValue()
+                )).toList(),
                 actualListing.getUser().getId(),
                 actualListing.getUser().getFullName()
         ));
     }
 
-    @DeleteMapping("/listings/{listingId}")
+    @DeleteMapping("/{listingId}")
     public ResponseEntity<Void> deleteListing(Authentication authentication, @PathVariable("listingId") String listingId) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Optional<Listing> listing = this.listingService.getListing(listingId);
         if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        listingService.deleteListing(listing.get().getPublicId());
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 
 }
