@@ -30,6 +30,12 @@ public class Listing {
     )
     private Set<ListingSpecific> specifics;
 
+    @ManyToMany(
+            cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
+            fetch = FetchType.EAGER)
+    @JoinTable
+    private Set<Tag> tags;
+
     public UUID getId() {
         return id;
     }
@@ -113,4 +119,17 @@ public class Listing {
         return getClass().hashCode();
     }
 
+    public Set<Tag> getTags() {
+        return tags;
+    }
+
+    public boolean hasTagName(@Tag.TagName String tagName) {
+        for (var tag : this.getTags())
+            if (tag.getTagName().equals(tagName)) return true;
+        return false;
+    }
+
+    public void setTags(Set<Tag> tags) {
+        this.tags = tags;
+    }
 }
