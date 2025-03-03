@@ -26,6 +26,7 @@
     color: #1d1d1d;
     width: 35px;
     height: 35px;
+    z-index: -1;
 }
 
 .imgInput {

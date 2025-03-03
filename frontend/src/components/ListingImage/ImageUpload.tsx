@@ -1,33 +1,29 @@
-//import {useQuery} from 'react-query';
 import './ListingPicture.css'
 import { CirclePlus } from 'lucide-react';
-import { useState } from 'react';
-//import { ChangeEvent, useState } from 'react';
 
+type ImageUploadProps = {
+    handleImage: (e: React.FormEvent<HTMLInputElement>) => void;
+    imgFile: File | null;
+}
 
-function ImageUpload() {
-    const [imgFile, setImgFile] = useState<File | null>();
-    //const [image, setImage] = useState<string | ArrayBuffer| null>();
-
-    function handleImage(e: React.FormEvent<HTMLInputElement>) {
-        const file = e.currentTarget.files;
-        if (file) {
-            setImgFile(file[0]);
-        }
-    }
+function ImageUpload({handleImage, imgFile}: ImageUploadProps) {
 
     return (
 
         <div className="rectangle items-center">
             {!imgFile &&
-                <><input
+                <>
+                    <input
                     className="imgInput"
                     type="file"
                     accept="image/*"
-                    onChange={handleImage} /><CirclePlus className="circle-plus" /></>
+                    onChange={handleImage} /><CirclePlus className="circle-plus" />
+                </>
             }
             {imgFile &&
-                <></>
+                <>
+                    <img src={URL.createObjectURL(imgFile)} width="250px" height="175px"/>
+                </>
             }
 
         </div>
