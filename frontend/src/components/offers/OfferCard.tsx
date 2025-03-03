@@ -24,7 +24,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({ offer }) => {
     const buttonCN = "px-5 py-3 font-bold w-full";
     const contents = <div className="flex flex-row justify-between gap-6">
         <div className="flex flex-row gap-3">
-            <img className="rounded-lg block h-fit" src={offer.image_uri} height="200"></img>
+            <img className="rounded-lg w-36 h-36 object-cover " src={offer.image_uri} height="200"></img>
             <div>
                 <p className="text-secondary-1 text-lg font-semibold">{offer.product_name}</p>
                 <div className="flex flex-row items-end gap-1">
