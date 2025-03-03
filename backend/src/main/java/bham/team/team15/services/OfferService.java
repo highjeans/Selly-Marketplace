@@ -22,9 +22,6 @@ public class OfferService {
         this.offerRepository = repository;
     }
 
-    private String generatePublicId() {
-        return UUID.randomUUID().toString().substring(0, 12);
-    }
 
     @Transactional
     public Offer createOffer(User user, Listing listing, String message, Double price, Set<PaymentMethod> paymentMethods) {

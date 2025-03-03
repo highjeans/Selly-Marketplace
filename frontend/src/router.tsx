@@ -48,6 +48,7 @@ function Router() {
                         <Route path="new-listing" element={<NewListing />} />
                     </Route>
 
+                    {/* TODO: remove this before merging */}
                     <Route path="offertest" element={<OffersTest />}></Route>
 
                     <Route path="*" element={<NotFound />} />

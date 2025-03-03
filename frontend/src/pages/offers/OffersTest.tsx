@@ -1,14 +1,46 @@
 import { Offer, OfferCard } from "@/components/offers/OfferCard";
 
 function OffersTest() {
-    const offer: Offer = {
-        product_name: "3 gpt tokens",
-        user: "bob",
-        message: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-        price: 10.0,
-        image_uri: "https://picsum.photos/150/150"
-    };
-    return <OfferCard offer={offer} />
+    const names = ["bob", "alice", "elvis"];
+    const loremipsum = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.";
+    const loremwords = loremipsum.split(" ");
+    const wordCount = loremwords.length;
+    return (
+        <div className="flex flex-col gap-3">
+            {names.map((name) => {
+                const word_count = min1RandInt(3);
+                const product_name = [];
+                for (let i = 0; i < word_count; i++) {
+                    product_name.push(loremwords[getRandomInt(loremwords.length)]);
+                }
+
+
+                const offer: Offer = {
+                    product_name: product_name.join(" "),
+                    user: name,
+                    message: "",
+                    price: getRandomFloat(1, 100),
+                    image_uri: "https://picsum.photos/150/150",
+                    wanted_location: "Binley Rd, Binley, Coventry CV3 2TN"
+                };
+                return <OfferCard offer={offer} />;
+            })}
+        </div>
+    );
+}
+
+function getRandomFloat(start: number, end: number) {
+    const as_int = Math.floor(Math.random() * end * 100) + start * 100;
+
+    return as_int / 100;
+}
+
+// with minimum 1
+function min1RandInt(max: number) {
+    return Math.max(getRandomInt(max) + 1, max);
+}
+function getRandomInt(max: number) {
+    return Math.floor(Math.random() * max);
 }
 
 export default OffersTest;
