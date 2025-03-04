@@ -15,6 +15,8 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.*;
 
@@ -23,7 +25,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ExtendWith(MockitoExtension.class)
-class ListingServiceTest {
+class ListingServiceMockedTest {
 
     private ListingService listingService;
 
@@ -181,5 +183,31 @@ class ListingServiceTest {
         verify(this.listingRepository, times(1)).findByPublicId("apubid");
         verify(this.tagService,times(1)).unRegisterTag("tag1");
         verify(this.tagService,times(1)).unRegisterTag("tag2");
+    }
+
+    @Test
+    void searchSelection() {
+        assertNull(ListingService.searchTypeConverter.convert("invalid search type!"));
+        assertEquals(ListingService.SearchType.TITLE, ListingService.searchTypeConverter.convert("tItLe"));
+        assertEquals(ListingService.SearchType.DESCRIPTION, ListingService.searchTypeConverter.convert("DescriPTION"));
+        assertEquals(ListingService.SearchType.TAG, ListingService.searchTypeConverter.convert("tAg"));
+
+        when(this.listingRepository.findByTitleContainingIgnoreCase(anyString(), any(Pageable.class)))
+                .thenReturn(Page.empty());
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class)))
+                .thenReturn(Page.empty());
+        when(this.listingRepository.findByTags_NameContains(anyString(), any(Pageable.class)))
+                .thenReturn(Page.empty());
+
+        this.listingService.search("", ListingService.SearchType.TITLE, Pageable.unpaged());
+        this.listingService.search("", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
+        this.listingService.search("", ListingService.SearchType.TAG, Pageable.unpaged());
+
+        verify(listingRepository, times(1))
+                .findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
+        verify(listingRepository, times(1))
+                .findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
+        verify(listingRepository, times(1))
+                .findByTags_NameContains(anyString(), any(Pageable.class));
     }
 }

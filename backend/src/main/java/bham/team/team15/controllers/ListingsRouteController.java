@@ -224,16 +224,17 @@ public class ListingsRouteController {
 
     @GetMapping("/{searchType}/{searchFor}")
     public ResponseEntity<Page<PublicListing>> search(
-            @PathVariable("searchType") ListingService.SearchType searchType,
+            @PathVariable("searchType") @NonNull String searchTypeStr,
             @PathVariable("searchFor") @NonNull String searchFor,
             @PositiveOrZero@RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
             @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset
     ) {
         final String errMsg = "Invalid search type! Must be one of: title, description, tag";
+        final var searchType = ListingService.searchTypeConverter.convert(searchTypeStr);
         if (searchType == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errMsg);
 
         final var page = this.listingService
-                .search(searchFor,searchType, PageRequest.of(count,offset))
+                .search(searchFor,searchType, PageRequest.of(offset,count))
                 .map(PublicListing::new);
 
         return ResponseEntity.status(HttpStatus.OK).body(page);

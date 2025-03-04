@@ -32,7 +32,7 @@ public class Listing {
     private Set<ListingSpecific> specifics;
 
     @ManyToMany(
-            cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
+            cascade = {CascadeType.DETACH, CascadeType.REFRESH},
             fetch = FetchType.EAGER)
     @JoinTable
     private Set<Tag> tags = new HashSet<>();
