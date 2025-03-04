@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig(async ({ mode }) => {
     process.env = loadEnv(mode, process.cwd(), 'VITE_');
-    console.log(process.env);
     await import('./src/lib/env');
 
     return {

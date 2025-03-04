@@ -17,10 +17,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiFunction;
 
 @Service
@@ -55,7 +52,7 @@ public class ListingService {
                 listingDetails.getAskingPrice()
         );
 
-        Set<ListingSpecific> specifics = new HashSet<>();
+        List<ListingSpecific> specifics = new ArrayList<>();
         for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
@@ -91,7 +88,7 @@ public class ListingService {
         listing.setDescription(listingDetails.getDescription());
         listing.setAskingPrice(listingDetails.getAskingPrice());
 
-        Set<ListingSpecific> specifics = new HashSet<>();
+        List<ListingSpecific> specifics = new ArrayList<>();
         for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
