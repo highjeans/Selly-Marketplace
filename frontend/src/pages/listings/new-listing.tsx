@@ -2,6 +2,7 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
 import TextArea from '@/components/common/TextArea';
+import { TagsEditor } from '@/components/Tagging';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -9,13 +10,14 @@ import { z } from 'zod';
 const NewListingData = z.object({
     title: z.string().min(1).max(32),
     description: z.string().min(1).max(1000),
-    specifics: z.array(
+    /* specifics: z.array(
         z.object({
             key: z.string().min(1).max(16),
             value: z.string().min(1).max(32),
         })
-    ),
-    pictures: z.array(z.string()),
+    ), */
+    tags: z.array(z.string())
+    // pictures: z.array(z.string()),
 });
 
 type TNewListingData = z.infer<typeof NewListingData>;
@@ -34,6 +36,8 @@ function NewListing() {
     });
 
     const onSubmit: SubmitHandler<TNewListingData> = async (data) => {
+        console.log(data);
+        
         await new Promise((resolve) => setTimeout(resolve, 1000));
     };
 
@@ -80,6 +84,7 @@ function NewListing() {
                                     </p>
                                 )}
                             </div>
+                            <TagsEditor setTagArray={tags => setValue("tags", tags)}  />
                             <div className="flex flex-col gap-1">
                                 <Label>Specifics</Label>
                             </div>

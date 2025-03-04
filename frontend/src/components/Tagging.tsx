@@ -1,13 +1,13 @@
 import env from "@/lib/env";
 import { Paged } from "@/lib/paged";
 import { X } from "lucide-react";
-import React, { Reducer, ChangeEventHandler, KeyboardEventHandler, useEffect, useState } from "react";
+import React, { Reducer, ChangeEventHandler, KeyboardEventHandler, useEffect, useState, useReducer } from "react";
 import { z } from 'zod';
 
 // The reducer used to add and remove tags:
-type TagAction = { toAdd: string, key: "add" }
-  | { removeAt: number, key: "remove" };
-export const tagEditorReducer: Reducer<string[], TagAction> = (st, action) => {
+type TagReducer = Reducer<string[], { toAdd: string, key: "add" }
+  | { removeAt: number, key: "remove" }>;
+const tagEditorReducer: TagReducer = (st, action) => {
   if (action.key === "add") return st.concat(action.toAdd);
 
   const front = st.slice(0, action.removeAt);
@@ -25,14 +25,20 @@ type TagProps = { text: string, functionality: TagFunctionality }
 const Tag: React.FC<TagProps> = ({ text, functionality }) => {
   const oc = functionality.key === "click" ? functionality.onclick : undefined;
   const btn = functionality.key != "delete" ? undefined 
-    : <X width={30} height={30} onClick={functionality.ondelete}/>
-  return <p className="rounded-full bg-primary-1 text-secondary-5 px-2 py-1 m-1 flex items-center max-w-fit" onClick={oc}>{text}{btn}</p>
+    : <X width={15} height={15} onClick={functionality.ondelete}/>
+  return <p className="rounded-full text-primary-1 bg-secondary-5 px-2 py-1 m-1 flex items-center max-w-fit text-xs" onClick={oc}>{text}{btn}</p>
 }
 
 // Tag editor component:
-type TagsEditProps = { reducer: [string[], React.Dispatch<TagAction>] };
-export const TagsEditor: React.FC<TagsEditProps> = ({ reducer }) => {
-  const [tags, updateTags] = reducer;
+type TagsEditorProps = React.InputHTMLAttributes<HTMLInputElement> & {
+   setTagArray: (tags: string[]) => void
+}
+export const TagsEditor = React.forwardRef<HTMLInputElement, TagsEditorProps>(({setTagArray, ...props}, ref) => {
+  const [tags, updateTags] = useReducer<TagReducer>((s,a) => {
+    const latest = tagEditorReducer(s,a);
+    setTagArray(latest);
+    return latest;
+  }, []);
 
   // Get the regex used to validate tags from the backend:
   const [regex, setRegex] = useState<RegExp | undefined>(undefined);
@@ -52,8 +58,7 @@ export const TagsEditor: React.FC<TagsEditProps> = ({ reducer }) => {
   };
 
   // Functionality generator that removes the tag:
-  const mkRemove: TagFunctionalityMaker = (_, i) =>
-  ({
+  const mkRemove: TagFunctionalityMaker = (_, i) => ({
     key: "delete",
     ondelete: () => updateTags({ key: "remove", removeAt: i })
   });
@@ -87,18 +92,20 @@ export const TagsEditor: React.FC<TagsEditProps> = ({ reducer }) => {
     }
   };
 
-  const completionList = cmpltns.map((t, i) => <p key={i} className="m-1 rounded-full border h-full justify-center px-2 bg-secondary-5">{t}</p>);
+  const completionList = cmpltns.map((t, i) => <p key={i} className="m-1 rounded-full border h-full justify-center px-2 bg-secondary-5 text-xs">{t}</p>);
 
   // Output:
-  return (
+  return <>
     <div className="flex max-w-fit min-h-fit items-center text-primary-1">
       {tags.length === 0 ? undefined : <TagsViewer tags={tags} mkFunct={mkRemove} />}
       <div className="flex flex-col relative">
-        <input onChange={controlComponent} value={text} onKeyDown={keyPress} placeholder="...tag your listing!" className="border border-primary-1 rounded-full px-2 py-1 m-1" />
+        <input onChange={controlComponent} disabled={props.disabled} value={text} onKeyDown={keyPress} placeholder="...tag your listing!" className="border border-primary-1 rounded-full px-2 py-1 m-1 text-xs" />
         <div className="absolute top-10 max-w-fit">{completionList}</div>
       </div>
-    </div>)
-};
+    </div>
+    <input type="hidden" {...props} ref={ref}/>
+  </>
+});
 
 // View a list of strings as tags:
 type TagViewerProps = {

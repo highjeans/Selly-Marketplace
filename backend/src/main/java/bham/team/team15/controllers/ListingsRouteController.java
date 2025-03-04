@@ -3,6 +3,7 @@ package bham.team.team15.controllers;
 import bham.team.team15.controllers.helpers.listing.ListingVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
+import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
@@ -80,8 +81,9 @@ public class ListingsRouteController {
         private List<PublicListingSpecific> specifics;
         private UUID authorId;
         private String authorName;
+        private List<String> tags;
 
-        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, UUID authorId, String authorName) {
+        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, UUID authorId, String authorName, List<String> tags) {
             this.publicId = publicId;
             this.title = title;
             this.description = description;
@@ -89,6 +91,7 @@ public class ListingsRouteController {
             this.specifics = specifics;
             this.authorId = authorId;
             this.authorName = authorName;
+            this.tags = tags;
         }
 
         public PublicListing(Listing listing) {
@@ -99,6 +102,7 @@ public class ListingsRouteController {
             this.specifics = listing.getSpecifics().stream().map(PublicListingSpecific::new).toList();
             this.authorId = listing.getUser().getId();
             this.authorName = listing.getUser().getFullName();
+            this.tags = listing.getTags().stream().map(Tag::getTagName).toList();
         }
 
         @JsonProperty
@@ -164,15 +168,19 @@ public class ListingsRouteController {
             this.authorName = authorName;
         }
 
+        public List<String> getTags() {
+            return tags;
+        }
+
+        public void setTags(List<String> tags) {
+            this.tags = tags;
+        }
     }
 
     @PostMapping()
     public ResponseEntity<PublicListing> createListing(Authentication authentication, @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        Listing listing = this.listingService.createListing(
-                user,
-                listingDetails
-        );
+        Listing listing = this.listingService.createListing( user, listingDetails );
 
         return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(listing));
     }

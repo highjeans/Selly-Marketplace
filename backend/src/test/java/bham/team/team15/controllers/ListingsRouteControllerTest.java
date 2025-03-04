@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.Set;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -82,9 +82,9 @@ class ListingsRouteControllerTest {
         listing1.setTags(new HashSet<>(Arrays.asList(tag1, tag3)));
         listing2.setTags(new HashSet<>(Arrays.asList(tag1, tag2)));
         listing3.setTags(new HashSet<>(Arrays.asList(tag2, tag3)));
-        listing1.setSpecifics(Set.of());
-        listing2.setSpecifics(Set.of());
-        listing3.setSpecifics(Set.of());
+        listing1.setSpecifics(List.of());
+        listing2.setSpecifics(List.of());
+        listing3.setSpecifics(List.of());
         this.listingRepository.saveAll(Arrays.asList(listing1, listing2, listing3));
     }
 

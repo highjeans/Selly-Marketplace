@@ -1,4 +1,5 @@
 import Button from '@/components/common/Button';
+import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
@@ -14,6 +15,7 @@ type PublicListing = {
         name: string;
         value: string;
     }[];
+    tags: string[];
     authorId: string;
     authorName: string;
 };
@@ -106,6 +108,7 @@ function Listing() {
                     {data!.title}
                 </h1>
                 <div className="h-px bg-[#00000011]" />
+                <TagsViewer tags={data!.tags}/>
                 <div className="flex flex-row items-center gap-2">
                     <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
                         f
