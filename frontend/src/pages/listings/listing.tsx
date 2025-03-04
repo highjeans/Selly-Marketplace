@@ -1,15 +1,7 @@
 import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import {
-    Cake,
-    CakeSlice,
-    Coins,
-    ExternalLink,
-    Link,
-    Loader2,
-    Send,
-} from 'lucide-react';
+import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useParams } from 'react-router';
 
@@ -78,36 +70,38 @@ function Listing() {
         <div className="flex flex-row flex-wrap gap-8">
             <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
                 <div className="flex aspect-[16/9] w-full items-center justify-center bg-[#999]">
-                    <h1 className="text-[#fff]">Placeholder</h1>
+                    <h1 className="text-[#fff]">josh's Entity</h1>
                 </div>
                 <div className="flex flex-row gap-2 overflow-x-auto">
                     {new Array(5).fill(0).map((_, i) => (
                         <div className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
-                            <h1 className="text-[#fff]">P</h1>
+                            <h1 className="text-[#fff]">J</h1>
                         </div>
                     ))}
                 </div>
-                <h2 className="text-secondary-1 text-lg font-bold">
-                    Similar Items
-                </h2>
-                <div className="flex flex-row gap-2">
-                    {new Array(3).fill(0).map((_, i) => (
-                        <div className="flex flex-col">
-                            <div className="mb-1 flex aspect-[16/9] h-20 items-center justify-center bg-[#999]">
-                                <h1 className="text-[#fff]">P</h1>
+                <div className="hidden flex-col gap-2 sm:flex">
+                    <h2 className="text-secondary-1 text-lg font-bold">
+                        Similar Items
+                    </h2>
+                    <div className="flex w-full flex-row gap-2">
+                        {new Array(3).fill(0).map((_, i) => (
+                            <div className="flex flex-grow flex-col">
+                                <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
+                                    <h1 className="text-[#fff]">P</h1>
+                                </div>
+                                <h3 className="text-secondary-1 text-sm font-semibold">
+                                    Placeholder Title
+                                </h3>
                             </div>
-                            <h3 className="text-secondary-1 text-sm font-semibold">
-                                Placeholder Title
-                            </h3>
-                        </div>
-                    ))}
-                </div>
-                <div className="flex flex-row items-center gap-2">
-                    <h3 className="text-secondary-1 text-sm">View more</h3>
-                    <ExternalLink size="16" className="text-secondary-1" />
+                        ))}
+                    </div>
+                    <div className="flex flex-row items-center gap-2">
+                        <h3 className="text-secondary-1 text-sm">View more</h3>
+                        <ExternalLink size="16" className="text-secondary-1" />
+                    </div>
                 </div>
             </div>
-            <div className="flex w-full flex-grow basis-30 flex-col gap-4">
+            <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
                 <h1 className="text-secondary-1 text-xl font-bold">
                     {data!.title}
                 </h1>
@@ -154,24 +148,24 @@ function Listing() {
                         ))}
                     </div>
                 </div>
-                <div className="flex flex-row gap-2">
+                <div className="flex flex-row flex-wrap gap-2">
                     <Button
                         variant="primary"
-                        className="flex flex-grow basis-0 items-center justify-center px-0"
+                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                     >
                         <Send size="16" className="mr-2" />
                         Message
                     </Button>
                     <Button
                         variant="secondary"
-                        className="flex flex-grow basis-0 items-center justify-center px-0"
+                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                     >
                         <Coins size="16" className="mr-2" />
                         Send Offer
                     </Button>
                     <Button
                         variant="tertiary"
-                        className="flex flex-grow basis-0 items-center justify-center px-0"
+                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                     >
                         <CakeSlice size="16" className="mr-2" />
                         Save
