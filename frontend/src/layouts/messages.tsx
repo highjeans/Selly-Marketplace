@@ -2,7 +2,7 @@ import { useAuth } from "../hooks/useAuth";
 import env from "../lib/env";
 import { Circle, Loader2 } from "lucide-react";
 import { useQuery } from "react-query";
-import { Outlet } from "react-router";
+import { NavLink, Outlet } from "react-router";
 
 interface Message {
     id: string,
@@ -106,23 +106,23 @@ export default function MessagesLayout() {
 
     return (
         <div className="flex w-full h-full border border-secondary-1 **:border-secondary-1 p-4 rounded-xl gap-2">
-            <div className="flex flex-col border justify-start rounded-md">
+            <div className="flex flex-col border justify-start rounded-md w-120">
                 {data.map((message) => (
-                    <a href={`/messages/${message.id}`} className="w-full p-2 border-t border-b">
+                    <NavLink key={message.id} to={`/messages/${message.id}`} className="w-full p-2 border-t border-b aria-[current]:ring-2 first:rounded-t-md">
                         <div className="flex justify-between gap-3">
                             <div className="flex flex-col">
-                                <span className="text-primary-1 line-clamp-1 text-wrap text-xl">{message.sender.fullName}</span>
-                                <span className="text-primary-1 line-clamp-1">{message.message}</span>
+                                <span className="text-secondary-1 line-clamp-1 text-wrap text-xl">{message.sender.fullName}</span>
+                                <span className="text-secondary-1 line-clamp-1">{message.message}</span>
                             </div>
                             <div className="flex flex-col items-center justify-between py-1">
-                                <span className="text-primary-1">{message.timestamp}</span>
+                                <span className="text-secondary-1">{new Date(message.timestamp).toLocaleTimeString("en-US")}</span>
                                 { message.read ? null : <Circle size="16" className="text-red-1 bg-red-1 rounded-full"/> }
                             </div>
                         </div>
-                    </a>
+                    </NavLink>
                 ))}
             </div>
-            <div className="h-full border rounded-md w-full">
+            <div className="h-full border rounded-md w-full p-4 flex flex-col-reverse gap-2">
                 <Outlet/>
             </div>
         </div>
