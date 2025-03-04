@@ -41,7 +41,7 @@ class ListingServiceTest {
         this.testListing = new Listing(new User(), "apubid", "title", "desc", 9.4);
         final var specific1 = new ListingSpecific(this.testListing, "key", "value");
         final var specific2 = new ListingSpecific(this.testListing, "another key", "another value");
-        final var specifics = new HashSet<ListingSpecific>();
+        final var specifics = new ArrayList<ListingSpecific>();
         specifics.add(specific1);
         specifics.add(specific2);
         this.testListing.setSpecifics(specifics);

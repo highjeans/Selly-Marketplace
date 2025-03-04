@@ -1,6 +1,15 @@
+import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { Loader2 } from 'lucide-react';
+import {
+    Cake,
+    CakeSlice,
+    Coins,
+    ExternalLink,
+    Link,
+    Loader2,
+    Send,
+} from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useParams } from 'react-router';
 
@@ -67,14 +76,46 @@ function Listing() {
 
     return (
         <div className="flex flex-row flex-wrap gap-8">
-            <div className="aspect-square min-w-[400px] flex-grow basis-0 bg-[#555]"></div>
-            <div className="flex w-full flex-grow basis-30 flex-col gap-2">
+            <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
+                <div className="flex aspect-[16/9] w-full items-center justify-center bg-[#999]">
+                    <h1 className="text-[#fff]">Placeholder</h1>
+                </div>
+                <div className="flex flex-row gap-2 overflow-x-auto">
+                    {new Array(5).fill(0).map((_, i) => (
+                        <div className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
+                            <h1 className="text-[#fff]">P</h1>
+                        </div>
+                    ))}
+                </div>
+                <h2 className="text-secondary-1 text-lg font-bold">
+                    Similar Items
+                </h2>
+                <div className="flex flex-row gap-2">
+                    {new Array(3).fill(0).map((_, i) => (
+                        <div className="flex flex-col">
+                            <div className="mb-1 flex aspect-[16/9] h-20 items-center justify-center bg-[#999]">
+                                <h1 className="text-[#fff]">P</h1>
+                            </div>
+                            <h3 className="text-secondary-1 text-sm font-semibold">
+                                Placeholder Title
+                            </h3>
+                        </div>
+                    ))}
+                </div>
+                <div className="flex flex-row items-center gap-2">
+                    <h3 className="text-secondary-1 text-sm">View more</h3>
+                    <ExternalLink size="16" className="text-secondary-1" />
+                </div>
+            </div>
+            <div className="flex w-full flex-grow basis-30 flex-col gap-4">
                 <h1 className="text-secondary-1 text-xl font-bold">
                     {data!.title}
                 </h1>
                 <div className="h-px bg-[#00000011]" />
                 <div className="flex flex-row items-center gap-2">
-                    <div className="h-10 w-10 rounded-full bg-[#ff0000]" />
+                    <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                        f
+                    </div>
                     <div className="flex flex-col">
                         <span className="text-secondary-1 text-sm font-semibold">
                             {data!.authorName}
@@ -91,23 +132,50 @@ function Listing() {
                     </span>
                 </div>
                 <div className="flex flex-col">
-                    <h2 className="text-secondary-3">Description</h2>
-                    <p className="text-secondary-1">{data!.description}</p>
+                    <h2 className="text-secondary-1 text-lg font-bold">
+                        Description
+                    </h2>
+                    <p className="text-secondary-2">{data!.description}</p>
                 </div>
                 <div className="flex flex-col">
-                    <h2 className="text-secondary-3">Specifics</h2>
-                    <div className="flex flex-col gap-2">
+                    <h2 className="text-secondary-1 text-lg font-bold">
+                        Specifics
+                    </h2>
+                    <div className="flex flex-col gap-1">
                         {data!.specifics.map((specific) => (
                             <div className="flex flex-row justify-between">
-                                <span className="text-secondary-1">
+                                <span className="text-secondary-3 font-light">
                                     {specific.name}
                                 </span>
-                                <span className="text-secondary-2">
+                                <span className="text-secondary-1">
                                     {specific.value}
                                 </span>
                             </div>
                         ))}
                     </div>
+                </div>
+                <div className="flex flex-row gap-2">
+                    <Button
+                        variant="primary"
+                        className="flex flex-grow basis-0 items-center justify-center px-0"
+                    >
+                        <Send size="16" className="mr-2" />
+                        Message
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        className="flex flex-grow basis-0 items-center justify-center px-0"
+                    >
+                        <Coins size="16" className="mr-2" />
+                        Send Offer
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        className="flex flex-grow basis-0 items-center justify-center px-0"
+                    >
+                        <CakeSlice size="16" className="mr-2" />
+                        Save
+                    </Button>
                 </div>
             </div>
         </div>

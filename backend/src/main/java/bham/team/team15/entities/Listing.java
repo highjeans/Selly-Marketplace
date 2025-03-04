@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,7 +30,7 @@ public class Listing {
             cascade = CascadeType.ALL,
             fetch = FetchType.EAGER
     )
-    private Set<ListingSpecific> specifics;
+    private List<ListingSpecific> specifics;
 
     @ManyToMany(
             cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
@@ -77,11 +78,11 @@ public class Listing {
         this.askingPrice = askingPrice;
     }
 
-    public Set<ListingSpecific> getSpecifics() {
+    public List<ListingSpecific> getSpecifics() {
         return specifics;
     }
 
-    public void setSpecifics(Set<ListingSpecific> specifics) {
+    public void setSpecifics(List<ListingSpecific> specifics) {
         this.specifics = specifics;
     }
 
