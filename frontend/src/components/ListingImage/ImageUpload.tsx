@@ -22,7 +22,7 @@ function ImageUpload({handleImage, imgFile}: ImageUploadProps) {
             }
             {imgFile &&
                 <>
-                    <img src={URL.createObjectURL(imgFile)} width="250px" height="175px"/>
+                    <img alt={""} src={URL.createObjectURL(imgFile)} width="250px" height="175px"/>
                 </>
             }
 

@@ -4,7 +4,10 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
+import java.util.Arrays;
+
 @Entity
+@Table(name = "listing_pictures")
 public class ListingPicture {
 
     @Id
@@ -12,13 +15,17 @@ public class ListingPicture {
     private Long id;
 
     @Lob
-    @Column(nullable = false)
+    @Column(name = "picture", nullable = false)
     private byte[] picture;
 
-    @Column(nullable = false)
+    @Column(name = "position", nullable = false)
     @Min(0) @Max(19)
     private Integer position;
 
+    // Listing the Picture belongs to
+    @ManyToOne
+    @JoinColumn(name = "listing_id", nullable = false)
+    private Listing listing;
 
     public ListingPicture() {}
 
@@ -49,6 +56,36 @@ public class ListingPicture {
 
     public void setPosition(Integer position) {
         this.position = position;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        ListingPicture listingPicture = (ListingPicture) obj;
+        return id.equals(listingPicture.id);
+    }
+
+    @Override
+    public String toString() {
+        return "ListingPicture{" +
+                "id=" + getId() +
+                ", picture='" + Arrays.toString(getPicture()) + "'" +
+                ", position='" + getPosition() + "'" +
+                "}";
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+    public void setListing(Listing listing) {
+        this.listing = listing;
+    }
+
+    public Listing getListing() {
+        return listing;
     }
 }
 

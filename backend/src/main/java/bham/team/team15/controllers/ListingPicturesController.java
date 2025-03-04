@@ -1,24 +1,28 @@
 package bham.team.team15.controllers;
 
+import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingPicture;
+import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.services.ListingPictureService;
+import bham.team.team15.services.ListingService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/listing-pictures")
 public class ListingPicturesController {
 
     private final ListingPictureService listingPictureService;
+    private final ListingRepository listingRepository;
 
-    public ListingPicturesController(ListingPictureService listingPictureService) {
+    public ListingPicturesController(ListingPictureService listingPictureService, ListingService listingService, ListingRepository listingRepository) {
         this.listingPictureService = listingPictureService;
+        this.listingRepository = listingRepository;
     }
 
     // Get List of all ListingPictures
@@ -32,6 +36,18 @@ public class ListingPicturesController {
     public Optional<ListingPicture> getListingPicture(@PathVariable("id") Long id) {
         Optional<ListingPicture> listingPicture = listingPictureService.getById(id);
         return listingPicture;
+    }
+
+    @GetMapping("/listing/{id}")
+    public ResponseEntity<List<ListingPicture>> getListingPicturesByListingId(@PathVariable("id") UUID id) {
+        Optional<Listing> listing = listingRepository.findById(id);
+        if (listing.isPresent()) {
+            List<ListingPicture> listingPictures = new ArrayList<>();
+            Set<ListingPicture> listingPicturesSet = listing.get().getListingPictures();
+            listingPictures.addAll(listingPicturesSet);
+            return new ResponseEntity<>(listingPictures, HttpStatus.OK);
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found");
     }
 
     @PostMapping

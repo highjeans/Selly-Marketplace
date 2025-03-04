@@ -36,6 +36,13 @@ public class Listing {
     @JoinTable
     private Set<Tag> tags;
 
+    @OneToMany(
+            mappedBy = "listing",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.EAGER
+    )
+    private Set<ListingPicture> listingPictures;
+
     public UUID getId() {
         return id;
     }
@@ -131,5 +138,23 @@ public class Listing {
 
     public void setTags(Set<Tag> tags) {
         this.tags = tags;
+    }
+
+    public Set<ListingPicture> getListingPictures() {return this.listingPictures;}
+
+    public void setListingPictures(Set<ListingPicture> listingPictures) {
+        this.listingPictures = listingPictures;
+    }
+
+    public Listing addPicture(ListingPicture listingPicture) {
+        this.listingPictures.add(listingPicture);
+        listingPicture.setListing(this);
+        return this;
+    }
+
+    public Listing removePicture(ListingPicture listingPicture) {
+        this.listingPictures.remove(listingPicture);
+        listingPicture.setListing(null);
+        return this;
     }
 }

@@ -49,6 +49,7 @@ public class ListingPictureService {
         }
     }
 
+    @Transactional
     public ListingPicture updateListingPicture(ListingPicture picture) {
         return listingPictureRepository.save(picture);
     }
