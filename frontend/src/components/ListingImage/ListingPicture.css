@@ -1,6 +1,6 @@
 .bottom-image {
     margin-right: 0.6em;
-    transition: 500ms ease-in-out;
+    transition: translate 500ms ease-in-out;
     cursor: pointer;
 }
 

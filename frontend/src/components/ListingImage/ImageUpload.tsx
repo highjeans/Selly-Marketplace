@@ -10,7 +10,7 @@ function ImageUpload({handleImage, imgFile}: ImageUploadProps) {
 
     return (
 
-        <div className="rectangle items-center">
+        <div className="rectangle items-center overflow-hidden">
             {!imgFile &&
                 <>
                     <input

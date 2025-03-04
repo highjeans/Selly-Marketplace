@@ -11,6 +11,10 @@ const bottomImageWidth = 8;
 const maxImagesAcrossBottom = 7;
 const pictureMargins = 0.6;
 
+// Some ideas present here were inspired by this video: https://www.youtube.com/watch?v=Kx8XlKRBZx8
+// Code from the video: https://github.com/WebDevSimplified/react-image-slider/blob/main/src/ImageSlider.tsx
+// Most key was it gave the idea of having listingImageIndex as state, and how that could be handled with functions
+// As well as the ability to map the images, and what translate does
 export function ImageSlider({images} : ImageSliderProps) {
     const [listingImageIndex, setListingImageIndex] = useState(0);
     const [firstVisibleImageIndex, setFirstVisibleImageIndex] = useState(0);
@@ -66,41 +70,43 @@ export function ImageSlider({images} : ImageSliderProps) {
 
     function goRightBottomImages() {
         const finalImage = images.length - 1;
-        if (firstVisibleImageIndex < (finalImage - 6)) {
-            setFirstVisibleImageIndex(firstVisibleImageIndex + 7);
+        if (firstVisibleImageIndex + 7 > (finalImage - 6)) {
+            setFirstVisibleImageIndex(finalImage - 6);
+        } else {
+            setFirstVisibleImageIndex(firstVisibleImageIndex + 7)
         }
     }
 
     return (
         <div style={{position: "relative"}}>
-            <div style={{width: "100%", height: mainImgHeight, display: "flex", justifyContent: "center", backgroundColor: "#cbbeac", marginBottom: `${pictureMargins}em`}}>
+            <div style={{width: "100%", height: mainImgHeight, display: "flex", justifyContent: "center", backgroundColor: "#cbbeac", marginBottom: `${pictureMargins}em`, borderRadius: "20px"}}>
                 <img src={images[listingImageIndex]} alt={""} height={mainImgHeight}/>
             </div>
 
             <div className="absolute top-0 h-full w-full justify-between items-center flex px-8" style={{height: mainImgHeight}}>
                 <button onClick={goLeft}>
-                    <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-5"/>
+                    <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4"/>
                 </button>
                 <button onClick={goRight}>
-                    <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-5"/>
+                    <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4"/>
                 </button>
             </div>
 
             <div style={{width: "100%", overflow: "hidden", position: "relative"}}>
                 <div style={{ display: "flex", maxWidth: `${bottomImageWidth}em`}}>
                     {images.map((image, imageIndex) =>
-                        <img className="bottom-image transition duration-200 ease-in-out hover:scale-105" key={"LImage " + imageIndex} onClick={() => selectImage(imageIndex)} src={image} alt={""} style={{translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}em`}}/>
+                        <img className="bottom-image" key={"LImage " + imageIndex} onClick={() => selectImage(imageIndex)} src={image} alt={""} style={{translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}em`, borderRadius: "8px", border: (imageIndex === listingImageIndex) ? '#1d1d1d solid 3px' : 'none'}}/>
                     )}
                 </div>
 
                 {images.length >= maxImagesAcrossBottom &&
                     <>
                         <button onClick={goLeftBottomImages} style={{ position: 'absolute', top: '40%', left: '0px' }}>
-                            <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-5" />
+                            <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                         </button>
                         <button onClick={goRightBottomImages}
                                 style={{ position: 'absolute', top: '40%', right: '0px' }}>
-                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-5"/>
+                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4"/>
                         </button>
                     </>}
             </div>
