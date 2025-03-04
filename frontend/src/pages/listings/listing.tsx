@@ -170,7 +170,7 @@ function Listing() {
                         Send Offer
                     </Button>
                     <Button
-                        variant="secondary"
+                        variant="tertiary"
                         className="flex flex-grow basis-0 items-center justify-center px-0"
                     >
                         <CakeSlice size="16" className="mr-2" />
