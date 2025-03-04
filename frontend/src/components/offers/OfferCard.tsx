@@ -18,7 +18,7 @@ export interface OfferCardProps {
 
 export const OfferCard: React.FC<OfferCardProps> = ({ offer }) => {
     const container = ((content: React.ReactNode) => {
-        return <div className="bg-primary-3 border-secondary-1 rounded-lg px-3 py-3">{content}</div>
+        return <div className="bg-primary-3 rounded-lg px-3 py-3">{content}</div>
     });
 
     const buttonCN = "px-5 py-3 font-bold w-full";
