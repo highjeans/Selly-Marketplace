@@ -4,7 +4,6 @@ import bham.team.team15.utils.PaymentMethod;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 import java.util.Date;
-import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -24,14 +23,14 @@ public class Offer {
       String message,
       Date currentTime,
       Double price,
-      Set<PaymentMethod> paymentMethods) {
+      PaymentMethod paymentMethod) {
     this.user = user;
     this.listing = listing;
     this.message = message;
     this.madeAt = currentTime;
-    this.offerPrice = price;
-    this.paymentMethods = paymentMethods;
-    this.offerState = OfferState.PENDING;
+    this.price = price;
+    this.paymentMethod = paymentMethod;
+    this.state = OfferState.PENDING;
   }
 
   @Id
@@ -57,23 +56,54 @@ public class Offer {
 
   @Positive
   @Column(nullable = false)
-  private double offerPrice;
-
-  @ElementCollection(targetClass = PaymentMethod.class)
-  @Column(nullable = false)
-  @Enumerated(EnumType.STRING)
-  Set<PaymentMethod> paymentMethods;
+  private double price;
 
   @Column(nullable = false)
   @Enumerated(EnumType.STRING)
-  OfferState offerState;
+  PaymentMethod paymentMethod;
 
-  public OfferState getOfferState() {
-    return offerState;
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  OfferState state;
+
+  public double getPrice() {
+    return price;
   }
 
-  public void setOfferState(OfferState offerState) {
-    this.offerState = offerState;
+  public void setPrice(double price) {
+    this.price = price;
+  }
+
+  public OfferState getState() {
+    return state;
+  }
+
+  public void setState(OfferState state) {
+    this.state = state;
+  }
+
+  public User getUser() {
+    return user;
+  }
+
+  public void setUser(User user) {
+    this.user = user;
+  }
+
+  public Listing getListing() {
+    return listing;
+  }
+
+  public void setListing(Listing listing) {
+    this.listing = listing;
+  }
+
+  public PaymentMethod getPaymentMethod() {
+    return paymentMethod;
+  }
+
+  public void setPaymentMethod(PaymentMethod paymentMethod) {
+    this.paymentMethod = paymentMethod;
   }
 
   public UUID getOfferId() {
@@ -82,14 +112,6 @@ public class Offer {
 
   public void setOfferId(UUID offerId) {
     this.offerId = offerId;
-  }
-
-  public Set<PaymentMethod> getPaymentMethods() {
-    return paymentMethods;
-  }
-
-  public void setPaymentMethods(Set<PaymentMethod> paymentMethods) {
-    this.paymentMethods = paymentMethods;
   }
 
   public String getMessage() {
@@ -108,11 +130,11 @@ public class Offer {
     this.madeAt = madeAt;
   }
 
-  public double getOfferPrice() {
-    return offerPrice;
+  public double getprice() {
+    return price;
   }
 
-  public void setOfferPrice(double offerPrice) {
-    this.offerPrice = offerPrice;
+  public void setprice(double price) {
+    this.price = price;
   }
 }
