@@ -27,12 +27,6 @@ function NewListing() {
         register,
         handleSubmit,
         control,
-<<<<<<< HEAD
-=======
-        _getValues,
-        _setValue,
-        _setError,
->>>>>>> a932bce (Fix eslint issues.)
         clearErrors,
         formState: { isSubmitting, isDirty, isValid, errors },
     } = useForm<TNewListingData>({

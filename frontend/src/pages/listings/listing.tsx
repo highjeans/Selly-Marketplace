@@ -92,7 +92,6 @@ function Listing() {
                     </h2>
                     <div className="flex w-full flex-row gap-2">
                         {
-                            // eslint-disable-next-line @typescript-eslint/no-unused-vars
                             new Array(3).fill(0).map((_, i) => (
                                 <div key={i} className="flex flex-grow flex-col">
                                     <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
