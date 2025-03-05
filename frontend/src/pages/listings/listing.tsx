@@ -73,27 +73,33 @@ function Listing() {
                     <h1 className="text-[#fff]">josh's Entity</h1>
                 </div>
                 <div className="flex flex-row gap-2 overflow-x-auto">
-                    {new Array(5).fill(0).map((_, i) => (
-                        <div className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
-                            <h1 className="text-[#fff]">J</h1>
-                        </div>
-                    ))}
+                    {
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        new Array(5).fill(0).map((_, _i) => (
+                            <div className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
+                                <h1 className="text-[#fff]">J</h1>
+                            </div>
+                        ))
+                    }
                 </div>
                 <div className="hidden flex-col gap-2 sm:flex">
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Similar Items
                     </h2>
                     <div className="flex w-full flex-row gap-2">
-                        {new Array(3).fill(0).map((_, i) => (
-                            <div className="flex flex-grow flex-col">
-                                <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
-                                    <h1 className="text-[#fff]">P</h1>
+                        {
+                            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                            new Array(3).fill(0).map((_, _i) => (
+                                <div className="flex flex-grow flex-col">
+                                    <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
+                                        <h1 className="text-[#fff]">P</h1>
+                                    </div>
+                                    <h3 className="text-secondary-1 text-sm font-semibold">
+                                        Placeholder Title
+                                    </h3>
                                 </div>
-                                <h3 className="text-secondary-1 text-sm font-semibold">
-                                    Placeholder Title
-                                </h3>
-                            </div>
-                        ))}
+                            ))
+                        }
                     </div>
                     <div className="flex flex-row items-center gap-2">
                         <h3 className="text-secondary-1 text-sm">View more</h3>

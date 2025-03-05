@@ -24,16 +24,14 @@ function NewListing() {
     const {
         register,
         handleSubmit,
-        getValues,
-        setValue,
-        setError,
         clearErrors,
         formState: { isSubmitting, isDirty, isValid, errors },
     } = useForm<TNewListingData>({
         resolver: zodResolver(NewListingData),
     });
 
-    const onSubmit: SubmitHandler<TNewListingData> = async (data) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const onSubmit: SubmitHandler<TNewListingData> = async (_data) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
     };
 
