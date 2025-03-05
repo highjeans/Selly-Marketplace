@@ -1,7 +1,9 @@
 import env from "@/lib/env";
 import { Paged } from "@/lib/paged";
+import { TNewListingData } from "@/pages/listings/new-listing";
 import { X } from "lucide-react";
 import React, { Reducer, ChangeEventHandler, KeyboardEventHandler, useEffect, useState, useReducer } from "react";
+import { useController, UseControllerProps } from "react-hook-form";
 import { z } from 'zod';
 
 // The reducer used to add and remove tags:
@@ -30,15 +32,25 @@ const Tag: React.FC<TagProps> = ({ text, functionality }) => {
 }
 
 // Tag editor component:
-type TagsEditorProps = React.InputHTMLAttributes<HTMLInputElement> & {
-   setTagArray: (tags: string[]) => void
-}
-export const TagsEditor = React.forwardRef<HTMLInputElement, TagsEditorProps>(({setTagArray, ...props}, ref) => {
-  const [tags, updateTags] = useReducer<TagReducer>((s,a) => {
-    const latest = tagEditorReducer(s,a);
-    setTagArray(latest);
+type TagsEditorProps = UseControllerProps<TNewListingData>
+export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
+
+  // Allow this element to be used in forms:
+  const {field} = useController(props);
+
+  // Wrap the reducer with a function that also sends data up to the form:
+  const reducer: TagReducer = (st, action) => {
+    const latest = tagEditorReducer(st,action);
+    field.onChange(latest);
     return latest;
-  }, []);
+  }
+  // Create state that uses this reducer.
+  const [tags, updateTags] = useReducer<TagReducer>(reducer, []);
+  // Functionality generator that removes the tag:
+  const mkRemove: TagFunctionalityMaker = (_, i) => ({
+    key: "delete",
+    ondelete: () => updateTags({ key: "remove", removeAt: i })
+  });
 
   // Get the regex used to validate tags from the backend:
   const [regex, setRegex] = useState<RegExp | undefined>(undefined);
@@ -57,11 +69,6 @@ export const TagsEditor = React.forwardRef<HTMLInputElement, TagsEditorProps>(({
     setText(e.currentTarget.value)
   };
 
-  // Functionality generator that removes the tag:
-  const mkRemove: TagFunctionalityMaker = (_, i) => ({
-    key: "delete",
-    ondelete: () => updateTags({ key: "remove", removeAt: i })
-  });
 
   // Fetch recommendations when input changes:
   const [cmpltns, setcmpltns] = useState<string[]>([]);
@@ -92,6 +99,7 @@ export const TagsEditor = React.forwardRef<HTMLInputElement, TagsEditorProps>(({
     }
   };
 
+  // Render the list of completions:
   const completionList = cmpltns.map((t, i) => <p key={i} className="m-1 rounded-full border h-full justify-center px-2 bg-secondary-5 text-xs">{t}</p>);
 
   // Output:
@@ -99,13 +107,12 @@ export const TagsEditor = React.forwardRef<HTMLInputElement, TagsEditorProps>(({
     <div className="flex max-w-fit min-h-fit items-center text-primary-1">
       {tags.length === 0 ? undefined : <TagsViewer tags={tags} mkFunct={mkRemove} />}
       <div className="flex flex-col relative">
-        <input onChange={controlComponent} disabled={props.disabled} value={text} onKeyDown={keyPress} placeholder="...tag your listing!" className="border border-primary-1 rounded-full px-2 py-1 m-1 text-xs" />
+        <input onChange={controlComponent} disabled={field.disabled} value={text} onBlur={field.onBlur} onKeyDown={keyPress} placeholder="...tag your listing!" className="border border-primary-1 rounded-full px-2 py-1 m-1 text-xs" />
         <div className="absolute top-10 max-w-fit">{completionList}</div>
       </div>
     </div>
-    <input type="hidden" {...props} ref={ref}/>
   </>
-});
+};
 
 // View a list of strings as tags:
 type TagViewerProps = {

@@ -16,16 +16,17 @@ const NewListingData = z.object({
             value: z.string().min(1).max(32),
         })
     ), */
-    tags: z.array(z.string())
+    tags: z.array(z.string()).min(1)
     // pictures: z.array(z.string()),
 });
 
-type TNewListingData = z.infer<typeof NewListingData>;
+export type TNewListingData = z.infer<typeof NewListingData>;
 
 function NewListing() {
     const {
         register,
         handleSubmit,
+        control,
         getValues,
         setValue,
         setError,
@@ -84,7 +85,7 @@ function NewListing() {
                                     </p>
                                 )}
                             </div>
-                            <TagsEditor setTagArray={tags => setValue("tags", tags)}  />
+                            <TagsEditor control={control} name="tags"/>
                             <div className="flex flex-col gap-1">
                                 <Label>Specifics</Label>
                             </div>
