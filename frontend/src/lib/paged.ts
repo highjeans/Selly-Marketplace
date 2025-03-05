@@ -30,4 +30,3 @@ export const Paged = <Item extends z.ZodTypeAny>(itemSchema:Item) => {
     empty: z.boolean()
   })
 }
-

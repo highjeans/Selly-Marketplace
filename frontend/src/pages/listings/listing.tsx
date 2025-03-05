@@ -5,20 +5,23 @@ import env from '@/lib/env';
 import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useParams } from 'react-router';
+import {z} from 'zod'
 
-type PublicListing = {
-    publicId: string;
-    title: string;
-    description: string;
-    askingPrice: number;
-    specifics: {
-        name: string;
-        value: string;
-    }[];
-    tags: string[];
-    authorId: string;
-    authorName: string;
-};
+export const ZPublicListing = z.object({
+    publicId: z.string(),
+    title: z.string().min(1),
+    description: z.string(),
+    askingPrice: z.number().gt(0),
+    specifics: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+    })),
+    tags: z.array(z.string()),
+    authorId: z.string(),
+    authorName: z.string(),
+})
+
+type PublicListing = z.infer<typeof ZPublicListing>
 
 class HttpError extends Error {
     code: number;
