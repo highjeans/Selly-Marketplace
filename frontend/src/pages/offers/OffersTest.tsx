@@ -21,7 +21,7 @@ function OffersTest() {
                     price: getRandomFloat(1, 100),
                     // this is done to randomize each image instead giving them free cache hits
                     image_uri: `https://picsum.photos/500/${300 + ind}`,
-                    wanted_location: "Binley Rd, Binley, Coventry CV3 2TN"
+                    // wanted_location: "Binley Rd, Binley, Coventry CV3 2TN"
                 };
                 return <OfferCard offer={offer} />;
             })}
