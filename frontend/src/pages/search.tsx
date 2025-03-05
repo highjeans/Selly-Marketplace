@@ -17,8 +17,8 @@ enum SearchType {
 }
 
 
-const ZSearchResults = Paged(ZPublicListing);
-type SearchResults = z.infer<typeof ZSearchResults>
+const _ZSearchResults = Paged(ZPublicListing);
+type SearchResults = z.infer<typeof _ZSearchResults>
 
 
 type DisplayListingProps = {

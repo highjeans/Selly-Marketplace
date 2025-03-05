@@ -79,9 +79,8 @@ function Listing() {
                 </div>
                 <div className="flex flex-row gap-2 overflow-x-auto">
                     {
-                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                        new Array(5).fill(0).map((_, _i) => (
-                            <div className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
+                        new Array(5).fill(0).map((_, i) => (
+                            <div key={i} className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
                                 <h1 className="text-[#fff]">J</h1>
                             </div>
                         ))
@@ -94,8 +93,8 @@ function Listing() {
                     <div className="flex w-full flex-row gap-2">
                         {
                             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                            new Array(3).fill(0).map((_, _i) => (
-                                <div className="flex flex-grow flex-col">
+                            new Array(3).fill(0).map((_, i) => (
+                                <div key={i} className="flex flex-grow flex-col">
                                     <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
                                         <h1 className="text-[#fff]">P</h1>
                                     </div>

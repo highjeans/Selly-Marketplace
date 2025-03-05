@@ -68,7 +68,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
   // Use the input element as a controlled component:
   const [text, setText] = useState("");
   const controlComponent: ChangeEventHandler<HTMLInputElement> = e => {
-    e.preventDefault;
+    e.preventDefault();
     setText(e.currentTarget.value)
   };
 
@@ -85,7 +85,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     if (!parsed.success) return; // TODO: Handle Error
     setcmpltns(parsed.data.content.map(x => x.tagName));
   };
-  useEffect(() => { complete() }, [text])
+  useEffect(() => { complete(); }, [text])
 
 
   // Handle keys being pressed:
