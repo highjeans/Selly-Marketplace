@@ -8,6 +8,7 @@ import { ZPublicListing } from './listings/listing';
 import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
+import { TagsViewer } from '@/components/Tagging';
 
 enum SearchType {
     Title = 'Title',
@@ -19,19 +20,41 @@ enum SearchType {
 const ZSearchResults = Paged(ZPublicListing);
 type SearchResults = z.infer<typeof ZSearchResults>
 
-const DisplayResults: React.FC<UseQueryResult<SearchResults,string>> = (res) => {
-    // Handle errors and loading;
-    if (res.status === "error") return <p>{typeof res.error == "string" ? res.error : "An error occurred!"}</p>
-    // TODO: refactor this so it is shared with listing
-    if (res.status === "loading") {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
-    }
-    return res.data?.content.map(l => l.title)
+
+type DisplayListingProps = {
+    listing: z.infer<typeof ZPublicListing>,
+    searchType: SearchType,
+    searchFor: string
 }
+const DisplayListing: React.FC<DisplayListingProps> = ({listing, searchFor, searchType}) => {
+    const safe = searchFor.replace(/[#-.]|[[-^]|[?|{}]/g, '\\$&');
+    const regex = new RegExp(`(${safe})`,"gi");
+
+    const highlight = (str:string) => str.split(regex).map((s,i) =>
+        s.toLowerCase() == searchFor.toLowerCase() 
+            ? <strong className='underline' key={i}>{s}</strong> 
+            : <span key={i}>{s}</span>
+    );
+
+    const title = searchType === SearchType.Title 
+        ? highlight(listing.title) 
+        : listing.title;
+    const description = searchType === SearchType.Description
+        ? highlight(listing.description)
+        : listing.description
+    const tagfn = searchType === SearchType.Tag
+        ? (name: string) => name.indexOf(searchFor) != -1
+        : undefined
+
+    return <div className='border p-1'>
+        <p className='text-lg'>{title}</p>
+        <p className='text-xl'>£{listing.askingPrice.toFixed(2)}</p>
+        <p>{description}</p>
+        <p>{listing.authorName}</p>
+        <TagsViewer tags={listing.tags} highlight={tagfn} />
+    </div>
+}
+
 const STIcon: React.FC<{type: SearchType}> = ({ type }) => {
     switch (type) {
         case SearchType.Title:
@@ -52,6 +75,7 @@ const Search: React.FC = () => {
     const queryData = {
         queryKey: ["search"],
         queryFn: async () => {
+            if (searchFor.trim().length === 0) return;
             const url = `${env.VITE_API_URL}/listings/${searchType}/${searchFor}`;
             const res = await fetch(url, {headers: {Authorization: `Bearer ${token}`}});
             // TODO: Use listing's HttpError (but public)
@@ -68,6 +92,19 @@ const Search: React.FC = () => {
     const {token} = useAuth();
     const results = useQuery<SearchResults,string>(queryData);
 
+    const DisplayResults: React.FC<UseQueryResult<SearchResults, string>> = (res) => {
+        // Handle errors and loading;
+        if (res.status === "error") return <p>{typeof res.error == "string" ? res.error : "An error occurred!"}</p>
+        // TODO: refactor this so it is shared with listing
+        if (res.status === "loading") {
+            return (
+                <div className="flex flex-grow items-center justify-center">
+                    <Loader2 size="32" className="text-primary-1 animate-spin" />
+                </div>
+            );
+        }
+        return res.data?.content.map((l,i) => <DisplayListing key={i} listing={l} searchFor={searchFor} searchType={searchType} />)
+    }
 
     return <> 
         <div className='flex'>

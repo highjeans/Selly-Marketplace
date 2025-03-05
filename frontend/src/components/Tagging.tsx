@@ -4,6 +4,7 @@ import { TNewListingData } from "@/pages/listings/new-listing";
 import { X } from "lucide-react";
 import React, { Reducer, ChangeEventHandler, KeyboardEventHandler, useEffect, useState, useReducer } from "react";
 import { useController, UseControllerProps } from "react-hook-form";
+import { twMerge } from "tailwind-merge";
 import { z } from 'zod';
 
 // The reducer used to add and remove tags:
@@ -23,12 +24,14 @@ type TagFunctionality = { key: "click", onclick: React.MouseEventHandler }
 type TagFunctionalityMaker = (t: string, i: number) => TagFunctionality
 
 // The component for a single tag:
-type TagProps = { text: string, functionality: TagFunctionality }
-const Tag: React.FC<TagProps> = ({ text, functionality }) => {
+type TagProps = { text: string, functionality: TagFunctionality, highlight: (n:string)=>boolean }
+const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
   const oc = functionality.key === "click" ? functionality.onclick : undefined;
   const btn = functionality.key != "delete" ? undefined 
     : <X width={15} height={15} onClick={functionality.ondelete}/>
-  return <p className="rounded-full text-primary-1 bg-secondary-5 px-2 py-1 m-1 flex items-center max-w-fit text-xs" onClick={oc}>{text}{btn}</p>
+  const lit = !highlight(text) ? ""
+    : "text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5"
+  return <p className={twMerge("rounded-full text-primary-1 bg-secondary-5 px-2 py-1 m-1 flex items-center max-w-fit text-xs",lit)} onClick={oc}>{text}{btn}</p>
 }
 
 // Tag editor component:
@@ -118,13 +121,17 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
 type TagViewerProps = {
   tags: string[],
   mkFunct?: TagFunctionalityMaker
+  highlight?: (name:string) => boolean
 };
 const defaultMkFunct: TagFunctionalityMaker = (t, _) => ({
   key: "click",
   onclick: _ => alert(`TODO: Navigate to "search for ${t}".`)
 });
-export const TagsViewer: React.FC<TagViewerProps> = ({ tags, mkFunct = defaultMkFunct }) => {
+export const TagsViewer: React.FC<TagViewerProps> = ({ tags,
+  mkFunct = defaultMkFunct,
+  highlight = _ => false
+}) => {
   const showTag = (t: string, i: number) =>
-    <Tag key={i} text={t} functionality={mkFunct(t, i)} />;
+    <Tag key={i} text={t} functionality={mkFunct(t, i)} highlight={highlight} />;
   return <div className="min-h-fit flex">{tags.map(showTag)}</div>
 }
