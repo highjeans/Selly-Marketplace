@@ -1,9 +1,9 @@
 import Button from "../common/Button"
-import Price from "../common/Price"
 import SeperatedComponents from "../common/SeperatedComponents";
 import { CircleUser } from 'lucide-react'
 import { PaymentMethod } from "@/types/PaymentMethod";
 import PriceInPM from "../common/PriceInPM";
+import { useEffect, useRef, useState } from "react";
 
 // not final, just a bunch of test structs
 export interface Offer {
@@ -23,7 +23,17 @@ export const OfferCard: React.FC<OfferCardProps> = ({ offer }): React.ReactNode 
         return <div className="bg-primary-3 rounded-lg px-3 py-3">{content}</div>
     });
 
-    // TODO: Change name
+    const messageRef = useRef<HTMLParagraphElement | null>(null);
+    const [isClamped, setClamped] = useState(false);
+
+    // Check if text is clamped
+    useEffect(() => {
+        if (messageRef.current) {
+            setClamped(messageRef.current.scrollHeight >
+                messageRef.current.clientHeight)
+        }
+    }, [])
+
     const information: React.ReactNode[] = [
         // user
         <div className="flex flex-row gap-2">
@@ -32,6 +42,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({ offer }): React.ReactNode 
                 <p className="text-secondary-1 font-semibold line-clamp-1">{offer.user}</p>
             </div>
         </div>,
+        <p>is clamped: {isClamped ? "yes" : "no"}</p>
     ]
 
     const buttonCN = "px-5 py-3 font-bold w-full";
@@ -41,7 +52,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({ offer }): React.ReactNode 
             <div>
                 <p className="text-secondary-1 text-lg font-semibold">{offer.product_name}</p>
                 <PriceInPM price={offer.price} paymentMethod={PaymentMethod.CASH} />
-                <p className="text-secondary-2 italic line-clamp-2 text-ellipsis ">{offer.message || "No message"}</p>
+                <p ref={messageRef} className="text-secondary-2 italic line-clamp-2 text-ellipsis ">{offer.message || "No message"}</p>
                 <SeperatedComponents components={information} separator={<p className="text-secondary-1">|</p>} />
             </div>
         </div>
