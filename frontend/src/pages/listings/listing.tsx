@@ -1,22 +1,27 @@
 import Button from '@/components/common/Button';
+import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useParams } from 'react-router';
+import {z} from 'zod'
 
-type PublicListing = {
-    publicId: string;
-    title: string;
-    description: string;
-    askingPrice: number;
-    specifics: {
-        name: string;
-        value: string;
-    }[];
-    authorId: string;
-    authorName: string;
-};
+export const ZPublicListing = z.object({
+    publicId: z.string(),
+    title: z.string().min(1),
+    description: z.string(),
+    askingPrice: z.number().gt(0),
+    specifics: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+    })),
+    tags: z.array(z.string()),
+    authorId: z.string(),
+    authorName: z.string(),
+})
+
+type PublicListing = z.infer<typeof ZPublicListing>
 
 class HttpError extends Error {
     code: number;
@@ -112,6 +117,7 @@ function Listing() {
                     {data!.title}
                 </h1>
                 <div className="h-px bg-[#00000011]" />
+                <TagsViewer tags={data!.tags}/>
                 <div className="flex flex-row items-center gap-2">
                     <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
                         f
