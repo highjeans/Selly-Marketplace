@@ -23,21 +23,21 @@ public class TagServiceUnMockedTest {
     @BeforeEach
     @Transactional
     void setUp() {
-        tagService = new TagService(tagRepository);
-        tagRepository.deleteAll();
+        tagService = new TagService(this.tagRepository);
+        this.tagRepository.clear();
     }
 
     @Test
     @Transactional
     void recommendations() {
         var xbox = new Tag("xbox");
-        xbox.setPopularity(4L);
+        xbox.setPopularity(5L);
         var playStation = new Tag("playstation");
-        playStation.setPopularity(5L);
+        playStation.setPopularity(6L);
         var ps4 = new Tag("playstation4");
-        ps4.setPopularity(2L);
+        ps4.setPopularity(3L);
         var ps5 = new Tag("playstation5");
-        ps5.setPopularity(3L);
+        ps5.setPopularity(4L);
         var playMobile  = new Tag("play-mobile");
         playMobile.setPopularity(1L);
         var playingCards = new Tag("playing-cards");

@@ -1,0 +1,189 @@
+import Button from '@/components/common/Button';
+import { TagsViewer } from '@/components/Tagging';
+import { useAuth } from '@/hooks/useAuth';
+import env from '@/lib/env';
+import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
+import { useQuery } from 'react-query';
+import { useParams } from 'react-router';
+import {z} from 'zod'
+
+export const ZPublicListing = z.object({
+    publicId: z.string(),
+    title: z.string().min(1),
+    description: z.string(),
+    askingPrice: z.number().gt(0),
+    specifics: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+    })),
+    tags: z.array(z.string()),
+    authorId: z.string(),
+    authorName: z.string(),
+})
+
+type PublicListing = z.infer<typeof ZPublicListing>
+
+class HttpError extends Error {
+    code: number;
+    constructor(message: string, code: number) {
+        super(message);
+        this.code = code;
+    }
+}
+
+function Listing() {
+    const params = useParams();
+    const listingId = params.listingId;
+
+    const { token } = useAuth();
+
+    const { isLoading, data, error } = useQuery<PublicListing>({
+        queryKey: ['listings', listingId],
+        queryFn: async () => {
+            const res = await fetch(
+                env.VITE_API_URL + '/listings/' + listingId,
+                {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                }
+            );
+
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+            return res.json();
+        },
+        retry: false,
+    });
+
+    if (isLoading) {
+        return (
+            <div className="flex flex-grow items-center justify-center">
+                <Loader2 size="32" className="text-primary-1 animate-spin" />
+            </div>
+        );
+    }
+
+    if (error) {
+        return error instanceof HttpError ? (
+            <>{error.code}</>
+        ) : (
+            <>an error occurred</>
+        );
+    }
+
+    return (
+        <div className="flex flex-row flex-wrap gap-8">
+            <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
+                <div className="flex aspect-[16/9] w-full items-center justify-center bg-[#999]">
+                    <h1 className="text-[#fff]">josh's Entity</h1>
+                </div>
+                <div className="flex flex-row gap-2 overflow-x-auto">
+                    {
+                        new Array(5).fill(0).map((_, i) => (
+                            <div key={i} className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
+                                <h1 className="text-[#fff]">J</h1>
+                            </div>
+                        ))
+                    }
+                </div>
+                <div className="hidden flex-col gap-2 sm:flex">
+                    <h2 className="text-secondary-1 text-lg font-bold">
+                        Similar Items
+                    </h2>
+                    <div className="flex w-full flex-row gap-2">
+                        {
+                            new Array(3).fill(0).map((_, i) => (
+                                <div key={i} className="flex flex-grow flex-col">
+                                    <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
+                                        <h1 className="text-[#fff]">P</h1>
+                                    </div>
+                                    <h3 className="text-secondary-1 text-sm font-semibold">
+                                        Placeholder Title
+                                    </h3>
+                                </div>
+                            ))
+                        }
+                    </div>
+                    <div className="flex flex-row items-center gap-2">
+                        <h3 className="text-secondary-1 text-sm">View more</h3>
+                        <ExternalLink size="16" className="text-secondary-1" />
+                    </div>
+                </div>
+            </div>
+            <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
+                <h1 className="text-secondary-1 text-xl font-bold">
+                    {data!.title}
+                </h1>
+                <div className="h-px bg-[#00000011]" />
+                <TagsViewer tags={data!.tags}/>
+                <div className="flex flex-row items-center gap-2">
+                    <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                        f
+                    </div>
+                    <div className="flex flex-col">
+                        <span className="text-secondary-1 text-sm font-semibold">
+                            {data!.authorName}
+                        </span>
+                        <span className="text-secondary-2 text-xs">
+                            99% positive feedback
+                        </span>
+                    </div>
+                </div>
+                <div className="flex flex-col">
+                    <h2 className="text-secondary-3">Asking price</h2>
+                    <span className="text-secondary-1 text-4xl font-bold">
+                        £{data!.askingPrice}
+                    </span>
+                </div>
+                <div className="flex flex-col">
+                    <h2 className="text-secondary-1 text-lg font-bold">
+                        Description
+                    </h2>
+                    <p className="text-secondary-2">{data!.description}</p>
+                </div>
+                <div className="flex flex-col">
+                    <h2 className="text-secondary-1 text-lg font-bold">
+                        Specifics
+                    </h2>
+                    <div className="flex flex-col gap-1">
+                        {data!.specifics.map((specific) => (
+                            <div className="flex flex-row justify-between">
+                                <span className="text-secondary-3 font-light">
+                                    {specific.name}
+                                </span>
+                                <span className="text-secondary-1">
+                                    {specific.value}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="flex flex-row flex-wrap gap-2">
+                    <Button
+                        variant="primary"
+                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                    >
+                        <Send size="16" className="mr-2" />
+                        Message
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                    >
+                        <Coins size="16" className="mr-2" />
+                        Send Offer
+                    </Button>
+                    <Button
+                        variant="tertiary"
+                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                    >
+                        <CakeSlice size="16" className="mr-2" />
+                        Save
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default Listing;
