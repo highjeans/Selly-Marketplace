@@ -43,7 +43,7 @@ jobs:
   #     - run: docker compose build
 
   deploy-dev:
-    needs: build-docker-compose
+    # needs: build-docker-compose
     name: Deploy Development
     runs-on: self-hosted
     steps:
@@ -56,7 +56,7 @@ jobs:
       - run: cd ~/team-project-dev && docker compose -f dev.compose.yaml build && docker compose -f dev.compose.yaml up -d
 
   deploy-prod:
-    needs: build-docker-compose
+    # needs: build-docker-compose
     name: Deploy Production
     runs-on: self-hosted
     steps:
