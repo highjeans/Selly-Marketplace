@@ -30,7 +30,7 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
   const btn = functionality.key != "delete" ? undefined 
     : <X width={15} height={15} onClick={functionality.ondelete}/>
   const lit = !highlight(text) ? ""
-    : "text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5"
+    : "text-secondary-5 bg-primary-1 font-bold border border-secondary-5"
   return <p className={twMerge("rounded-full text-primary-1 bg-secondary-5 px-2 py-1 m-1 flex items-center max-w-fit text-xs",lit)} onClick={oc}>{text}{btn}</p>
 }
 
