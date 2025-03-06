@@ -11,6 +11,8 @@ services:
     restart: always
     depends_on:
       - backend
+    networks:
+      - dev-frontend
 
   backend:
     restart: always
@@ -23,6 +25,9 @@ services:
     depends_on:
       database:
           condition: service_healthy
+    networks:
+      - dev-frontend
+      - dev-backend
 
   database:
     image: postgres:17-alpine
@@ -36,3 +41,11 @@ services:
       interval: 3s
       timeout: 5s
       retries: 3
+    networks:
+      - dev-backend
+
+networks:
+  dev-frontend:
+    driver: bridge
+  dev-backend:
+    driver: bridge
