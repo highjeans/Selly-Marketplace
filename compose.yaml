@@ -1,6 +1,5 @@
 services:
   frontend:
-    container_name: frontend
     build:
       context: ./frontend/
       args:
@@ -16,7 +15,6 @@ services:
 
   backend:
     restart: always
-    container_name: backend
     build:
         context: ./backend/
     environment:
