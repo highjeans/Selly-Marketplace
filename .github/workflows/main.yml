@@ -53,7 +53,7 @@ jobs:
         run: rm -rf ~/team-project-dev && cp -R . ~/team-project-dev
 
       # It runs directly on the machine rather than inside a vm, so why not just do this?
-      - run: cd ~/team-project-dev && docker compose -f dev.compose.yaml build && docker compose -f dev.compose.yaml up -d
+      - run: cd ~/team-project-dev && docker compose -f dev.compose.yaml down || true && docker compose -f dev.compose.yaml build && docker compose -f dev.compose.yaml up -d
 
   deploy-prod:
     # needs: build-docker-compose
@@ -66,7 +66,7 @@ jobs:
         run: rm -rf ~/team-project-prod && cp -R . ~/team-project-prod
 
       # It runs directly on the machine rather than inside a vm, so why not just do this?
-      - run: cd ~/team-project-prod && docker compose build && docker compose up -d
+      - run: cd ~/team-project-prod && docker compose -f compose.yaml down || true && docker compose -f compose.yaml build && docker compose up -d
 
 
   # most of this is copied from madasar's main.yml
