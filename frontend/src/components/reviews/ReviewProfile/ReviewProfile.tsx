@@ -2,14 +2,14 @@ import React from 'react';
 import styles from './ReviewProfile.module.css';
 import profilePic from './profile.jpeg';
 
-// Define a User interface to describe the data structure.
+
 interface User {
     name: string;
     age: number;
     address: string;
 }
 
-// Define the props for the UserProfile component.
+
 interface ReviewProfileProps {
     user: User;
 }
