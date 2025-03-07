@@ -1,0 +1,38 @@
+import { Star } from "lucide-react";
+import React from "react";
+import { twMerge } from "tailwind-merge";
+
+
+// Ratings are currently measured from 1-5
+export interface RatingProps {
+    rating: number, // int
+    className?: string,
+    // this should be a tailwing css color e.g. primary-1
+    color?: string,
+    starClassName?: string,
+    size?: number,
+}
+const Rating: React.FC<RatingProps> = ({ rating, className, color = "secondary-1", size = 24, starClassName = "", ...props }): React.ReactNode => {
+    const sClassName = twMerge("text-" + color, starClassName);
+    const filledStar = <Star className={sClassName} fill={"var(--color-" + color + ")"} size={size} />;
+    const unfilledStar = <Star className={sClassName} size={size} />;
+
+    const filledCount = Math.min(Math.floor(rating), 5);
+    const unfilledCount = 5 - filledCount;
+
+    var ratingStars: React.ReactNode[] = new Array(5);
+
+    // add filled stars
+    for (let i = 0; i < filledCount; i++) {
+        ratingStars.push(filledStar);
+    }
+    // rest should be unfilled
+    for (let i = 0; i < unfilledCount; i++) {
+        ratingStars.push(unfilledStar);
+    }
+
+
+    return <div {...props} className={twMerge("flex flex-row text-secondary-1", className)}> {ratingStars}</div >;
+}
+
+export default Rating;
