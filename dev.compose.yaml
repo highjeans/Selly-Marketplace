@@ -19,7 +19,7 @@ services:
         context: ./backend/
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://database/team15
-      - CORS_FRONTEND_URL=https://team15.dev.bham.team/api
+      - CORS_FRONTEND_URL=https://team15.dev.bham.team
     depends_on:
       database:
           condition: service_healthy
