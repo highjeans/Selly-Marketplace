@@ -70,7 +70,7 @@ jobs:
           echo "$PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           eval $(ssh-agent -s)
-          ssh-add ~/.ssh/id_id25519
+          ssh-add ~/.ssh/id_ed25519
 
       - name: Add Deploy Machine Key to known hosts
         run: ssh-keyscan -H ${{ secrets.DEPLOY_IP }} >> ~/.ssh/known_hosts
@@ -123,7 +123,7 @@ jobs:
           echo "$PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           eval $(ssh-agent -s)
-          ssh-add ~/.ssh/id_id25519
+          ssh-add ~/.ssh/id_ed25519
 
       - name: Add Deploy Machine Key to known hosts
         run: ssh-keyscan -H ${{ secrets.DEPLOY_IP }} >> ~/.ssh/known_hosts
