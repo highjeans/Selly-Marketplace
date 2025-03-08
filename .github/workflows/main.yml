@@ -5,9 +5,9 @@ on:
       - main
       - dev
       - misc/complete-ci-cd
-  pull_request:
-    branches:
-      - '**'
+  # pull_request:
+  #   branches:
+  #     - '**'
 jobs:
   # frontend-lint-and-test:
   #   name: Lint format and run tests on frontend
@@ -47,6 +47,9 @@ jobs:
     runs-on: self-hosted
     env:
       PRIVATE_KEY: ${{ secrets.ED25519_KEY }}
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -97,6 +100,9 @@ jobs:
     runs-on: self-hosted
     env:
       PRIVATE_KEY: ${{ secrets.ED25519_KEY }}
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
