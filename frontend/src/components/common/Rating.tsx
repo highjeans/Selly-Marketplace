@@ -32,7 +32,7 @@ const Rating: React.FC<RatingProps> = ({
     const filledCount = Math.min(Math.floor(rating), 5);
     const unfilledCount = 5 - filledCount;
 
-    var ratingStars: React.ReactNode[] = new Array(5);
+    const ratingStars: React.ReactNode[] = new Array(5);
 
     // add filled stars
     for (let i = 0; i < filledCount; i++) {
