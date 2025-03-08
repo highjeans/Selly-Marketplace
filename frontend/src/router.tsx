@@ -15,6 +15,7 @@ import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 import NewListing from './pages/listings/new-listing';
 import Listing from './pages/listings/listing';
 import OffersTest from './pages/offers/OffersTest';
+import Search from "./pages/search";
 
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -50,6 +51,8 @@ function Router() {
 
                     {/* TODO: remove this before merging */}
                     <Route path="offertest" element={<OffersTest />}></Route>
+
+                    <Route path="search" element={<Search />} />
 
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>

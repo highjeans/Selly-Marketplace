@@ -32,7 +32,7 @@ class TagControllerTest {
     @Transactional
     void setUp() {
         this.mockMvc = MockMvcBuilders.standaloneSetup(tagController).build();
-        tagRepository.deleteAll();
+        tagRepository.clear();
 
         // Example data:
         var xbox = new Tag("xbox");

@@ -1,32 +1,36 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.listing.CreateListingVM;
+import bham.team.team15.controllers.helpers.listing.ListingVM;
 import bham.team.team15.controllers.helpers.listing.ListingSpecificVM;
-import bham.team.team15.controllers.helpers.listing.UpdateListingVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
+import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.BiFunction;
 
 @Service
 @Validated
 public class ListingService {
 
     private final ListingRepository listingRepository;
+    private final TagService tagService;
     private final Logger logger = LoggerFactory.getLogger(ListingService.class);
 
-    public ListingService(ListingRepository listingRepository) {
+    public ListingService(ListingRepository listingRepository, TagService tagService) {
         this.listingRepository = listingRepository;
+        this.tagService = tagService;
     }
 
     private String generatePublicId() {
@@ -39,17 +43,17 @@ public class ListingService {
     }
 
     @Transactional
-    public Listing createListing(User user, CreateListingVM createListingVM) {
+    public Listing createListing(User user, ListingVM listingDetails) {
         Listing listing = new Listing(
                 user,
                 generatePublicId(),
-                createListingVM.getTitle(),
-                createListingVM.getDescription(),
-                createListingVM.getAskingPrice()
+                listingDetails.getTitle(),
+                listingDetails.getDescription(),
+                listingDetails.getAskingPrice()
         );
 
-        Set<ListingSpecific> specifics = new HashSet<>();
-        for (ListingSpecificVM specificVM : createListingVM.getSpecifics()) {
+        List<ListingSpecific> specifics = new ArrayList<>();
+        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),
@@ -58,29 +62,54 @@ public class ListingService {
         }
 
         listing.setSpecifics(specifics);
+
+        // Register all tags and add them to the listing:
+        final var tagSet = new HashSet<Tag>();
+        for (@Tag.TagName String tagName : listingDetails.getTags()) {
+            this.tagService.registerTag(tagName);
+            final var toAdd = this.tagService.getTag(tagName);
+
+            // If tagName was not already in the DB, registerTag created it.
+            assert toAdd.isPresent();
+            tagSet.add(toAdd.get());
+        }
+        listing.setTags(tagSet);
+
         listingRepository.save(listing);
         return listing;
     }
 
     @Transactional
-    public void updateListing(UpdateListingVM updateListingVM) {
-        Listing listing = listingRepository.findByPublicId(updateListingVM.getPublicId())
+    public void updateListing(String publicId, ListingVM listingDetails) {
+        Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
 
-        listing.setTitle(updateListingVM.getTitle());
-        listing.setDescription(updateListingVM.getDescription());
-        listing.setAskingPrice(updateListingVM.getAskingPrice());
+        listing.setTitle(listingDetails.getTitle());
+        listing.setDescription(listingDetails.getDescription());
+        listing.setAskingPrice(listingDetails.getAskingPrice());
 
-        Set<ListingSpecific> specifics = new HashSet<>();
-        for (ListingSpecificVM specificVM : updateListingVM.getSpecifics()) {
+        List<ListingSpecific> specifics = new ArrayList<>();
+        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),
                     specificVM.getValue()
             ));
         }
-
         listing.setSpecifics(specifics);
+
+        // Unregister all tags that are on the original but not the update VM:
+        for (var tag : listing.getTags())
+            if (!listingDetails.getTags().contains(tag.getTagName()))
+                this.tagService.unRegisterTag(tag.getTagName());
+        // Register all tags that are on the update VM but not the original:
+        final var newTags = new HashSet<Tag>();
+        for (var tagName : listingDetails.getTags()) {
+            if (!listing.hasTagName(tagName)) this.tagService.registerTag(tagName);
+            this.tagService.getTag(tagName).ifPresent(newTags::add);
+        }
+        listing.setTags(newTags);
+
         listingRepository.save(listing);
     }
 
@@ -89,7 +118,32 @@ public class ListingService {
         Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
 
-        listingRepository.delete(listing);
+        // Unregister all tags on the listing:
+        for (var tag : listing.getTags())
+            this.tagService.unRegisterTag(tag.getTagName());
+
+        listingRepository.deleteById(listing.getId());
     }
 
+    public enum SearchType {TITLE, DESCRIPTION, TAG}
+    @SuppressWarnings("Convert2Lambda")
+    public static Converter<String,SearchType> searchTypeConverter = new Converter<>() {
+        @Override
+        public SearchType convert(String source) {
+            try {
+                return SearchType.valueOf(source.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+    };
+    public Page<Listing> search(@NonNull String searchFor, @NonNull SearchType searchType, Pageable paging) {
+        final BiFunction<String, Pageable, Page<Listing>> searchFunction = switch (searchType) {
+            case TITLE -> this.listingRepository::findByTitleContainingIgnoreCase;
+            case DESCRIPTION -> this.listingRepository::findByDescriptionContainingIgnoreCase;
+            case TAG -> this.listingRepository::findByTags_NameContains;
+        };
+
+        return searchFunction.apply(searchFor, paging);
+    }
 }
