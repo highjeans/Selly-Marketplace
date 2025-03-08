@@ -62,7 +62,7 @@ jobs:
       - name: Build and Push Dockerfiles
         run: |
           cd frontend && docker build . --build-arg VITE_PUBLIC_URL="https://team15.dev.bham.team" --build-arg VITE_API_URL="https://team15.dev.bham.team/api" -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-frontend:dev-latest --push
-          cd backend && docker build . -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-backend:dev-latest --push
+          cd ../backend && docker build . -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-backend:dev-latest --push
 
       - name: Setup SSH Key
         run: |
@@ -115,7 +115,7 @@ jobs:
       - name: Build and Push Dockerfiles
         run: |
           cd frontend && docker build . --build-arg VITE_PUBLIC_URL="https://team15.bham.team" --build-arg VITE_API_URL="https://team15.bham.team/api" -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-frontend:prod-latest --push
-          cd backend && docker build . -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-backend:prod-latest --push
+          cd ../backend && docker build . -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-backend:prod-latest --push
 
       - name: Setup SSH Key
         run: |
