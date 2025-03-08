@@ -83,7 +83,7 @@ jobs:
           "
 
       - name: Login to GHCR
-        run: ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }} @${{ secrets.DEPLOY_IP }} "docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io"
+        run: ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }} "docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io"
 
       - name: Update Compose File
         run: scp -o StrictHostKeyChecking=no dev.compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
@@ -139,7 +139,7 @@ jobs:
           "
 
       - name: Login to GHCR
-        run: ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }} @${{ secrets.DEPLOY_IP }} "docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io"
+        run: ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }} "docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io"
 
       - name: Update Compose File
         run: scp -o StrictHostKeyChecking=no compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
