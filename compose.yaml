@@ -1,10 +1,11 @@
 services:
   frontend:
-    build:
-      context: ./frontend/
-      args:
-        VITE_PUBLIC_URL: "https://test.com/" # TODO: Replace with real value
-        VITE_API_URL: "https://team15.bham.team/api"
+    image: team15-frontend:prod-latest
+    # build:
+    #   context: ./frontend/
+    #   args:
+    #     VITE_PUBLIC_URL: "https://test.com/" # TODO: Replace with real value
+    #     VITE_API_URL: "https://team15.bham.team/api"
     ports:
       - 69:80
     restart: always
@@ -15,8 +16,7 @@ services:
 
   backend:
     restart: always
-    build:
-        context: ./backend/
+    image: team15-backend:prod-latest
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://database/team15
       - CORS_FRONTEND_URL=https://team15.bham.team
