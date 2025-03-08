@@ -1,6 +1,6 @@
 services:
   frontend:
-    image: team15-frontend:dev-latest
+    image: ghcr.io/uob-team-project/uob-team-project/team15-frontend:dev-latest
     # build:
     #   context: ./frontend/
     #   args:
