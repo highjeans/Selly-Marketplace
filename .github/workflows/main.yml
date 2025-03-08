@@ -77,17 +77,17 @@ jobs:
 
       - name: Install Docker if Necessary
         run: |
-          ssh -o StrictHostChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
+          ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
             rm ~/team-project/dev.compose.yaml || true
             which docker || curl -fsSL https://get.docker.com | sh
           "
 
       - name: Update Compose File
-        run: scp -o StrictHostChecking=no dev.compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
+        run: scp -o StrictHostKeyChecking=no dev.compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
       - name: Deploy
         run: |
-          ssh -o StrictHostChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
+          ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
             docker compose -f ~/team-project/dev.compose.yaml build
             docker compose -f ~/team-project/dev.compose.yaml up -d
             docker system prune --force --filter 'until=24h'
@@ -130,17 +130,17 @@ jobs:
 
       - name: Install Docker if Necessary
         run: |
-          ssh -o StrictHostChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
+          ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
             rm ~/team-project/compose.yaml || true
             which docker || curl -fsSL https://get.docker.com | sh
           "
 
       - name: Update Compose File
-        run: scp -o StrictHostChecking=no compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
+        run: scp -o StrictHostKeyChecking=no compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
       - name: Deploy
         run: |
-          ssh -o StrictHostChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
+          ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
             docker compose -f ~/team-project/compose.yaml build
             docker compose -f ~/team-project/compose.yaml up -d
             docker system prune --force --filter 'until=24h'
