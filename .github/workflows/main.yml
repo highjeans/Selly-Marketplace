@@ -49,6 +49,7 @@ jobs:
 
   deploy-dev:
     # if: ${{ github.ref_type == 'branch' && github.ref_name == 'dev' }}
+    needs: [frontend-lint-and-test, backend-test]
     name: Deploy Development
     runs-on: self-hosted
     env:
@@ -91,7 +92,7 @@ jobs:
 
       - name: Update Compose File
         run: |
-          sed -i "23i      - JWT_KEY=${{ secrets.DEV_JWT_KEY }}"
+          sed -i "23i      - JWT_KEY=${{ secrets.DEV_JWT_KEY }}" dev.compose.yaml
           scp -o StrictHostKeyChecking=no dev.compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
       - name: Deploy
@@ -104,6 +105,7 @@ jobs:
 
   deploy-prod:
     # if: ${{ github.ref_type == 'branch' && github.ref_name == 'prod' }}
+    needs: [frontend-lint-and-test, backend-test]
     name: Deploy Production
     runs-on: self-hosted
     env:
@@ -145,7 +147,7 @@ jobs:
 
       - name: Update Compose File
         run: |
-          sed -i "23i      - JWT_KEY=${{ secrets.PROD_JWT_KEY }}"
+          sed -i "23i      - JWT_KEY=${{ secrets.PROD_JWT_KEY }}" compose.yaml
           scp -o StrictHostKeyChecking=no compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
       - name: Deploy
