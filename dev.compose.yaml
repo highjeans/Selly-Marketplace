@@ -1,6 +1,6 @@
 services:
   dev-frontend:
-    image: ghcr.io/uob-team-project/uob-team-project/team15-dev-frontend:latest
+    image: ghcr.io/uob-team-project/uob-team-project/team15-frontend:dev-latest
     # build:
     #   context: ./frontend/
     #   args:
@@ -16,7 +16,7 @@ services:
 
   dev-backend:
     restart: always
-    image: ghcr.io/uob-team-project/uob-team-project/team15-dev-backend:latest
+    image: ghcr.io/uob-team-project/uob-team-project/team15-backend:dev-latest
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://dev-database/team15
       - CORS_FRONTEND_URL=https://team15.dev.bham.team
