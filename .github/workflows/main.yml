@@ -30,6 +30,14 @@ jobs:
 
   backend-test:
     runs-on: self-hosted
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: team15
+          POSTGRES_PASSWORD: team15
+        ports:
+          - 5432:5432
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
