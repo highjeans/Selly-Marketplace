@@ -10,7 +10,7 @@ services:
       - 96:80
     restart: always
     depends_on:
-      - backend
+      - dev-backend
     networks:
       - dev-frontend
 
@@ -21,7 +21,7 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://dev-database/team15
       - CORS_FRONTEND_URL=https://team15.dev.bham.team
     depends_on:
-      database:
+      dev-database:
           condition: service_healthy
     networks:
       - dev-frontend
