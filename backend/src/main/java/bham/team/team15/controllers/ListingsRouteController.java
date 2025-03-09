@@ -181,7 +181,7 @@ public class ListingsRouteController {
     public ResponseEntity<PublicListing> createListing(Authentication authentication, @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Listing listing = this.listingService.createListing( user, listingDetails );
-
+        // here is some text
         return ResponseEntity.status(HttpStatus.OK).body(new PublicListing(listing));
     }
 
