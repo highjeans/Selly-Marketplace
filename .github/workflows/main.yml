@@ -90,7 +90,9 @@ jobs:
           "
 
       - name: Update Compose File
-        run: scp -o StrictHostKeyChecking=no dev.compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
+        run: |
+          sed -i "23i      - JWT_KEY=${{ secrets.DEV_JWT_KEY }}"
+          scp -o StrictHostKeyChecking=no dev.compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
       - name: Deploy
         run: |
@@ -142,7 +144,9 @@ jobs:
           "
 
       - name: Update Compose File
-        run: scp -o StrictHostKeyChecking=no compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
+        run: |
+          sed -i "23i      - JWT_KEY=${{ secrets.PROD_JWT_KEY }}"
+          scp -o StrictHostKeyChecking=no compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
       - name: Deploy
         run: |
