@@ -19,6 +19,8 @@ import Search from "./pages/search";
 
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
+import ListingPictures from "@/pages/listing-pictures.tsx";
+import CreateListingPictures from '@/pages/create-listing-pictures.tsx';
 
 function Router() {
     return (
@@ -52,6 +54,15 @@ function Router() {
                     <Route path="offertest" element={<OffersTest />}></Route>
 
                     <Route path="search" element={<Search />} />
+                    <Route path="listing-pictures">
+                        <Route index element = {<ListingPictures/>}/>
+                        <Route path=":productid" element = {<ListingPictures/>}/>
+                    </Route>
+
+                    <Route path="create-listing-pictures">
+                        <Route index element = {<CreateListingPictures/>}/>
+                        <Route path=":productid" element = {<CreateListingPictures/>}/>
+                    </Route>
 
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
