@@ -14,8 +14,8 @@ import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 
 import NewListing from './pages/listings/new-listing';
 import Listing from './pages/listings/listing';
-import OffersTest from "./pages/offers/OffersTest";
-import Search from "./pages/search";
+import OffersTest from './pages/offers/OffersTest';
+import Search from './pages/search';
 
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
