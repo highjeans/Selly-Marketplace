@@ -39,6 +39,35 @@ public class ListingsRouteController {
         this.listingService = listingService;
     }
 
+    public static class PublicListingPicture {
+        private int position;
+        private byte[] data;
+
+        public PublicListingPicture(int position, byte[] data) {
+            this.position = position;
+            this.data = data;
+        }
+
+        @JsonProperty
+        public int getPosition() {
+            return position;
+        }
+
+        public void setPosition(int position) {
+            this.position = position;
+        }
+
+        @JsonProperty
+        public byte[] getData() {
+            return data;
+        }
+
+        public void setData(byte[] data) {
+            this.data = data;
+        }
+
+    }
+
     public static class PublicListingSpecific {
         private String name;
         private String value;
@@ -79,9 +108,10 @@ public class ListingsRouteController {
         private String description;
         private double askingPrice;
         private List<PublicListingSpecific> specifics;
+        private List<PublicListingPicture> pictures;
+        private List<String> tags;
         private UUID authorId;
         private String authorName;
-        private List<String> tags;
 
         public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, UUID authorId, String authorName, List<String> tags) {
             this.publicId = publicId;
@@ -100,9 +130,10 @@ public class ListingsRouteController {
             this.description = listing.getDescription();
             this.askingPrice = listing.getAskingPrice();
             this.specifics = listing.getSpecifics().stream().map(PublicListingSpecific::new).toList();
+            this.tags = listing.getTags().stream().map(Tag::getTagName).toList();
+            this.pictures = listing.getListingPictures().stream().map(p -> new PublicListingPicture(p.getPosition(), p.getPicture())).toList();
             this.authorId = listing.getUser().getId();
             this.authorName = listing.getUser().getFullName();
-            this.tags = listing.getTags().stream().map(Tag::getTagName).toList();
         }
 
         @JsonProperty
@@ -151,6 +182,23 @@ public class ListingsRouteController {
         }
 
         @JsonProperty
+        public List<PublicListingPicture> getPictures() {
+            return pictures;
+        }
+
+        public void setPictures(List<PublicListingPicture> pictures) {
+            this.pictures = pictures;
+        }
+
+        public List<String> getTags() {
+            return tags;
+        }
+
+        public void setTags(List<String> tags) {
+            this.tags = tags;
+        }
+
+        @JsonProperty
         public UUID getAuthorId() {
             return authorId;
         }
@@ -168,13 +216,6 @@ public class ListingsRouteController {
             this.authorName = authorName;
         }
 
-        public List<String> getTags() {
-            return tags;
-        }
-
-        public void setTags(List<String> tags) {
-            this.tags = tags;
-        }
     }
 
     @PostMapping()
