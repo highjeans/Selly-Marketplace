@@ -29,7 +29,11 @@ function OffersTest() {
                 };
                 return <OfferCard offer={offer} />;
             })}
-            <NewOfferDialogue listingName='coffee mug' askingPrice={100.00} listingID='123' />
+            <NewOfferDialogue
+                listingName="coffee mug"
+                askingPrice={100.0}
+                listingID="123"
+            />
         </div>
     );
 }

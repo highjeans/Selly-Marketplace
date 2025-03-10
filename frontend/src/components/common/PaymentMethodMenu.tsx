@@ -1,27 +1,34 @@
-import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react'
-import { Check, ChevronDown } from 'lucide-react'
-import clsx from 'clsx'
-import { useState } from 'react'
+import {
+    Combobox,
+    ComboboxButton,
+    ComboboxInput,
+    ComboboxOption,
+    ComboboxOptions,
+} from '@headlessui/react';
+import { Check, ChevronDown } from 'lucide-react';
+import clsx from 'clsx';
+import { useState } from 'react';
 
-const options = [
-    "hello",
-    "world"
-]
+const options = ['hello', 'world'];
 
 const PaymentMethodMenu: React.FC = () => {
-    const [query, setQuery] = useState('')
-    const [selected, setSelected] = useState(options[1])
+    const [query, setQuery] = useState('');
+    const [selected, setSelected] = useState(options[1]);
 
     const filteredOptions =
         query === ''
             ? options
             : options.filter((val) => {
-                return val.toLowerCase().includes(query.toLowerCase())
-            })
+                  return val.toLowerCase().includes(query.toLowerCase());
+              });
 
     return (
         <div className="mx-auto h-screen w-52 pt-20">
-            <Combobox value={selected} onChange={(value: string) => setSelected(value)} onClose={() => setQuery('')}>
+            <Combobox
+                value={selected}
+                onChange={(value: string) => setSelected(value)}
+                onClose={() => setQuery('')}
+            >
                 <div className="relative">
                     <ComboboxInput
                         className={clsx(
@@ -48,7 +55,7 @@ const PaymentMethodMenu: React.FC = () => {
                         <ComboboxOption
                             key={ind}
                             value={val}
-                            className="group flex cursor-default items-center gap-2 rounded-lg py-1.5 px-3 select-none data-[focus]:bg-white/10"
+                            className="group flex cursor-default items-center gap-2 rounded-lg px-3 py-1.5 select-none data-[focus]:bg-white/10"
                         >
                             <Check className="invisible size-4 fill-white group-data-[selected]:visible" />
                             <div className="text-sm/6 text-white">{val}</div>
@@ -57,8 +64,7 @@ const PaymentMethodMenu: React.FC = () => {
                 </ComboboxOptions>
             </Combobox>
         </div>
-    )
-}
-
+    );
+};
 
 export default PaymentMethodMenu;
