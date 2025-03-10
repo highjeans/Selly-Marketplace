@@ -155,13 +155,13 @@ function Listing() {
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Specifics
                     </h2>
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-row flex-wrap gap-x-2 gap-y-1">
                         {data!.specifics.map((specific) => (
-                            <div className="flex flex-row justify-between">
-                                <span className="text-secondary-3 font-light">
+                            <div className="flex min-w-[250px] flex-grow basis-0 flex-row justify-between gap-1">
+                                <span className="text-secondary-3 text-sm font-light">
                                     {specific.name}
                                 </span>
-                                <span className="text-secondary-1">
+                                <span className="text-secondary-1 text-sm">
                                     {specific.value}
                                 </span>
                             </div>
