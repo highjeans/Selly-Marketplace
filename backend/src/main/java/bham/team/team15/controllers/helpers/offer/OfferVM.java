@@ -3,10 +3,10 @@ package bham.team.team15.controllers.helpers.offer;
 import bham.team.team15.utils.PaymentMethod;
 
 public class OfferVM {
-    private PaymentMethod paymentMethod;
     private String message;
     private String listingPubID;
     private Double price;
+    private PaymentMethod paymentMethod;
 
     public Double getPrice() {
         return price;
