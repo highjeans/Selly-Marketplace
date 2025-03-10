@@ -1,11 +1,6 @@
 services:
   dev-frontend:
     image: ghcr.io/uob-team-project/uob-team-project/team15-frontend:dev-latest
-    # build:
-    #   context: ./frontend/
-    #   args:
-    #     VITE_PUBLIC_URL: "https://test.com/" # TODO: Replace with real value
-    #     VITE_API_URL: "https://team15.dev.bham.team/api"
     ports:
       - 96:80
     restart: always
