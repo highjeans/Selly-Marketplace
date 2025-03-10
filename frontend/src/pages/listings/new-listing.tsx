@@ -1,4 +1,5 @@
 import Button from '@/components/common/Button';
+import { Dropdown } from '@/components/common/Dropdown';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
 import TextArea from '@/components/common/TextArea';
@@ -7,6 +8,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+enum Test {
+    OptionA, OptionB, OptionC
+}
 const NewListingData = z.object({
     title: z.string().min(1).max(32),
     description: z.string().min(1).max(1000),
@@ -17,8 +21,10 @@ const NewListingData = z.object({
         })
     ), */
     tags: z.array(z.string()).min(1),
+    test: z.nativeEnum(Test)
     // pictures: z.array(z.string()),
 });
+
 
 export type TNewListingData = z.infer<typeof NewListingData>;
 
@@ -51,6 +57,7 @@ function NewListing() {
                     onSubmit={handleSubmit(onSubmit)}
                     onChange={() => clearErrors('root')}
                 >
+                    <Dropdown options={Test} icons={_ => <></>} name='test' control={control} />
                     <div className="flex flex-grow flex-row flex-wrap gap-4">
                         <div className="flex min-w-80 flex-grow basis-0 flex-col gap-4">
                             <div className="flex flex-col gap-1">
