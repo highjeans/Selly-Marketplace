@@ -30,7 +30,6 @@ services:
   database:
     image: postgres:17-alpine
     restart: always
-    user: postgres
     volumes:
       - ~/postgres/prod:/var/lib/postgresql/data
     environment:
