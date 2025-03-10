@@ -4,6 +4,7 @@ import { TNewListingData } from "@/pages/listings/new-listing";
 import { X } from "lucide-react";
 import React, { Reducer, ChangeEventHandler, KeyboardEventHandler, useEffect, useState, useReducer } from "react";
 import { useController, UseControllerProps } from "react-hook-form";
+import {  useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { z } from 'zod';
 
@@ -28,10 +29,11 @@ type TagProps = { text: string, functionality: TagFunctionality, highlight: (n:s
 const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
   const oc = functionality.key === "click" ? functionality.onclick : undefined;
   const btn = functionality.key != "delete" ? undefined 
-    : <X width={15} height={15} onClick={functionality.ondelete}/>
+    : <X width={15} height={15} onClick={functionality.ondelete} className="cursor-pointer"/>
   const lit = !highlight(text) ? ""
     : "text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5"
-  return <p className={twMerge(`rounded-full text-primary-1 bg-secondary-5 px-2 py-1 m-1 flex items-center max-w-fit text-xs  ${oc ? "cursor-pointer" : ""}`,lit)} onClick={oc}>{text}{btn}</p>
+  const cursor = functionality.key === "click" ? "cursor-pointer" : "cursor-default";
+  return <p className={twMerge("rounded-full text-primary-1 bg-secondary-5 px-2 py-1 m-1 flex items-center max-w-fit text-xs",lit,cursor)} onClick={oc}>{text}{btn}</p>
 }
 
 // Tag editor component:
@@ -123,15 +125,19 @@ type TagViewerProps = {
   mkFunct?: TagFunctionalityMaker
   highlight?: (name:string) => boolean
 };
-const defaultMkFunct: TagFunctionalityMaker = (t, _) => ({
-  key: "click",
-  onclick: _ => alert(`TODO: Navigate to "search for ${t}".`)
-});
 export const TagsViewer: React.FC<TagViewerProps> = ({ tags,
-  mkFunct = defaultMkFunct,
+  mkFunct,
   highlight = _ => false
 }) => {
+  // Navigate to the search page by default:
+  if (mkFunct === undefined) {
+    const nav = useNavigate();
+    mkFunct = (t,_) => ({key: "click", onclick: _ => nav(`/search/tag/${t}`)})
+  }
+
+  // Render a tag based on text and index.
   const showTag = (t: string, i: number) =>
     <Tag key={i} text={t} functionality={mkFunct(t, i)} highlight={highlight} />;
+
   return <div className="min-h-fit flex">{tags.map(showTag)}</div>
 }

@@ -51,7 +51,7 @@ function Router() {
 
                     <Route path="offertest" element={<OffersTest />}></Route>
 
-                    <Route path="search" element={<Search />} />
+                    <Route path="search/:stype?/:sfor?" element={<Search />} />
 
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
