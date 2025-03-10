@@ -8,6 +8,7 @@ import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -110,18 +112,20 @@ public class ListingsRouteController {
         private List<PublicListingSpecific> specifics;
         private List<PublicListingPicture> pictures;
         private List<String> tags;
+        private List<String> paymentMethods;
         private UUID authorId;
         private String authorName;
 
-        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, UUID authorId, String authorName, List<String> tags) {
+        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics,  List<String> tags, List<String> paymentMethods, UUID authorId, String authorName) {
             this.publicId = publicId;
             this.title = title;
             this.description = description;
             this.askingPrice = askingPrice;
             this.specifics = specifics;
+            this.tags = tags;
+            this.paymentMethods = paymentMethods;
             this.authorId = authorId;
             this.authorName = authorName;
-            this.tags = tags;
         }
 
         public PublicListing(Listing listing) {
@@ -132,6 +136,7 @@ public class ListingsRouteController {
             this.specifics = listing.getSpecifics().stream().map(PublicListingSpecific::new).toList();
             this.tags = listing.getTags().stream().map(Tag::getTagName).toList();
             this.pictures = listing.getListingPictures().stream().map(p -> new PublicListingPicture(p.getPosition(), p.getPicture())).toList();
+            this.paymentMethods = listing.getPaymentMethods().stream().map(Enum::name).toList();
             this.authorId = listing.getUser().getId();
             this.authorName = listing.getUser().getFullName();
         }
@@ -190,12 +195,22 @@ public class ListingsRouteController {
             this.pictures = pictures;
         }
 
+        @JsonProperty
         public List<String> getTags() {
             return tags;
         }
 
         public void setTags(List<String> tags) {
             this.tags = tags;
+        }
+
+        @JsonProperty
+        public List<String> getPaymentMethods() {
+            return paymentMethods;
+        }
+
+        public void setPaymentMethods(List<String> paymentMethods) {
+            this.paymentMethods = paymentMethods;
         }
 
         @JsonProperty
@@ -219,7 +234,7 @@ public class ListingsRouteController {
     }
 
     @PostMapping()
-    public ResponseEntity<PublicListing> createListing(Authentication authentication, @RequestBody ListingVM listingDetails) {
+    public ResponseEntity<PublicListing> createListing(Authentication authentication, @Valid @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Listing listing = this.listingService.createListing( user, listingDetails );
 
@@ -243,7 +258,7 @@ public class ListingsRouteController {
     }
 
     @PutMapping("/{listingId}")
-    public ResponseEntity<PublicListing> updateListing(Authentication authentication, @PathVariable("listingId") String listingId, @RequestBody ListingVM listingDetails) {
+    public ResponseEntity<PublicListing> updateListing(Authentication authentication, @PathVariable("listingId") String listingId, @Valid @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Optional<Listing> listing = this.listingService.getListing(listingId);
         if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

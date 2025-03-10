@@ -1,5 +1,6 @@
 package bham.team.team15.entities;
 
+import bham.team.team15.utils.PaymentMethod;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
@@ -44,6 +45,11 @@ public class Listing {
             fetch = FetchType.EAGER
     )
     private Set<ListingPicture> listingPictures;
+
+    @ElementCollection(targetClass = PaymentMethod.class)
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    Set<PaymentMethod> paymentMethods;
 
     public UUID getId() {
         return id;
@@ -91,6 +97,14 @@ public class Listing {
 
     public void setSpecifics(List<ListingSpecific> specifics) {
         this.specifics = specifics;
+    }
+
+    public Set<PaymentMethod> getPaymentMethods() {
+        return paymentMethods;
+    }
+
+    public void setPaymentMethods(Set<PaymentMethod> paymentMethods) {
+        this.paymentMethods = paymentMethods;
     }
 
     public Listing() {
