@@ -12,7 +12,7 @@ import SignUpActivate from './pages/auth/signup-activate';
 import ForgotPassword from './pages/auth/forgot-password';
 import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 import Profile from './pages/profile';
-import EditProfile from './pages/editProfile';
+
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -46,7 +46,7 @@ function Router() {
 
                     </Route>
 
-                    <Route path="editProfile" element={<EditProfile/>}/>
+
 
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
