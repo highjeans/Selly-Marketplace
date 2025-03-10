@@ -64,16 +64,16 @@ export function ImageSlider({images} : ImageSliderProps) {
         if (firstVisibleImageIndex === 0 || firstVisibleImageIndex < maxImagesAcrossBottom) {
             setFirstVisibleImageIndex(0);
         } else {
-            setFirstVisibleImageIndex(firstVisibleImageIndex - 7);
+            setFirstVisibleImageIndex(firstVisibleImageIndex - maxImagesAcrossBottom);
         }
     }
 
     function goRightBottomImages() {
         const finalImage = images.length - 1;
-        if (firstVisibleImageIndex + 7 > (finalImage - 6)) {
-            setFirstVisibleImageIndex(finalImage - 6);
+        if (firstVisibleImageIndex + maxImagesAcrossBottom > (finalImage - (maxImagesAcrossBottom - 1))) {
+            setFirstVisibleImageIndex(finalImage - (maxImagesAcrossBottom - 1));
         } else {
-            setFirstVisibleImageIndex(firstVisibleImageIndex + 7)
+            setFirstVisibleImageIndex(firstVisibleImageIndex + maxImagesAcrossBottom)
         }
     }
 
@@ -83,7 +83,7 @@ export function ImageSlider({images} : ImageSliderProps) {
                 <img src={images[listingImageIndex]} alt={""} height={mainImgHeight}/>
             </div>
 
-            <div className="absolute top-0 h-full w-full justify-between items-center flex px-8" style={{height: mainImgHeight}}>
+            <div className="absolute top-0 w-full justify-between items-center flex px-8" style={{height: mainImgHeight}}>
                 <button onClick={goLeft}>
                     <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4"/>
                 </button>

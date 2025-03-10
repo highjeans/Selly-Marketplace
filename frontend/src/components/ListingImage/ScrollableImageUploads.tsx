@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 function ScrollableImageUploads() {
     const [listingPictures, setListingPictures] = useState<(File)[]>([]);
 
-    function imageHandler(e: React.FormEvent<HTMLInputElement>) {
+    function imageAdder(e: React.FormEvent<HTMLInputElement>) {
         const file = e.currentTarget.files;
         if (file && file[0]) {
             setListingPictures([
@@ -14,21 +14,27 @@ function ScrollableImageUploads() {
         }
     }
 
+    function imageRemover(index: number) {
+        setListingPictures(
+            listingPictures.filter(
+                (_, i) => i !== index
+            )
+        )
+    }
+
     return (
 
         <div className="scrollable-area">
             {Array.from({length: 10}, (_,index) =>
                 <>
                     <div key={"L"+index} style={{ padding: '15px', position: 'absolute', top: index*205}}>
-                        <ImageUpload handleImage={imageHandler} imgFile={((index * 2) > listingPictures.length) ? null: listingPictures[index * 2]}/>
+                        <ImageUpload addImage={imageAdder} removeImage={imageRemover} imgFile={((index * 2) > listingPictures.length) ? null: listingPictures[index * 2]} position={index*2}/>
                     </div>
                     <div key={"R"+index} style={{ padding: '15px', position: 'absolute', right: '0px', top: index*205}}>
-                        <ImageUpload handleImage={imageHandler} imgFile={((1 + index * 2) > listingPictures.length) ? null: listingPictures[1+ index * 2]}/>
+                        <ImageUpload addImage={imageAdder} removeImage={imageRemover} imgFile={((1 + index * 2) > listingPictures.length) ? null: listingPictures[1+ index * 2]} position={index*2 + 1}/>
                     </div>
                 </>
-    )}
-
-
+            )}
         </div>
 
     );
