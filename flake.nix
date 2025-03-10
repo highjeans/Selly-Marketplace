@@ -31,7 +31,7 @@
             buildInputs = [ ];
 
             shellHook = ''
-              husky
+              husky install
             '';
 
             VITE_API_URL = "http://localhost:8080";
