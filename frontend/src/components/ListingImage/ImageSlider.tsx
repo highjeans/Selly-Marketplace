@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { CircleChevronLeft, CircleChevronRight } from "lucide-react";
-import './ListingPicture.css'
+import { useState } from 'react';
+import { CircleChevronLeft, CircleChevronRight } from 'lucide-react';
+import './ListingPicture.css';
 
 type ImageSliderProps = {
-    images : string[]
-}
+    images: string[];
+};
 
-const mainImgHeight = "35rem";
+const mainImgHeight = '35rem';
 const bottomImageWidth = 8;
 const maxImagesAcrossBottom = 7;
 const pictureMargins = 0.6;
@@ -15,7 +15,7 @@ const pictureMargins = 0.6;
 // Code from the video: https://github.com/WebDevSimplified/react-image-slider/blob/main/src/ImageSlider.tsx
 // Most key was it gave the idea of having listingImageIndex as state, and how that could be handled with functions
 // As well as the ability to map the images, and what translate does
-export function ImageSlider({images} : ImageSliderProps) {
+export function ImageSlider({ images }: ImageSliderProps) {
     const [listingImageIndex, setListingImageIndex] = useState(0);
     const [firstVisibleImageIndex, setFirstVisibleImageIndex] = useState(0);
 
@@ -29,11 +29,13 @@ export function ImageSlider({images} : ImageSliderProps) {
             if (newIndex < 0) {
                 setFirstVisibleImageIndex(0);
             } else {
-                setFirstVisibleImageIndex(finalImage - (maxImagesAcrossBottom - 1));
+                setFirstVisibleImageIndex(
+                    finalImage - (maxImagesAcrossBottom - 1)
+                );
             }
         } else {
             // Otherwise move 1 image to the left
-            const leftIndex = (listingImageIndex - 1);
+            const leftIndex = listingImageIndex - 1;
             setListingImageIndex(leftIndex);
             if (firstVisibleImageIndex > leftIndex) {
                 setFirstVisibleImageIndex(leftIndex);
@@ -46,8 +48,11 @@ export function ImageSlider({images} : ImageSliderProps) {
         setListingImageIndex(rightIndex);
         if (rightIndex === 0) {
             setFirstVisibleImageIndex(0);
-        } else if (rightIndex > firstVisibleImageIndex + (maxImagesAcrossBottom - 1)) {
-            setFirstVisibleImageIndex(firstVisibleImageIndex+1);
+        } else if (
+            rightIndex >
+            firstVisibleImageIndex + (maxImagesAcrossBottom - 1)
+        ) {
+            setFirstVisibleImageIndex(firstVisibleImageIndex + 1);
         }
     }
 
@@ -55,13 +60,16 @@ export function ImageSlider({images} : ImageSliderProps) {
     function selectImage(index: number) {
         setListingImageIndex(index);
         if (index > firstVisibleImageIndex + (maxImagesAcrossBottom - 1)) {
-            setFirstVisibleImageIndex(firstVisibleImageIndex+1);
+            setFirstVisibleImageIndex(firstVisibleImageIndex + 1);
         }
     }
 
     // For flicking through the images across the bottom
     function goLeftBottomImages() {
-        if (firstVisibleImageIndex === 0 || firstVisibleImageIndex < maxImagesAcrossBottom) {
+        if (
+            firstVisibleImageIndex === 0 ||
+            firstVisibleImageIndex < maxImagesAcrossBottom
+        ) {
             setFirstVisibleImageIndex(0);
         } else {
             setFirstVisibleImageIndex(firstVisibleImageIndex - 7);
@@ -70,48 +78,104 @@ export function ImageSlider({images} : ImageSliderProps) {
 
     function goRightBottomImages() {
         const finalImage = images.length - 1;
-        if (firstVisibleImageIndex + 7 > (finalImage - 6)) {
+        if (firstVisibleImageIndex + 7 > finalImage - 6) {
             setFirstVisibleImageIndex(finalImage - 6);
         } else {
-            setFirstVisibleImageIndex(firstVisibleImageIndex + 7)
+            setFirstVisibleImageIndex(firstVisibleImageIndex + 7);
         }
     }
 
     return (
-        <div style={{position: "relative"}}>
-            <div style={{width: "100%", height: mainImgHeight, display: "flex", justifyContent: "center", backgroundColor: "#cbbeac", marginBottom: `${pictureMargins}em`, borderRadius: "20px"}}>
-                <img src={images[listingImageIndex]} alt={""} height={mainImgHeight}/>
+        <div style={{ position: 'relative' }}>
+            <div
+                style={{
+                    width: '100%',
+                    height: mainImgHeight,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    backgroundColor: '#cbbeac',
+                    marginBottom: `${pictureMargins}em`,
+                    borderRadius: '20px',
+                }}
+            >
+                <img
+                    src={images[listingImageIndex]}
+                    alt={''}
+                    height={mainImgHeight}
+                />
             </div>
 
-            <div className="absolute top-0 h-full w-full justify-between items-center flex px-8" style={{height: mainImgHeight}}>
+            <div
+                className="absolute top-0 flex h-full w-full items-center justify-between px-8"
+                style={{ height: mainImgHeight }}
+            >
                 <button onClick={goLeft}>
-                    <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4"/>
+                    <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                 </button>
                 <button onClick={goRight}>
-                    <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4"/>
+                    <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                 </button>
             </div>
 
-            <div style={{width: "100%", overflow: "hidden", position: "relative"}}>
-                <div style={{ display: "flex", maxWidth: `${bottomImageWidth}em`}}>
-                    {images.map((image, imageIndex) =>
-                        <img className="bottom-image" key={"LImage " + imageIndex} onClick={() => selectImage(imageIndex)} src={image} alt={""} style={{translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}em`, borderRadius: "8px", border: (imageIndex === listingImageIndex) ? '#1d1d1d solid 3px' : 'none'}}/>
-                    )}
+            <div
+                style={{
+                    width: '100%',
+                    overflow: 'hidden',
+                    position: 'relative',
+                }}
+            >
+                <div
+                    style={{
+                        display: 'flex',
+                        maxWidth: `${bottomImageWidth}em`,
+                    }}
+                >
+                    {images.map((image, imageIndex) => (
+                        <img
+                            className="bottom-image"
+                            key={'LImage ' + imageIndex}
+                            onClick={() => selectImage(imageIndex)}
+                            src={image}
+                            alt={''}
+                            style={{
+                                translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}em`,
+                                borderRadius: '8px',
+                                border:
+                                    imageIndex === listingImageIndex
+                                        ? '#1d1d1d solid 3px'
+                                        : 'none',
+                            }}
+                        />
+                    ))}
                 </div>
 
-                {images.length >= maxImagesAcrossBottom &&
+                {images.length >= maxImagesAcrossBottom && (
                     <>
-                        <button onClick={goLeftBottomImages} style={{ position: 'absolute', top: '40%', left: '0px' }}>
+                        <button
+                            onClick={goLeftBottomImages}
+                            style={{
+                                position: 'absolute',
+                                top: '40%',
+                                left: '0px',
+                            }}
+                        >
                             <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                         </button>
-                        <button onClick={goRightBottomImages}
-                                style={{ position: 'absolute', top: '40%', right: '0px' }}>
-                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4"/>
+                        <button
+                            onClick={goRightBottomImages}
+                            style={{
+                                position: 'absolute',
+                                top: '40%',
+                                right: '0px',
+                            }}
+                        >
+                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                         </button>
-                    </>}
+                    </>
+                )}
             </div>
         </div>
-    )
+    );
 }
 
-export default ImageSlider
+export default ImageSlider;

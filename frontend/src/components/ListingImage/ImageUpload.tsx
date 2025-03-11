@@ -1,33 +1,36 @@
-import './ListingPicture.css'
+import './ListingPicture.css';
 import { CirclePlus } from 'lucide-react';
 
 type ImageUploadProps = {
     handleImage: (e: React.FormEvent<HTMLInputElement>) => void;
     imgFile: File | null;
-}
+};
 
-function ImageUpload({handleImage, imgFile}: ImageUploadProps) {
-
+function ImageUpload({ handleImage, imgFile }: ImageUploadProps) {
     return (
-
         <div className="rectangle items-center overflow-hidden">
-            {!imgFile &&
+            {!imgFile && (
                 <>
                     <input
-                    className="imgInput"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImage} /><CirclePlus className="circle-plus" />
+                        className="imgInput"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImage}
+                    />
+                    <CirclePlus className="circle-plus" />
                 </>
-            }
-            {imgFile &&
+            )}
+            {imgFile && (
                 <>
-                    <img alt={""} src={URL.createObjectURL(imgFile)} width="250px" height="175px"/>
+                    <img
+                        alt={''}
+                        src={URL.createObjectURL(imgFile)}
+                        width="250px"
+                        height="175px"
+                    />
                 </>
-            }
-
+            )}
         </div>
-
     );
 }
 
