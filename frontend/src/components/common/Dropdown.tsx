@@ -11,15 +11,12 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(props: Dropd
   const { field } = useController(props);
 
   const showOption = (opt: keyof E, i: number) => {
-
     const fmt = (v: string) => v.charAt(0).toUpperCase() + v.slice(1).toLowerCase();
-    return <div className="bg-blue-1" onClick={_ => {
-      console.log("clicked: " + opt.toString()); field.onChange(opt)
-    }} key={i}>{fmt(opt.toString())}{props.icons(opt)}</div>
+    return <div className="bg-blue-1" onClick={_ => field.onChange(props.options[opt])} key={i}>{fmt(opt.toString())}{props.icons(opt)}</div>
   }
 
-  const z = Object.keys(props.options).slice(Object.keys(props.options).length / 2);
   return <>
-    <div>{z.map(showOption)}</div>
+    <div>{Object.keys(props.options).filter(v =>  !(+v >= 0)).map(showOption)}</div>
   </>
 }
+

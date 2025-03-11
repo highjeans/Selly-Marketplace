@@ -9,7 +9,8 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 enum Test {
-    OptionA, OptionB, OptionC
+    OptionA = "A", OptionB = "something", OptionC = "OptionC"
+    // OptionA, OptionB, OptionC
 }
 const NewListingData = z.object({
     title: z.string().min(1).max(32),
@@ -57,7 +58,7 @@ function NewListing() {
                     onSubmit={handleSubmit(onSubmit)}
                     onChange={() => clearErrors('root')}
                 >
-                    <Dropdown options={Test} icons={_ => <></>} name='test' control={control} />
+                    <Dropdown options={Test} icons={_ => <></>} name='test' control={control} defaultValue={Test.OptionA} />
                     <div className="flex flex-grow flex-row flex-wrap gap-4">
                         <div className="flex min-w-80 flex-grow basis-0 flex-col gap-4">
                             <div className="flex flex-col gap-1">
