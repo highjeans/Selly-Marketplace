@@ -21,6 +21,8 @@ import NotFound from '@/pages/not-found';
 
 import ProtectedRoute from './components/ProtectedRoute';
 
+import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
+
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <AuthProvider>
@@ -36,6 +38,8 @@ createRoot(document.getElementById('root')!).render(
                             <Route index element={<SignUp />} />
                             <Route path="success" element={<SignUpSuccess />} />
                         </Route>
+
+                        <Route path="reviews" element={<ReviewsPage />} />
 
                         <Route path="forgot-password">
                             <Route index element={<ForgotPassword />} />
