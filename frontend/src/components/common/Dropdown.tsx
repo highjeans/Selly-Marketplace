@@ -1,12 +1,16 @@
-import React from "react";
+import { ChevronDown } from "lucide-react";
+import React  from "react";
 import { FieldValues, useController, UseControllerProps } from "react-hook-form";
 import { twMerge } from "tailwind-merge";
 
 type EnumLike = Record<string, string | number>;
 type DropdownProps<E extends EnumLike, T extends FieldValues> = {
   options: E,
-  icons: (variant: keyof E) => React.ReactNode
-} & UseControllerProps<T> & React.SelectHTMLAttributes<HTMLSelectElement>
+  icons: (variant: keyof E) => React.ReactNode,
+  optionClassName?: string,
+  buttonClassName?: string
+
+} & UseControllerProps<T>
 
 export function Dropdown<E extends EnumLike, T extends FieldValues>(props: DropdownProps<E, T>): React.ReactNode {
   const fmt = (v: keyof E) => v.toString().charAt(0).toUpperCase() + v.toString().slice(1).toLowerCase();
@@ -16,6 +20,7 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(props: Dropd
 
   const { field } = useController(props);
   const [isDown, setIsDown] = React.useState(false);
+  const dd = React.useRef<HTMLDivElement>(null);
   const [selected, setSelected] = React.useState<keyof E>(initial ? initial : keys[0]);
 
   const ShowKey = ({k}: {k: keyof E}) => <>{fmt(k)}{props.icons(k)}</>
@@ -23,14 +28,15 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(props: Dropd
     const handleSelect = () => {
       field.onChange(props.options[opt]);
       setSelected(opt);
-      setIsDown(false);
     }
-    return <div className="bg-blue-1" onClick={handleSelect} key={i}><ShowKey k={opt} /></div>
+    return <button type="button" className={twMerge(props.optionClassName, "block my-1 bg-primary-3 text-primary-2 p-1 rounded-lg")} onMouseDown={handleSelect} key={i} ><ShowKey k={opt} /></button>
   }
 
   return <>
-    <button className={twMerge("bg-blue-1",props.className)} onClick={_ => setIsDown(true)} type="button"><ShowKey k={selected}/></button>
-    { isDown ? <div>{keys.filter(v => typeof v === "string").map(showOption)}</div> : undefined }
+    <div onBlur={_ => setIsDown(false)} className="relative">
+      <button className={twMerge("bg-primary-2 p-1 rounded-lg text-primary-3", props.buttonClassName)} onClick={_ => { setIsDown(b => !b); dd.current?.focus() }} type="button"> <ChevronDown className="inline" /> <ShowKey k={selected} /> </button>
+      {isDown ? <div ref={dd} className="absolute ml-5">{keys.filter(v => typeof v === "string").map(showOption)}</div> : undefined}
+    </div>
   </>
 }
 
