@@ -17,8 +17,9 @@ import Listing from './pages/listings/listing';
 
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
-import ListingPictures from "@/pages/listing-pictures.tsx";
-import CreateListingPictures from '@/pages/create-listing-pictures.tsx';
+import ListingPictures from './pages/listingPictures/listing-pictures.tsx';
+import CreateListingPictures from './pages/listingPictures/create-listing-pictures.tsx';
+import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
 
 function Router() {
     return (
@@ -50,13 +51,27 @@ function Router() {
                     </Route>
 
                     <Route path="listing-pictures">
-                        <Route index element = {<ListingPictures/>}/>
-                        <Route path=":productid" element = {<ListingPictures/>}/>
+                        <Route index element={<ListingPictures />} />
+                        <Route
+                            path=":productid"
+                            element={<ListingPictures />}
+                        />
                     </Route>
 
                     <Route path="create-listing-pictures">
-                        <Route index element = {<CreateListingPictures/>}/>
-                        <Route path=":productid" element = {<CreateListingPictures/>}/>
+                        <Route index element={<CreateListingPictures />} />
+                        <Route
+                            path=":productid"
+                            element={<CreateListingPictures />}
+                        />
+                    </Route>
+
+                    <Route path="edit-listing-pictures">
+                        <Route index element={<EditListingPictures />} />
+                        <Route
+                            path=":productid"
+                            element={<EditListingPictures />}
+                        />
                     </Route>
 
                     <Route path="*" element={<NotFound />} />
