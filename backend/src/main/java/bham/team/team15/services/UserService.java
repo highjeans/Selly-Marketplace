@@ -3,8 +3,10 @@ package bham.team.team15.services;
 import bham.team.team15.configs.AuthenticationRoles;
 import bham.team.team15.controllers.helpers.SignupVM;
 import bham.team.team15.entities.Authorities;
+import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.AuthoritiesRepository;
+import bham.team.team15.repositories.ProfileRepository;
 import bham.team.team15.repositories.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,11 +27,13 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthoritiesRepository authoritiesRepository;
+    private final ProfileRepository profileRepository;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthoritiesRepository authoritiesRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthoritiesRepository authoritiesRepository, ProfileRepository profileRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authoritiesRepository = authoritiesRepository;
+        this.profileRepository = profileRepository;
     }
 
     public User registerUser(SignupVM loginDetails) {
@@ -46,6 +50,12 @@ public class UserService {
         authoritiesRepository.findByName(AuthenticationRoles.ROLE_USER.toString()).ifPresent(authorities::add);
         user.setRoles(authorities);
         userRepository.save(user);
+
+//        Profile profile = new Profile();
+//        profile.setUser(user);
+//
+//        profileRepository.save(profile);
+
         return user;
     }
 
@@ -53,6 +63,17 @@ public class UserService {
         return userRepository.findByActivationCode(activationCode).map(user -> {
             user.setActivated(true);
             user.setActivationCode(null);
+            userRepository.save(user);
+            Profile profile = new Profile();
+            profile.setUser(user);
+            //TODO: Add default values for other columns
+            profile.setDisplayName(user.getFullName());
+            profile.setContact("Not Provided");
+            profile.setPaymentType("None");
+            profile.setBio("This is a default bio.");
+            profile.setProfileImage(null);
+            profile.setImageType(null);
+            profileRepository.save(profile);
             return user;
         });
     }

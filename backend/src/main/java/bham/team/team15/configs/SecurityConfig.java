@@ -72,6 +72,7 @@ public class SecurityConfig {
                         authz
                                 .requestMatchers(mvc.pattern("/users/check")).hasAuthority("ROLE_USER")
                                 .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
+                                .requestMatchers(mvc.pattern("/profiles/me"), mvc.pattern("/api/profiles/**")).hasAuthority("ROLE_USER")
                                 .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
                                 .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
                                 .requestMatchers(mvc.pattern("/error")).permitAll()
