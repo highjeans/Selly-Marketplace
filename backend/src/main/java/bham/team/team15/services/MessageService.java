@@ -1,5 +1,6 @@
 package bham.team.team15.services;
 
+import bham.team.team15.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.MessageRepository;
@@ -21,17 +22,17 @@ public class MessageService {
     }
 
     @Transactional(readOnly = true)
-    public List<Message> getMessagesByReceiverAndSender(User receiver, User sender) {
+    public List<MessageDTO> getMessagesByReceiverAndSender(User receiver, User sender) {
         return messageRepository.findByReceiverAndSenderOrderByTimestampDesc(receiver, sender);
     }
 
     @Transactional(readOnly = true)
-    public List<Message> getLatestMessagePerSenderByReceiver(User receiver) {
-        return messageRepository.findLatestMessagePerSenderByReceiver(receiver);
+    public List<Message> getLatestMessagePerSenderByReceiver(User user) {
+        return messageRepository.findLatestMessagePerSenderByReceiver(user);
     }
 
     @Transactional
-    public void sendMessage(@Email @NotNull String email, @NotNull String message, @NotNull User sender, @NotNull User receiver) {
+    public void sendMessage(@NotNull String message, @NotNull User sender, @NotNull User receiver) {
         messageRepository.save(new Message(sender, receiver, message, Instant.now(), false, false));
     }
 }

@@ -1,5 +1,6 @@
 package bham.team.team15.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -15,13 +16,18 @@ public class User implements Serializable {
 
     private String fullName;
     private String email;
+    @JsonIgnore
     private String password;
+    @JsonIgnore
     private String activationCode;
+    @JsonIgnore
     private boolean activated;
 
     @ManyToMany(fetch = FetchType.EAGER)
+    @JsonIgnore
     @JoinTable(name = "user_authorities_join", joinColumns = { @JoinColumn(name = "userId", referencedColumnName = "id") }, inverseJoinColumns = { @JoinColumn(name = "authorityName", referencedColumnName = "name") })
     private Set<Authorities> roles;
+    @JsonIgnore
     private String resetCode;
 
     public UUID getId() {

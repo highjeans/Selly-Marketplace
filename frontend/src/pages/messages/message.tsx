@@ -1,7 +1,9 @@
-import { Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useParams } from "react-router";
 import { useState } from "react";
+import { useQuery } from "react-query";
+import env from "../../lib/env";
 
 interface Message {
     sender: string,
@@ -12,39 +14,34 @@ interface Message {
 }
 
 export default function MessageView() {
-    const { user } = useAuth();
+    const { user, token } = useAuth();
     const [newMessage, setNewMessage] = useState("");
-    // const { messageId } = useParams();
-    const data: Message[] = [
-        {
-            message: "Message 1",
-            sender: "test@example.com",
-            receiver: "doesnt matter",
-            timestamp: Date.now() - 0,
-            modified: false,
-        },
-        {
-            message: "Message 2",
-            sender: "test@example.com",
-            receiver: "doesnt matter",
-            timestamp: Date.now() - 5,
-            modified: true,
-        },
-        {
-            message: "Message 3",
-            receiver: "test@example.com",
-            sender: "doesnt matter",
-            timestamp: Date.now() - 10,
-            modified: false,
-        },
-        {
-            message: "Message 4",
-            receiver: "test@example.com",
-            sender: "doesnt matter",
-            timestamp: Date.now() - 20,
-            modified: true,
-        },
-    ];
+    const { recepientId } = useParams();
+
+    const { isLoading, data, error } = useQuery<Message[]>({
+        queryKey: ['conversation' + recepientId + user?.email],
+        queryFn: async () => {
+            const res = await fetch(env.VITE_API_URL + `/messages/conversation?user=${recepientId}`, {
+                headers: {
+                    Authorization: "Bearer " + token,
+                },
+            });
+            if (!res.ok) throw new Error(`Received Error Code ${res.status}`);
+            return res.json();
+        }
+    });
+
+    if (isLoading) {
+        return (
+            <div className="flex flex-grow items-center justify-center">
+                <Loader2 size="32" className="text-primary-1 animate-spin" />
+            </div>
+        )
+    }
+
+    if (error || !data) {
+        return typeof error === "string" ? error : "An error occurred";
+    }
 
     return (
         <>

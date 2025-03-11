@@ -1,12 +1,13 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.controllers.helpers.ConversationVM;
+import bham.team.team15.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.MessageService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
+import org.hibernate.validator.constraints.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -32,10 +33,11 @@ public class MessagesRouteController {
     }
 
     @GetMapping("/conversation")
-    public List<Message> getConversationMessages(Authentication authentication, @Email @RequestParam(name = "user") String email) {
+    public List<MessageDTO> getConversationMessages(Authentication authentication, @UUID @RequestParam(name = "user") String recipientId) {
         User receiver = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        User sender = userRepository.findByEmail(email).orElseThrow();
-        return messageService.getMessagesByReceiverAndSender(sender, receiver);
+        User sender = userRepository.findById(java.util.UUID.fromString(recipientId)).orElseThrow();
+        List<MessageDTO> messages = messageService.getMessagesByReceiverAndSender(receiver, sender);
+        return messages.isEmpty() ? messageService.getMessagesByReceiverAndSender(sender, receiver) : messages;
     }
 
     @PostMapping("/send")
@@ -43,6 +45,6 @@ public class MessagesRouteController {
     public void sendMessage(Authentication authentication, @Valid @RequestBody ConversationVM body) {
         User sender = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         User receiver = userRepository.findByEmail(body.getEmail()).orElseThrow();
-        messageService.sendMessage(body.getEmail(), body.getMessage(), sender, receiver);
+        messageService.sendMessage(body.getMessage(), sender, receiver);
     }
 }

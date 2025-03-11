@@ -37,6 +37,14 @@ public class Message {
         this.isRead = isRead;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
     public User getSender() {
         return sender;
     }
