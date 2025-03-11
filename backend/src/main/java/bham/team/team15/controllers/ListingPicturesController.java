@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
 
 @RestController
-@RequestMapping("/api/listing-pictures")
+@RequestMapping("/listing-pictures")
 public class ListingPicturesController {
 
     private final ListingPictureService listingPictureService;

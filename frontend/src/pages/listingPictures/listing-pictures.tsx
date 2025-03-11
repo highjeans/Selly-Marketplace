@@ -13,7 +13,7 @@ function ListingPictures() {
     const [images, setImages] = useState<string[]| null>(null);
 
     const getPictures = async () => {
-        const res = await fetch(env.VITE_API_URL + "/api/listing-pictures/all", {
+        const res = await fetch(env.VITE_API_URL + "/listing-pictures/all", {
             method: 'GET',
         });
         if (!res.ok) return;
@@ -32,7 +32,15 @@ function ListingPictures() {
         getPictures()
     }, []);
 
-    return <>{images && <ImageSlider images={images} />}</>;
+    return (
+        <>
+            {images && <ImageSlider images={images} />}
+            {!images &&
+                <div>
+                    <h1 style={{textAlign: "center", color: "black", fontSize: "1.3em"}}>No Pictures to display</h1>
+                        </div>
+                }
+        </>);
 }
 
 export default ListingPictures;
