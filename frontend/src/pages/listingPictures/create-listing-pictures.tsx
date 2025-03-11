@@ -1,4 +1,4 @@
-import ScrollableImageUploads from '@/components/ListingImage/ScrollableImageUploads.tsx';
+import ScrollableImageUploads from '@/components/ListingPicture/ScrollableImageUploads.tsx';
 
 function CreateListingPictures() {
 
