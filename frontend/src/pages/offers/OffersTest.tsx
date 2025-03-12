@@ -27,7 +27,7 @@ function OffersTest() {
                     image_uri: `https://picsum.photos/500/${300 + ind}`,
                     // wanted_location: "Binley Rd, Binley, Coventry CV3 2TN"
                 };
-                return <OfferCard offer={offer} />;
+                return <OfferCard key={ind} offer={offer} />;
             })}
             <NewOfferDialogue
                 listingName="coffee mug"

@@ -26,10 +26,16 @@ const SeperatedComponents: React.FC<SeperatedComponentsProps> = ({
         const newComponents: React.ReactNode[] = new Array(
             components.length * 2 - 1
         );
-        newComponents.push(components[0]);
+        newComponents.push(
+            <React.Fragment key={0}>{components[0]}</React.Fragment>
+        );
         for (let i = 1; i < components.length; i++) {
-            newComponents.push(seperator);
-            newComponents.push(components[i]);
+            newComponents.push(
+                <React.Fragment key={i / 2}>{seperator}</React.Fragment>
+            );
+            newComponents.push(
+                <React.Fragment key={i}>{components[i]}</React.Fragment>
+            );
         }
         return newComponents;
     };

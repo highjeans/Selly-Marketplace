@@ -20,14 +20,17 @@ const Rating: React.FC<RatingProps> = ({
     ...props
 }): React.ReactNode => {
     const sClassName = twMerge('text-' + color, starClassName);
-    const filledStar = (
+    const filledStar = (k: number) => (
         <Star
             className={sClassName}
             fill={'var(--color-' + color + ')'}
             size={size}
+            key={k}
         />
     );
-    const unfilledStar = <Star className={sClassName} size={size} />;
+    const unfilledStar = (k: number) => (
+        <Star className={sClassName} size={size} key={k} />
+    );
 
     const filledCount = Math.min(Math.floor(rating), 5);
     const unfilledCount = 5 - filledCount;
@@ -36,11 +39,11 @@ const Rating: React.FC<RatingProps> = ({
 
     // add filled stars
     for (let i = 0; i < filledCount; i++) {
-        ratingStars.push(filledStar);
+        ratingStars.push(filledStar(i));
     }
     // rest should be unfilled
     for (let i = 0; i < unfilledCount; i++) {
-        ratingStars.push(unfilledStar);
+        ratingStars.push(unfilledStar(i + filledCount));
     }
 
     return (

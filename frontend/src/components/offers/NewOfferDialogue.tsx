@@ -1,13 +1,17 @@
 // import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from 'zod';
-import Input from '../common/Input';
-import TextArea from '../common/TextArea';
+import Input from '@/components/common/Input';
+import TextArea from '@/components/common/TextArea';
+import Label from '@/components/common/Label';
+import Button from '@/components/common/Button';
 import { PaymentMethod } from '@/types/PaymentMethod';
-import React, { useState } from 'react';
-import { defClassName as priceClassName } from '../common/Price';
-import PaymentMethodMenu from '../common/PaymentMethodMenu';
+import { defClassName as priceClassName } from '@/components/common/Price';
+import { Dropdown } from '@/components/common/Dropdown';
+import { Coins } from 'lucide-react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
-const zprice = z.number().gt(0).int();
+const zprice = z.number().gt(0).multipleOf(0.01);
 
 const NewOfferData = z.object({
     message: z.string().max(512),
@@ -26,15 +30,21 @@ export interface NewOfferDialogueProps {
 const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     listingName,
     askingPrice,
-    listingID,
+    _listingID,
 }) => {
     const askingPriceString = askingPrice.toLocaleString(undefined, {
         maximumFractionDigits: 2,
         minimumFractionDigits: 2,
     });
-    const [price, setPrice] = useState(askingPrice);
+    /* const [price, setPrice] = useState(askingPrice);
     const [paymentMethod, setPaymentMethod] = useState(PaymentMethod.CASH);
-    const isValid = zprice.safeParse(price).success;
+    const isValid = zprice.safeParse(price).success; */
+
+    const { register, handleSubmit, control, formState, clearErrors } =
+        useForm<TNewOfferData>({ resolver: zodResolver(NewOfferData) });
+
+    const submit: SubmitHandler<TNewOfferData> = async (data) =>
+        console.log(data);
 
     return (
         <div className="bg-primary-4 flex flex-col items-center rounded-lg border px-4 py-4">
@@ -43,37 +53,59 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
             </p>
 
             {/* this is the div for the actual content */}
-            <div className="flex w-full flex-col gap-1">
+            <form
+                className="flex w-full flex-col gap-1"
+                onSubmit={handleSubmit(submit)}
+                onChange={() => clearErrors('root')}
+            >
                 {/* this is the editable price */}
                 <div className="flex flex-row items-center gap-1">
-                    <p className={priceClassName}>£</p>
+                    <Label className={priceClassName} htmlFor="price">
+                        £
+                    </Label>
                     <Input
+                        type="text"
                         className={
                             priceClassName +
                             ' rounded-none border-0 bg-transparent px-0 py-0 focus:ring-0'
                         }
-                        // value={price}
-                        onChange={(e) => {
-                            if (e.target.value == '') {
-                                setPrice(askingPrice);
-                            } else {
-                                // this is multiplied by a 100 so that zod checks if it is an int as we only want 2 decimal places
-                                setPrice(
-                                    Number.parseFloat(e.target.value) * 100.0
-                                );
-                            }
-                        }}
+                        {...register('price', { valueAsNumber: true })}
                         placeholder={askingPriceString}
                     />
                 </div>
-                <div className="text-secondary-1 font-medium">
-                    {'in {payment Method drop down}'}
-                </div>
+
+                <Dropdown
+                    options={PaymentMethod}
+                    icons={(m) => {
+                        switch (m) {
+                            case 'CASH':
+                                return <Coins />;
+                            case 'PAYPAL':
+                                return ''; /* <img src='https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg' /> */
+                            default:
+                                return <></>; /* No icon */
+                        }
+                    }}
+                    name="paymentMethod"
+                    control={control}
+                    defaultValue={PaymentMethod.CASH}
+                />
+
                 {/* error messages */}
-                <div className={isValid ? 'hidden' : ''}>Invalid price</div>
                 {/* message*/}
-                <TextArea className="border-none" placeholder="Message..." />
-            </div>
+                <TextArea
+                    className="border-none"
+                    placeholder="Message..."
+                    {...register('message')}
+                />
+                <Button
+                    variant="success"
+                    className="ml-auto"
+                    disabled={!formState.isValid}
+                >
+                    Make Offer
+                </Button>
+            </form>
         </div>
     );
 };
