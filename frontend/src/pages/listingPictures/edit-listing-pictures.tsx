@@ -83,15 +83,15 @@ function EditListingPictures() {
         if (!res.ok) return; // Should probably do something?
     };
 
-    function handleSubmit() {
+    async function handleSubmit() {
         for (let i = 0; i < originalPictures.length; i++) {
             const posVal = findCurrentById(originalPictures[i].id);
             if (posVal === -1) {
-                deletePicture(originalPictures[i]);
+                await deletePicture(originalPictures[i]);
                 console.log('You have deleted: ' + originalPictures[i].id);
             } else if (i != posVal) {
                 originalPictures[i].position = posVal;
-                updatePicture(originalPictures[i]);
+                await updatePicture(originalPictures[i]);
                 console.log('You have updated: ' + originalPictures[i].id);
             }
         }

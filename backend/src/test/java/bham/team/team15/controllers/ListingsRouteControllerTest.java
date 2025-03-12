@@ -1,11 +1,11 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingRepository;
-import bham.team.team15.repositories.TagRepository;
-import bham.team.team15.repositories.UserRepository;
+import bham.team.team15.repositories.*;
+import bham.team.team15.services.ListingPictureService;
 import bham.team.team15.services.ListingService;
 import bham.team.team15.services.TagService;
 import com.jayway.jsonpath.JsonPath;
@@ -39,6 +39,10 @@ class ListingsRouteControllerTest {
     @Autowired
     private ListingRepository listingRepository;
     @Autowired
+    private ListingSpecificRepository listingSpecificRepository;
+    @Autowired
+    private ListingPictureRepository listingPictureRepository;
+    @Autowired
     private TagRepository tagRepository;
     @Autowired
     private UserRepository userRepository;
@@ -59,7 +63,7 @@ class ListingsRouteControllerTest {
     @BeforeEach
     @Transactional
     void setUp() {
-        final var service = new ListingService(this.listingRepository, new TagService(this.tagRepository));
+        final var service = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository), this.listingPictureRepository);
         this.controller = new ListingsRouteController(this.userRepository, service);
 
         this.mockMvc = MockMvcBuilders.standaloneSetup(this.controller).build();

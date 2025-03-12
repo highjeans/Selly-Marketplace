@@ -29,7 +29,8 @@ public class Listing {
     @OneToMany(
             mappedBy = "listing",
             cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER
+            fetch = FetchType.EAGER,
+            orphanRemoval = true
     )
     private List<ListingSpecific> specifics;
 
@@ -42,7 +43,8 @@ public class Listing {
     @OneToMany(
             mappedBy = "listing",
             cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER
+            fetch = FetchType.EAGER,
+            orphanRemoval = true
     )
     private Set<ListingPicture> listingPictures;
 

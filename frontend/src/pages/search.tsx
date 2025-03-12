@@ -1,6 +1,14 @@
 import { Paged } from '@/lib/paged';
 import Input from '@/components/common/Input';
-import { Baseline, Coins, Loader2, SearchIcon, Tags, Text } from 'lucide-react';
+import {
+    Baseline,
+    Coins,
+    Loader2,
+    Package,
+    SearchIcon,
+    Tags,
+    Text,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from 'react-query';
 import { z } from 'zod';
@@ -9,6 +17,8 @@ import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
+import Button from '@/components/common/Button';
+import { useNavigate } from 'react-router';
 
 enum SearchType {
     Title = 'Title',
@@ -56,8 +66,13 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
             ? (name: string) => name.indexOf(searchFor) != -1
             : undefined;
 
+    const nav = useNavigate();
+
     return (
-        <div className="grid grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1">
+        <div
+            className="grid cursor-pointer grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1"
+            onClick={() => nav(`/listings/${listing.publicId}`)}
+        >
             <img
                 src="https://picsum.photos/150/150"
                 height="200"
@@ -96,14 +111,16 @@ const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
 );
 
 const Search: React.FC = () => {
+    const navigate = useNavigate();
     const [searchType, setSearchType] = useState<SearchType>(SearchType.Title);
     const [searchFor, setSearchFor] = useState<string>('');
 
+    const extension =
+        searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
     const queryData = {
-        queryKey: ['search' + searchType + searchFor],
+        queryKey: ['search' + extension],
         queryFn: async () => {
-            if (searchFor.trim().length === 0) return;
-            const url = `${env.VITE_API_URL}/listings/${searchType}/${searchFor}`;
+            const url = `${env.VITE_API_URL}/listings/` + extension;
             const res = await fetch(url, {
                 headers: { Authorization: `Bearer ${token}` },
             });
@@ -153,6 +170,17 @@ const Search: React.FC = () => {
                 searchType={searchType}
             />
         );
+
+        // Undefined or empty content
+        if (res.data == undefined || res.data.content.length == 0)
+            return (
+                <div className="h-full text-center">
+                    <h1 className="text-secondary-1 m-auto w-fit text-2xl">
+                        No listings found :(
+                    </h1>
+                </div>
+            );
+
         return (
             <div className="text-secondary-1 h-full border p-2">
                 {res.data?.content.map(disp)}
@@ -161,8 +189,17 @@ const Search: React.FC = () => {
     };
 
     return (
-        <>
-            <div className="text-secondary-1 mb-2 flex items-center gap-1">
+        <div className="flex flex-grow flex-col gap-4">
+            <div className="ml-auto">
+                <Button
+                    className="flex flex-row items-center gap-2"
+                    onClick={() => navigate('/new-listing')}
+                >
+                    <Package size={20} />
+                    New Listing
+                </Button>
+            </div>
+            <div className="text-secondary-1 mb-2 flex flex-grow items-center gap-1">
                 <div className="relative w-full">
                     <SearchIcon
                         size={30}
@@ -188,7 +225,7 @@ const Search: React.FC = () => {
                 <STIcon type={searchType} />
             </div>
             <DisplayResults {...results} />
-        </>
+        </div>
     );
 };
 

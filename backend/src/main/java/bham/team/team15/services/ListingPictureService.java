@@ -5,7 +5,9 @@ import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.repositories.ListingPictureRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,7 +30,6 @@ public class ListingPictureService {
         return listingPictureRepository.findById(id);
     }
 
-    @Transactional
     public List<ListingPicture> getAll() {
         return (List<ListingPicture>) listingPictureRepository.findAll();
     }

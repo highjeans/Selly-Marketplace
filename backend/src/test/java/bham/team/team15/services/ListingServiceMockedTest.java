@@ -6,7 +6,9 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.repositories.ListingSpecificRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +34,10 @@ class ListingServiceMockedTest {
     @Mock
     private ListingRepository listingRepository;
     @Mock
+    private ListingSpecificRepository listingSpecificRepository;
+    @Mock
+    private ListingPictureRepository listingPictureRepository;
+    @Mock
     private TagService tagService;
     @Captor
     ArgumentCaptor<Listing> listingCaptor;
@@ -39,7 +45,7 @@ class ListingServiceMockedTest {
 
     @BeforeEach
     void setUp() {
-        this.listingService = new ListingService(this.listingRepository, this.tagService);
+        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, this.tagService, this.listingPictureRepository);
         this.testListing = new Listing(new User(), "apubid", "title", "desc", 9.4);
         final var specific1 = new ListingSpecific(this.testListing, "key", "value");
         final var specific2 = new ListingSpecific(this.testListing, "another key", "another value");
