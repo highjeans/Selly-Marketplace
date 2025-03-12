@@ -4,21 +4,23 @@ import { useEffect, useState } from 'react';
 import { closestCorners, DndContext, DragEndEvent, UniqueIdentifier } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import env from '@/lib/env';
+import { useParams } from 'react-router';
+import { useAuth } from '@/hooks/useAuth.ts';
+import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 
-type ListingPicture = {
-    id: number;
-    picture: string[];
-    position: number;
-};
 
 function EditListingPictures() {
     const [listingPictures, setListingPictures] = useState<ListingPicture[]>([]);
     const [originalPictures, setOriginalPictures] = useState<ListingPicture[]>([]);
 
+    const params = useParams();
+    const listingId = params.listingId;
 
+    const auth = useAuth();
 
     const getPictures = async () => {
-        const res = await fetch(env.VITE_API_URL + "/listing-pictures/all", {
+        const res = await fetch(env.VITE_API_URL + "/listing-pictures/" + listingId,
+            {
             method: 'GET',
         });
         if (!res.ok) return;
@@ -37,34 +39,32 @@ function EditListingPictures() {
     }, []);
 
     const deletePicture = async (listingPicture: ListingPicture) => {
-        const res = await fetch(env.VITE_API_URL + "/listing-pictures/" + listingPicture.id, {
+        const res = await fetch(env.VITE_API_URL + "/listing-pictures/" + listingPicture.id,
+            {
+                headers: {
+                    Authorization: 'Bearer ' + auth.token,
+                },
             method: 'DELETE',
         });
         if (!res.ok) return;
     }
-    useEffect(() => {
-        getPictures()
-    }, []);
 
     const updatePicture = async (listingPicture: ListingPicture) => {
         const res = await fetch(env.VITE_API_URL + "/listing-pictures/" + listingPicture.id, {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+            headers: {
+                Authorization: 'Bearer ' + auth.token,
+                'Content-Type': 'application/json',
+            },
                 method: 'PUT',
                 body: JSON.stringify({
-                    id: listingPicture.id,
-                    picture: listingPicture.picture,
-                    position: listingPicture.position
+                id: listingPicture.id,
+                picture: listingPicture.picture,
+                position: listingPicture.position
                 }),
             });
-        if (!res.ok) return;
-        console.log("looks good");
-
+        if (!res.ok) return; // Should probably do something?
     }
-    useEffect(() => {
-        getPictures()
-    }, []);
+
 
     function handleSubmit() {
         for (let i = 0; i < originalPictures.length; i++) {

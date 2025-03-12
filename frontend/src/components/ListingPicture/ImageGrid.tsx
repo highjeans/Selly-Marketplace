@@ -2,12 +2,8 @@ import './ListingPicture.css';
 
 import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import SortableImage from '@/components/ListingPicture/SortableImage.tsx';
+import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 
-type ListingPicture = {
-    id: number;
-    picture: string[];
-    position: number;
-};
 
 type ImageGridProps = {
     listingPictures: ListingPicture[];

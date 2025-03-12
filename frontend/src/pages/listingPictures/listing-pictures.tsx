@@ -2,15 +2,14 @@ import ImageSlider from '@/components/ListingPicture/ImageSlider.tsx';
 import { useEffect } from 'react';
 import { useState } from 'react';
 import env from '@/lib/env.ts';
-
-type ListingPicture = {
-  id : number;
-  picture: string[];
-  position: number;
-}
+//import { useParams } from 'react-router';
+import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 
 function ListingPictures() {
     const [images, setImages] = useState<string[]| null>(null);
+    // commented out while testing
+    //const params = useParams();
+    //const listingId = params.listingId;
 
     const getPictures = async () => {
         const res = await fetch(env.VITE_API_URL + "/listing-pictures/all", {
