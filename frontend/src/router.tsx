@@ -47,9 +47,8 @@ function Router() {
 
 
                     <Route path="profile">
-                        <Route index element = {<Profile/>}/>
-                        <Route path=":profileid" element = {<Profile/>}/>
-
+                        <Route index element={<Profile />} />
+                        <Route path=":profileid" element={<Profile />} />
                     </Route>
 
 

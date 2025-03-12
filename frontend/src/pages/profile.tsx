@@ -10,51 +10,59 @@ const Profile = () => {
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [userData, setUserData] = useState({
-        displayName: "My Name",
-        contact: "+44 7111022333",
-        paymentType: "PayPal",
-        bio: "Hi, I sell pretty much anything you want! I am a first-year Business student and love dogs!",
-        profileImage: "https://via.placeholder.com/150",
+        displayName: 'My Name',
+        contact: '+44 7111022333',
+        paymentType: 'PayPal',
+        bio: 'Hi, I sell pretty much anything you want! I am a first-year Business student and love dogs!',
+        profileImage: 'https://via.placeholder.com/150',
     });
     const [initialUserData, setInitialUserData] = useState(userData);
-    const [reviews, setReviews] = useState<{ reviewer: string; rating: number; comment: string }[]>([]);
+    const [reviews, setReviews] = useState<
+        { reviewer: string; rating: number; comment: string }[]
+    >([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const doFetch = async () => {
             if (!token) {
-                setError("No authentication token found");
+                setError('No authentication token found');
                 setLoading(false);
                 return;
             }
 
             try {
-                const userDataResponse = await fetch(env.VITE_API_URL + "/profiles/me", {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                    },
-                });
+                const userDataResponse = await fetch(
+                    env.VITE_API_URL + '/profiles/me',
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
 
-                console.log("User data response:", userDataResponse);
+                console.log('User data response:', userDataResponse);
 
                 if (!userDataResponse.ok) {
-                    throw new Error("Error fetching profile");
+                    throw new Error('Error fetching profile');
                 }
 
                 const userData = await userDataResponse.json();
-                console.log("Fetched user data:", userData);
+                console.log('Fetched user data:', userData);
                 setUserData(userData);
                 setInitialUserData(userData);
 
-                const reviewsResponse = await fetch(env.VITE_API_URL + "/profiles/me/reviews", {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                    },
-                });
+                const reviewsResponse = await fetch(
+                    env.VITE_API_URL + '/profiles/me/reviews',
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
 
                 if (!reviewsResponse.ok) {
-                    throw new Error("Error fetching reviews");
+                    throw new Error('Error fetching reviews');
                 }
 
                 const reviewsData = await reviewsResponse.json();
@@ -68,7 +76,6 @@ const Profile = () => {
                 setLoading(false);
             }
         };
-
 
         doFetch().catch((err) => console.error(err));
     }, [token]);
@@ -84,7 +91,7 @@ const Profile = () => {
     const handleSave = async () => {
         try {
             if (!token) {
-                throw new Error("Authentication token is missing");
+                throw new Error('Authentication token is missing');
             }
 
             let avatarUrl = userData.profileImage;
@@ -93,13 +100,16 @@ const Profile = () => {
                 const formData = new FormData();
                 formData.append('avatar', avatarFile);
 
-                const uploadResponse = await fetch(env.VITE_API_URL + '/profiles/me/avatar', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                    },
-                    body: formData,
-                });
+                const uploadResponse = await fetch(
+                    env.VITE_API_URL + '/profiles/me/avatar',
+                    {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        body: formData,
+                    }
+                );
 
                 if (!uploadResponse.ok) {
                     throw new Error('Failed to upload avatar');
@@ -109,29 +119,29 @@ const Profile = () => {
                 avatarUrl = uploadData.profileImage;
             }
 
-            const response = await fetch(env.VITE_API_URL + "/profiles/me", {
-                method: "PUT",
+            const response = await fetch(env.VITE_API_URL + '/profiles/me', {
+                method: 'PUT',
                 headers: {
-                    "Content-type": "application/json",
-                    'Authorization': `Bearer ${token}`,
+                    'Content-type': 'application/json',
+                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ ...userData, avatarUrl }),
             });
 
             if (!response.ok) {
-                throw new Error("Failed profile update");
+                throw new Error('Failed profile update');
             }
 
             const data = await response.json();
-            console.log("Profile updated:", data);
+            console.log('Profile updated:', data);
             setUserData(data);
             setIsEditing(false);
             setAvatarPreview(null);
             setAvatarFile(null);
             setInitialUserData(data); // save updated user data as initial data
         } catch (error) {
-            console.error("Error updating profile:", error);
-            alert("Failed to update profile. Please try again.");
+            console.error('Error updating profile:', error);
+            alert('Failed to update profile. Please try again.');
         }
     };
 
@@ -141,8 +151,8 @@ const Profile = () => {
             setAvatarFile(file);
             const reader = new FileReader();
             reader.onloadend = () => {
-                setAvatarPreview(reader.result as string);  // preview image
-                console.log("selected file:", file);
+                setAvatarPreview(reader.result as string); // preview image
+                console.log('selected file:', file);
             };
             reader.readAsDataURL(file);
         }
@@ -156,21 +166,24 @@ const Profile = () => {
     };
 
     return (
-        <div className="flex flex-col items-center w-full min-h-screen bg-primary-4 py-10">
-            <div className="w-full max-w-4xl bg-white rounded-md shadow-lg p-8">
-
+        <div className="bg-primary-4 flex min-h-screen w-full flex-col items-center py-10">
+            <div className="w-full max-w-4xl rounded-md bg-white p-8 shadow-lg">
                 {/* Avatar section */}
                 <div className="flex flex-col md:flex-row">
                     <div className="relative">
                         <div className="relative">
                             <img
-                                src={avatarPreview || "data:image/png;base64," + userData.profileImage}
-                                className="w-40 h-40 rounded-full object-cover border-4 border-secondary-2 shadow-md cursor-pointer"
+                                src={
+                                    avatarPreview ||
+                                    'data:image/png;base64,' +
+                                        userData.profileImage
+                                }
+                                className="border-secondary-2 h-40 w-40 cursor-pointer rounded-full border-4 object-cover shadow-md"
                                 onClick={handleImageClick}
                             />
                             {isEditing && (
                                 <div
-                                    className="absolute inset-0 flex justify-center items-center bg-black bg-opacity-50 text-white text-lg font-semibold rounded-full opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                                    className="bg-opacity-50 absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black text-lg font-semibold text-white opacity-0 transition-opacity hover:opacity-100"
                                     onClick={handleImageClick}
                                 >
                                     Change Photo
@@ -186,32 +199,43 @@ const Profile = () => {
                         />
                     </div>
 
-                    <div className="ml-0 md:ml-6 flex-1 mt-6 md:mt-0">
+                    <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
                         <div className="flex items-center justify-between">
                             {!isEditing ? (
-                                <h1 className="text-3xl font-semibold text-secondary-2">{userData.displayName}</h1>
+                                <h1 className="text-secondary-2 text-3xl font-semibold">
+                                    {userData.displayName}
+                                </h1>
                             ) : (
                                 <input
                                     type="text"
                                     name="name"
                                     value={userData.displayName}
-                                    onChange={(e) => setUserData({ ...userData, displayName: e.target.value })}
-                                    className="border-b-2 border-gray-400 outline-none focus:border-primary-2 text-3xl font-semibold text-secondary-2"
+                                    onChange={(e) =>
+                                        setUserData({
+                                            ...userData,
+                                            displayName: e.target.value,
+                                        })
+                                    }
+                                    className="focus:border-primary-2 text-secondary-2 border-b-2 border-gray-400 text-3xl font-semibold outline-none"
                                 />
                             )}
                             {!isEditing ? (
-                                <Button onClick={handleEdit}>Edit Profile</Button>
+                                <Button onClick={handleEdit}>
+                                    Edit Profile
+                                </Button>
                             ) : (
                                 <div className="space-x-2">
                                     <Button onClick={handleSave}>Save</Button>
-                                    <Button onClick={handleCancel}>Cancel</Button>
+                                    <Button onClick={handleCancel}>
+                                        Cancel
+                                    </Button>
                                 </div>
                             )}
                         </div>
 
-                        <div className="mt-4 flex flex-wrap gap-4 text-sm text-secondary-3">
+                        <div className="text-secondary-3 mt-4 flex flex-wrap gap-4 text-sm">
                             <div>
-                                <strong>Contact:</strong>{" "}
+                                <strong>Contact:</strong>{' '}
                                 {!isEditing ? (
                                     userData.contact
                                 ) : (
@@ -219,31 +243,45 @@ const Profile = () => {
                                         type="text"
                                         name="contact"
                                         value={userData.contact}
-                                        onChange={(e) => setUserData({ ...userData, contact: e.target.value })}
-                                        className="border-b-2 border-gray-400 outline-none focus:border-primary-2"
+                                        onChange={(e) =>
+                                            setUserData({
+                                                ...userData,
+                                                contact: e.target.value,
+                                            })
+                                        }
+                                        className="focus:border-primary-2 border-b-2 border-gray-400 outline-none"
                                     />
                                 )}
                             </div>
                             <div>
-                                <strong>Payment Type:</strong>{" "}
+                                <strong>Payment Type:</strong>{' '}
                                 {!isEditing ? (
                                     userData.paymentType
                                 ) : (
                                     <select
                                         name="paymentType"
                                         value={userData.paymentType}
-                                        onChange={(e) => setUserData({ ...userData, paymentType: e.target.value })}
-                                        className="border-b-2 border-gray-400 outline-none focus:border-primary-2"
+                                        onChange={(e) =>
+                                            setUserData({
+                                                ...userData,
+                                                paymentType: e.target.value,
+                                            })
+                                        }
+                                        className="focus:border-primary-2 border-b-2 border-gray-400 outline-none"
                                     >
                                         <option value="PayPal">PayPal</option>
-                                        <option value="Credit Card">Credit Card</option>
-                                        <option value="Bank Transfer">Bank Transfer</option>
+                                        <option value="Credit Card">
+                                            Credit Card
+                                        </option>
+                                        <option value="Bank Transfer">
+                                            Bank Transfer
+                                        </option>
                                     </select>
                                 )}
                             </div>
                         </div>
 
-                        <div className="mt-4 text-secondary-2">
+                        <div className="text-secondary-2 mt-4">
                             <strong>Bio:</strong>
                             {!isEditing ? (
                                 <p className="mt-1">{userData.bio}</p>
@@ -251,9 +289,14 @@ const Profile = () => {
                                 <textarea
                                     name="bio"
                                     value={userData.bio}
-                                    onChange={(e) => setUserData({ ...userData, bio: e.target.value })}
+                                    onChange={(e) =>
+                                        setUserData({
+                                            ...userData,
+                                            bio: e.target.value,
+                                        })
+                                    }
                                     rows={3}
-                                    className="w-full mt-1 border-b-2 border-gray-400 outline-none focus:border-primary-2"
+                                    className="focus:border-primary-2 mt-1 w-full border-b-2 border-gray-400 outline-none"
                                 />
                             )}
                         </div>
@@ -267,16 +310,27 @@ const Profile = () => {
                     <p className="text-red-500">{error}</p>
                 ) : (
                     <div className="mt-8">
-                        <h3 className="text-2xl font-semibold text-secondary-2 mb-4">Reviews</h3>
+                        <h3 className="text-secondary-2 mb-4 text-2xl font-semibold">
+                            Reviews
+                        </h3>
                         {reviews.length > 0 ? (
                             <ul>
                                 {reviews.map((review, index) => (
-                                    <li key={index} className="bg-secondary-5 p-4 rounded-md my-2">
-                                        <p className="font-semibold text-secondary-1">{review.reviewer}</p>
-                                        <p className="text-yellow-500">
-                                            {"★".repeat(Math.round(review.rating))}
+                                    <li
+                                        key={index}
+                                        className="bg-secondary-5 my-2 rounded-md p-4"
+                                    >
+                                        <p className="text-secondary-1 font-semibold">
+                                            {review.reviewer}
                                         </p>
-                                        <p className="text-secondary-2">{review.comment}</p>
+                                        <p className="text-yellow-500">
+                                            {'★'.repeat(
+                                                Math.round(review.rating)
+                                            )}
+                                        </p>
+                                        <p className="text-secondary-2">
+                                            {review.comment}
+                                        </p>
                                     </li>
                                 ))}
                             </ul>
@@ -287,7 +341,6 @@ const Profile = () => {
                 )}
             </div>
         </div>
-
     );
 };
 
