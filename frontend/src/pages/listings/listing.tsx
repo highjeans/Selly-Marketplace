@@ -1,4 +1,5 @@
 import Button from '@/components/common/Button';
+import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
@@ -26,6 +27,7 @@ export const ZPublicListing = z.object({
         })
     ),
     paymentMethods: z.array(z.string()),
+    isAuthor: z.boolean(),
     authorId: z.string(),
     authorName: z.string(),
 });
@@ -127,9 +129,21 @@ function Listing() {
                 </div>
                 <div className="h-px bg-[#00000011]" />
                 <div className="flex flex-row items-center gap-2">
-                    <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                        f
-                    </div>
+                    <Image
+                        src={
+                            env.VITE_API_URL +
+                            '/profiles/avatars/' +
+                            data!.authorId
+                        }
+                        fallback={
+                            <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                                {data!.authorName.length > 0
+                                    ? data!.authorName[0].toUpperCase()
+                                    : '?'}
+                            </div>
+                        }
+                        className="h-10 w-10 rounded-full"
+                    />
                     <div className="flex flex-col">
                         <span className="text-secondary-1 text-sm font-semibold">
                             {data!.authorName}
