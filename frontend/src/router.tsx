@@ -45,12 +45,10 @@ function Router() {
                         />
                     </Route>
 
-
                     <Route path="profile">
                         <Route index element={<Profile />} />
                         <Route path=":profileid" element={<Profile />} />
                     </Route>
-
 
                     <Route path="listings/:listingId" element={<Listing />} />
                     <Route element={<ProtectedRoute />}>
@@ -60,7 +58,6 @@ function Router() {
                     <Route path="offertest" element={<OffersTest />}></Route>
 
                     <Route path="search" element={<Search />} />
-
 
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
