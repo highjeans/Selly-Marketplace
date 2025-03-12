@@ -1,4 +1,5 @@
 import Button from '@/components/common/Button';
+import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
@@ -19,6 +20,14 @@ export const ZPublicListing = z.object({
         })
     ),
     tags: z.array(z.string()),
+    pictures: z.array(
+        z.object({
+            position: z.number(),
+            data: z.string(),
+        })
+    ),
+    paymentMethods: z.array(z.string()),
+    isAuthor: z.boolean(),
     authorId: z.string(),
     authorName: z.string(),
 });
@@ -112,15 +121,29 @@ function Listing() {
                 </div>
             </div>
             <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
-                <h1 className="text-secondary-1 text-xl font-bold">
-                    {data!.title}
-                </h1>
+                <div className="flex flex-col">
+                    <h1 className="text-secondary-1 text-xl font-bold">
+                        {data!.title}
+                    </h1>
+                    <TagsViewer tags={data!.tags} />
+                </div>
                 <div className="h-px bg-[#00000011]" />
-                <TagsViewer tags={data!.tags} />
                 <div className="flex flex-row items-center gap-2">
-                    <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                        f
-                    </div>
+                    <Image
+                        src={
+                            env.VITE_API_URL +
+                            '/profiles/avatars/' +
+                            data!.authorId
+                        }
+                        fallback={
+                            <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                                {data!.authorName.length > 0
+                                    ? data!.authorName[0].toUpperCase()
+                                    : '?'}
+                            </div>
+                        }
+                        className="h-10 w-10 rounded-full"
+                    />
                     <div className="flex flex-col">
                         <span className="text-secondary-1 text-sm font-semibold">
                             {data!.authorName}
@@ -146,13 +169,13 @@ function Listing() {
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Specifics
                     </h2>
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-row flex-wrap gap-x-2 gap-y-1">
                         {data!.specifics.map((specific) => (
-                            <div className="flex flex-row justify-between">
-                                <span className="text-secondary-3 font-light">
+                            <div className="flex min-w-[250px] flex-grow basis-0 flex-row justify-between gap-1">
+                                <span className="text-secondary-3 text-sm font-light">
                                     {specific.name}
                                 </span>
-                                <span className="text-secondary-1">
+                                <span className="text-secondary-1 text-sm">
                                     {specific.value}
                                 </span>
                             </div>

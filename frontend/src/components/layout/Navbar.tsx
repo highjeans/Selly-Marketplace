@@ -1,9 +1,10 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { LogIn, Mail, Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
+import env from '@/lib/env';
 
 function Notifications({ count }: { count: number }) {
     return (
@@ -23,7 +24,7 @@ function Notifications({ count }: { count: number }) {
     );
 }
 
-function Avatar({ name }: { name: string }) {
+function Avatar({ url, name }: { url: string; name: string }) {
     return (
         <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
             {name.length > 0 ? name[0] : '?'}
@@ -98,7 +99,22 @@ function MobileNav({
 function Nav() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-    const { isLoggedIn } = useAuth();
+    const { token, isLoggedIn } = useAuth();
+    const [me, setMe] = useState(null);
+
+    // probably should use react-query here..
+    useEffect(() => {
+        if (isLoggedIn()) {
+            fetch(`${env.VITE_API_URL}/profiles/me`, {
+                method: 'GET',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                },
+            })
+                .then((res) => res.json())
+                .then((data) => setMe(data));
+        }
+    }, [token, isLoggedIn]);
 
     return (
         <>
