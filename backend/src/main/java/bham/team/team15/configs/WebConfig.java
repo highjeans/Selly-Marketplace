@@ -1,7 +1,9 @@
 package bham.team.team15.configs;
 
+import bham.team.team15.services.ListingService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -24,5 +26,11 @@ public class WebConfig implements WebMvcConfigurer {
                 .addMapping("/**")
                 .allowedOrigins(allow)
                 .allowedMethods("*");
+    }
+
+    @Override
+    public void addFormatters(FormatterRegistry registry) {
+        // Allow listing search types to be lowercase.
+        registry.addConverter(ListingService.searchTypeConverter);
     }
 }

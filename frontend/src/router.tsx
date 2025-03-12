@@ -12,6 +12,11 @@ import SignUpActivate from './pages/auth/signup-activate';
 import ForgotPassword from './pages/auth/forgot-password';
 import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 
+import NewListing from './pages/listings/new-listing';
+import Listing from './pages/listings/listing';
+import OffersTest from './pages/offers/OffersTest';
+import Search from './pages/search';
+
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -38,6 +43,15 @@ function Router() {
                             element={<ForgotPasswordSuccess />}
                         />
                     </Route>
+
+                    <Route path="listings/:listingId" element={<Listing />} />
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="new-listing" element={<NewListing />} />
+                    </Route>
+
+                    <Route path="offertest" element={<OffersTest />}></Route>
+
+                    <Route path="search" element={<Search />} />
 
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
