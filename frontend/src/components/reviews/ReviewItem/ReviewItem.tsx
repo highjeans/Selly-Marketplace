@@ -7,6 +7,7 @@ export interface ReviewItemType {
     reviewee: string;
     starRating: number;
     reviewText: string;
+
 }
 
 interface ReviewItemProps {

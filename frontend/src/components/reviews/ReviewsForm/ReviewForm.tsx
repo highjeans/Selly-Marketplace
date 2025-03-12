@@ -23,7 +23,6 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit, initialReviewee, onCl
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         onSubmit({ reviewer, reviewee, starRating, reviewText });
-        // Reset the form fields after submission
         setReviewer('');
         setReviewee(initialReviewee);
         setStarRating(0);

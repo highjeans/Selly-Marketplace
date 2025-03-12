@@ -1,11 +1,13 @@
 
 import React, { useState } from 'react';
 import styles from './ReviewPage.module.css';
+//import { v4 as uuidv4 } from 'uuid';
 import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
 import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
 import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
 import SearchBar from '../../components/reviews/ReviewSearch/ReviewSearch';
+import Footer from  '../../components/layout/Footer';
 
 const ReviewsPage: React.FC = () => {
 
@@ -15,8 +17,21 @@ const ReviewsPage: React.FC = () => {
         address: '123 teignmouth road',
     };
 
+    //const [userData, setUserData] = useState<UserData | null>(null);
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [showForm, setShowForm] = useState(false);
+
+    /*useEffect(() => {
+    getUserById(userId)
+    .then((data) => {
+      setUserData(data);
+    })
+    .catch((error) => {
+      console.error('Error fetching user data:', error);
+    });
+}, [userId]);
+
+     */
 
 
     const reviewee = userData.name;
@@ -28,7 +43,9 @@ const ReviewsPage: React.FC = () => {
         reviewText: string;
     }) => {
         const newReview: ReviewItemType = {
+            //reviewId: uuidv4(),
             reviewId: Date.now().toString(),
+
             ...data,
         };
         setReviews((prev) => [...prev, newReview]);
@@ -36,14 +53,15 @@ const ReviewsPage: React.FC = () => {
     };
 
     return (
+        <div>
         <div className={styles.pageWrapper}>
 
-            <h1 className={styles.pageTitle}>Selly Marketplace</h1>
+            <h1 className={styles.pageTitle}><a href="index.tsx">Selly Marketplace</a></h1>
 
             <SearchBar />
 
 
-        <div className={styles.reviewsPageContainer}>
+         <div className={styles.reviewsPageContainer}>
 
             <div className={styles.leftColumn}>
                 <UserProfile user={userData} />
@@ -65,7 +83,10 @@ const ReviewsPage: React.FC = () => {
 
                 <ReviewList reviews={reviews} reviewee={reviewee} />
             </div>
+         </div>
         </div>
+        
+            <Footer/>
         </div>
     );
 };
