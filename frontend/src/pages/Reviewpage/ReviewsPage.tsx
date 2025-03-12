@@ -6,8 +6,7 @@ import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
 import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
 import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
-import SearchBar from '../../components/reviews/ReviewSearch/ReviewSearch';
-import Footer from  '../../components/layout/Footer';
+
 
 const ReviewsPage: React.FC = () => {
 
@@ -86,7 +85,7 @@ const ReviewsPage: React.FC = () => {
                 </div>
             </div>
 
-            
+
         </div>
     );
 };
