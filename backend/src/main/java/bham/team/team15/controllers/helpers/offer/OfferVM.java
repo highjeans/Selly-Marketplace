@@ -1,10 +1,14 @@
 package bham.team.team15.controllers.helpers.offer;
 
 import bham.team.team15.utils.PaymentMethod;
+import jakarta.validation.constraints.Min;
+import org.hibernate.validator.constraints.Length;
 
 public class OfferVM {
     private String message;
+    @Length(min = 6, max = 6)
     private String listingPubID;
+
     private Double price;
     private PaymentMethod paymentMethod;
 

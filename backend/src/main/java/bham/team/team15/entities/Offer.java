@@ -21,14 +21,16 @@ public class Offer {
         DECLINED
     }
 
+    public Offer() {
+    }
 
     public Offer(
-            User user,
-            Listing listing,
-            String message,
-            Date currentTime,
-            Double price,
-            PaymentMethod paymentMethod) {
+        User user,
+        Listing listing,
+        String message,
+        Date currentTime,
+        Double price,
+        PaymentMethod paymentMethod) {
         this.user = user;
         this.listing = listing;
         this.message = message;
@@ -136,11 +138,4 @@ public class Offer {
         this.madeAt = madeAt;
     }
 
-    public double getprice() {
-        return price;
-    }
-
-    public void setprice(double price) {
-        this.price = price;
-    }
 }

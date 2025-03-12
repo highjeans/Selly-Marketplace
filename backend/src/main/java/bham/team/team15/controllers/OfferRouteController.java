@@ -7,6 +7,7 @@ import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.OfferRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.OfferService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +39,7 @@ public class OfferRouteController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Offer> createOffer(Authentication authentication, @RequestBody OfferVM offerVM) {
+    public ResponseEntity<Offer> createOffer(Authentication authentication, @Valid @RequestBody OfferVM offerVM) {
         Optional<User> useropt = getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();

@@ -1,4 +1,5 @@
 // import { zodResolver } from "@hookform/resolvers/zod";
+import env from '@/lib/env';
 import { z } from 'zod';
 import Input from '@/components/common/Input';
 import TextArea from '@/components/common/TextArea';
@@ -10,6 +11,8 @@ import { Dropdown } from '@/components/common/Dropdown';
 import { Coins } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useImperativeHandle, useRef } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 
 const zprice = z.number().gt(0).multipleOf(0.01);
 
@@ -30,8 +33,9 @@ export interface NewOfferDialogueProps {
 const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     listingName,
     askingPrice,
-    _listingID,
+    _listingID: listingID,
 }) => {
+    const { token } = useAuth();
     const askingPriceString = askingPrice.toLocaleString(undefined, {
         maximumFractionDigits: 2,
         minimumFractionDigits: 2,
@@ -43,8 +47,28 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     const { register, handleSubmit, control, formState, clearErrors } =
         useForm<TNewOfferData>({ resolver: zodResolver(NewOfferData) });
 
-    const submit: SubmitHandler<TNewOfferData> = async (data) =>
-        console.log(data);
+    const submit: SubmitHandler<TNewOfferData> = async (data) => {
+        const res = await fetch(env.VITE_API_URL + '/offer/create', {
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + token,
+            },
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+
+        console.log({
+            message: data.message,
+            listingPubID: listingID,
+            price: data.price,
+            paymentMethod: data.paymentMethod,
+        });
+    };
+
+    // https://react-hook-form.com/faqs#Howtosharerefusage
+    const { ref, ...rest } = register('message');
+    const messageRef = useRef<HTMLTextAreaElement | null>(null);
+    useImperativeHandle(ref, () => messageRef.current);
 
     return (
         <div className="bg-primary-4 flex flex-col items-center rounded-lg border px-4 py-4">
@@ -71,6 +95,12 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                         }
                         {...register('price', { valueAsNumber: true })}
                         placeholder={askingPriceString}
+                        onKeyDown={(e) => {
+                            if (e.key == 'Enter') {
+                                e.preventDefault();
+                                messageRef.current?.focus();
+                            }
+                        }}
                     />
                 </div>
 
@@ -94,12 +124,20 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 {/* error messages */}
                 {/* message*/}
                 <TextArea
-                    className="border-none"
+                    className="h-50 border-none"
                     placeholder="Message..."
-                    {...register('message')}
+                    onKeyDown={(e) => {
+                        if (e.key == 'Enter' && e.ctrlKey == true) {
+                            e.preventDefault();
+                            // TODO: make sure this is the right way to do it
+                            handleSubmit(submit)();
+                        }
+                    }}
+                    {...rest}
+                    ref={messageRef}
                 />
                 <Button
-                    variant="success"
+                    variant="primary"
                     className="ml-auto"
                     disabled={!formState.isValid}
                 >
