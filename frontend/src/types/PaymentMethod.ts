@@ -3,5 +3,5 @@ export enum PaymentMethod {
     PAYPAL = 'PayPal',
 }
 export function PMToString(pm: PaymentMethod): string {
-    return pm;
+    return pm.toUpperCase();
 }
