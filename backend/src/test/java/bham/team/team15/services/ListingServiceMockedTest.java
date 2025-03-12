@@ -96,6 +96,7 @@ class ListingServiceMockedTest {
         vm.setAskingPrice(9.4);
         vm.setSpecifics(new ListingSpecificVM[]{});
         vm.setTags(new ArrayList<>());
+        vm.setPaymentMethods(new ArrayList<>());
 
         final var vm2 = new ListingVM();
         vm2.setTitle("title2");
@@ -105,6 +106,7 @@ class ListingServiceMockedTest {
         specificsVM[0] = new ListingSpecificVM("key", "value");
         vm2.setSpecifics(specificsVM);
         vm2.setTags(Arrays.asList("tag1", "tag2"));
+        vm2.setPaymentMethods(new ArrayList<>());
 
         final var tag1 = new Tag("tag1");
         tag1.setPopularity(20L);
@@ -156,6 +158,7 @@ class ListingServiceMockedTest {
         vm.setAskingPrice(94.0);
         vm.setSpecifics(new ListingSpecificVM[]{});
         vm.setTags(Arrays.asList("tag1", "tag3"));
+        vm.setPaymentMethods(new ArrayList<>());
 
         assertThrows(RuntimeException.class, () -> this.listingService.updateListing("anothe", new ListingVM()));
         this.listingService.updateListing("apubid", vm);
