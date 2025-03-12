@@ -52,7 +52,7 @@ export default function MessagesLayout() {
     }
 
     return (
-        <div className="flex w-full h-full border border-secondary-1 **:border-secondary-1 p-4 rounded-xl gap-2">
+        <div className="flex w-full h-full border border-secondary-1 **:border-secondary-1 p-4 rounded-xl gap-2 max-h-100">
             <div className="flex flex-col border justify-start rounded-md w-120 divide-secondary-1">
                 {data.map((message) => (
                     <div key={message.id} onClick={() => navigator(`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`)} className={"cursor-pointer w-full p-2 border-b " + (recepientId === message.sender.id || recepientId === message.receiver.id ? "bg-[rgba(0,0,0,0.15)]" : "hover:bg-[rgba(0,0,0,0.2)]")}>
@@ -72,7 +72,7 @@ export default function MessagesLayout() {
                     <CirclePlus className="text-secondary-1"/>
                 </div>
             </div>
-            <div className="h-full border rounded-md w-full p-4 flex flex-col-reverse gap-2">
+            <div className="h-full border rounded-md w-full p-4 flex  gap-2 flex-col">
                 <Outlet/>
             </div>
         </div>

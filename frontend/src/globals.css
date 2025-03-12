@@ -19,6 +19,16 @@
     --color-light-gray-1: #f0f0f0;
 }
 
+@layer utilities {
+    .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+}
+
 :root {
     font-family:
         DM Sans,

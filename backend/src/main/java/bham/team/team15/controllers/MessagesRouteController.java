@@ -44,7 +44,7 @@ public class MessagesRouteController {
     @ResponseStatus(HttpStatus.CREATED)
     public void sendMessage(Authentication authentication, @Valid @RequestBody ConversationVM body) {
         User sender = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        User receiver = userRepository.findByEmail(body.getEmail()).orElseThrow();
+        User receiver = userRepository.findById(java.util.UUID.fromString(body.getId())).orElseThrow();
         messageService.sendMessage(body.getMessage(), sender, receiver);
     }
 }
