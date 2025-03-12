@@ -10,4 +10,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface TagRepository extends JpaRepository<Tag, @Tag.TagName String> {
     Page<Tag> findByNameStartsWithOrderByPopularityDesc(@NonNull String name, Pageable pageable);
+    default void clear() {
+        this.findAll().forEach(tag -> {
+            final var listings = tag.getListings();
+            if (listings == null) return;
+            listings.forEach(listing -> listing.getTags().remove(tag));
+            this.delete(tag);
+        });
+    }
 }

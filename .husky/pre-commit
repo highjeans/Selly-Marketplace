@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+cd frontend && bun run lint && bun run format && cd ..
+# if wanted, add prettier as well

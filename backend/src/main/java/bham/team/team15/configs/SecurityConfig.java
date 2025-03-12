@@ -74,6 +74,7 @@ public class SecurityConfig {
                                 .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
                                 .requestMatchers(mvc.pattern("/profiles"), mvc.pattern("/profiles/**")).hasAuthority("ROLE_USER")
                                 .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
                                 .requestMatchers(mvc.pattern("/error")).permitAll()
                                 .requestMatchers(mvc.pattern("/tag/**")).permitAll()
 
