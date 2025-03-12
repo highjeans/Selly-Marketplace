@@ -50,28 +50,16 @@ function Router() {
                         <Route path="new-listing" element={<NewListing />} />
                     </Route>
 
-                    <Route path="listing-pictures">
+                    <Route path="listings/:listingId/pictures">
                         <Route index element={<ListingPictures />} />
-                        <Route
-                            path=":productid"
-                            element={<ListingPictures />}
-                        />
                     </Route>
 
-                    <Route path="create-listing-pictures">
+                    <Route path="listings/:listingId/create-pictures">
                         <Route index element={<CreateListingPictures />} />
-                        <Route
-                            path=":productid"
-                            element={<CreateListingPictures />}
-                        />
                     </Route>
 
-                    <Route path="edit-listing-pictures">
+                    <Route path="listings/:listingId/edit-pictures">
                         <Route index element={<EditListingPictures />} />
-                        <Route
-                            path=":productid"
-                            element={<EditListingPictures />}
-                        />
                     </Route>
 
                     <Route path="*" element={<NotFound />} />
