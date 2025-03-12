@@ -109,7 +109,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 <img
                     src={images[listingImageIndex]}
                     alt={''}
-                    style={{maxWidth: "80%"}}
+                    style={{ maxWidth: '80%' }}
                 />
             </div>
 

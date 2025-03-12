@@ -18,11 +18,11 @@ function ImageUpload({
     return (
         <div>
             {imgFile && (
-                    <CircleX
-                        className="circle-x absolute"
-                        onClick={() => removeImage(position)}
-                        style={{ top: '1%', right: '1px' }}
-                    />
+                <CircleX
+                    className="circle-x absolute"
+                    onClick={() => removeImage(position)}
+                    style={{ top: '1%', right: '1px' }}
+                />
             )}
             <div className="rectangle static items-center overflow-hidden">
                 {!imgFile && (
@@ -42,7 +42,7 @@ function ImageUpload({
                             alt={''}
                             src={URL.createObjectURL(imgFile)}
                             style={{
-                                maxWidth: "100%",
+                                maxWidth: '100%',
                                 zIndex: '-1',
                             }}
                         />

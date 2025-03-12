@@ -1,17 +1,25 @@
 import ImageGrid from '@/components/ListingPicture/ImageGrid.tsx';
 import Button from '@/components/common/Button.tsx';
 import { useEffect, useState } from 'react';
-import { closestCorners, DndContext, DragEndEvent, UniqueIdentifier } from '@dnd-kit/core';
+import {
+    closestCorners,
+    DndContext,
+    DragEndEvent,
+    UniqueIdentifier,
+} from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import env from '@/lib/env';
 import { useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 
-
 function EditListingPictures() {
-    const [listingPictures, setListingPictures] = useState<ListingPicture[]>([]);
-    const [originalPictures, setOriginalPictures] = useState<ListingPicture[]>([]);
+    const [listingPictures, setListingPictures] = useState<ListingPicture[]>(
+        []
+    );
+    const [originalPictures, setOriginalPictures] = useState<ListingPicture[]>(
+        []
+    );
 
     const params = useParams();
     const listingId = params.listingId;
@@ -19,71 +27,76 @@ function EditListingPictures() {
     const auth = useAuth();
 
     const getPictures = async () => {
-        const res = await fetch(env.VITE_API_URL + "/listing-pictures/" + listingId,
+        const res = await fetch(
+            env.VITE_API_URL + '/listing-pictures/' + listingId,
             {
-            method: 'GET',
-        });
+                method: 'GET',
+            }
+        );
         if (!res.ok) return;
         const gotListingPictures: ListingPicture[] = await res.json();
 
         // sort them by position value
-        gotListingPictures.sort((a,b) => {
+        gotListingPictures.sort((a, b) => {
             return a.position - b.position;
         });
 
         setOriginalPictures(gotListingPictures);
         setListingPictures(gotListingPictures);
-    }
+    };
     useEffect(() => {
-        getPictures()
+        getPictures();
     }, []);
 
     const deletePicture = async (listingPicture: ListingPicture) => {
-        const res = await fetch(env.VITE_API_URL + "/listing-pictures/" + listingPicture.id,
+        const res = await fetch(
+            env.VITE_API_URL + '/listing-pictures/' + listingPicture.id,
             {
                 headers: {
                     Authorization: 'Bearer ' + auth.token,
                 },
-            method: 'DELETE',
-        });
+                method: 'DELETE',
+            }
+        );
         if (!res.ok) return;
-    }
+    };
 
     const updatePicture = async (listingPicture: ListingPicture) => {
-        const res = await fetch(env.VITE_API_URL + "/listing-pictures/" + listingPicture.id, {
-            headers: {
-                Authorization: 'Bearer ' + auth.token,
-                'Content-Type': 'application/json',
-            },
+        const res = await fetch(
+            env.VITE_API_URL + '/listing-pictures/' + listingPicture.id,
+            {
+                headers: {
+                    Authorization: 'Bearer ' + auth.token,
+                    'Content-Type': 'application/json',
+                },
                 method: 'PUT',
                 body: JSON.stringify({
-                id: listingPicture.id,
-                picture: listingPicture.picture,
-                position: listingPicture.position
+                    id: listingPicture.id,
+                    picture: listingPicture.picture,
+                    position: listingPicture.position,
                 }),
-            });
+            }
+        );
         if (!res.ok) return; // Should probably do something?
-    }
-
+    };
 
     function handleSubmit() {
         for (let i = 0; i < originalPictures.length; i++) {
             const posVal = findCurrentById(originalPictures[i].id);
             if (posVal === -1) {
                 deletePicture(originalPictures[i]);
-                console.log("You have deleted: " + originalPictures[i].id);
+                console.log('You have deleted: ' + originalPictures[i].id);
             } else if (i != posVal) {
                 originalPictures[i].position = posVal;
                 updatePicture(originalPictures[i]);
-                console.log("You have updated: " + originalPictures[i].id);
+                console.log('You have updated: ' + originalPictures[i].id);
             }
         }
     }
 
-    function findCurrentById(idVal : number) {
-        return listingPictures.findIndex(x => x.id === idVal);
+    function findCurrentById(idVal: number) {
+        return listingPictures.findIndex((x) => x.id === idVal);
     }
-
 
     /*function imageAdder(e: React.FormEvent<HTMLInputElement>, pos :number) {
         const file = e.currentTarget.files;
@@ -98,13 +111,14 @@ function EditListingPictures() {
         setListingPictures(listingPictures.filter((_, i) => i !== pos));
     }
 
-
     function getListingPicPos(id: UniqueIdentifier) {
-        return listingPictures.findIndex(listingPictures => listingPictures.id === id);
+        return listingPictures.findIndex(
+            (listingPictures) => listingPictures.id === id
+        );
     }
     // This function (and clarification of other concepts) from https://www.youtube.com/watch?v=dL5SOdgMbRY
-    function handleDragEnd( event:DragEndEvent) {
-        const {active, over} = event
+    function handleDragEnd(event: DragEndEvent) {
+        const { active, over } = event;
 
         if (over === null) return;
         if (active.id === over.id) return;
@@ -112,31 +126,33 @@ function EditListingPictures() {
         const originalPos = getListingPicPos(active.id);
         const newPos = getListingPicPos(over.id);
 
-        setListingPictures(arrayMove(listingPictures, originalPos, newPos))
+        setListingPictures(arrayMove(listingPictures, originalPos, newPos));
     }
 
     return (
-    <div className="h-full w-full relative">
-        <h1 className="text-secondary-1 text-2xl font-medium">
-            Edit Listing Pictures
-        </h1>
-        <h2 className="text-secondary-1 font-medium">
-            Drag the images to reorder them
-        </h2>
+        <div className="relative h-full w-full">
+            <h1 className="text-secondary-1 text-2xl font-medium">
+                Edit Listing Pictures
+            </h1>
+            <h2 className="text-secondary-1 font-medium">
+                Drag the images to reorder them
+            </h2>
 
+            <DndContext
+                collisionDetection={closestCorners}
+                onDragEnd={handleDragEnd}
+            >
+                <ImageGrid
+                    listingPictures={listingPictures}
+                    imageRemover={imageRemover}
+                />
+            </DndContext>
 
-        <DndContext collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
-            <ImageGrid listingPictures={listingPictures} imageRemover={imageRemover}/>
-        </DndContext>
-
-
-        <Button variant="secondary" style={{marginRight: "10px"}}>
-            Cancel
-        </Button>
-        <Button onClick={handleSubmit}>
-            Submit
-        </Button>
-    </div>
+            <Button variant="secondary" style={{ marginRight: '10px' }}>
+                Cancel
+            </Button>
+            <Button onClick={handleSubmit}>Submit</Button>
+        </div>
     );
 }
 
