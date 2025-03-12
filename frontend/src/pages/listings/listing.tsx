@@ -5,23 +5,25 @@ import env from '@/lib/env';
 import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useParams } from 'react-router';
-import {z} from 'zod'
+import { z } from 'zod';
 
 export const ZPublicListing = z.object({
     publicId: z.string(),
     title: z.string().min(1),
     description: z.string(),
     askingPrice: z.number().gt(0),
-    specifics: z.array(z.object({
-        name: z.string(),
-        value: z.string(),
-    })),
+    specifics: z.array(
+        z.object({
+            name: z.string(),
+            value: z.string(),
+        })
+    ),
     tags: z.array(z.string()),
     authorId: z.string(),
     authorName: z.string(),
-})
+});
 
-type PublicListing = z.infer<typeof ZPublicListing>
+type PublicListing = z.infer<typeof ZPublicListing>;
 
 class HttpError extends Error {
     code: number;
@@ -78,31 +80,30 @@ function Listing() {
                     <h1 className="text-[#fff]">josh's Entity</h1>
                 </div>
                 <div className="flex flex-row gap-2 overflow-x-auto">
-                    {
-                        new Array(5).fill(0).map((_, i) => (
-                            <div key={i} className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]">
-                                <h1 className="text-[#fff]">J</h1>
-                            </div>
-                        ))
-                    }
+                    {new Array(5).fill(0).map((_, i) => (
+                        <div
+                            key={i}
+                            className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
+                        >
+                            <h1 className="text-[#fff]">J</h1>
+                        </div>
+                    ))}
                 </div>
                 <div className="hidden flex-col gap-2 sm:flex">
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Similar Items
                     </h2>
                     <div className="flex w-full flex-row gap-2">
-                        {
-                            new Array(3).fill(0).map((_, i) => (
-                                <div key={i} className="flex flex-grow flex-col">
-                                    <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
-                                        <h1 className="text-[#fff]">P</h1>
-                                    </div>
-                                    <h3 className="text-secondary-1 text-sm font-semibold">
-                                        Placeholder Title
-                                    </h3>
+                        {new Array(3).fill(0).map((_, i) => (
+                            <div key={i} className="flex flex-grow flex-col">
+                                <div className="mb-1 flex h-20 w-full items-center justify-center bg-[#999]">
+                                    <h1 className="text-[#fff]">P</h1>
                                 </div>
-                            ))
-                        }
+                                <h3 className="text-secondary-1 text-sm font-semibold">
+                                    Placeholder Title
+                                </h3>
+                            </div>
+                        ))}
                     </div>
                     <div className="flex flex-row items-center gap-2">
                         <h3 className="text-secondary-1 text-sm">View more</h3>
@@ -115,7 +116,7 @@ function Listing() {
                     {data!.title}
                 </h1>
                 <div className="h-px bg-[#00000011]" />
-                <TagsViewer tags={data!.tags}/>
+                <TagsViewer tags={data!.tags} />
                 <div className="flex flex-row items-center gap-2">
                     <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
                         f
