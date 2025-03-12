@@ -159,4 +159,8 @@ public class ListingService {
 
         return searchFunction.apply(searchFor, paging);
     }
+
+    public Page<Listing> findAll(Pageable paging) {
+        return this.listingRepository.findAll(paging);
+    }
 }

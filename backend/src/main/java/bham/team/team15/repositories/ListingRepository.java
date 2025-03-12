@@ -20,4 +20,7 @@ public interface ListingRepository extends CrudRepository<Listing, UUID> {
     Page<Listing> findByTitleContainingIgnoreCase(@NonNull String title, Pageable pageable);
     Page<Listing> findByDescriptionContainingIgnoreCase(@NonNull  String description_query, Pageable pageable);
     Page<Listing> findByTags_NameContains(@NonNull String name, Pageable pageable);
+
+    // Find all listings
+    Page<Listing> findAll(Pageable pageable);
 }

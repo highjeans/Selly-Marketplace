@@ -37,7 +37,7 @@ public class ListingsRouteController {
     private final UserRepository userRepository;
     private final ListingService listingService;
 
-    public ListingsRouteController (UserRepository userRepository, ListingService listingService) {
+    public ListingsRouteController(UserRepository userRepository, ListingService listingService) {
         this.userRepository = userRepository;
         this.listingService = listingService;
     }
@@ -75,7 +75,7 @@ public class ListingsRouteController {
         private String name;
         private String value;
 
-        public PublicListingSpecific (String name, String value) {
+        public PublicListingSpecific(String name, String value) {
             this.name = name;
             this.value = value;
         }
@@ -116,7 +116,7 @@ public class ListingsRouteController {
         private UUID authorId;
         private String authorName;
 
-        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics,  List<String> tags, List<String> paymentMethods, UUID authorId, String authorName) {
+        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, List<String> tags, List<String> paymentMethods, UUID authorId, String authorName) {
             this.publicId = publicId;
             this.title = title;
             this.description = description;
@@ -172,7 +172,7 @@ public class ListingsRouteController {
             return askingPrice;
         }
 
-        public void setAskingPrice(double askingPrice)  {
+        public void setAskingPrice(double askingPrice) {
             this.askingPrice = askingPrice;
         }
 
@@ -225,7 +225,7 @@ public class ListingsRouteController {
     @PostMapping()
     public ResponseEntity<PublicListing> createListing(Authentication authentication, @Valid @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        Listing listing = this.listingService.createListing( user, listingDetails );
+        Listing listing = this.listingService.createListing(user, listingDetails);
 
         PublicListing publicListing = new PublicListing(listing);
         return ResponseEntity.status(HttpStatus.OK).body(publicListing);
@@ -281,7 +281,7 @@ public class ListingsRouteController {
     public ResponseEntity<Page<PublicListing>> search(
             @PathVariable("searchType") @NonNull String searchTypeStr,
             @PathVariable("searchFor") @NonNull String searchFor,
-            @PositiveOrZero@RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
+            @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
             @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset
     ) {
         final String errMsg = "Invalid search type! Must be one of: title, description, tag";
@@ -289,10 +289,17 @@ public class ListingsRouteController {
         if (searchType == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errMsg);
 
         final var page = this.listingService
-                .search(searchFor,searchType, PageRequest.of(offset,count))
+                .search(searchFor, searchType, PageRequest.of(offset, count))
                 .map(PublicListing::new);
 
         return ResponseEntity.status(HttpStatus.OK).body(page);
+    }
+
+    @GetMapping("/all")
+    public Page<PublicListing> all(
+            @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
+            @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
+        return this.listingService.findAll(PageRequest.of(offset,count)).map(PublicListing::new);
     }
 
 }
