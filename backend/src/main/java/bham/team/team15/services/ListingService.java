@@ -7,6 +7,7 @@ import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.utils.PaymentMethod;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,6 +76,9 @@ public class ListingService {
         }
         listing.setTags(tagSet);
 
+        listing.setListingPictures(new HashSet<>());
+        listing.setPaymentMethods(new HashSet<>(listingDetails.getPaymentMethods()));
+
         listingRepository.save(listing);
         return listing;
     }
@@ -109,6 +113,9 @@ public class ListingService {
             this.tagService.getTag(tagName).ifPresent(newTags::add);
         }
         listing.setTags(newTags);
+
+        listing.setListingPictures(new HashSet<>());
+        listing.setPaymentMethods(new HashSet<>(listingDetails.getPaymentMethods()));
 
         listingRepository.save(listing);
     }

@@ -48,7 +48,7 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
         );
     const lit = !highlight(text)
         ? ''
-        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5';
+        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5';
     return (
         <p
             className={twMerge(

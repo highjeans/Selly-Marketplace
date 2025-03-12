@@ -1,6 +1,7 @@
 package bham.team.team15.controllers.helpers.listing;
 
 import bham.team.team15.entities.Tag;
+import bham.team.team15.utils.PaymentMethod;
 
 import java.util.List;
 
@@ -11,6 +12,7 @@ public class ListingVM {
     private double askingPrice;
     private ListingSpecificVM[] specifics;
     private List<@Tag.TagName String> tags;
+    private List<PaymentMethod> paymentMethods;
 
     public String getTitle() {
         return title;
@@ -50,5 +52,13 @@ public class ListingVM {
 
     public void setTags(List<String> tags) {
         this.tags = tags;
+    }
+
+    public List<PaymentMethod> getPaymentMethods() {
+        return paymentMethods;
+    }
+
+    public void setPaymentMethods(List<PaymentMethod> paymentMethods) {
+        this.paymentMethods = paymentMethods;
     }
 }
