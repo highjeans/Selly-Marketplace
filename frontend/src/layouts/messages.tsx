@@ -2,7 +2,7 @@ import { useAuth } from "../hooks/useAuth";
 import env from "../lib/env";
 import { Circle, CirclePlus, Loader2 } from "lucide-react";
 import { useQuery } from "react-query";
-import { NavLink, Outlet, useNavigate, useParams } from "react-router";
+import { Outlet, useNavigate, useParams } from "react-router";
 
 interface Message {
     id: string,
