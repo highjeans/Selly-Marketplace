@@ -65,7 +65,7 @@ public class UserService {
             user.setActivationCode(null);
             userRepository.save(user);
             Profile profile = new Profile();
-            profile.setUser(user);
+            //profile.setUser(user);
             //TODO: Add default values for other columns
             profile.setDisplayName(user.getFullName());
             profile.setContact("Not Provided");

@@ -78,6 +78,7 @@ public class SecurityConfig {
                                 .requestMatchers(mvc.pattern("/api/listing-pictures/listing/**")).permitAll()
                                 .requestMatchers(mvc.pattern("/api/listing-pictures/**")).authenticated()
                                 .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
 
 //                                .requestMatchers(mvc.pattern("/index.html"), mvc.pattern("/assets/*.js"), mvc.pattern("/assets/*.css"), mvc.pattern("/assets/*.png"), mvc.pattern("/*.svg"), mvc.pattern("/*.ico")).permitAll() // Frontend routes if necessary
                                 // Below are how requests are matched in jhipster, make sure to do something similar when adding permits
