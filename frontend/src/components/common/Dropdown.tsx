@@ -76,7 +76,7 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(
                     {' '}
                     <ShowKey k={selected} />{' '}
                     <ChevronDown className="inline" />{' '}
-                </Button >
+                </Button>
 
                 <div
                     ref={dd}
@@ -84,7 +84,7 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(
                 >
                     {keys.filter((v) => typeof v === 'string').map(showOption)}
                 </div>
-            </div >
+            </div>
         </>
     );
 }
