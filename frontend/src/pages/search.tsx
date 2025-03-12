@@ -1,6 +1,14 @@
 import { Paged } from '@/lib/paged';
 import Input from '@/components/common/Input';
-import { Baseline, Coins, Loader2, SearchIcon, Tags, Text } from 'lucide-react';
+import {
+    Baseline,
+    Coins,
+    Loader2,
+    Package,
+    SearchIcon,
+    Tags,
+    Text,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from 'react-query';
 import { z } from 'zod';
@@ -9,6 +17,7 @@ import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
+import Button from '@/components/common/Button';
 
 enum SearchType {
     Title = 'Title',
@@ -161,8 +170,14 @@ const Search: React.FC = () => {
     };
 
     return (
-        <>
-            <div className="text-secondary-1 mb-2 flex items-center gap-1">
+        <div className="flex flex-grow flex-col gap-4">
+            <div className="ml-auto">
+                <Button className="flex flex-row items-center gap-2">
+                    <Package size={20} />
+                    New Listing
+                </Button>
+            </div>
+            <div className="text-secondary-1 mb-2 flex flex-grow items-center gap-1">
                 <div className="relative w-full">
                     <SearchIcon
                         size={30}
@@ -188,7 +203,7 @@ const Search: React.FC = () => {
                 <STIcon type={searchType} />
             </div>
             <DisplayResults {...results} />
-        </>
+        </div>
     );
 };
 

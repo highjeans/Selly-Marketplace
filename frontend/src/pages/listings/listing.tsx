@@ -32,16 +32,12 @@ export const ZPublicListing = z.object({
     authorName: z.string(),
 });
 
-const ZPublicListingPictures = z.array(
-    z.object({
-        picture: z.string(),
-        position: z.number(),
-    })
-);
-
 type PublicListing = z.infer<typeof ZPublicListing>;
 
-type PublicListingPictures = z.infer<typeof ZPublicListingPictures>;
+type PublicListingPictures = {
+    picture: string;
+    position: number;
+}[];
 
 class HttpError extends Error {
     code: number;
