@@ -89,6 +89,9 @@ class ListingsRouteControllerTest {
         listing1.setSpecifics(List.of());
         listing2.setSpecifics(List.of());
         listing3.setSpecifics(List.of());
+        listing1.setPaymentMethods(new HashSet<>());
+        listing2.setPaymentMethods(new HashSet<>());
+        listing3.setPaymentMethods(new HashSet<>());
         this.listingRepository.saveAll(Arrays.asList(listing1, listing2, listing3));
     }
 
