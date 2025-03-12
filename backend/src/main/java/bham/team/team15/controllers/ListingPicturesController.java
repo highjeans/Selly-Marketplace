@@ -2,25 +2,29 @@ package bham.team.team15.controllers;
 
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingPicture;
+import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingPictureService;
-import bham.team.team15.services.ListingService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 
 @RestController
-@RequestMapping("/api/listing-pictures")
+@RequestMapping("/listing-pictures")
 public class ListingPicturesController {
 
     private final ListingPictureService listingPictureService;
     private final ListingRepository listingRepository;
+    private final UserRepository userRepository;
 
-    public ListingPicturesController(ListingPictureService listingPictureService, ListingService listingService, ListingRepository listingRepository) {
+    public ListingPicturesController(UserRepository userRepository, ListingPictureService listingPictureService, ListingRepository listingRepository) {
+        this.userRepository = userRepository;
         this.listingPictureService = listingPictureService;
         this.listingRepository = listingRepository;
     }
@@ -35,6 +39,7 @@ public class ListingPicturesController {
     @GetMapping("/{id}")
     public Optional<ListingPicture> getListingPicture(@PathVariable("id") Long id) {
         Optional<ListingPicture> listingPicture = listingPictureService.getById(id);
+        System.out.println(listingPicture.isEmpty());
         return listingPicture;
     }
 
@@ -52,18 +57,30 @@ public class ListingPicturesController {
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found");
     }
 
-    @PostMapping
-    public ResponseEntity<ListingPicture> createListingPicture(@RequestParam("picture") MultipartFile picture, @RequestParam("position") int position) {
-        if (position < 0 || position > 19) {
+    @PostMapping("/{id}")
+    public ResponseEntity<ListingPicture> createListingPicture(Authentication authentication, @PathVariable("id") String pubListingId, @RequestBody ListingPicture listingPicture) {
+        User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+        if (listingRepository.findByPublicId(pubListingId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Listing not found");
+        } else if (listingPicture.getPosition() < 0 || listingPicture.getPosition() > 19) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid position");
         } else {
-            ListingPicture newListingPicture = listingPictureService.createListingPicture(picture, position);
-            return new ResponseEntity<>(newListingPicture, HttpStatus.CREATED);
+            UUID listingId = listingRepository.findByPublicId(pubListingId).get().getId();
+            Listing listing = listingRepository.findById(listingId).get();
+
+            // Check they own the related listing
+            if (!listing.getUser().getId().equals(currentUser.getId())) {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+
+            listingPicture.setListing(listingRepository.findById(listingId).get());
+            listingPictureService.createListingPicture(listingPicture);
+            return new ResponseEntity<>(listingPicture, HttpStatus.CREATED);
         }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Long> deleteListingPicture(@PathVariable("id") long id) {
+    public ResponseEntity<Long> deleteListingPicture(@PathVariable("id") Long id) {
         boolean deleted = listingPictureService.delete(id);
         if (deleted) {
             return new ResponseEntity<>(id, HttpStatus.OK);
@@ -73,14 +90,16 @@ public class ListingPicturesController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ListingPicture> updateListingPicture(@PathVariable("id") long id, @RequestBody ListingPicture picture) {
+    public ResponseEntity<ListingPicture> updateListingPicture(@PathVariable("id") Long id, @RequestBody ListingPicture newPicture) {
         if (listingPictureService.getById(id).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        } else if (id != picture.getId()) {
+        } else if (id != newPicture.getId()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id in url and request body must be the same");
         } else {
-            listingPictureService.updateListingPicture(picture);
-            return new ResponseEntity<>(picture, HttpStatus.OK);
+            ListingPicture oldPicture = listingPictureService.getById(id).get();
+            oldPicture.setPosition(newPicture.getPosition());
+            listingPictureService.updateListingPicture(oldPicture);
+            return new ResponseEntity<>(oldPicture, HttpStatus.OK);
         }
     }
 

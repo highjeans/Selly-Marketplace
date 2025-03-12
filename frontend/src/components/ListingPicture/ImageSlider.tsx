@@ -8,7 +8,8 @@ type ImageSliderProps = {
 
 const mainImgHeight = '35rem';
 const bottomImageWidth = 8;
-const maxImagesAcrossBottom = 7;
+const maxImagesAcrossBottom = 7; // Needs reworking to work on other screen sizes
+// Currently pressing through the bottom images always moves 7 images across - not good for small screens
 const pictureMargins = 0.6;
 
 // Some ideas present here were inspired by this video: https://www.youtube.com/watch?v=Kx8XlKRBZx8
@@ -72,16 +73,23 @@ export function ImageSlider({ images }: ImageSliderProps) {
         ) {
             setFirstVisibleImageIndex(0);
         } else {
-            setFirstVisibleImageIndex(firstVisibleImageIndex - 7);
+            setFirstVisibleImageIndex(
+                firstVisibleImageIndex - maxImagesAcrossBottom
+            );
         }
     }
 
     function goRightBottomImages() {
         const finalImage = images.length - 1;
-        if (firstVisibleImageIndex + 7 > finalImage - 6) {
-            setFirstVisibleImageIndex(finalImage - 6);
+        if (
+            firstVisibleImageIndex + maxImagesAcrossBottom >
+            finalImage - (maxImagesAcrossBottom - 1)
+        ) {
+            setFirstVisibleImageIndex(finalImage - (maxImagesAcrossBottom - 1));
         } else {
-            setFirstVisibleImageIndex(firstVisibleImageIndex + 7);
+            setFirstVisibleImageIndex(
+                firstVisibleImageIndex + maxImagesAcrossBottom
+            );
         }
     }
 
@@ -101,12 +109,12 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 <img
                     src={images[listingImageIndex]}
                     alt={''}
-                    height={mainImgHeight}
+                    style={{ maxWidth: '80%' }}
                 />
             </div>
 
             <div
-                className="absolute top-0 flex h-full w-full items-center justify-between px-8"
+                className="absolute top-0 flex w-full items-center justify-between px-8"
                 style={{ height: mainImgHeight }}
             >
                 <button onClick={goLeft}>
@@ -127,6 +135,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 <div
                     style={{
                         display: 'flex',
+                        height: '14em',
                         maxWidth: `${bottomImageWidth}em`,
                     }}
                 >

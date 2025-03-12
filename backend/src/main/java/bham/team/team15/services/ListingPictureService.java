@@ -20,14 +20,8 @@ public class ListingPictureService {
     }
 
     @Transactional
-    public ListingPicture createListingPicture(MultipartFile imgFile, int position) {
-        try {
-            byte[] imgData = imgFile.getBytes();
-            ListingPicture newListingPicture = new ListingPicture(imgData, position);
-            return listingPictureRepository.save(newListingPicture);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public ListingPicture createListingPicture(ListingPicture listingPicture) {
+        return listingPictureRepository.save(listingPicture);
     }
 
     @Transactional
@@ -35,15 +29,16 @@ public class ListingPictureService {
         return listingPictureRepository.findById(id);
     }
 
-    @Transactional
     public List<ListingPicture> getAll() {
-        return listingPictureRepository.findAll();
+        return (List<ListingPicture>) listingPictureRepository.findAll();
     }
 
     @Transactional
-    public boolean delete(long id) {
-        boolean exists = listingPictureRepository.existsById(id);
-        if (exists) {
+    public boolean delete(Long id) {
+        Optional<ListingPicture> listingPicture = listingPictureRepository.findById(id);
+        if (listingPicture.isPresent()) {
+            Listing listing = listingPicture.get().getListing();
+            listing.getListingPictures().remove(listingPicture.get());
             listingPictureRepository.deleteById(id);
             return true;
         } else {

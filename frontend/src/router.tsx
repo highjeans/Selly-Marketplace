@@ -20,8 +20,8 @@ import Search from './pages/search';
 
 import NotFound from './pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
-import ListingPictures from '@/pages/listing-pictures.tsx';
-import CreateListingPictures from '@/pages/create-listing-pictures.tsx';
+import ListingPictures from './pages/listingPictures/listing-pictures.tsx';
+import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
 import MessageView from './pages/messages/message.tsx';
@@ -50,7 +50,15 @@ function Router() {
                         />
                     </Route>
 
-                    <Route path="listings/:listingId" element={<Listing />} />
+                    <Route path="listings/:listingId">
+                        <Route index element={<Listing />} />
+                        <Route path="pictures" element={<ListingPictures />} />
+                        <Route
+                            path="edit-pictures"
+                            element={<EditListingPictures />}
+                        />
+                    </Route>
+
                     <Route element={<ProtectedRoute />}>
                         <Route path="new-listing" element={<NewListing />} />
                     </Route>
@@ -66,13 +74,6 @@ function Router() {
                         />
                     </Route>
 
-                    <Route path="create-listing-pictures">
-                        <Route index element={<CreateListingPictures />} />
-                        <Route
-                            path=":productid"
-                            element={<CreateListingPictures />}
-                        />
-                    </Route>
                     <Route path="profile">
                         <Route index element={<Profile />} />
                         <Route path=":profileid" element={<Profile />} />
