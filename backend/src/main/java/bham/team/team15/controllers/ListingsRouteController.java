@@ -110,14 +110,12 @@ public class ListingsRouteController {
         private String description;
         private double askingPrice;
         private List<PublicListingSpecific> specifics;
-        private List<PublicListingPicture> pictures;
         private List<String> tags;
         private List<String> paymentMethods;
-        private boolean isAuthor;
         private UUID authorId;
         private String authorName;
 
-        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics,  List<String> tags, List<String> paymentMethods, boolean isAuthor, UUID authorId, String authorName) {
+        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics,  List<String> tags, List<String> paymentMethods, UUID authorId, String authorName) {
             this.publicId = publicId;
             this.title = title;
             this.description = description;
@@ -125,7 +123,6 @@ public class ListingsRouteController {
             this.specifics = specifics;
             this.tags = tags;
             this.paymentMethods = paymentMethods;
-            this.isAuthor = isAuthor;
             this.authorId = authorId;
             this.authorName = authorName;
         }
@@ -137,9 +134,7 @@ public class ListingsRouteController {
             this.askingPrice = listing.getAskingPrice();
             this.specifics = listing.getSpecifics().stream().map(PublicListingSpecific::new).toList();
             this.tags = listing.getTags().stream().map(Tag::getTagName).toList();
-            this.pictures = listing.getListingPictures().stream().map(p -> new PublicListingPicture(p.getPosition(), p.getPicture())).toList();
             this.paymentMethods = listing.getPaymentMethods().stream().map(Enum::name).toList();
-            this.isAuthor = false;
             this.authorId = listing.getUser().getId();
             this.authorName = listing.getUser().getFullName();
         }
@@ -190,15 +185,6 @@ public class ListingsRouteController {
         }
 
         @JsonProperty
-        public List<PublicListingPicture> getPictures() {
-            return pictures;
-        }
-
-        public void setPictures(List<PublicListingPicture> pictures) {
-            this.pictures = pictures;
-        }
-
-        @JsonProperty
         public List<String> getTags() {
             return tags;
         }
@@ -214,15 +200,6 @@ public class ListingsRouteController {
 
         public void setPaymentMethods(List<String> paymentMethods) {
             this.paymentMethods = paymentMethods;
-        }
-
-        @JsonProperty
-        public boolean getIsAuthor() {
-            return isAuthor;
-        }
-
-        public void setIsAuthor(boolean isAuthor) {
-            this.isAuthor = isAuthor;
         }
 
         @JsonProperty
@@ -250,7 +227,6 @@ public class ListingsRouteController {
         Listing listing = this.listingService.createListing( user, listingDetails );
 
         PublicListing publicListing = new PublicListing(listing);
-        publicListing.setIsAuthor(true);
         return ResponseEntity.status(HttpStatus.OK).body(publicListing);
     }
 
@@ -264,8 +240,6 @@ public class ListingsRouteController {
             if (user.isEmpty()) {
                 body.setAuthorId(null);
                 body.setAuthorName(null);
-            } else {
-                body.setIsAuthor(value.getUser().getId() == user.get().getId());
             }
             return ResponseEntity.status(HttpStatus.OK).body(body);
         }).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
@@ -287,7 +261,6 @@ public class ListingsRouteController {
         );
 
         PublicListing publicListing = new PublicListing(actualListing);
-        publicListing.setIsAuthor(true);
         return ResponseEntity.status(HttpStatus.OK).body(publicListing);
     }
 

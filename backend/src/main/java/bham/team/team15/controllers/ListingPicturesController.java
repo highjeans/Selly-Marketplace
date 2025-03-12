@@ -39,12 +39,14 @@ public class ListingPicturesController {
     }
 
     @GetMapping("/listing/{id}")
-    public ResponseEntity<List<ListingPicture>> getListingPicturesByListingId(@PathVariable("id") UUID id) {
-        Optional<Listing> listing = listingRepository.findById(id);
+    public ResponseEntity<List<ListingPicture>> getListingPicturesByListingId(@PathVariable("id") String id) {
+        Optional<Listing> listing = listingRepository.findByPublicId(id);
         if (listing.isPresent()) {
             List<ListingPicture> listingPictures = new ArrayList<>();
             Set<ListingPicture> listingPicturesSet = listing.get().getListingPictures();
+            System.out.println("Found " + listingPicturesSet.size() + " images");
             listingPictures.addAll(listingPicturesSet);
+            System.out.println("Sending " + listingPictures.size() + " images");
             return new ResponseEntity<>(listingPictures, HttpStatus.OK);
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found");

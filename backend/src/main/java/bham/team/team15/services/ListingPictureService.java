@@ -30,10 +30,12 @@ public class ListingPictureService {
         }
     }
 
-    public Optional<ListingPicture> getById(long id) {
+    @Transactional
+    public Optional<ListingPicture> getById(Long id) {
         return listingPictureRepository.findById(id);
     }
 
+    @Transactional
     public List<ListingPicture> getAll() {
         return listingPictureRepository.findAll();
     }
