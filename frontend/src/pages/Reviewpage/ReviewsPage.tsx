@@ -54,39 +54,39 @@ const ReviewsPage: React.FC = () => {
 
     return (
         <div>
-        <div className={styles.pageWrapper}>
+            <div className={styles.pageWrapper}>
 
-            <h1 className={styles.pageTitle}><a href="index.tsx">Selly Marketplace</a></h1>
-
-            <SearchBar />
+                <h1 className={styles.pageTitle}><a href="login">Selly Marketplace</a></h1>
 
 
-         <div className={styles.reviewsPageContainer}>
 
-            <div className={styles.leftColumn}>
-                <UserProfile user={userData} />
+
+                <div className={styles.reviewsPageContainer}>
+
+                    <div className={styles.leftColumn}>
+                        <UserProfile user={userData} />
+                    </div>
+
+
+                    <div className={styles.rightColumn}>
+                        {!showForm && (
+                            <button
+                                className={styles.buttons}
+                                onClick={() => setShowForm(true)}>
+                                Leave a Review
+                            </button>
+                        )}
+
+                        {showForm && (
+                            <ReviewForm onSubmit={handleNewReview} initialReviewee={reviewee} onClose={() => setShowForm(false)} />
+                        )}
+
+                        <ReviewList reviews={reviews} reviewee={reviewee} />
+                    </div>
+                </div>
             </div>
 
-
-            <div className={styles.rightColumn}>
-                {!showForm && (
-                <button
-                    className={styles.buttons}
-                    onClick={() => setShowForm(true)}>
-                    Leave a Review
-                </button>
-                )}
-
-                {showForm && (
-                    <ReviewForm onSubmit={handleNewReview} initialReviewee={reviewee} onClose={() => setShowForm(false)} />
-                )}
-
-                <ReviewList reviews={reviews} reviewee={reviewee} />
-            </div>
-         </div>
-        </div>
-        
-            <Footer/>
+            
         </div>
     );
 };
