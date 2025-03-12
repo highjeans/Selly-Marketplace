@@ -106,7 +106,7 @@ function MobileNav({
 function Nav() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-    const { token, isLoggedIn } = useAuth();
+    const { token, user, isLoggedIn } = useAuth();
     const [me, setMe] = useState<{
         user: { fullName: string }; // i think this is what the api returns that we need?
     } | null>(null);
@@ -140,7 +140,11 @@ function Nav() {
                                 </Link>
                                 <Link to="/profile">
                                     <Avatar
-                                        url={''} // no way to get current user's avatar. user id should be in the jwt
+                                        url={
+                                            env.VITE_API_URL +
+                                            '/profiles/avatar' +
+                                            user?.id
+                                        }
                                         name={me?.user?.fullName || '?'}
                                     />
                                 </Link>
