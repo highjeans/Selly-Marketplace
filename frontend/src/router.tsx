@@ -81,8 +81,11 @@ function Router() {
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
                         <Route path="messages" element={<MessagesLayout />}>
-                            <Route path=":recepientId" element={<MessageView />} />
-                            <Route index element={<EmptyMessage />}/>
+                            <Route
+                                path=":recepientId"
+                                element={<MessageView />}
+                            />
+                            <Route index element={<EmptyMessage />} />
                         </Route>
                     </Route>
                 </Route>
