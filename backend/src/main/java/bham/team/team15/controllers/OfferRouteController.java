@@ -75,10 +75,126 @@ public class OfferRouteController {
         }
         UUID userid = user.get().getId();
 
-        Optional<Offer> offer = this.offerService.getOffer(offerid);
+        Optional<Offer> offerOptional = this.offerService.getOffer(offerid);
+        if (offerOptional.isEmpty()){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
 
-        // TODO: ensure that the user requesting can actually access the offer
-        return offer.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        Offer offer = offerOptional.get();
+        if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()){
+            // TODO: create offer DTO
+            return ResponseEntity.ok(offer);
+        } else {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+    }
+
+    @PostMapping("/accept/{offerid}")
+    public ResponseEntity<String> acceptOffer(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+        UUID offerid;
+        try {
+            offerid = UUID.fromString(offerid_string);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        // required to check access rights
+        Optional<User> user = getUser(authentication);
+
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        UUID userid = user.get().getId();
+
+        Optional<Offer> offerOptional = this.offerService.getOffer(offerid);
+
+        if (offerOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Offer offer = offerOptional.get();
+
+        // now we need to get who made the offer and check it against the person attempting to access it
+        User listingUser = offer.getListing().getUser();
+        if (userid != listingUser.getId()) {
+            // the person attempting to accept is different from the person who created the listing therefore reject
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        // finally accept
+        return offerService.acceptOffer(offer);
+
+    }
+
+    @PostMapping("/decline/{offerid}")
+    public ResponseEntity<String> declineOffer(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+        UUID offerid;
+        try {
+            offerid = UUID.fromString(offerid_string);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        // required to check access rights
+        Optional<User> user = getUser(authentication);
+
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        UUID userid = user.get().getId();
+
+        Optional<Offer> offerOptional = this.offerService.getOffer(offerid);
+
+        if (offerOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Offer offer = offerOptional.get();
+
+        // now we need to get who made the offer and check it against the person attempting to access it
+        User listingUser = offer.getListing().getUser();
+        if (userid != listingUser.getId()) {
+            // the person attempting to decline is different from the person who created the listing therefore reject
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        // finally decline
+        return offerService.declineOffer(offer);
+
+    }
+
+    @DeleteMapping("{offerid}")
+    public ResponseEntity<String> deleteOffer(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+        UUID offerid;
+        try {
+            offerid = UUID.fromString(offerid_string);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        // required to check access rights
+        Optional<User> user = getUser(authentication);
+
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        UUID userid = user.get().getId();
+
+        Optional<Offer> offerOptional = this.offerService.getOffer(offerid);
+
+        if (offerOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Offer offer = offerOptional.get();
+
+        // ensure that the offer maker and the deleter are the same person
+        if (offer.getUser().getId() != userid) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        return this.offerService.deleteOffer(offer);
     }
 
 }
