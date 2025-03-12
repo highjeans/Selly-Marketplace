@@ -2,14 +2,15 @@ import { twMerge } from 'tailwind-merge';
 import React from 'react';
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-    variant?: 'primary' | 'secondary' | 'success' | 'danger';
+    variant?: 'primary' | 'secondary' | 'tertiary' | 'success' | 'danger';
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ({ variant = 'primary', className, ...props }, ref) => {
         const styles: Record<string, string> = {
             primary: 'bg-primary-1 text-primary-4',
-            secondary: 'bg-secondary-4 text-secondary-1',
+            secondary: 'bg-secondary-5 text-secondary-1',
+            tertiary: 'bg-primary-2 text-primary-4',
             success: 'bg-green-1 text-light-gray-1',
             danger: 'bg-red-1 text-light-gray-1',
         };

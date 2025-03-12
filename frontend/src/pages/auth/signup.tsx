@@ -69,8 +69,9 @@ function SignUp() {
             data.email,
             data.password
         );
+
         if (res.success) {
-            navigate('/signup/success');
+            navigate('/signup/success?token=' + res.data?.activationToken);
         } else {
             setError('root', {
                 type: 'manual',

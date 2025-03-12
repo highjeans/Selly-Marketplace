@@ -1,8 +1,11 @@
 package bham.team.team15.entities;
 
+import bham.team.team15.utils.PaymentMethod;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -28,13 +31,13 @@ public class Listing {
             cascade = CascadeType.ALL,
             fetch = FetchType.EAGER
     )
-    private Set<ListingSpecific> specifics;
+    private List<ListingSpecific> specifics;
 
     @ManyToMany(
-            cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH},
+            cascade = {CascadeType.DETACH, CascadeType.REFRESH},
             fetch = FetchType.EAGER)
     @JoinTable
-    private Set<Tag> tags;
+    private Set<Tag> tags = new HashSet<>();
 
     @OneToMany(
             mappedBy = "listing",
@@ -42,6 +45,11 @@ public class Listing {
             fetch = FetchType.EAGER
     )
     private Set<ListingPicture> listingPictures;
+
+    @ElementCollection(targetClass = PaymentMethod.class)
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    Set<PaymentMethod> paymentMethods;
 
     public UUID getId() {
         return id;
@@ -83,12 +91,20 @@ public class Listing {
         this.askingPrice = askingPrice;
     }
 
-    public Set<ListingSpecific> getSpecifics() {
+    public List<ListingSpecific> getSpecifics() {
         return specifics;
     }
 
-    public void setSpecifics(Set<ListingSpecific> specifics) {
+    public void setSpecifics(List<ListingSpecific> specifics) {
         this.specifics = specifics;
+    }
+
+    public Set<PaymentMethod> getPaymentMethods() {
+        return paymentMethods;
+    }
+
+    public void setPaymentMethods(Set<PaymentMethod> paymentMethods) {
+        this.paymentMethods = paymentMethods;
     }
 
     public Listing() {
