@@ -10,11 +10,11 @@ const Profile = () => {
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [userData, setUserData] = useState({
-        name: "John Doe",
-        contact: "+44 7111222333",
+        displayName: "My Name",
+        contact: "+44 7111022333",
         paymentType: "PayPal",
         bio: "Hi, I sell pretty much anything you want! I am a first-year Business student and love dogs!",
-        avatarUrl: "https://via.placeholder.com/150",
+        profileImage: "https://via.placeholder.com/150",
     });
     const [initialUserData, setInitialUserData] = useState(userData);
     const [reviews, setReviews] = useState<{ reviewer: string; rating: number; comment: string }[]>([]);
@@ -36,11 +36,14 @@ const Profile = () => {
                     },
                 });
 
+                console.log("User data response:", userDataResponse);
+
                 if (!userDataResponse.ok) {
                     throw new Error("Error fetching profile");
                 }
 
                 const userData = await userDataResponse.json();
+                console.log("Fetched user data:", userData);
                 setUserData(userData);
                 setInitialUserData(userData);
 
@@ -84,7 +87,7 @@ const Profile = () => {
                 throw new Error("Authentication token is missing");
             }
 
-            let avatarUrl = userData.avatarUrl;
+            let avatarUrl = userData.profileImage;
 
             if (avatarFile) {
                 const formData = new FormData();
@@ -103,7 +106,7 @@ const Profile = () => {
                 }
 
                 const uploadData = await uploadResponse.json();
-                avatarUrl = uploadData.avatarUrl;
+                avatarUrl = uploadData.profileImage;
             }
 
             const response = await fetch(env.VITE_API_URL + "/profiles/me", {
@@ -139,6 +142,7 @@ const Profile = () => {
             const reader = new FileReader();
             reader.onloadend = () => {
                 setAvatarPreview(reader.result as string);  // preview image
+                console.log("selected file:", file);
             };
             reader.readAsDataURL(file);
         }
@@ -153,135 +157,137 @@ const Profile = () => {
 
     return (
         <div className="flex flex-col items-center w-full min-h-screen bg-primary-4 py-10">
-            <div className="w-full max-w-4xl bg-white rounded-md shadow-lg p-8 transition-transform hover:scale-105">
-                <h2 className="text-3xl font-semibold text-secondary-2 mb-6">Profile</h2>
+            <div className="w-full max-w-4xl bg-white rounded-md shadow-lg p-8">
+
+                {/* Avatar section */}
+                <div className="flex flex-col md:flex-row">
+                    <div className="relative">
+                        <div className="relative">
+                            <img
+                                src={avatarPreview || "data:image/png;base64," + userData.profileImage}
+                                className="w-40 h-40 rounded-full object-cover border-4 border-secondary-2 shadow-md cursor-pointer"
+                                onClick={handleImageClick}
+                            />
+                            {isEditing && (
+                                <div
+                                    className="absolute inset-0 flex justify-center items-center bg-black bg-opacity-50 text-white text-lg font-semibold rounded-full opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                                    onClick={handleImageClick}
+                                >
+                                    Change Photo
+                                </div>
+                            )}
+                        </div>
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            accept="image/*"
+                            onChange={handleAvatarChange}
+                            className="hidden"
+                        />
+                    </div>
+
+                    <div className="ml-0 md:ml-6 flex-1 mt-6 md:mt-0">
+                        <div className="flex items-center justify-between">
+                            {!isEditing ? (
+                                <h1 className="text-3xl font-semibold text-secondary-2">{userData.displayName}</h1>
+                            ) : (
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={userData.displayName}
+                                    onChange={(e) => setUserData({ ...userData, displayName: e.target.value })}
+                                    className="border-b-2 border-gray-400 outline-none focus:border-primary-2 text-3xl font-semibold text-secondary-2"
+                                />
+                            )}
+                            {!isEditing ? (
+                                <Button onClick={handleEdit}>Edit Profile</Button>
+                            ) : (
+                                <div className="space-x-2">
+                                    <Button onClick={handleSave}>Save</Button>
+                                    <Button onClick={handleCancel}>Cancel</Button>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-4 text-sm text-secondary-3">
+                            <div>
+                                <strong>Contact:</strong>{" "}
+                                {!isEditing ? (
+                                    userData.contact
+                                ) : (
+                                    <input
+                                        type="text"
+                                        name="contact"
+                                        value={userData.contact}
+                                        onChange={(e) => setUserData({ ...userData, contact: e.target.value })}
+                                        className="border-b-2 border-gray-400 outline-none focus:border-primary-2"
+                                    />
+                                )}
+                            </div>
+                            <div>
+                                <strong>Payment Type:</strong>{" "}
+                                {!isEditing ? (
+                                    userData.paymentType
+                                ) : (
+                                    <select
+                                        name="paymentType"
+                                        value={userData.paymentType}
+                                        onChange={(e) => setUserData({ ...userData, paymentType: e.target.value })}
+                                        className="border-b-2 border-gray-400 outline-none focus:border-primary-2"
+                                    >
+                                        <option value="PayPal">PayPal</option>
+                                        <option value="Credit Card">Credit Card</option>
+                                        <option value="Bank Transfer">Bank Transfer</option>
+                                    </select>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="mt-4 text-secondary-2">
+                            <strong>Bio:</strong>
+                            {!isEditing ? (
+                                <p className="mt-1">{userData.bio}</p>
+                            ) : (
+                                <textarea
+                                    name="bio"
+                                    value={userData.bio}
+                                    onChange={(e) => setUserData({ ...userData, bio: e.target.value })}
+                                    rows={3}
+                                    className="w-full mt-1 border-b-2 border-gray-400 outline-none focus:border-primary-2"
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Loading/Error handling */}
                 {loading ? (
                     <p>Loading...</p>
                 ) : error ? (
                     <p className="text-red-500">{error}</p>
                 ) : (
-                    <div className="flex flex-col md:flex-row">
-                        <div className="relative">
-                            <div className="relative">
-                                <img
-                                    src={avatarPreview || userData.avatarUrl}
-                                    alt="Avatar"
-                                    className="w-40 h-40 rounded-full object-cover border-4 border-secondary-2 shadow-md cursor-pointer"
-                                    onClick={handleImageClick}
-                                />
-                                {isEditing && (
-                                    <div
-                                        className="absolute inset-0 flex justify-center items-center bg-black bg-opacity-50 text-white text-lg font-semibold rounded-full opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
-                                        onClick={handleImageClick}
-                                    >
-                                        Change Photo
-                                    </div>
-                                )}
-                            </div>
-                            <input
-                                type="file"
-                                ref={fileInputRef}
-                                accept="image/*"
-                                onChange={handleAvatarChange}
-                                className="hidden"
-                            />
-                        </div>
-
-                        <div className="ml-0 md:ml-6 flex-1 mt-6 md:mt-0">
-                            <div className="flex items-center justify-between">
-                                {!isEditing ? (
-                                    <h1 className="text-3xl font-semibold text-secondary-2">{userData.name}</h1>
-                                ) : (
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={userData.name}
-                                        onChange={(e) => setUserData({ ...userData, name: e.target.value })}
-                                        className="border-b-2 border-gray-400 outline-none focus:border-primary-2 text-3xl font-semibold text-secondary-2"
-                                    />
-                                )}
-                                {!isEditing ? (
-                                    <Button onClick={handleEdit}>Edit Profile</Button>
-                                ) : (
-                                    <div className="space-x-2">
-                                        <Button onClick={handleSave}>Save</Button>
-                                        <Button onClick={handleCancel}>Cancel</Button>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="mt-4 flex flex-wrap gap-4 text-sm text-secondary-3">
-                                <div>
-                                    <strong>Contact:</strong>{" "}
-                                    {!isEditing ? (
-                                        userData.contact
-                                    ) : (
-                                        <input
-                                            type="text"
-                                            name="contact"
-                                            value={userData.contact}
-                                            onChange={(e) => setUserData({ ...userData, contact: e.target.value })}
-                                            className="border-b-2 border-gray-400 outline-none focus:border-primary-2"
-                                        />
-                                    )}
-                                </div>
-                                <div>
-                                    <strong>Payment Type:</strong>{" "}
-                                    {!isEditing ? (
-                                        userData.paymentType
-                                    ) : (
-                                        <select
-                                            name="paymentType"
-                                            value={userData.paymentType}
-                                            onChange={(e) => setUserData({ ...userData, paymentType: e.target.value })}
-                                            className="border-b-2 border-gray-400 outline-none focus:border-primary-2"
-                                        >
-                                            <option value="PayPal">PayPal</option>
-                                            <option value="Credit Card">Credit Card</option>
-                                            <option value="Bank Transfer">Bank Transfer</option>
-                                        </select>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="mt-4 text-secondary-2">
-                                <strong>Bio:</strong>
-                                {!isEditing ? (
-                                    <p className="mt-1">{userData.bio}</p>
-                                ) : (
-                                    <textarea
-                                        name="bio"
-                                        value={userData.bio}
-                                        onChange={(e) => setUserData({ ...userData, bio: e.target.value })}
-                                        rows={3}
-                                        className="w-full mt-1 border-b-2 border-gray-400 outline-none focus:border-primary-2"
-                                    />
-                                )}
-                            </div>
-                        </div>
+                    <div className="mt-8">
+                        <h3 className="text-2xl font-semibold text-secondary-2 mb-4">Reviews</h3>
+                        {reviews.length > 0 ? (
+                            <ul>
+                                {reviews.map((review, index) => (
+                                    <li key={index} className="bg-secondary-5 p-4 rounded-md my-2">
+                                        <p className="font-semibold text-secondary-1">{review.reviewer}</p>
+                                        <p className="text-yellow-500">
+                                            {"★".repeat(Math.round(review.rating))}
+                                        </p>
+                                        <p className="text-secondary-2">{review.comment}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="text-secondary-3">No reviews yet.</p>
+                        )}
                     </div>
                 )}
-
-                <div className="mt-8">
-                    <h3 className="text-2xl font-semibold text-secondary-2 mb-4">Reviews</h3>
-                    {reviews.length > 0 ? (
-                        <ul>
-                            {reviews.map((review, index) => (
-                                <li key={index} className="bg-secondary-5 p-4 rounded-md my-2">
-                                    <p className="font-semibold text-secondary-1">{review.reviewer}</p>
-                                    <p className="text-yellow-500">
-                                        {"★".repeat(Math.round(review.rating))}
-                                    </p>
-                                    <p className="text-secondary-2">{review.comment}</p>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="text-secondary-3">No reviews yet.</p>
-                    )}
-                </div>
             </div>
         </div>
+
     );
 };
 

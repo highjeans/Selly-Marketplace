@@ -63,7 +63,6 @@ public class UserService {
         return userRepository.findByActivationCode(activationCode).map(user -> {
             user.setActivated(true);
             user.setActivationCode(null);
-            userRepository.save(user);
             Profile profile = new Profile();
             profile.setUser(user);
             //TODO: Add default values for other columns
