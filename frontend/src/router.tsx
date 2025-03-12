@@ -28,7 +28,7 @@ function Router() {
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<RootLayout />}>
-                    <Route index element={<Index />} />
+                    <Route index element={<Search />} />
                     <Route path="gdpr-policy" element={<GDPRPolicy />} />
 
                     <Route path="login" element={<Login />} />
