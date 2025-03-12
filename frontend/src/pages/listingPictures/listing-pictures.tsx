@@ -13,9 +13,12 @@ function ListingPictures() {
     const listingId = params.listingId;
 
     const getPictures = async () => {
-        const res = await fetch(env.VITE_API_URL + '/listing-pictures/listing/' + listingId, {
-            method: 'GET',
-        });
+        const res = await fetch(
+            env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
+            {
+                method: 'GET',
+            }
+        );
         if (!res.ok) return;
         const listingPictures: ListingPicture[] = await res.json();
 
@@ -36,13 +39,11 @@ function ListingPictures() {
 
     return (
         <>
-            <div
-                className="relative flex w-full items-center justify-between px-8 mb-2"
-            >
-                <Link to={"/listings/" + listingId}>
+            <div className="relative mb-2 flex w-full items-center justify-between px-8">
+                <Link to={'/listings/' + listingId}>
                     <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 cursor-pointer" />
                 </Link>
-                <Link to={"/listings/" + listingId + "/edit-pictures"}>
+                <Link to={'/listings/' + listingId + '/edit-pictures'}>
                     <Pencil className="pencil fill-light-gray-1 hover:fill-secondary-4" />
                 </Link>
             </div>

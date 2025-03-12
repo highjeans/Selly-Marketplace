@@ -8,7 +8,7 @@ import {
     UniqueIdentifier,
     useSensor,
     useSensors,
-    PointerSensor
+    PointerSensor,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import env from '@/lib/env';
@@ -139,7 +139,7 @@ function EditListingPictures() {
                 distance: 8,
             },
         })
-    )
+    );
 
     return (
         <div className="relative h-full w-full">
@@ -161,15 +161,13 @@ function EditListingPictures() {
                 />
             </DndContext>
 
-            <Link to={"/listings/" + listingId + "/pictures"}>
+            <Link to={'/listings/' + listingId + '/pictures'}>
                 <Button variant="secondary" style={{ marginRight: '10px' }}>
                     Cancel
                 </Button>
             </Link>
 
             <Button onClick={handleSubmit}>Submit</Button>
-
-
         </div>
     );
 }
