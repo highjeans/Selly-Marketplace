@@ -17,6 +17,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -82,5 +83,13 @@ public class ListingServiceUnMockedTest {
         assertEquals(2, res3.size());
         assertTrue(hasPubId.apply("pubid1", res3));
         assertTrue(hasPubId.apply("pubid3", res3));
+    }
+
+    @Test
+    void findAll() {
+        final var all = this.listingService.findAll(Pageable.unpaged()).getContent();
+        final var unique = all.stream().map(Listing::getPublicId).collect(Collectors.toSet());
+        assertEquals(all.size(), unique.size());
+        assertTrue(unique.containsAll(Arrays.asList("pubid1", "pubid2", "pubid3")));
     }
 }
