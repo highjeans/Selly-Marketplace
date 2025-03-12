@@ -70,7 +70,7 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
 
     return (
         <div
-            className="grid grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1"
+            className="grid cursor-pointer grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1"
             onClick={() => nav(`/listings/${listing.publicId}`)}
         >
             <img
