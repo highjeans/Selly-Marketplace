@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
 import env from '@/lib/env';
+import Image from '../common/Image';
 
 function Notifications({ count }: { count: number }) {
     return (
@@ -26,9 +27,15 @@ function Notifications({ count }: { count: number }) {
 
 function Avatar({ url, name }: { url: string; name: string }) {
     return (
-        <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
-            {name.length > 0 ? name[0] : '?'}
-        </div>
+        <Image
+            src={url}
+            fallback={
+                <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
+                    {name.length > 0 ? name[0] : '?'}
+                </div>
+            }
+            className="h-10 w-10 rounded-full"
+        />
     );
 }
 
@@ -100,7 +107,9 @@ function Nav() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
     const { token, isLoggedIn } = useAuth();
-    const [me, setMe] = useState(null);
+    const [me, setMe] = useState<{
+        user: { fullName: string }; // i think this is what the api returns that we need?
+    } | null>(null);
 
     // probably should use react-query here..
     useEffect(() => {
@@ -130,7 +139,10 @@ function Nav() {
                                     <Notifications count={5} />
                                 </Link>
                                 <Link to="/profile">
-                                    <Avatar name="fred" />
+                                    <Avatar
+                                        url={''} // no way to get current user's avatar. user id should be in the jwt
+                                        name={me?.user?.fullName || '?'}
+                                    />
                                 </Link>
                             </>
                         ) : (
