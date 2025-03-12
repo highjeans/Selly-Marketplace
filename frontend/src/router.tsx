@@ -1,13 +1,13 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 
-import RootLayout from '@/layouts/root.tsx';
+import RootLayout from './layouts/root.tsx';
 
-import Index from '@/pages/index';
-import GDPRPolicy from '@/pages/gdpr-policy';
+import Index from './pages/index';
+import GDPRPolicy from './pages/gdpr-policy';
 
-import Login from '@/pages/auth/login';
-import SignUp from '@/pages/auth/signup';
-import SignUpSuccess from '@/pages/auth/signup-success';
+import Login from './pages/auth/login';
+import SignUp from './pages/auth/signup';
+import SignUpSuccess from './pages/auth/signup-success';
 import SignUpActivate from './pages/auth/signup-activate';
 import ForgotPassword from './pages/auth/forgot-password';
 import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
@@ -18,10 +18,13 @@ import Listing from './pages/listings/listing';
 import OffersTest from './pages/offers/OffersTest';
 import Search from './pages/search';
 
-import NotFound from '@/pages/not-found';
+import NotFound from './pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
 import ListingPictures from '@/pages/listing-pictures.tsx';
 import CreateListingPictures from '@/pages/create-listing-pictures.tsx';
+import MessagesLayout from './layouts/messages';
+import EmptyMessage from './pages/messages/empty.tsx';
+import MessageView from './pages/messages/message.tsx';
 
 function Router() {
     return (
@@ -77,6 +80,10 @@ function Router() {
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
+                        <Route path="messages" element={<MessagesLayout />}>
+                            <Route path=":recepientId" element={<MessageView />} />
+                            <Route index element={<EmptyMessage />}/>
+                        </Route>
                     </Route>
                 </Route>
             </Routes>
