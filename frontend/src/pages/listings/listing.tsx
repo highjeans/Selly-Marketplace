@@ -80,7 +80,7 @@ function Listing() {
         queryKey: ['listings', listingId, 'pictures'],
         queryFn: async () => {
             const res = await fetch(
-                env.VITE_API_URL + '/api/listing-pictures/listing/' + listingId,
+                env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
                 {
                     headers: {
                         Authorization: 'Bearer ' + token,

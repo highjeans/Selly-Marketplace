@@ -1,5 +1,6 @@
 package bham.team.team15.services;
 
+import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.repositories.ListingPictureRepository;
 import jakarta.transaction.Transactional;

@@ -25,6 +25,7 @@ import EditListingPictures from './pages/listingPictures/edit-listing-pictures.t
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
 import MessageView from './pages/messages/message.tsx';
+import ScrollableImpageUploads from './components/ListingPicture/ScrollableImageUploads.tsx';
 
 function Router() {
     return (
@@ -56,6 +57,10 @@ function Router() {
                         <Route
                             path="edit-pictures"
                             element={<EditListingPictures />}
+                        />
+                        <Route
+                            path="upload-pictures"
+                            element={<ScrollableImpageUploads />}
                         />
                     </Route>
 

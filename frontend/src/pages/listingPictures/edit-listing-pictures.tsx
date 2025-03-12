@@ -8,7 +8,7 @@ import {
     UniqueIdentifier,
     useSensor,
     useSensors,
-    PointerSensor
+    PointerSensor,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import env from '@/lib/env';
@@ -83,15 +83,15 @@ function EditListingPictures() {
         if (!res.ok) return; // Should probably do something?
     };
 
-    function handleSubmit() {
+    async function handleSubmit() {
         for (let i = 0; i < originalPictures.length; i++) {
             const posVal = findCurrentById(originalPictures[i].id);
             if (posVal === -1) {
-                deletePicture(originalPictures[i]);
+                await deletePicture(originalPictures[i]);
                 console.log('You have deleted: ' + originalPictures[i].id);
             } else if (i != posVal) {
                 originalPictures[i].position = posVal;
-                updatePicture(originalPictures[i]);
+                await updatePicture(originalPictures[i]);
                 console.log('You have updated: ' + originalPictures[i].id);
             }
         }
@@ -139,7 +139,7 @@ function EditListingPictures() {
                 distance: 8,
             },
         })
-    )
+    );
 
     return (
         <div className="relative h-full w-full">
@@ -161,15 +161,13 @@ function EditListingPictures() {
                 />
             </DndContext>
 
-            <Link to={"/listings/" + listingId + "/pictures"}>
+            <Link to={'/listings/' + listingId + '/pictures'}>
                 <Button variant="secondary" style={{ marginRight: '10px' }}>
                     Cancel
                 </Button>
             </Link>
 
             <Button onClick={handleSubmit}>Submit</Button>
-
-
         </div>
     );
 }

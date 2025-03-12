@@ -29,17 +29,20 @@ function ImageGrid() {
         properImg: string,
         picturePosition: number
     ) => {
-        const res = await fetch(env.VITE_API_URL + '/listing-pictures/' + listingId, {
-            headers: {
-                Authorization: 'Bearer ' + auth.token,
-                'Content-Type': 'application/json',
-            },
-            method: 'POST',
-            body: JSON.stringify({
-                picture: properImg,
-                position: picturePosition,
-            }),
-        });
+        const res = await fetch(
+            env.VITE_API_URL + '/listing-pictures/' + listingId,
+            {
+                headers: {
+                    Authorization: 'Bearer ' + auth.token,
+                    'Content-Type': 'application/json',
+                },
+                method: 'POST',
+                body: JSON.stringify({
+                    picture: properImg,
+                    position: picturePosition,
+                }),
+            }
+        );
         if (!res.ok) return; // Should probably do something?
     };
 
@@ -59,7 +62,7 @@ function ImageGrid() {
 
     async function uploadImages() {
         for (let i = 0; i < listingPictures.length; i++) {
-            const b64 = await convertToBase64(listingPictures[i]) as string;
+            const b64 = (await convertToBase64(listingPictures[i])) as string;
             if (b64 != null) {
                 const properImg = b64.toString().split(',')[1]; // from comment in https://stackoverflow.com/questions/53129002/converting-image-to-base64-string-in-typescript
                 createPicture(properImg, i);
