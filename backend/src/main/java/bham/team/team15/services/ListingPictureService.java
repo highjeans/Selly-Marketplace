@@ -20,14 +20,8 @@ public class ListingPictureService {
     }
 
     @Transactional
-    public ListingPicture createListingPicture(MultipartFile imgFile, int position) {
-        try {
-            byte[] imgData = imgFile.getBytes();
-            ListingPicture newListingPicture = new ListingPicture(imgData, position);
-            return listingPictureRepository.save(newListingPicture);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public ListingPicture createListingPicture(ListingPicture listingPicture) {
+        return listingPictureRepository.save(listingPicture);
     }
 
     public Optional<ListingPicture> getById(long id) {

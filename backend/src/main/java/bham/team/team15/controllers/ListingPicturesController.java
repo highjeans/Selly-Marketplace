@@ -51,12 +51,12 @@ public class ListingPicturesController {
     }
 
     @PostMapping
-    public ResponseEntity<ListingPicture> createListingPicture(@RequestParam("picture") MultipartFile picture, @RequestParam("position") int position) {
-        if (position < 0 || position > 19) {
+    public ResponseEntity<ListingPicture> createListingPicture(@RequestBody ListingPicture listingPicture) {
+        if (listingPicture.getPosition() < 0 || listingPicture.getPosition() > 19) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid position");
         } else {
-            ListingPicture newListingPicture = listingPictureService.createListingPicture(picture, position);
-            return new ResponseEntity<>(newListingPicture, HttpStatus.CREATED);
+            listingPictureService.createListingPicture(listingPicture);
+            return new ResponseEntity<>(listingPicture, HttpStatus.CREATED);
         }
     }
 
