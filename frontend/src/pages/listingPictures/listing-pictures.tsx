@@ -2,17 +2,18 @@ import ImageSlider from '@/components/ListingPicture/ImageSlider.tsx';
 import { useEffect } from 'react';
 import { useState } from 'react';
 import env from '@/lib/env.ts';
-//import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
+import { CircleArrowLeft, Pencil } from 'lucide-react';
 
 function ListingPictures() {
     const [images, setImages] = useState<string[] | null>(null);
-    // commented out while testing
-    //const params = useParams();
-    //const listingId = params.listingId;
+
+    const params = useParams();
+    const listingId = params.listingId;
 
     const getPictures = async () => {
-        const res = await fetch(env.VITE_API_URL + '/listing-pictures/all', {
+        const res = await fetch(env.VITE_API_URL + '/listing-pictures/listing/' + listingId, {
             method: 'GET',
         });
         if (!res.ok) return;
@@ -35,6 +36,16 @@ function ListingPictures() {
 
     return (
         <>
+            <div
+                className="relative flex w-full items-center justify-between px-8 mb-2"
+            >
+                <Link to={"/listings/" + listingId}>
+                    <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 cursor-pointer" />
+                </Link>
+                <Link to={"/listings/" + listingId + "/edit-pictures"}>
+                    <Pencil className="pencil fill-light-gray-1 hover:fill-secondary-4" />
+                </Link>
+            </div>
             {images && <ImageSlider images={images} />}
             {!images && (
                 <div>

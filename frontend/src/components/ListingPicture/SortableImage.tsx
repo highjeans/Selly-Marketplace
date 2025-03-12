@@ -21,11 +21,6 @@ export function SortableImage({ id, picture, removeImage }: ImageProps) {
 
     return (
         <div className="flex" style={{ maxWidth: '200px', maxHeight: '300px' }}>
-            <CircleX
-                className="circle-x absolute"
-                onClick={() => removeImage(id)}
-                style={{ right: 'auto' }}
-            />
             <div
                 ref={setNodeRef}
                 style={style}
@@ -33,6 +28,11 @@ export function SortableImage({ id, picture, removeImage }: ImageProps) {
                 {...listeners}
                 className="flex"
             >
+                <CircleX
+                    className="circle-x absolute"
+                    onClick={() => removeImage(id)}
+                    style={{ right: 'auto' }}
+                />
                 <div style={{ width: '100%', border: '2px solid black' }}>
                     <img
                         src={'data:image/jpeg;base64,' + picture}

@@ -1,12 +1,11 @@
 package bham.team.team15.services;
 
+import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.repositories.ListingPictureRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,18 +23,22 @@ public class ListingPictureService {
         return listingPictureRepository.save(listingPicture);
     }
 
-    public Optional<ListingPicture> getById(long id) {
+    @Transactional
+    public Optional<ListingPicture> getById(Long id) {
         return listingPictureRepository.findById(id);
     }
 
+    @Transactional
     public List<ListingPicture> getAll() {
-        return listingPictureRepository.findAll();
+        return (List<ListingPicture>) listingPictureRepository.findAll();
     }
 
     @Transactional
-    public boolean delete(long id) {
-        boolean exists = listingPictureRepository.existsById(id);
-        if (exists) {
+    public boolean delete(Long id) {
+        Optional<ListingPicture> listingPicture = listingPictureRepository.findById(id);
+        if (listingPicture.isPresent()) {
+            Listing listing = listingPicture.get().getListing();
+            listing.getListingPictures().remove(listingPicture.get());
             listingPictureRepository.deleteById(id);
             return true;
         } else {

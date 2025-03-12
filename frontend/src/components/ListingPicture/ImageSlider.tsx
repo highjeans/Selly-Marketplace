@@ -135,6 +135,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 <div
                     style={{
                         display: 'flex',
+                        height: '14em',
                         maxWidth: `${bottomImageWidth}em`,
                     }}
                 >

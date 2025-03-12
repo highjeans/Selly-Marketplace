@@ -2,16 +2,15 @@ import './ListingPicture.css';
 import ImageUpload from '@/components/ListingPicture/ImageUpload.tsx';
 import React, { useState } from 'react';
 import env from '@/lib/env.ts';
-//import { useAuth } from '@/hooks/useAuth.ts';
+import { useAuth } from '@/hooks/useAuth.ts';
 import Button from '@/components/common/Button.tsx';
+import { useParams } from 'react-router';
 
 function ImageGrid() {
     const [listingPictures, setListingPictures] = useState<File[]>([]);
 
-    // Don't know if I like this but it works
-    const [base64Img, setBase64Img] = useState<string | ArrayBuffer | null>(
-        null
-    );
+    const params = useParams();
+    const listingId = params.listingId;
 
     function imageAdder(e: React.FormEvent<HTMLInputElement>) {
         const file = e.currentTarget.files;
@@ -24,15 +23,15 @@ function ImageGrid() {
         setListingPictures(listingPictures.filter((_, i) => i !== index));
     }
 
-    //const auth = useAuth();
+    const auth = useAuth();
 
     const createPicture = async (
         properImg: string,
         picturePosition: number
     ) => {
-        const res = await fetch(env.VITE_API_URL + '/listing-pictures', {
+        const res = await fetch(env.VITE_API_URL + '/listing-pictures/' + listingId, {
             headers: {
-                //Authorization: 'Bearer ' + auth.token,
+                Authorization: 'Bearer ' + auth.token,
                 'Content-Type': 'application/json',
             },
             method: 'POST',
@@ -48,19 +47,21 @@ function ImageGrid() {
     function convertToBase64(picFile: File) {
         const reader = new FileReader();
 
-        reader.readAsDataURL(picFile);
+        return new Promise((resolve) => {
+            reader.readAsDataURL(picFile);
 
-        reader.onload = () => {
-            console.log('called: ', reader);
-            setBase64Img(reader.result);
-        };
+            reader.onload = () => {
+                console.log('called: ', reader);
+                resolve(reader.result);
+            };
+        });
     }
 
-    function uploadImages() {
+    async function uploadImages() {
         for (let i = 0; i < listingPictures.length; i++) {
-            convertToBase64(listingPictures[i]);
-            if (base64Img != null) {
-                const properImg = base64Img.toString().split(',')[1]; // from comment in https://stackoverflow.com/questions/53129002/converting-image-to-base64-string-in-typescript
+            const b64 = await convertToBase64(listingPictures[i]) as string;
+            if (b64 != null) {
+                const properImg = b64.toString().split(',')[1]; // from comment in https://stackoverflow.com/questions/53129002/converting-image-to-base64-string-in-typescript
                 createPicture(properImg, i);
             }
         }

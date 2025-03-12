@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -78,7 +79,8 @@ public class SecurityConfig {
                                 .requestMatchers(mvc.pattern("/error")).permitAll()
                                 .requestMatchers(mvc.pattern("/tag/**")).permitAll()
                                 .requestMatchers(mvc.pattern("/listing-pictures/listing/**")).permitAll()
-                                .requestMatchers(mvc.pattern("/listing-pictures/**")).permitAll()
+                                .requestMatchers(mvc.pattern(HttpMethod.POST, "/listing-pictures/**")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_ADMIN")
 //                                .requestMatchers(mvc.pattern("/index.html"), mvc.pattern("/assets/*.js"), mvc.pattern("/assets/*.css"), mvc.pattern("/assets/*.png"), mvc.pattern("/*.svg"), mvc.pattern("/*.ico")).permitAll() // Frontend routes if necessary
                                 // Below are how requests are matched in jhipster, make sure to do something similar when adding permits
                                 // You can even permit or require authentication for a route but in a specific http method, as seen a few lines later

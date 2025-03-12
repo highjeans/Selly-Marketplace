@@ -6,10 +6,13 @@ import {
     DndContext,
     DragEndEvent,
     UniqueIdentifier,
+    useSensor,
+    useSensors,
+    PointerSensor
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import env from '@/lib/env';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 
@@ -28,7 +31,7 @@ function EditListingPictures() {
 
     const getPictures = async () => {
         const res = await fetch(
-            env.VITE_API_URL + '/listing-pictures/' + listingId,
+            env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
             {
                 method: 'GET',
             }
@@ -92,6 +95,7 @@ function EditListingPictures() {
                 console.log('You have updated: ' + originalPictures[i].id);
             }
         }
+        location.reload();
     }
 
     function findCurrentById(idVal: number) {
@@ -129,6 +133,14 @@ function EditListingPictures() {
         setListingPictures(arrayMove(listingPictures, originalPos, newPos));
     }
 
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        })
+    )
+
     return (
         <div className="relative h-full w-full">
             <h1 className="text-secondary-1 text-2xl font-medium">
@@ -141,6 +153,7 @@ function EditListingPictures() {
             <DndContext
                 collisionDetection={closestCorners}
                 onDragEnd={handleDragEnd}
+                sensors={sensors}
             >
                 <ImageGrid
                     listingPictures={listingPictures}
@@ -148,10 +161,15 @@ function EditListingPictures() {
                 />
             </DndContext>
 
-            <Button variant="secondary" style={{ marginRight: '10px' }}>
-                Cancel
-            </Button>
+            <Link to={"/listings/" + listingId + "/pictures"}>
+                <Button variant="secondary" style={{ marginRight: '10px' }}>
+                    Cancel
+                </Button>
+            </Link>
+
             <Button onClick={handleSubmit}>Submit</Button>
+
+
         </div>
     );
 }
