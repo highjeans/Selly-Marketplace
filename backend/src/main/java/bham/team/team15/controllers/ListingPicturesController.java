@@ -80,7 +80,14 @@ public class ListingPicturesController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Long> deleteListingPicture(@PathVariable("id") Long id) {
+    public ResponseEntity<Long> deleteListingPicture(Authentication authentication, @PathVariable("id") Long id) {
+        User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+        ListingPicture picture = listingPictureService.getById(id).get();
+
+        if (!picture.getListing().getUser().getId().equals(currentUser.getId())) {
+            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        }
+
         boolean deleted = listingPictureService.delete(id);
         if (deleted) {
             return new ResponseEntity<>(id, HttpStatus.OK);
@@ -90,13 +97,21 @@ public class ListingPicturesController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ListingPicture> updateListingPicture(@PathVariable("id") Long id, @RequestBody ListingPicture newPicture) {
+    public ResponseEntity<ListingPicture> updateListingPicture(Authentication authentication, @PathVariable("id") Long id, @RequestBody ListingPicture newPicture) {
+        User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         if (listingPictureService.getById(id).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         } else if (id != newPicture.getId()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id in url and request body must be the same");
         } else {
             ListingPicture oldPicture = listingPictureService.getById(id).get();
+            Listing listing = oldPicture.getListing();
+            // Check they own the related listing
+            if (!listing.getUser().getId().equals(currentUser.getId())) {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+
+            // If they do then update the position
             oldPicture.setPosition(newPicture.getPosition());
             listingPictureService.updateListingPicture(oldPicture);
             return new ResponseEntity<>(oldPicture, HttpStatus.OK);
