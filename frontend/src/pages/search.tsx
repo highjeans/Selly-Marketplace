@@ -18,6 +18,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
 import Button from '@/components/common/Button';
+import { useNavigate } from 'react-router';
 
 enum SearchType {
     Title = 'Title',
@@ -105,6 +106,7 @@ const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
 );
 
 const Search: React.FC = () => {
+    const navigate = useNavigate();
     const [searchType, setSearchType] = useState<SearchType>(SearchType.Title);
     const [searchFor, setSearchFor] = useState<string>('');
 
@@ -172,7 +174,10 @@ const Search: React.FC = () => {
     return (
         <div className="flex flex-grow flex-col gap-4">
             <div className="ml-auto">
-                <Button className="flex flex-row items-center gap-2">
+                <Button
+                    className="flex flex-row items-center gap-2"
+                    onClick={() => navigate('/new-listing')}
+                >
                     <Package size={20} />
                     New Listing
                 </Button>
