@@ -71,7 +71,9 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                             Accept
                         </Button>
                         <Button variant="tertiary" className={buttonCN}>
-                            Counter
+                            {/* TODO: 
+                                Link to /messages/new?recepient=<id of the recepient>*/}
+                            Message
                         </Button>
                         <Button variant="secondary" className={buttonCN}>
                             Decline

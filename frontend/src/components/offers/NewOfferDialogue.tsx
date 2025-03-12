@@ -33,7 +33,7 @@ export interface NewOfferDialogueProps {
 const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     listingName,
     askingPrice,
-    _listingID: listingID,
+    listingID,
 }) => {
     const { token } = useAuth();
     const askingPriceString = askingPrice.toLocaleString(undefined, {
@@ -54,15 +54,15 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 Authorization: 'Bearer ' + token,
             },
             method: 'POST',
-            body: JSON.stringify(data),
+            body: JSON.stringify({
+                message: data.message,
+                listingPubID: listingID,
+                price: data.price,
+                paymentMethod: data.paymentMethod,
+            }),
         });
 
-        console.log({
-            message: data.message,
-            listingPubID: listingID,
-            price: data.price,
-            paymentMethod: data.paymentMethod,
-        });
+        console.log(res);
     };
 
     // https://react-hook-form.com/faqs#Howtosharerefusage
