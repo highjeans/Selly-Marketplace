@@ -7,7 +7,7 @@ export interface ExpandingTextProps {
     className?: string;
 }
 const ExpandingText: React.FC<ExpandingTextProps> = ({ text, className }) => {
-    const line_number = 2;
+    // const line_number = 2;
     const [shouldClamp, setShouldClamp] = useState(false);
     // Check if text is clamped
     const [isClamped, setClamped] = useState(true);
@@ -35,7 +35,7 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({ text, className }) => {
                 ref={textRef}
                 className={
                     'text-secondary-2 text-ellipsis italic transition-all duration-200 ease-in-out ' +
-                    (isClamped ? `line-clamp-${line_number}` : '')
+                    (isClamped ? 'line-clamp-2' : '')
                 }
             >
                 {text}
