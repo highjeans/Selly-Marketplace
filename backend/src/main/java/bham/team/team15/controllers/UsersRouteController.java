@@ -63,9 +63,10 @@ public class UsersRouteController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public void signup(@RequestBody SignupVM userDetails) {
+    public ResponseEntity<String> signup(@RequestBody SignupVM userDetails) {
         User user = userService.registerUser(userDetails);
         // TODO: Send activation Email
+        return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is not functional
     }
 
     private String createToken(Authentication authentication) {
