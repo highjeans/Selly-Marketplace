@@ -66,8 +66,13 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
             ? (name: string) => name.indexOf(searchFor) != -1
             : undefined;
 
+    const nav = useNavigate();
+
     return (
-        <div className="grid grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1">
+        <div
+            className="grid grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1"
+            onClick={() => nav(`/listings/${listing.publicId}`)}
+        >
             <img
                 src="https://picsum.photos/150/150"
                 height="200"
@@ -110,11 +115,12 @@ const Search: React.FC = () => {
     const [searchType, setSearchType] = useState<SearchType>(SearchType.Title);
     const [searchFor, setSearchFor] = useState<string>('');
 
+    const extension =
+        searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
     const queryData = {
-        queryKey: ['search' + searchType + searchFor],
+        queryKey: ['search' + extension],
         queryFn: async () => {
-            if (searchFor.trim().length === 0) return;
-            const url = `${env.VITE_API_URL}/listings/${searchType}/${searchFor}`;
+            const url = `${env.VITE_API_URL}/listings/` + extension;
             const res = await fetch(url, {
                 headers: { Authorization: `Bearer ${token}` },
             });
@@ -164,6 +170,17 @@ const Search: React.FC = () => {
                 searchType={searchType}
             />
         );
+
+        // Undefined or empty content
+        if (res.data == undefined || res.data.content.length == 0)
+            return (
+                <div className="h-full text-center">
+                    <h1 className="text-secondary-1 m-auto w-fit text-2xl">
+                        No listings found :(
+                    </h1>
+                </div>
+            );
+
         return (
             <div className="text-secondary-1 h-full border p-2">
                 {res.data?.content.map(disp)}

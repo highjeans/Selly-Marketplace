@@ -55,7 +55,10 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
                 'text-primary-1 bg-secondary-5 m-1 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
                 lit
             )}
-            onClick={oc}
+            onClick={(e) => {
+                e.stopPropagation();
+                oc?.(e);
+            }}
         >
             {text}
             {btn}
