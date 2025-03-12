@@ -5,6 +5,7 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ListingSpecificRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -267,6 +268,7 @@ public class ListingsRouteController {
     @DeleteMapping("/{listingId}")
     public ResponseEntity<Void> deleteListing(Authentication authentication, @PathVariable("listingId") String listingId) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+
         Optional<Listing> listing = this.listingService.getListing(listingId);
         if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();

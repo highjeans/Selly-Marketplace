@@ -3,9 +3,7 @@ package bham.team.team15.services;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingRepository;
-import bham.team.team15.repositories.TagRepository;
-import bham.team.team15.repositories.UserRepository;
+import bham.team.team15.repositories.*;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +26,10 @@ public class ListingServiceUnMockedTest {
     @Autowired
     private ListingRepository listingRepository;
     @Autowired
+    private ListingSpecificRepository listingSpecificRepository;
+    @Autowired
+    private ListingPictureRepository listingPictureRepository;
+    @Autowired
     private TagRepository tagRepository;
     @Autowired
     private UserRepository userRepository;
@@ -35,7 +37,7 @@ public class ListingServiceUnMockedTest {
     @BeforeEach
     @Transactional
     void setup() {
-        this.listingService = new ListingService(this.listingRepository, new TagService(this.tagRepository));
+        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository), this.listingPictureRepository);
         this.tagRepository.clear();
         this.userRepository.deleteAll();
         final var usr = this.userRepository.save(new User());
