@@ -55,7 +55,8 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
             },
             method: 'POST',
             body: JSON.stringify({
-                message: data.message,
+                // prevent additional whitespaces from appearing inside the message
+                message: data.message.trim(),
                 listingPubID: listingID,
                 price: data.price,
                 paymentMethod: PMToString(data.paymentMethod),
