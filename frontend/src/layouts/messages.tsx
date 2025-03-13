@@ -72,7 +72,7 @@ export default function MessagesLayout() {
                     <CirclePlus className="text-secondary-1"/>
                 </div>
             </div>
-            <div className="h-full border rounded-md w-full p-4 flex  gap-2 flex-col">
+            <div className="h-full border rounded-md w-full p-4 flex  gap-2 flex-col justify-end">
                 <Outlet/>
             </div>
         </div>
