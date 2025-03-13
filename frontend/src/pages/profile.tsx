@@ -48,7 +48,9 @@ const Profile = () => {
                 }
 
                 const userData = await userDataResponse.json();
+
                 console.log('Fetched user data:', userData);
+              
                 setUserData(userData);
                 setInitialUserData(userData);
 
@@ -94,7 +96,7 @@ const Profile = () => {
                 throw new Error('Authentication token is missing');
             }
 
-            let avatarUrl = userData.profileImage;
+            let avatarUrl = userData.avatarUrl;
 
             if (avatarFile) {
                 const formData = new FormData();

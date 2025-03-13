@@ -1,6 +1,14 @@
 import { Paged } from '@/lib/paged';
 import Input from '@/components/common/Input';
-import { Baseline, Loader2, Tags, Text } from 'lucide-react';
+import {
+    Baseline,
+    Coins,
+    Loader2,
+    Package,
+    SearchIcon,
+    Tags,
+    Text,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient, UseQueryResult } from 'react-query';
 import { z } from 'zod';
@@ -9,6 +17,8 @@ import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
+import Button from '@/components/common/Button';
+import { useNavigate } from 'react-router';
 
 enum SearchType {
     Title = 'Title',
@@ -56,12 +66,31 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
             ? (name: string) => name.indexOf(searchFor) != -1
             : undefined;
 
+    const nav = useNavigate();
+
     return (
-        <div className="border p-1">
-            <p className="text-lg">{title}</p>
-            <p className="text-xl">£{listing.askingPrice.toFixed(2)}</p>
+        <div
+            className="grid cursor-pointer grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1"
+            onClick={() => nav(`/listings/${listing.publicId}`)}
+        >
+            <img
+                src="https://picsum.photos/150/150"
+                height="200"
+                className="row-span-3 rounded-lg"
+            />
+            <p className="col-span-2 text-lg">{title}</p>
+            <div className="flex items-center">
+                <div className="bg-primary-1 text-primary-4 flex h-7 w-7 items-center justify-center rounded-full">
+                    f
+                </div>
+                <p className="mx-3 text-lg">{listing.authorName}</p>
+                <em className="text-sm">93% positive</em>
+            </div>
             <p>{description}</p>
-            <p>{listing.authorName}</p>
+            <div className="flex items-center">
+                <p className="text-2xl">£{listing.askingPrice.toFixed(2)}</p>
+                <Coins className="mx-2" />
+            </div>
             <TagsViewer tags={listing.tags} highlight={tagfn} />
         </div>
     );
@@ -82,14 +111,16 @@ const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
 );
 
 const Search: React.FC = () => {
+    const navigate = useNavigate();
     const [searchType, setSearchType] = useState<SearchType>(SearchType.Title);
-    const [searchFor, setSearchFor] = useState<string>('test-tag-1');
+    const [searchFor, setSearchFor] = useState<string>('');
 
+    const extension =
+        searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
     const queryData = {
-        queryKey: ['search'],
+        queryKey: ['search' + extension],
         queryFn: async () => {
-            if (searchFor.trim().length === 0) return;
-            const url = `${env.VITE_API_URL}/listings/${searchType}/${searchFor}`;
+            const url = `${env.VITE_API_URL}/listings/` + extension;
             const res = await fetch(url, {
                 headers: { Authorization: `Bearer ${token}` },
             });
@@ -130,23 +161,56 @@ const Search: React.FC = () => {
                 </div>
             );
         }
-        return res.data?.content.map((l, i) => (
+
+        const disp = (l: z.infer<typeof ZPublicListing>, i: number) => (
             <DisplayListing
                 key={i}
                 listing={l}
                 searchFor={searchFor}
                 searchType={searchType}
             />
-        ));
+        );
+
+        // Undefined or empty content
+        if (res.data == undefined || res.data.content.length == 0)
+            return (
+                <div className="h-full text-center">
+                    <h1 className="text-secondary-1 m-auto w-fit text-2xl">
+                        No listings found :(
+                    </h1>
+                </div>
+            );
+
+        return (
+            <div className="text-secondary-1 h-full border p-2">
+                {res.data?.content.map(disp)}
+            </div>
+        );
     };
 
     return (
-        <>
-            <div className="flex">
-                <Input
-                    value={searchFor}
-                    onChange={(e) => setSearchFor(e.currentTarget.value)}
-                />
+        <div className="flex flex-grow flex-col gap-4">
+            <div className="ml-auto">
+                <Button
+                    className="flex flex-row items-center gap-2"
+                    onClick={() => navigate('/new-listing')}
+                >
+                    <Package size={20} />
+                    New Listing
+                </Button>
+            </div>
+            <div className="text-secondary-1 mb-2 flex flex-grow items-center gap-1">
+                <div className="relative w-full">
+                    <SearchIcon
+                        size={30}
+                        className="text-secondary-2 absolute top-2 left-1"
+                    />
+                    <Input
+                        value={searchFor}
+                        className="pl-7"
+                        onChange={(e) => setSearchFor(e.currentTarget.value)}
+                    />
+                </div>
                 <Select
                     className="max-w-fit"
                     onChange={(e) =>
@@ -161,7 +225,7 @@ const Search: React.FC = () => {
                 <STIcon type={searchType} />
             </div>
             <DisplayResults {...results} />
-        </>
+        </div>
     );
 };
 

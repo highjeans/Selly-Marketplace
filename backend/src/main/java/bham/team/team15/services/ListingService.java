@@ -6,7 +6,10 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.repositories.ListingSpecificRepository;
+import bham.team.team15.utils.PaymentMethod;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,12 +28,17 @@ import java.util.function.BiFunction;
 public class ListingService {
 
     private final ListingRepository listingRepository;
+    private final ListingSpecificRepository listingSpecificRepository;
+    private final ListingPictureRepository listingPictureRepository;
+
     private final TagService tagService;
     private final Logger logger = LoggerFactory.getLogger(ListingService.class);
 
-    public ListingService(ListingRepository listingRepository, TagService tagService) {
+    public ListingService(ListingRepository listingRepository, ListingSpecificRepository listingSpecificRepository, TagService tagService, ListingPictureRepository listingPictureRepository) {
         this.listingRepository = listingRepository;
+        this.listingSpecificRepository = listingSpecificRepository;
         this.tagService = tagService;
+        this.listingPictureRepository = listingPictureRepository;
     }
 
     private String generatePublicId() {
@@ -75,6 +83,9 @@ public class ListingService {
         }
         listing.setTags(tagSet);
 
+        listing.setListingPictures(new HashSet<>());
+        listing.setPaymentMethods(new HashSet<>(listingDetails.getPaymentMethods()));
+
         listingRepository.save(listing);
         return listing;
     }
@@ -87,6 +98,8 @@ public class ListingService {
         listing.setTitle(listingDetails.getTitle());
         listing.setDescription(listingDetails.getDescription());
         listing.setAskingPrice(listingDetails.getAskingPrice());
+
+        listingSpecificRepository.deleteAll(listing.getSpecifics());
 
         List<ListingSpecific> specifics = new ArrayList<>();
         for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
@@ -109,11 +122,11 @@ public class ListingService {
             this.tagService.getTag(tagName).ifPresent(newTags::add);
         }
         listing.setTags(newTags);
+        listing.setPaymentMethods(new HashSet<>(listingDetails.getPaymentMethods()));
 
         listingRepository.save(listing);
     }
 
-    @Transactional
     public void deleteListing(String publicId) {
         Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
@@ -122,7 +135,7 @@ public class ListingService {
         for (var tag : listing.getTags())
             this.tagService.unRegisterTag(tag.getTagName());
 
-        listingRepository.deleteById(listing.getId());
+        listingRepository.delete(listing);
     }
 
     public enum SearchType {TITLE, DESCRIPTION, TAG}
@@ -145,5 +158,9 @@ public class ListingService {
         };
 
         return searchFunction.apply(searchFor, paging);
+    }
+
+    public Page<Listing> findAll(Pageable paging) {
+        return this.listingRepository.findAll(paging);
     }
 }
