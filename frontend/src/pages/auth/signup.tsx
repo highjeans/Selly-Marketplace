@@ -9,7 +9,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
-const zPassword = z
+export const zPassword = z
     .string({ message: 'A password must be provided.' })
     .min(8, 'Password must be at least 8 characters.')
     .regex(/[A-Z]/, 'Password must contain at least one uppercase letter.')
@@ -22,7 +22,7 @@ const zPassword = z
 const SignUpFormData = z
     .object({
         fullName: z.string().min(1, 'A full name must be provided.'),
-        email: z.string().email(),
+        email: z.string().email('Invalid email.'),
         password: zPassword,
         confirmPassword: zPassword,
     })
