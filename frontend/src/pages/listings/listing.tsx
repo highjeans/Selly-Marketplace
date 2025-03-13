@@ -12,7 +12,7 @@ import {
     Send,
 } from 'lucide-react';
 import { useQuery } from 'react-query';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
 
 export const ZPublicListing = z.object({
@@ -257,11 +257,7 @@ function Listing() {
                     <Button
                         variant="primary"
                         className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                        onClick={() =>
-                            navigate(
-                                '/messages/new?recipient=' + data!.authorId
-                            )
-                        }
+                        onClick={() => navigate('/message/' + data!.authorId)}
                     >
                         <Send size="16" className="mr-2" />
                         Message
