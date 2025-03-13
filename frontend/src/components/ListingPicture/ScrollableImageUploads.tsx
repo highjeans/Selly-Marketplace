@@ -71,7 +71,7 @@ function ImageGrid() {
     }
 
     return (
-        <div>
+        <div className="flex flex-col gap-2">
             <div className="scrollable-area">
                 {Array.from({ length: 10 }, (_, index) => (
                     <>

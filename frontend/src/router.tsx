@@ -22,11 +22,11 @@ import Search from './pages/search';
 import NotFound from './pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
 import ListingPictures from './pages/listingPictures/listing-pictures.tsx';
+import CreateListingPictures from './pages/listingPictures/create-listing-pictures.tsx';
 import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
 import MessageView from './pages/messages/message.tsx';
-import ScrollableImpageUploads from './components/ListingPicture/ScrollableImageUploads.tsx';
 
 function Router() {
     return (
@@ -65,7 +65,7 @@ function Router() {
                         />
                         <Route
                             path="upload-pictures"
-                            element={<ScrollableImpageUploads />}
+                            element={<CreateListingPictures />}
                         />
                     </Route>
 

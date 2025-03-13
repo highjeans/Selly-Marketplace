@@ -127,7 +127,18 @@ function Listing() {
                     onClick={() => navigate(`/listings/${listingId}/pictures`)}
                 >
                     {pictures!.length == 0 ? (
-                        <span>No pictures :(</span>
+                        <span className="text-center">
+                            No pictures :(
+                            {isAuthor && (
+                                <>
+                                    <br />
+                                    <span className="text-secondary-2">
+                                        {' '}
+                                        Click here to add some!
+                                    </span>
+                                </>
+                            )}
+                        </span>
                     ) : (
                         <img
                             src={`data:image/png;base64,${pictures![0].picture}`}
