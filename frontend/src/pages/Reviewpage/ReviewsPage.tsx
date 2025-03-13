@@ -9,6 +9,7 @@ import SearchBar from '../../components/reviews/ReviewSearch/ReviewSearch';
 
 const ReviewsPage: React.FC = () => {
     const userData = {
+        id: 'd7892b49-eef7-4c35-97f3-fa7c77a4983a',
         name: 'sam alcott',
         age: 19,
         address: '123 teignmouth road',

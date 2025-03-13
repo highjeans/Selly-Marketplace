@@ -3,6 +3,7 @@ import styles from './ReviewProfile.module.css';
 import profilePic from './profile.jpeg';
 
 interface User {
+    id: string;
     name: string;
     age: number;
     address: string;
