@@ -50,7 +50,7 @@ const Profile = () => {
                 const userData = await userDataResponse.json();
 
                 console.log('Fetched user data:', userData);
-              
+
                 setUserData(userData);
                 setInitialUserData(userData);
 
