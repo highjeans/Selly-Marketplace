@@ -52,14 +52,14 @@ export default function MessagesLayout() {
     }
 
     return (
-        <div className="flex w-full h-full border border-secondary-1 **:border-secondary-1 p-4 rounded-xl gap-2 max-h-100">
+        <div className="flex w-full h-full border border-secondary-1 **:border-secondary-1 p-4 rounded-xl gap-2 max-h-108">
             <div className="flex flex-col border justify-start rounded-md w-120 divide-secondary-1">
                 {data.map((message) => (
                     <div key={message.id} onClick={() => navigator(`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`)} className={"cursor-pointer w-full p-2 border-b " + (recepientId === message.sender.id || recepientId === message.receiver.id ? "bg-[rgba(0,0,0,0.15)]" : "hover:bg-[rgba(0,0,0,0.2)]")}>
                         <div className="flex justify-between gap-3">
                             <div className="flex flex-col">
                                 <span className="text-secondary-1 line-clamp-1 text-wrap text-xl">{message.sender.email === user?.email ? message.receiver.fullName : message.sender.fullName}</span>
-                                <span className="text-secondary-1 line-clamp-1">{message.message}</span>
+                                <span className="text-secondary-1 line-clamp-1 text-wrap max-w-40">{message.message}</span>
                             </div>
                             <div className="flex flex-col items-center justify-between py-1">
                                 <span className="text-secondary-1">{new Date(message.timestamp).toLocaleTimeString("en-US")}</span>

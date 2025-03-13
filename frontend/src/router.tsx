@@ -17,6 +17,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
 import MessageView from './pages/messages/message.tsx';
+import NewMessage from './pages/messages/new.tsx';
 
 function Router() {
     return (
@@ -46,6 +47,7 @@ function Router() {
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
                         <Route path="messages" element={<MessagesLayout />}>
+                            <Route path="new" element={<NewMessage />} />
                             <Route path=":recepientId" element={<MessageView />} />
                             <Route index element={<EmptyMessage />}/>
                         </Route>

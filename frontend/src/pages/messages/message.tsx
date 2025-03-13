@@ -85,10 +85,10 @@ export default function MessageView() {
 
     return (
         <>
-            <div className="flex flex-col-reverse overflow-auto hide-scrollbar gap-2">
+            <div className="flex flex-col-reverse overflow-x-hidden overflow-y-scroll hide-scrollbar gap-2">
                 {data.map((message, index) => (
                     <div key={index} className={"flex w-full " + (message.sender === user?.email ? "justify-end *:bg-primary-2 *:text-primary-4" : "justify-start *:bg-secondary-5 *:text-secondary-1")}>
-                    <span className="px-2 py-1 rounded-md">{message.message + " "}{message.modified ? <span className="text-[0.5rem]">(modified)</span> : null}</span>
+                    <span className="px-2 py-1 rounded-md max-w-80">{message.message + " "}{message.modified ? <span className="text-[0.5rem]">(modified)</span> : null}</span>
 
                     </div>
                 ))}

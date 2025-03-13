@@ -1,6 +1,7 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.controllers.helpers.ConversationVM;
+import bham.team.team15.controllers.helpers.MessageVM;
 import bham.team.team15.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
@@ -46,5 +47,14 @@ public class MessagesRouteController {
         User sender = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         User receiver = userRepository.findById(java.util.UUID.fromString(body.getId())).orElseThrow();
         messageService.sendMessage(body.getMessage(), sender, receiver);
+    }
+
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    public String sendMessage(Authentication authentication, @Valid @RequestBody MessageVM body) {
+        User sender = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+        User receiver = userRepository.findByEmail(body.getEmail()).orElseThrow();
+        messageService.sendMessage(body.getMessage(), sender, receiver);
+        return receiver.getId().toString();
     }
 }
