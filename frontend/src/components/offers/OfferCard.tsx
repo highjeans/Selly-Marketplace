@@ -19,12 +19,15 @@ export interface OfferCardProps {
     offer: Offer;
 }
 
+// TODO: convert to DTO and fetch requests
 export const OfferCard: React.FC<OfferCardProps> = ({
     offer,
 }): React.ReactNode => {
     const container = (content: React.ReactNode): React.ReactNode => {
         return (
-            <div className="bg-primary-3 rounded-lg px-3 py-3">{content}</div>
+            <div className="bg-primary-3 hover:border-primary-2 rounded-lg border-3 border-transparent px-3 py-3 transition-all duration-200 ease-in-out">
+                {content}
+            </div>
         );
     };
 
