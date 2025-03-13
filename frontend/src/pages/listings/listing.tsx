@@ -276,7 +276,7 @@ function Listing() {
                     <Button
                         variant="primary"
                         className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                        onClick={() => navigate('/message/' + data!.authorId)}
+                        onClick={() => navigate('/messages/' + data!.authorId)}
                     >
                         <Send size="16" className="mr-2" />
                         Message
