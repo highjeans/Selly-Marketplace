@@ -14,6 +14,7 @@ import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 import Profile from './pages/profile';
 
 import NewListing from './pages/listings/new-listing';
+import EditListing from './pages/listings/edit-listing';
 import Listing from './pages/listings/listing';
 import OffersTest from './pages/offers/OffersTest';
 import Search from './pages/search';
@@ -66,6 +67,10 @@ function Router() {
 
                     <Route element={<ProtectedRoute />}>
                         <Route path="new-listing" element={<NewListing />} />
+                        <Route
+                            path="edit-listing/:listingId"
+                            element={<EditListing />}
+                        />
                     </Route>
 
                     <Route path="offertest" element={<OffersTest />}></Route>

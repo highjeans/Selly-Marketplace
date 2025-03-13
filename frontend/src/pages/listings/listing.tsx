@@ -32,7 +32,7 @@ export const ZPublicListing = z.object({
     authorName: z.string(),
 });
 
-type PublicListing = z.infer<typeof ZPublicListing>;
+export type PublicListing = z.infer<typeof ZPublicListing>;
 
 type PublicListingPictures = {
     picture: string;
