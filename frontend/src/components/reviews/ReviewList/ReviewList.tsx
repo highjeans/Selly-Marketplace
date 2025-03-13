@@ -23,6 +23,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
                     );
                 }
                 const data: ReviewItemType[] = await response.json();
+
                 setReviews(data);
             } catch (err) {
                 console.error('Error fetching reviews:', err);

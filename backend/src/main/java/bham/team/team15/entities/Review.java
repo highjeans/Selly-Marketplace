@@ -8,6 +8,8 @@ import java.util.UUID;
 import java.io.Serializable;
 import org.hibernate.annotations.CreationTimestamp;
 
+import bham.team.team15.controllers.helpers.ReviewVM;
+
 @Entity
 @Table(name = "reviews")
 public class Review implements Serializable {
@@ -35,8 +37,7 @@ public class Review implements Serializable {
     public Review() {
     }
 
-    public Review(UUID reviewId, Integer starRating, String reviewText, User reviewee, User reviewer) {
-        this.reviewId = reviewId;
+    public Review(Integer starRating, String reviewText, User reviewee, User reviewer) {
         this.starRating = starRating;
         this.reviewText = reviewText;
         this.reviewee = reviewee;

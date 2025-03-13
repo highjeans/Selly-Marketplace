@@ -1,13 +1,11 @@
 package bham.team.team15.services;
 
+import bham.team.team15.controllers.helpers.ReviewVM;
 import bham.team.team15.entities.Review;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ReviewRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.stream.Collectors;
-
 
 import java.util.List;
 import java.util.UUID;
@@ -19,21 +17,17 @@ import java.util.ArrayList;
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
+    private final UserService userService;
 
-    @Autowired
-    public ReviewService(ReviewRepository reviewRepository) {
+    public ReviewService(ReviewRepository reviewRepository, UserService userService) {
         this.reviewRepository = reviewRepository;
-    }
-
-    public Review createReview(UUID reviewId, Integer starRating, String reviewText, User reviewee, User reviewer) {
-        Review review = new Review(reviewId, starRating, reviewText, reviewee, reviewer);
-        return reviewRepository.save(review);
+        this.userService = userService;
     }
 
     public Review updateReview(Review updatedReview) {
         Optional<Review> existingReview = reviewRepository.findById(updatedReview.getReviewId());
 
-        if (existingReview.isPresent()){
+        if (existingReview.isPresent()) {
             Review reviewToUpdate = existingReview.get();
             reviewToUpdate.setReviewText(updatedReview.getReviewText());
             reviewToUpdate.setStarRating(updatedReview.getStarRating());
@@ -44,8 +38,11 @@ public class ReviewService {
         return null;
     }
 
-    public Review saveReview(Review review) {
-        return reviewRepository.save(review);
+    public Review saveReview(ReviewVM review) {
+        // Fetch relevant users from DB:
+        final var reviewee = this.userService.findById(UUID.fromString(review.getReviewee())).orElseThrow();
+        final var reviwer = this.userService.findById(UUID.fromString(review.getReviewer())).orElseThrow();
+        return reviewRepository.save(new Review(review.getStarRating(), review.getReviewText(), reviewee, reviwer));
     }
 
     public Optional<Review> findById(UUID reviewId) {
@@ -70,6 +67,5 @@ public class ReviewService {
     public List<Review> getReviewsByReviewer(User reviewer) {
         return reviewRepository.findByReviewer(reviewer);
     }
-
 
 }

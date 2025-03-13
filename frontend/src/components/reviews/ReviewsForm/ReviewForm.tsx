@@ -31,9 +31,10 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        const reviewer = user.id;
         const payload = {
             reviewId,
-            user,
+            reviewer,
             reviewee,
             starRating,
             reviewText,

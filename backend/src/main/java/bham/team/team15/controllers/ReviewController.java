@@ -1,5 +1,7 @@
 package bham.team.team15.controllers;
 
+import bham.team.team15.controllers.helpers.ReviewVM;
+import bham.team.team15.dtos.ReviewDTO;
 import bham.team.team15.entities.Review;
 import bham.team.team15.entities.User;
 import bham.team.team15.services.ReviewService;
@@ -26,7 +28,7 @@ public class ReviewController {
     }
 
     @PostMapping
-    public ResponseEntity<Review> createReview(@RequestBody Review review) {
+    public ResponseEntity<Review> createReview(@RequestBody ReviewVM review) {
         Review createdReview = reviewService.saveReview(review);
         return new ResponseEntity<>(createdReview, HttpStatus.CREATED);
     }
@@ -58,11 +60,12 @@ public class ReviewController {
     }
 
     @GetMapping("/reviewee/{id}")
-    public ResponseEntity<List<Review>> getReviewsByReviewee(@PathVariable("id") UUID id) {
+    public ResponseEntity<List<ReviewDTO>> getReviewsByReviewee(@PathVariable("id") UUID id) {
         User reviewee = userService.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        List<Review> reviews = reviewService.getReviewsByReviewee(reviewee);
+        List<ReviewDTO> reviews = reviewService.getReviewsByReviewee(reviewee).stream().map(ReviewDTO::new)
+                .toList();
 
         return new ResponseEntity<>(reviews, HttpStatus.OK);
     }
