@@ -1,11 +1,7 @@
 package bham.team.team15.controllers;
 
-import bham.team.team15.entities.Listing;
-import bham.team.team15.entities.ListingSpecific;
-import bham.team.team15.entities.Tag;
-import bham.team.team15.entities.User;
+import bham.team.team15.entities.*;
 import bham.team.team15.repositories.*;
-import bham.team.team15.services.ListingPictureService;
 import bham.team.team15.services.ListingService;
 import bham.team.team15.services.TagService;
 import com.jayway.jsonpath.JsonPath;
@@ -32,10 +28,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class ListingsRouteControllerTest {
+class SearchControllerTest {
 
     @Autowired
-    private ListingsRouteController controller;
+    private SearchController controller;
     @Autowired
     private ListingRepository listingRepository;
     @Autowired
@@ -46,6 +42,7 @@ class ListingsRouteControllerTest {
     private TagRepository tagRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired ProfileRepository profileRepository;
     private MockMvc mockMvc;
 
 
@@ -64,17 +61,20 @@ class ListingsRouteControllerTest {
     @Transactional
     void setUp() {
         final var service = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository), this.listingPictureRepository);
-        this.controller = new ListingsRouteController(this.userRepository, service);
+        this.controller = new SearchController(service);
 
         this.mockMvc = MockMvcBuilders.standaloneSetup(this.controller).build();
 
+        this.profileRepository.deleteAll();
         this.userRepository.deleteAll();
-        final var usr = this.userRepository.save(new User());
+        var usr = new User();
+        final Profile profile = new Profile();
+        profile.setUser(usr);
+        this.profileRepository.save(profile);
+        usr = this.userRepository.save(usr);
 
         this.tagRepository.clear();
         this.listingRepository.deleteAll();
-
-        //this.listingRepository.findAll().forEach(listing -> service.deleteListing(listing.getPublicId()));
 
         final var tag1 = this.tagRepository.save(new Tag("tag1"));
         final var tag2 = this.tagRepository.save(new Tag("tag2"));
@@ -114,28 +114,28 @@ class ListingsRouteControllerTest {
     @Test
     @Transactional
     void search() throws Exception {
-        this.mockMvc.perform(get("/listings/invalid/something")).andExpect(status().isBadRequest());
+        this.mockMvc.perform(get("/search/invalid/something")).andExpect(status().isBadRequest());
 
-        final var res1 = this.mockMvc.perform(get("/listings/title/o"))
+        final var res1 = this.mockMvc.perform(get("/search/title/o"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertEquals("Title one", JsonPath.read(res1, "$.content[0].title").toString());
         assertEquals("Title two", JsonPath.read(res1, "$.content[1].title").toString());
 
-        final var res2 = this.mockMvc.perform(get("/listings/description/another desc"))
+        final var res2 = this.mockMvc.perform(get("/search/description/another desc"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertEquals("Title two", JsonPath.read(res2, "$.content[0].title").toString());
         assertEquals("Title three", JsonPath.read(res2, "$.content[1].title").toString());
 
-        final var res3 = this.mockMvc.perform(get("/listings/Tag/tag3"))
+        final var res3 = this.mockMvc.perform(get("/search/Tag/tag3"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertEquals("Title one", JsonPath.read(res3, "$.content[0].title").toString());
         assertEquals("Title three", JsonPath.read(res3, "$.content[1].title").toString());
 
-        this.mockMvc.perform(get("/listings/title/nope")).andExpect(status().isOk()).andExpect(noContent());
-        this.mockMvc.perform(get("/listings/description/not a description")).andExpect(status().isOk()).andExpect(noContent());
-        this.mockMvc.perform(get("/listings/tag/nuh-hu")).andExpect(status().isOk()).andExpect(noContent());
+        this.mockMvc.perform(get("/search/title/nope")).andExpect(status().isOk()).andExpect(noContent());
+        this.mockMvc.perform(get("/search/description/not a description")).andExpect(status().isOk()).andExpect(noContent());
+        this.mockMvc.perform(get("/search/tag/nuh-hu")).andExpect(status().isOk()).andExpect(noContent());
     }
 }
