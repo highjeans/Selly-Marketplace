@@ -1,9 +1,10 @@
+import MessageView from "@/pages/messages/message";
 import { useAuth } from "../hooks/useAuth";
 import env from "../lib/env";
 import { Circle, CirclePlus, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useQuery } from "react-query";
-import { Outlet, useNavigate, useParams } from "react-router";
+import { useEffect, useState, useReducer, useMemo } from "react";
+import { useQuery, useQueryClient, UseQueryOptions } from "react-query";
+import { Link, Outlet, useNavigate, useParams } from "react-router";
 
 interface Message {
     id: string,
@@ -29,7 +30,9 @@ export default function MessagesLayout() {
     const { recepientId } = useParams();
     const [newUsersName, setNewUsersName] = useState<string | null>(null);
     const [recipientError, setRecipientError] = useState<string | null>(null);
-    const { isLoading, data, error } = useQuery<Message[]>({
+    const [reloadVal, reload] = useReducer(x => !x, false);
+    const queryClient = useQueryClient();
+    const queryData: UseQueryOptions<Message[]> = useMemo(() => { return {
         queryKey: ['latestMessages' + user?.email],
         queryFn: async () => {
             const res = await fetch(env.VITE_API_URL + "/messages/latest", {
@@ -40,7 +43,15 @@ export default function MessagesLayout() {
             if (!res.ok) throw new Error(`Received Error Code ${res.status}`);
             return res.json();
         },
-    });
+    };}, [user, token]);
+
+    const { isLoading, data, error } = useQuery<Message[]>(queryData);
+
+    useEffect(() => {
+        (async () => {
+            await queryClient.fetchQuery(queryData);
+        })().catch((e) => console.error(e));
+    }, [reloadVal, queryClient, queryData]);
 
     useEffect(() => {
         (async () => {
@@ -81,19 +92,19 @@ export default function MessagesLayout() {
                                 <span className="text-secondary-1 line-clamp-1 text-wrap text-xl">{message.sender.email === user?.email ? message.receiver.fullName : message.sender.fullName}</span>
                                 <span className="text-secondary-1 line-clamp-1 text-wrap max-w-40">{message.message}</span>
                             </div>
-                            <div className="flex flex-col items-center justify-between py-1">
+                            <div className="flex flex-col justify-between items-end py-1">
                                 <span className="text-secondary-1">{new Date(message.timestamp).toLocaleTimeString("en-US")}</span>
-                                { recepientId !== undefined || message.read ? null : <Circle size="16" className="text-red-1 bg-red-1 rounded-full"/> }
+                                { user?.id === message.sender.id || (user?.id === message.receiver.id && message.read) ? null : <Circle size="16" className="text-red-1 bg-red-1 rounded-full mr-4"/> }
                             </div>
                         </div>
                     </div>
                 ))}
-                <div className="flex justify-center items-center w-[calc(100%-1rem)] h-16 hover:bg-[rgba(0,0,0,0.2)] transition-colors m-2 rounded-md cursor-pointer active:bg-[rgba(0,0,0,0.4)]">
+                <Link to="/messages/new" className="flex justify-center items-center w-[calc(100%-1rem)] h-16 hover:bg-[rgba(0,0,0,0.2)] transition-colors m-2 rounded-md cursor-pointer active:bg-[rgba(0,0,0,0.4)]">
                     <CirclePlus className="text-secondary-1"/>
-                </div>
+                </Link>
             </div>
             <div className="h-full border rounded-md w-full p-4 flex  gap-2 flex-col justify-end">
-                <Outlet/>
+                { recepientId ? <MessageView reloadVal={reloadVal} reload={reload} /> : <Outlet /> }
             </div>
         </div>
     )

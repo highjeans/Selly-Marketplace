@@ -1,7 +1,7 @@
 import { Loader2, Send } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useParams } from "react-router";
-import { useEffect, useReducer, useState } from "react";
+import { DispatchWithoutAction, useEffect, useReducer, useState } from "react";
 import env from "@/lib/env";
 
 interface Message {
@@ -12,7 +12,12 @@ interface Message {
     modified: boolean,
 }
 
-export default function MessageView() {
+interface MessageViewProps {
+    reloadVal: boolean,
+    reload: DispatchWithoutAction,
+}
+
+export default function MessageView({ reloadVal, reload }: MessageViewProps) {
     const { user, token } = useAuth();
     const [newMessage, setNewMessage] = useState("");
     const { recepientId } = useParams();
@@ -21,19 +26,6 @@ export default function MessageView() {
     const [sending, setSending] = useState<boolean>(false);
     const [data, setData] = useState<Message[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const [reloadVal, reload] = useReducer(x => !x, false);
-
-    // const { isLoading, data, error } = useQuery<Message[]>({
-    //     queryFn: async () => {
-    //         const res = await fetch(env.VITE_API_URL + `/messages/conversation?user=${recepientId}`, {
-    //             headers: {
-    //                 Authorization: "Bearer " + token,
-    //             },
-    //         });
-    //         if (!res.ok) throw new Error(`Received Error Code ${res.status}`);
-    //         return res.json();
-    //     }
-    // });
 
     useEffect(() => {
         (async () => {
