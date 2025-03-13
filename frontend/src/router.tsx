@@ -70,8 +70,8 @@ function Router() {
                     </Route>
 
                     <Route
-                        path="reviews"
-                        element={<ReviewsPage revieweeId="" />} // revieweeId is needed but in sam's branch it's not there?
+                        path="reviews/:revieweeId"
+                        element={<ReviewsPage />}
                     />
 
                     <Route path="offertest" element={<OffersTest />}></Route>

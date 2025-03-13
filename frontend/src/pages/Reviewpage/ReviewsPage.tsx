@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './ReviewPage.module.css';
 //import { v4 as uuidv4 } from 'uuid';
 import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
@@ -7,12 +7,12 @@ import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
 import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
 import SearchBar from '../../components/reviews/ReviewSearch/ReviewSearch';
 import { getReviewsByReviewee } from '../../services/reviewService';
+import { useParams } from 'react-router';
 
-interface ReviewsPageProps {
-    revieweeId: string;
-}
+const ReviewsPage = () => {
+    const params = useParams();
+    const revieweeId = params.revieweeId!;
 
-const ReviewsPage: React.FC<ReviewsPageProps> = ({ revieweeId }) => {
     const userData = {
         name: 'sam alcott',
         age: 19,
