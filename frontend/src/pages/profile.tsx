@@ -1,10 +1,11 @@
 import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import env from '@/lib/env';
 
 const Profile = () => {
-    const { token } = useAuth();
+    const { token, logout } = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -22,6 +23,7 @@ const Profile = () => {
     >([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const navigator = useNavigate();
 
     useEffect(() => {
         const doFetch = async () => {
@@ -222,9 +224,19 @@ const Profile = () => {
                                 />
                             )}
                             {!isEditing ? (
+                                <>
                                 <Button onClick={handleEdit}>
                                     Edit Profile
                                 </Button>
+
+                                <Button onClick={() => {
+                                    logout();
+                                    navigator("/login");
+                                }}> Logout
+
+
+                                </Button>
+                                </>
                             ) : (
                                 <div className="space-x-2">
                                     <Button onClick={handleSave}>Save</Button>
@@ -232,6 +244,8 @@ const Profile = () => {
                                         Cancel
                                     </Button>
                                 </div>
+
+
                             )}
                         </div>
 
