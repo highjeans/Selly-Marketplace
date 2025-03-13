@@ -1,10 +1,10 @@
 //review list
 import React, { useEffect, useState } from 'react';
 import ReviewItem, { ReviewItemType } from '../ReviewItem/ReviewItem';
+import env from '@/lib/env';
 
 interface ReviewListProps {
     reviewee: string;
-    reviews: ReviewItemType[];
 }
 
 const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
@@ -15,7 +15,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
         const fetchReviews = async () => {
             try {
                 const response = await fetch(
-                    `http://localhost:8080/api/reviews/reviewee/${reviewee}`
+                    `${env.VITE_API_URL}/reviews/reviewee/${reviewee}`
                 );
                 if (!response.ok) {
                     throw new Error(

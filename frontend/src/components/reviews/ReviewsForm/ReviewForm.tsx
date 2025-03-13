@@ -1,6 +1,8 @@
 //ReviewForm
 import React, { useState } from 'react';
+import env from '@/lib/env';
 import styles from './ReviewForm.module.css';
+import { useAuth } from '@/hooks/useAuth';
 
 interface ReviewFormProps {
     onSubmit: (review: {
@@ -9,47 +11,51 @@ interface ReviewFormProps {
         starRating: number;
         reviewText: string;
     }) => void;
-    initialReviewee: string;
+    reviewee: string;
     onClose: () => void;
 }
 
 const ReviewForm: React.FC<ReviewFormProps> = ({
     onSubmit,
-    initialReviewee,
+    reviewee,
     onClose,
 }) => {
+    const { token, user } = useAuth();
     const [reviewId, setReviewId] = useState('');
-    const [reviewer, setReviewer] = useState('');
-    const [reviewee, setReviewee] = useState(initialReviewee);
     const [starRating, setStarRating] = useState<number>(0);
     const [reviewText, setReviewText] = useState('');
+
+    if (token == null || user == null)
+        return <p>You must be logged in to leave a review:</p>;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         const payload = {
             reviewId,
-            reviewer,
+            user,
             reviewee,
             starRating,
             reviewText,
         };
 
         try {
-            const response = await fetch('http://localhost:8080/api/reviews', {
+            const response = await fetch(`${env.VITE_API_URL}/reviews`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify(payload),
             });
 
             if (response.ok) {
                 console.log('Review submitted successfully');
-                onSubmit(payload);
+                onSubmit({
+                    reviewer: payload.user.id,
+                    ...payload,
+                });
                 setReviewId('');
-                setReviewer('');
-                setReviewee(initialReviewee);
                 setStarRating(0);
                 setReviewText('');
             } else {
@@ -66,16 +72,6 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     return (
         <div className={styles.ReviewFormContainer}>
             <form onSubmit={handleSubmit}>
-                <div className={styles.inputGroup}>
-                    <label>Reviewer: </label>
-                    <input
-                        type="text"
-                        value={reviewer}
-                        onChange={(e) => setReviewer(e.target.value)}
-                        required
-                    />
-                </div>
-
                 <div className={styles.inputGroup}>
                     <label>Rating (1 - 5): </label>
                     <input

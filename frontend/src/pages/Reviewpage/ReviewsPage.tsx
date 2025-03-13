@@ -6,18 +6,55 @@ import ReviewList from '../../components/reviews/ReviewList/ReviewList';
 import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
 import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
 import SearchBar from '../../components/reviews/ReviewSearch/ReviewSearch';
+import { useParams } from 'react-router';
+import { useQuery } from 'react-query';
+import env from '@/lib/env';
 
 const ReviewsPage: React.FC = () => {
-    const userData = {
-        id: 'd7892b49-eef7-4c35-97f3-fa7c77a4983a',
-        name: 'sam alcott',
-        age: 19,
-        address: '123 teignmouth road',
-    };
-
-    const [reviews, setReviews] = useState<ReviewItemType[]>([]);
+    const { revieweeId } = useParams<'revieweeId'>();
+    const [_reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [showForm, setShowForm] = useState(false);
-    const reviewee = userData.name;
+
+    // TODO: Better response here!
+    const queryProps = {
+        queryKey: [`reviews/userdata/${revieweeId}`],
+        queryFn: async () => {
+            if (!revieweeId) Promise.reject('No revieweeId provided!');
+            const resEmail = await fetch(
+                `${env.VITE_API_URL}/users/usersEmail?id=${revieweeId}`
+            );
+            // TODO: Better error handling
+            if (!resEmail.ok)
+                Promise.reject("Failed to fetch reviewee's email :(");
+            const email = await resEmail.text();
+
+            const resProfile = await fetch(
+                `${env.VITE_API_URL}/profiles/${email}`
+            );
+            // TODO: Better error handling
+            if (!resProfile.ok)
+                Promise.reject("Failed to fetch reviewee's profile :(");
+
+            return await resProfile.json();
+        },
+    };
+    const results = useQuery<
+        {
+            displayName: string;
+            contact: string;
+            paymentType: string;
+            bio: string;
+            profileImage: string;
+        },
+        string
+    >(queryProps);
+
+    if (!revieweeId) return <p>No revieweeId provided!</p>;
+
+    // TODO: Better error handling
+    if (results.status === 'error')
+        return <p>Error fetching user details: {results.error.toString()}</p>;
+    if (results.data == undefined) return <p>Failed to fetch user details.</p>;
 
     const handleNewReview = (data: {
         reviewer: string;
@@ -38,12 +75,12 @@ const ReviewsPage: React.FC = () => {
         <>
             <div className={styles.pageWrapper}>
                 <h1 className={styles.pageTitle}>
-                    <a href="login">Review Page</a>
+                    <p>Review Page</p>
                 </h1>
                 <SearchBar />
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
-                        <UserProfile user={userData} />
+                        <UserProfile {...results.data} />
                     </div>
                     <div className={styles.rightColumn}>
                         {!showForm && (
@@ -57,11 +94,11 @@ const ReviewsPage: React.FC = () => {
                         {showForm && (
                             <ReviewForm
                                 onSubmit={handleNewReview}
-                                initialReviewee={reviewee}
+                                reviewee={revieweeId}
                                 onClose={() => setShowForm(false)}
                             />
                         )}
-                        <ReviewList reviews={reviews} reviewee={reviewee} />
+                        <ReviewList reviewee={revieweeId} />
                     </div>
                 </div>
             </div>

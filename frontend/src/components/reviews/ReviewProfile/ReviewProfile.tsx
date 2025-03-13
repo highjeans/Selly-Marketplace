@@ -1,29 +1,21 @@
 import React from 'react';
 import styles from './ReviewProfile.module.css';
-import profilePic from './profile.jpeg';
 
-interface User {
-    id: string;
-    name: string;
-    age: number;
-    address: string;
-}
-
-interface ReviewProfileProps {
-    user: User;
-}
-
-const ReviewProfile: React.FC<ReviewProfileProps> = ({ user }) => {
+const ReviewProfile: React.FC<{
+    displayName: string;
+    paymentType: string;
+    bio: string;
+    profileImage: string;
+}> = ({ displayName, bio, profileImage }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
             <img
-                src={profilePic}
+                src={'data:image/png;base64,' + profileImage}
                 alt="Profile picture"
                 className={styles.profileimage}
             />
-            <p className={styles.profileText}>{user.name}</p>
-            <p className={styles.profileText}>Age: {user.age}</p>
-            <p className={styles.profileText}>Address: {user.address}</p>
+            <p className={styles.profileText}>{displayName}</p>
+            <p className={styles.profileText}>Bio: {bio}</p>
         </div>
     );
 };

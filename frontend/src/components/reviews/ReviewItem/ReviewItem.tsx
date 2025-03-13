@@ -1,13 +1,23 @@
 import React from 'react';
 import styles from './ReviewItem.module.css';
+import { z } from 'zod';
 
-export interface ReviewItemType {
+export const ZReviewItemType = z.object({
+    reviewId: z.string(),
+    reviewer: z.string(),
+    reviewee: z.string(),
+    starRating: z.number().int().min(1).max(5),
+    reviewText: z.string(),
+});
+
+export type ReviewItemType = z.infer<typeof ZReviewItemType>;
+/* export interface ReviewItemType {
     reviewId: string;
     reviewer: string;
     reviewee: string;
     starRating: number;
     reviewText: string;
-}
+} */
 
 interface ReviewItemProps {
     review: ReviewItemType;

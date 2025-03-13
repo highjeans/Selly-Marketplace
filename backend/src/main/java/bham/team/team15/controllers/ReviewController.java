@@ -5,7 +5,6 @@ import bham.team.team15.entities.User;
 import bham.team.team15.services.ReviewService;
 import bham.team.team15.services.UserService;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,13 +14,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("api/reviews")
+@RequestMapping("/reviews")
 public class ReviewController {
 
     private final ReviewService reviewService;
     private final UserService userService;
 
-    @Autowired
     public ReviewController(ReviewService reviewService, UserService userService) {
         this.reviewService = reviewService;
         this.userService = userService;
@@ -35,7 +33,7 @@ public class ReviewController {
 
     @PutMapping("/{reviewId}")
     public ResponseEntity<Review> updateReview(@PathVariable("reviewId") UUID reviewId,
-                                               @RequestBody Review reviewUpdates) {
+            @RequestBody Review reviewUpdates) {
         try {
             reviewUpdates.setReviewId(reviewId);
 
