@@ -77,7 +77,7 @@ function EditListingPictures() {
                 method: 'PUT',
                 body: JSON.stringify({
                     id: listingPicture.id,
-                    picture: listingPicture.picture,
+                    picture: null,
                     position: listingPicture.position,
                 }),
             }
