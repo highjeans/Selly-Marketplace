@@ -82,7 +82,7 @@ public class SecurityConfig {
                                         .requestMatchers(mvc.pattern("/api/listing-pictures/**")).authenticated()
                                         .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
                                         .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
-                                        .requestMatchers(mvc.pattern("/ap/reviews/**"))permitAll()
+                                        .requestMatchers(mvc.pattern("/ap/reviews/**")).permitAll()
 
                                         .requestMatchers(mvc.pattern("/listing-pictures/listing/**")).permitAll()
                                         .requestMatchers(mvc.pattern(HttpMethod.POST, "/listing-pictures/**")).hasAuthority("ROLE_USER")
