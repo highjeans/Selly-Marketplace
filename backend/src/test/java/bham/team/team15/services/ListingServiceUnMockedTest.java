@@ -34,12 +34,15 @@ public class ListingServiceUnMockedTest {
     private TagRepository tagRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private ProfileRepository profileRepository;
 
     @BeforeEach
     @Transactional
     void setup() {
         this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository), this.listingPictureRepository);
         this.tagRepository.clear();
+        this.profileRepository.deleteAll(); // TODO: Replace with proper cascading!
         this.userRepository.deleteAll();
         final var usr = this.userRepository.save(new User());
 

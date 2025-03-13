@@ -17,9 +17,7 @@ function Notifications({ count }: { count: number }) {
                 className="text-secondary-2"
             />
             {count > 0 && (
-                <div className="bg-red-1 text-light-gray-1 absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-sm">
-                    {count}
-                </div>
+                <div className="bg-red-1 text-light-gray-1 absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-sm"></div>
             )}
         </div>
     );
@@ -69,7 +67,7 @@ function MobileNav({
                 />
                 {isLoggedIn ? (
                     <>
-                        <Link to="/notifications">
+                        <Link to="/messages">
                             <Button variant="secondary" className="w-full">
                                 Notifications
                             </Button>
@@ -135,7 +133,7 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {isLoggedIn() ? (
                             <>
-                                <Link to="/notifications">
+                                <Link to="/messages">
                                     <Notifications count={5} />
                                 </Link>
                                 <Link to="/profile">
