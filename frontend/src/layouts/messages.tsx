@@ -130,8 +130,12 @@ export default function MessagesLayout() {
                                         message.timestamp
                                     ).toLocaleTimeString('en-US')}
                                 </span>
-                                {(user?.id === message.receiver.id &&
-                                  !message.read && !(message.sender.id === recepientId || message.receiver.id === recepientId)) ? (
+                                {user?.id === message.receiver.id &&
+                                !message.read &&
+                                !(
+                                    message.sender.id === recepientId ||
+                                    message.receiver.id === recepientId
+                                ) ? (
                                     <Circle
                                         size="16"
                                         className="text-red-1 bg-red-1 mr-4 rounded-full"
