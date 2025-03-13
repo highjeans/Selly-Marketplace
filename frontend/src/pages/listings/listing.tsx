@@ -141,23 +141,31 @@ function Listing() {
                         </span>
                     ) : (
                         <img
-                            src={`data:image/png;base64,${pictures![0].picture}`}
+                            src={`data:image/png;base64,${
+                                pictures!.sort(
+                                    (a, b) => a.position - b.position
+                                )[0].picture
+                            }`}
                         />
                     )}
                 </div>
 
                 <div className="flex flex-row gap-2 overflow-x-auto overflow-y-hidden">
-                    {pictures!.map((p, i) => (
-                        <div
-                            key={i}
-                            className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
-                            onClick={() =>
-                                navigate(`/listings/${listingId}/pictures`)
-                            }
-                        >
-                            <img src={`data:image/png;base64,${p.picture}`} />
-                        </div>
-                    ))}
+                    {pictures!
+                        .sort((a, b) => a.position - b.position)
+                        .map((p, i) => (
+                            <div
+                                key={i}
+                                className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
+                                onClick={() =>
+                                    navigate(`/listings/${listingId}/pictures`)
+                                }
+                            >
+                                <img
+                                    src={`data:image/png;base64,${p.picture}`}
+                                />
+                            </div>
+                        ))}
                 </div>
                 <div className="hidden flex-col gap-2 sm:flex">
                     <h2 className="text-secondary-1 text-lg font-bold">
