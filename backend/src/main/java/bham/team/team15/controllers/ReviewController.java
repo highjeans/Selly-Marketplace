@@ -15,7 +15,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/reviews")
+@RequestMapping("api/reviews")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ReviewController {
 
     private final ReviewService reviewService;
@@ -47,7 +48,7 @@ public class ReviewController {
     }
 
     @GetMapping("/{reviewId}")
-    public ResponseEntity<Review> getById(@PathVariable("reviewId") UUID reviewId) {
+    public ResponseEntity<Review> getById(@PathVariable UUID reviewId) {
         Optional<Review> review = reviewService.findById(reviewId);
         return review.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
