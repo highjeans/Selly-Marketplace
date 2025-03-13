@@ -129,10 +129,8 @@ const Search: React.FC = () => {
     const queryData = {
         queryKey: ['search' + extension],
         queryFn: async () => {
-            const url = `${env.VITE_API_URL}/listings/` + extension;
-            const res = await fetch(url, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
+            const url = `${env.VITE_API_URL}/search/` + extension;
+            const res = await fetch(url);
             // TODO: Use listing's HttpError (but public)
             if (!res.ok) return Promise.reject('Failed to search!');
             return res.json();
@@ -144,7 +142,6 @@ const Search: React.FC = () => {
         if (searchFor.length > 0) qClient.fetchQuery(queryData);
     }, [searchType, searchFor]);
 
-    const { token } = useAuth();
     const results = useQuery<SearchResults, string>(queryData);
 
     const DisplayResults: React.FC<UseQueryResult<SearchResults, string>> = (

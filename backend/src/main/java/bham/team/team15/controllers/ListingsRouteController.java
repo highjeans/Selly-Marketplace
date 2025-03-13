@@ -1,38 +1,36 @@
 package bham.team.team15.controllers;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import bham.team.team15.controllers.helpers.listing.ListingVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingSpecificRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.PositiveOrZero;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.lang.NonNull;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/listings")
 public class ListingsRouteController {
-
-    private static final Logger LOG = LoggerFactory.getLogger(ListingsRouteController.class);
 
     private final UserRepository userRepository;
     private final ListingService listingService;
@@ -116,7 +114,9 @@ public class ListingsRouteController {
         private UUID authorId;
         private String authorName;
 
-        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, List<String> tags, List<String> paymentMethods, UUID authorId, String authorName) {
+        public PublicListing(String publicId, String title, String description, double askingPrice,
+                List<PublicListingSpecific> specifics, List<String> tags, List<String> paymentMethods, UUID authorId,
+                String authorName) {
             this.publicId = publicId;
             this.title = title;
             this.description = description;
@@ -223,7 +223,8 @@ public class ListingsRouteController {
     }
 
     @PostMapping()
-    public ResponseEntity<PublicListing> createListing(Authentication authentication, @Valid @RequestBody ListingVM listingDetails) {
+    public ResponseEntity<PublicListing> createListing(Authentication authentication,
+            @Valid @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Listing listing = this.listingService.createListing(user, listingDetails);
 
@@ -232,7 +233,8 @@ public class ListingsRouteController {
     }
 
     @GetMapping("/{listingId}")
-    public ResponseEntity<PublicListing> getListing(Authentication authentication, @PathVariable("listingId") String listingId) {
+    public ResponseEntity<PublicListing> getListing(Authentication authentication,
+            @PathVariable("listingId") String listingId) {
         Optional<User> user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
         Optional<Listing> listing = this.listingService.getListing(listingId);
 
@@ -248,58 +250,37 @@ public class ListingsRouteController {
     }
 
     @PutMapping("/{listingId}")
-    public ResponseEntity<PublicListing> updateListing(Authentication authentication, @PathVariable("listingId") String listingId, @Valid @RequestBody ListingVM listingDetails) {
+    public ResponseEntity<PublicListing> updateListing(Authentication authentication,
+            @PathVariable("listingId") String listingId, @Valid @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Optional<Listing> listing = this.listingService.getListing(listingId);
-        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing.isEmpty())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         Listing actualListing = listing.get();
-        if (actualListing.getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        if (actualListing.getUser().getId() != user.getId())
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         this.listingService.updateListing(
                 actualListing.getPublicId(),
-                listingDetails
-        );
+                listingDetails);
 
         PublicListing publicListing = new PublicListing(actualListing);
         return ResponseEntity.status(HttpStatus.OK).body(publicListing);
     }
 
     @DeleteMapping("/{listingId}")
-    public ResponseEntity<Void> deleteListing(Authentication authentication, @PathVariable("listingId") String listingId) {
+    public ResponseEntity<Void> deleteListing(Authentication authentication,
+            @PathVariable("listingId") String listingId) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
 
         Optional<Listing> listing = this.listingService.getListing(listingId);
-        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        if (listing.isEmpty())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing.get().getUser().getId() != user.getId())
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         listingService.deleteListing(listing.get().getPublicId());
         return ResponseEntity.status(HttpStatus.OK).build();
     }
-
-    @GetMapping("/{searchType}/{searchFor}")
-    public ResponseEntity<Page<PublicListing>> search(
-            @PathVariable("searchType") @NonNull String searchTypeStr,
-            @PathVariable("searchFor") @NonNull String searchFor,
-            @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
-            @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset
-    ) {
-        final String errMsg = "Invalid search type! Must be one of: title, description, tag";
-        final var searchType = ListingService.searchTypeConverter.convert(searchTypeStr);
-        if (searchType == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errMsg);
-
-        final var page = this.listingService
-                .search(searchFor, searchType, PageRequest.of(offset, count))
-                .map(PublicListing::new);
-
-        return ResponseEntity.status(HttpStatus.OK).body(page);
-    }
-
-    @GetMapping("/all")
-    public Page<PublicListing> all(
-            @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
-            @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
-        return this.listingService.findAll(PageRequest.of(offset,count)).map(PublicListing::new);
-    }
-
 }
