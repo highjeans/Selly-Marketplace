@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import React from 'react';
+import Button from '@/components/common/Button';
 import {
     FieldValues,
     useController,
@@ -33,8 +34,9 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(
 
     const ShowKey = ({ k }: { k: keyof E }) => (
         <>
-            {fmt(k)}
             {props.icons(k)}
+            <span className="grow-2" />
+            {fmt(k)}
         </>
     );
     const showOption = (opt: keyof E, i: number) => {
@@ -47,7 +49,7 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(
                 type="button"
                 className={twMerge(
                     props.optionClassName,
-                    'bg-primary-3 text-primary-2 my-1 block rounded-lg p-1'
+                    'bg-primary-3 text-primary-2 my-1 flex w-full items-center rounded-lg p-2'
                 )}
                 onMouseDown={handleSelect}
                 key={i}
@@ -60,9 +62,9 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(
     return (
         <>
             <div onBlur={(_) => setIsDown(false)} className="relative">
-                <button
+                <Button
                     className={twMerge(
-                        'bg-primary-2 text-primary-3 rounded-lg p-1',
+                        'bg-primary-2 text-primary-3 flex items-center rounded-lg p-2',
                         props.buttonClassName
                     )}
                     onClick={(_) => {
@@ -72,16 +74,16 @@ export function Dropdown<E extends EnumLike, T extends FieldValues>(
                     type="button"
                 >
                     {' '}
-                    <ChevronDown className="inline" />{' '}
                     <ShowKey k={selected} />{' '}
-                </button>
-                {isDown ? (
-                    <div ref={dd} className="absolute ml-5">
-                        {keys
-                            .filter((v) => typeof v === 'string')
-                            .map(showOption)}
-                    </div>
-                ) : undefined}
+                    <ChevronDown className="inline" />{' '}
+                </Button>
+
+                <div
+                    ref={dd}
+                    className={`absolute ml-5 w-fit ${isDown ? '' : 'hidden'}`}
+                >
+                    {keys.filter((v) => typeof v === 'string').map(showOption)}
+                </div>
             </div>
         </>
     );

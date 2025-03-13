@@ -1,7 +1,12 @@
 import Button from '../common/Button';
-import React from 'react';
+import SeperatedComponents from '../common/SeperatedComponents';
+import { CircleUser } from 'lucide-react';
+import { PaymentMethod } from '@/types/PaymentMethod';
+import PriceInPM from '../common/PriceInPM';
+import Rating from '../common/Rating';
+import ExpandingText from '../common/ExpandingText';
 
-// not final, just a test struct
+// not final, just a bunch of test structs
 export interface Offer {
     product_name: string;
     user: string;
@@ -14,62 +19,74 @@ export interface OfferCardProps {
     offer: Offer;
 }
 
-export const OfferCard: React.FC<OfferCardProps> = ({ offer }) => {
-    const container = (content: React.ReactNode) => {
+// TODO: convert to DTO and fetch requests
+export const OfferCard: React.FC<OfferCardProps> = ({
+    offer,
+}): React.ReactNode => {
+    const container = (content: React.ReactNode): React.ReactNode => {
         return (
-            <div className="bg-primary-3 border-secondary-1 rounded-lg px-3 py-3">
+            <div className="bg-primary-3 hover:border-primary-2 rounded-lg border-3 border-transparent px-3 py-3 transition-all duration-200 ease-in-out">
                 {content}
             </div>
         );
     };
 
-    const adjustmessage = (message: string) => {
-        if (message == '') {
-            return 'No message';
-        } else {
-            return `“${message}”`;
-        }
-    };
+    const iconsSize = 'h-5 w-5';
+    const information: React.ReactNode[] = [
+        // user
+        <div className="flex flex-row items-center gap-1">
+            <CircleUser className={'text-secondary-1 ' + iconsSize} />
+            <p className="text-secondary-1 line-clamp-1 font-semibold">
+                {offer.user}
+            </p>
+        </div>,
+        <Rating rating={3} starClassName={iconsSize} />,
+    ];
 
-    const buttonCN = 'px-5 py-2 font-bold w-full';
-    const test = (
-        <div className="flex flex-row justify-between">
-            <div className="flex flex-row gap-2">
+    const buttonCN = 'px-5 py-3 font-bold w-full';
+    const contents = (
+        <div className="flex flex-row justify-between gap-6">
+            <div className="flex w-full flex-row gap-3">
                 <img
-                    className="block rounded-lg"
+                    className="h-full w-42 rounded-lg object-cover"
                     src={offer.image_uri}
                     height="200"
                 ></img>
-                <div>
+                <div className="w-full">
                     <p className="text-secondary-1 text-lg font-semibold">
                         {offer.product_name}
                     </p>
-                    <div className="flex flex-row items-end gap-1">
-                        <p className="text-secondary-1 text-5xl font-black">
-                            {' '}
-                            £{offer.price}
-                        </p>
-                        <p className="text-secondary-1 mb-1">in Cash</p>
+                    <PriceInPM
+                        price={offer.price}
+                        paymentMethod={PaymentMethod.CASH}
+                    />
+                    <ExpandingText
+                        className="px-1 py-1"
+                        text={offer.message || 'No message'}
+                    />
+                    <SeperatedComponents
+                        components={information}
+                        separator={<p className="text-secondary-1">|</p>}
+                        className="items-center"
+                    />
+                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                        <Button variant="primary" className={buttonCN}>
+                            Accept
+                        </Button>
+                        <Button variant="tertiary" className={buttonCN}>
+                            {/* TODO: 
+                                Link to /messages/new?recepient=<id of the recepient>*/}
+                            Message
+                        </Button>
+                        <Button variant="secondary" className={buttonCN}>
+                            Decline
+                        </Button>
                     </div>
-                    <p className="text-secondary-2 italic">
-                        {adjustmessage(offer.message)}
-                    </p>
                 </div>
-            </div>
-            <div className="flex flex-col gap-1">
-                <Button variant="primary" className={buttonCN}>
-                    Accept
-                </Button>
-                <Button variant="tertiary" className={buttonCN}>
-                    Counter
-                </Button>
-                <Button variant="secondary" className={buttonCN}>
-                    Decline
-                </Button>
             </div>
         </div>
     );
-    return container(test);
+    return container(contents);
 };
 
 export default OfferCard;

@@ -7,6 +7,7 @@ import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.hibernate.validator.constraints.UUID;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +45,11 @@ public class UsersRouteController {
     @GetMapping("/check")
     public String check() {
         return "";
+    }
+
+    @GetMapping("/usersFullName")
+    public String getUsersEmail(@UUID @RequestParam String id) {
+        return userRepository.findById(java.util.UUID.fromString(id)).orElseThrow().getFullName();
     }
 
     @PostMapping("/login")
