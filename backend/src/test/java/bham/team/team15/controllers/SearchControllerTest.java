@@ -42,9 +42,11 @@ class SearchControllerTest {
     private TagRepository tagRepository;
     @Autowired
     private UserRepository userRepository;
-    @Autowired ProfileRepository profileRepository;
+    @Autowired
+    ProfileRepository profileRepository;
+    @Autowired
+    ReviewRepository reviewRepository;
     private MockMvc mockMvc;
-
 
     private static ResultMatcher noContent() {
         final JsonComparator comp = (a, b) -> {
@@ -60,12 +62,14 @@ class SearchControllerTest {
     @BeforeEach
     @Transactional
     void setUp() {
-        final var service = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository), this.listingPictureRepository);
+        final var service = new ListingService(this.listingRepository, this.listingSpecificRepository,
+                new TagService(this.tagRepository), this.listingPictureRepository);
         this.controller = new SearchController(service);
 
         this.mockMvc = MockMvcBuilders.standaloneSetup(this.controller).build();
 
         this.profileRepository.deleteAll();
+        this.reviewRepository.deleteAll();
         this.userRepository.deleteAll();
         var usr = new User();
         final Profile profile = new Profile();
@@ -135,7 +139,8 @@ class SearchControllerTest {
         assertEquals("Title three", JsonPath.read(res3, "$.content[1].title").toString());
 
         this.mockMvc.perform(get("/search/title/nope")).andExpect(status().isOk()).andExpect(noContent());
-        this.mockMvc.perform(get("/search/description/not a description")).andExpect(status().isOk()).andExpect(noContent());
+        this.mockMvc.perform(get("/search/description/not a description")).andExpect(status().isOk())
+                .andExpect(noContent());
         this.mockMvc.perform(get("/search/tag/nuh-hu")).andExpect(status().isOk()).andExpect(noContent());
     }
 }
