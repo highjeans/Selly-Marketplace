@@ -71,13 +71,6 @@ function Router() {
                     <Route path="offertest" element={<OffersTest />}></Route>
 
                     <Route path="search" element={<Search />} />
-                    <Route path="listing-pictures">
-                        <Route index element={<ListingPictures />} />
-                        <Route
-                            path=":productid"
-                            element={<ListingPictures />}
-                        />
-                    </Route>
 
                     <Route path="profile">
                         <Route index element={<Profile />} />
