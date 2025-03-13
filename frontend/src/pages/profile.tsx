@@ -225,17 +225,19 @@ const Profile = () => {
                             )}
                             {!isEditing ? (
                                 <>
-                                <Button onClick={handleEdit}>
-                                    Edit Profile
-                                </Button>
+                                    <Button onClick={handleEdit}>
+                                        Edit Profile
+                                    </Button>
 
-                                <Button onClick={() => {
-                                    logout();
-                                    navigator("/login");
-                                }}> Logout
-
-
-                                </Button>
+                                    <Button
+                                        onClick={() => {
+                                            logout();
+                                            navigator('/login');
+                                        }}
+                                    >
+                                        {' '}
+                                        Logout
+                                    </Button>
                                 </>
                             ) : (
                                 <div className="space-x-2">
@@ -244,8 +246,6 @@ const Profile = () => {
                                         Cancel
                                     </Button>
                                 </div>
-
-
                             )}
                         </div>
 
