@@ -25,8 +25,8 @@ public class ReviewService {
         this.reviewRepository = reviewRepository;
     }
 
-    public Review createReview(Integer starRating, String reviewText, User reviewee, User reviewer) {
-        Review review = new Review(starRating, reviewText, reviewee, reviewer);
+    public Review createReview(UUID reviewId, Integer starRating, String reviewText, User reviewee, User reviewer) {
+        Review review = new Review(reviewId, starRating, reviewText, reviewee, reviewer);
         return reviewRepository.save(review);
     }
 
