@@ -19,9 +19,21 @@ export default tseslint.config(
         },
         rules: {
             ...reactHooks.configs.recommended.rules,
+            // This often asks for code that causes a re-render loop:
+            'react-hooks/exhaustive-deps': 'off',
             'react-refresh/only-export-components': [
                 'warn',
                 { allowConstantExport: true },
+            ],
+            // Use _ infront of names to mark them as unused:
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': [
+                'warn',
+                {
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                    caughtErrorsIgnorePattern: '^_',
+                },
             ],
         },
     }

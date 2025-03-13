@@ -1,0 +1,29 @@
+package bham.team.team15.repositories;
+
+import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.Offer;
+
+import bham.team.team15.entities.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface OfferRepository extends JpaRepository<Offer, UUID> {
+    Page<Offer> findByListing(Listing listing, Pageable pageable);
+
+    Optional<Offer> getOfferByOfferId(UUID offerId);
+
+    List<Offer> getAllByUser(User user);
+
+    List<Offer> getAllByListing(Listing listing);
+
+    List<Offer> getAllByListing_User(User listingUser);
+
+    List<Offer> getAllByListing_PublicId(String listingPublicId);
+}

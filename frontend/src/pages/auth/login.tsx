@@ -8,10 +8,11 @@ import { Loader2 } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, redirect } from 'react-router';
 import { z } from 'zod';
+import { zPassword } from '@/pages/auth/signup';
 
 const LoginFormData = z.object({
-    email: z.string().email(),
-    password: z.string().min(8),
+    email: z.string().email('Invalid email.'),
+    password: zPassword,
 });
 
 type TLoginFormData = z.infer<typeof LoginFormData>;
@@ -25,13 +26,13 @@ function Login() {
         formState: { isSubmitting, isDirty, isValid, errors },
     } = useForm<TLoginFormData>({
         resolver: zodResolver(LoginFormData),
+        mode: 'onChange',
+        reValidateMode: 'onChange',
     });
 
     const auth = useAuth();
 
     const onSubmit: SubmitHandler<TLoginFormData> = async (data) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
         const res = await auth.attemptSignIn(data.email, data.password);
         if (res.success) {
             redirect('/profile');

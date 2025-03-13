@@ -10,7 +10,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 const ForgotPasswordFormData = z.object({
-    email: z.string().email(),
+    email: z.string().email('Invalid email.'),
 });
 
 type TForgotPasswordFormData = z.infer<typeof ForgotPasswordFormData>;
@@ -24,14 +24,14 @@ function ForgotPassword() {
         formState: { isSubmitting, isDirty, isValid, errors },
     } = useForm<TForgotPasswordFormData>({
         resolver: zodResolver(ForgotPasswordFormData),
+        mode: 'onChange',
+        reValidateMode: 'onChange',
     });
 
     const auth = useAuth();
     const navigate = useNavigate();
 
     const onSubmit: SubmitHandler<TForgotPasswordFormData> = async (data) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
         const res = await auth.attemptResetPassword(data.email);
         if (res.success) {
             navigate('/forgot-password/success');

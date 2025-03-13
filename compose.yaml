@@ -1,30 +1,32 @@
 services:
   frontend:
-    container_name: frontend
-    build:
-      context: ./frontend/
-    # Change to `80:80` when running on Azure
+    image: ghcr.io/uob-team-project/uob-team-project/team15-frontend:prod-latest
     ports:
-      - 8000:80
+      - 69:80
     restart: always
     depends_on:
       - backend
+    networks:
+      - prod-frontend
 
   backend:
     restart: always
-    container_name: backend
-    build:
-        context: ./backend/
+    image: ghcr.io/uob-team-project/uob-team-project/team15-backend:prod-latest
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://database/team15
+      - CORS_FRONTEND_URL=https://team15.bham.team
     depends_on:
       database:
           condition: service_healthy
+    networks:
+      - prod-frontend
+      - prod-backend
 
   database:
     image: postgres:17-alpine
-    container_name: database
-    user: postgres
+    restart: always
+    volumes:
+      - ~/postgres/prod:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: team15
       POSTGRES_PASSWORD: team15
@@ -33,3 +35,11 @@ services:
       interval: 3s
       timeout: 5s
       retries: 3
+    networks:
+      - prod-backend
+
+networks:
+  prod-frontend:
+    driver: bridge
+  prod-backend:
+    driver: bridge
