@@ -4,9 +4,10 @@ import React, { useState } from 'react';
 import env from '@/lib/env.ts';
 import { useAuth } from '@/hooks/useAuth.ts';
 import Button from '@/components/common/Button.tsx';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 function ImageGrid() {
+    const navigate = useNavigate();
     const [listingPictures, setListingPictures] = useState<File[]>([]);
 
     const params = useParams();
@@ -65,13 +66,15 @@ function ImageGrid() {
             const b64 = (await convertToBase64(listingPictures[i])) as string;
             if (b64 != null) {
                 const properImg = b64.toString().split(',')[1]; // from comment in https://stackoverflow.com/questions/53129002/converting-image-to-base64-string-in-typescript
-                createPicture(properImg, i);
+                await createPicture(properImg, i);
             }
         }
+
+        navigate('/listings/' + listingId);
     }
 
     return (
-        <div>
+        <div className="flex flex-col gap-2">
             <div className="scrollable-area">
                 {Array.from({ length: 10 }, (_, index) => (
                     <>

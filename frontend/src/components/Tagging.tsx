@@ -11,6 +11,7 @@ import React, {
     useReducer,
 } from 'react';
 import { useController, UseControllerProps } from 'react-hook-form';
+import { useNavigate } from 'react-router';
 import { twMerge } from 'tailwind-merge';
 import { z } from 'zod';
 
@@ -44,16 +45,24 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
         functionality.key === 'click' ? functionality.onclick : undefined;
     const btn =
         functionality.key != 'delete' ? undefined : (
-            <X width={15} height={15} onClick={functionality.ondelete} />
+            <X
+                width={15}
+                height={15}
+                onClick={functionality.ondelete}
+                className="cursor-pointer"
+            />
         );
     const lit = !highlight(text)
         ? ''
-        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5';
+        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5';
+    const cursor =
+        functionality.key === 'click' ? 'cursor-pointer' : 'cursor-default';
     return (
         <p
             className={twMerge(
                 'text-primary-1 bg-secondary-5 m-1 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
-                lit
+                lit,
+                cursor
             )}
             onClick={(e) => {
                 e.stopPropagation();
@@ -183,15 +192,19 @@ type TagViewerProps = {
     mkFunct?: TagFunctionalityMaker;
     highlight?: (name: string) => boolean;
 };
-const defaultMkFunct: TagFunctionalityMaker = (t, _) => ({
-    key: 'click',
-    onclick: (_) => alert(`TODO: Navigate to "search for ${t}".`),
-});
 export const TagsViewer: React.FC<TagViewerProps> = ({
     tags,
-    mkFunct = defaultMkFunct,
+    mkFunct,
     highlight = (_) => false,
 }) => {
+    // Navigate to the search page by default:
+    const nav = useNavigate();
+    if (mkFunct === undefined) {
+        mkFunct = (t, _) => ({
+            key: 'click',
+            onclick: (_) => nav(`/search/tag/${t}`),
+        });
+    }
     const showTag = (t: string, i: number) => (
         <Tag
             key={i}

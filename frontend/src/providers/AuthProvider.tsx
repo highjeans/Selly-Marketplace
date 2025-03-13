@@ -56,6 +56,7 @@ const AuthContext = createContext<{
 });
 
 type User = {
+    id: string;
     email: string;
     roles: string[];
 };
@@ -223,9 +224,11 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     exp: number;
                     auth: string[];
                     iat: number;
+                    id: string;
                 } = jwtDecode(token!);
 
                 setUser({
+                    id: decoded.id,
                     email: decoded.sub,
                     roles: decoded.auth,
                 });
