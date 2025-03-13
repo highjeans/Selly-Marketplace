@@ -122,15 +122,16 @@ function Listing() {
     return (
         <div className="flex flex-row flex-wrap gap-8">
             <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
-                <div className="text-secondary-1 flex aspect-[16/9] w-full items-center justify-center bg-[#999]">
+                <div
+                    className="text-secondary-1 flex aspect-[16/9] w-full items-center justify-center bg-[#999]"
+                    onClick={() => navigate(`/listings/${listingId}/pictures`)}
+                >
                     {pictures!.length == 0 ? (
                         <span>No pictures :(</span>
                     ) : (
-                        <Link to={`/listing/${listingId}/pictures`}>
-                            <img
-                                src={`data:image/png;base64,${pictures![0].picture}`}
-                            />
-                        </Link>
+                        <img
+                            src={`data:image/png;base64,${pictures![0].picture}`}
+                        />
                     )}
                 </div>
 
@@ -139,12 +140,11 @@ function Listing() {
                         <div
                             key={i}
                             className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
+                            onClick={() =>
+                                navigate(`/listings/${listingId}/pictures`)
+                            }
                         >
-                            <Link to={`/listing/${listingId}/pictures`}>
-                                <img
-                                    src={`data:image/png;base64,${p.picture}`}
-                                />
-                            </Link>
+                            <img src={`data:image/png;base64,${p.picture}`} />
                         </div>
                     ))}
                 </div>
@@ -228,11 +228,13 @@ function Listing() {
                         £{data!.askingPrice}
                     </span>
                 </div>
-                <div className="flex flex-col">
+                <div className="flex w-full flex-col">
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Description
                     </h2>
-                    <p className="text-secondary-2">{data!.description}</p>
+                    <p className="text-secondary-2 w-full flex-grow text-wrap break-words">
+                        {data!.description}
+                    </p>
                 </div>
                 <div className="flex flex-col">
                     <h2 className="text-secondary-1 text-lg font-bold">

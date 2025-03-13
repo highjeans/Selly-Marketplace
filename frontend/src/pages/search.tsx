@@ -116,6 +116,7 @@ type SearchParams = {
     sfor: string;
 };
 const Search: React.FC = () => {
+    const navigate = useNavigate();
     const params = useParams<SearchParams>();
     const defaultType =
         params.stype != undefined ? params.stype : SearchType.Title;
