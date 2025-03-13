@@ -26,7 +26,8 @@ import CreateListingPictures from './pages/listingPictures/create-listing-pictur
 import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
-import MessageView from './pages/messages/message.tsx';
+import NewMessage from './pages/messages/new.tsx';
+import ScrollableImpageUploads from '@/components/ListingPicture/ScrollableImageUploads.tsx';
 
 function Router() {
     return (
@@ -85,9 +86,10 @@ function Router() {
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
                         <Route path="messages" element={<MessagesLayout />}>
+                            <Route path="new" element={<NewMessage />} />
                             <Route
                                 path=":recepientId"
-                                element={<MessageView />}
+                                element={<MessagesLayout />}
                             />
                             <Route index element={<EmptyMessage />} />
                         </Route>
