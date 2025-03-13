@@ -68,7 +68,7 @@ function NewListing() {
 
         const json = await res.json();
         const publicId = json.publicId;
-        navigate('/listings/' + publicId);
+        navigate('/listings/' + publicId + '/upload-pictures');
     };
 
     return (

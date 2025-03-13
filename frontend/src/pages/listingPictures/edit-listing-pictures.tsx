@@ -97,7 +97,8 @@ function EditListingPictures() {
                 console.log('You have updated: ' + originalPictures[i].id);
             }
         }
-        location.reload();
+
+        navigate('/listings/' + listingId);
     }
 
     function findCurrentById(idVal: number) {
