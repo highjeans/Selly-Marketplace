@@ -10,12 +10,22 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
+const zPassword = z
+    .string({ message: 'A password must be provided.' })
+    .min(8, 'Password must be at least 8 characters.')
+    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter.')
+    .regex(/[a-z]/, 'Password must contain at least one lowercase letter.')
+    .regex(/\d/, 'Password must contain at least one number.')
+    .regex(
+        /[@#$%^&+=]/,
+        'Password must contain at least one of: @, #, $, %, ^, &, + or ='
+    );
 const SignUpFormData = z
     .object({
-        fullName: z.string(),
+        fullName: z.string().min(1, 'A full name must be provided.'),
         email: z.string().email(),
-        password: z.string().min(8),
-        confirmPassword: z.string().min(8),
+        password: zPassword,
+        confirmPassword: zPassword,
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: 'Passwords do not match',
