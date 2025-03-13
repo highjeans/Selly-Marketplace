@@ -58,62 +58,31 @@ public class SecurityConfig {
         http
                 .cors(withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
-//                .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
-                .headers(headers ->
-                        headers
-                                .frameOptions(FrameOptionsConfig::sameOrigin)
-                                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-//                                .permissionsPolicy(permissions ->
-//                                        permissions.policy(
-//                                                "camera=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), sync-xhr=()"
-//                                        )
-//                                )
+                .headers(headers -> headers
+                        .frameOptions(FrameOptionsConfig::sameOrigin)
+                        .referrerPolicy(referrer -> referrer
+                                .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                 )
-                .authorizeHttpRequests(authz ->
-                        authz
-                                .requestMatchers(mvc.pattern("/users/check")).hasAuthority("ROLE_USER")
-                                .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
-                                .requestMatchers(mvc.pattern("/profiles"), mvc.pattern("/profiles/**")).hasAuthority("ROLE_USER")
-                                .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
-                                .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
-                                .requestMatchers(mvc.pattern("/error")).permitAll()
-                                .requestMatchers(mvc.pattern("/tag/**")).permitAll()
-                                .requestMatchers(mvc.pattern("/offer/**")).hasAuthority("ROLE_USER")
-                                .requestMatchers(mvc.pattern("/api/listing-pictures/listing/**")).permitAll()
-                                .requestMatchers(mvc.pattern("/api/listing-pictures/**")).authenticated()
-                                .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
-                                .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
-                                .requestMatchers(mvc.pattern("/listing-pictures/listing/**")).permitAll()
-                                .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER")
-//                                .requestMatchers(mvc.pattern("/index.html"), mvc.pattern("/assets/*.js"), mvc.pattern("/assets/*.css"), mvc.pattern("/assets/*.png"), mvc.pattern("/*.svg"), mvc.pattern("/*.ico")).permitAll() // Frontend routes if necessary
-                                // Below are how requests are matched in jhipster, make sure to do something similar when adding permits
-                                // You can even permit or require authentication for a route but in a specific http method, as seen a few lines later
-                                // Specify which role is required using the AuthenticationRoles enum
-//                                .requestMatchers(mvc.pattern("/app/**")).permitAll()
-//                                .requestMatchers(mvc.pattern("/i18n/**")).permitAll()
-//                                .requestMatchers(mvc.pattern("/content/**")).permitAll()
-//                                .requestMatchers(mvc.pattern("/swagger-ui/**")).permitAll()
-//                                .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/authenticate")).permitAll()
-//                                .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/authenticate")).permitAll()
-//                                .requestMatchers(mvc.pattern("/api/register")).permitAll()
-//                                .requestMatchers(mvc.pattern("/api/activate")).permitAll()
-//                                .requestMatchers(mvc.pattern("/api/account/reset-password/init")).permitAll()
-//                                .requestMatchers(mvc.pattern("/api/account/reset-password/finish")).permitAll()
-//                                .requestMatchers(mvc.pattern("/api/admin/**")).hasAuthority(AuthoritiesConstants.ADMIN)
-//                                .requestMatchers(mvc.pattern("/api/**")).authenticated()
-//                                .requestMatchers(mvc.pattern("/v3/api-docs/**")).hasAuthority(AuthoritiesConstants.ADMIN)
-//                                .requestMatchers(mvc.pattern("/management/health")).permitAll()
-//                                .requestMatchers(mvc.pattern("/management/health/**")).permitAll()
-//                                .requestMatchers(mvc.pattern("/management/info")).permitAll()
-//                                .requestMatchers(mvc.pattern("/management/prometheus")).permitAll()
-//                                .requestMatchers(mvc.pattern("/management/**")).hasAuthority(AuthoritiesConstants.ADMIN)
+                .authorizeHttpRequests(authz -> authz
+                        .requestMatchers(mvc.pattern("/users/check")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
+                        .requestMatchers(mvc.pattern("/profiles"), mvc.pattern("/profiles/**"))
+                        .hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern("/error")).permitAll()
+                        .requestMatchers(mvc.pattern(HttpMethod.GET, "/tag/**")).permitAll()
+                        .requestMatchers(mvc.pattern("/offer/**")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern(HttpMethod.GET, "/listings/**")).permitAll()
+                        .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern(HttpMethod.GET, "/search/**")).permitAll()
+                        .requestMatchers(mvc.pattern(HttpMethod.GET,"/listing-pictures/listing/**")).permitAll()
+                        .requestMatchers(mvc.pattern(HttpMethod.POST, "/listing-pictures/**")).hasAuthority("ROLE_USER")
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(exceptions ->
-                        exceptions
-                                .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())
-                                .accessDeniedHandler(new BearerTokenAccessDeniedHandler())
-                )
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())
+                        .accessDeniedHandler(new BearerTokenAccessDeniedHandler()))
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(withDefaults()));
         return http.build();
     }
@@ -129,7 +98,8 @@ public class SecurityConfig {
 
     @Bean
     public JwtDecoder jwtDecoder(SecurityMetersService metersService) {
-        NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(getSecretKey()).macAlgorithm(JwtUtils.JWT_ALGORITHM).build();
+        NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(getSecretKey())
+                .macAlgorithm(JwtUtils.JWT_ALGORITHM).build();
         return token -> {
             try {
                 return jwtDecoder.decode(token);
@@ -138,11 +108,9 @@ public class SecurityConfig {
                     metersService.trackTokenInvalidSignature();
                 } else if (e.getMessage().contains("Jwt expired at")) {
                     metersService.trackTokenExpired();
-                } else if (
-                        e.getMessage().contains("Invalid JWT serialization") ||
-                                e.getMessage().contains("Malformed token") ||
-                                e.getMessage().contains("Invalid unsecured/JWS/JWE")
-                ) {
+                } else if (e.getMessage().contains("Invalid JWT serialization") ||
+                        e.getMessage().contains("Malformed token") ||
+                        e.getMessage().contains("Invalid unsecured/JWS/JWE")) {
                     metersService.trackTokenMalformed();
                 } else {
                     LOG.error("Unknown JWT error {}", e.getMessage());
@@ -171,7 +139,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter(Converter<Jwt, Collection<GrantedAuthority>> jwtAuthoritiesConverter) {
+    public JwtAuthenticationConverter jwtAuthenticationConverter(
+            Converter<Jwt, Collection<GrantedAuthority>> jwtAuthoritiesConverter) {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwtAuthoritiesConverter);
         return converter;
