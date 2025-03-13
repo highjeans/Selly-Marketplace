@@ -17,13 +17,14 @@ import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
+import { useParams } from 'react-router';
 import Button from '@/components/common/Button';
 import { useNavigate } from 'react-router';
 
 enum SearchType {
-    Title = 'Title',
-    Description = 'Description',
-    Tag = 'Tag',
+    Title = 'title',
+    Description = 'description',
+    Tag = 'tag',
 }
 
 const _ZSearchResults = Paged(ZPublicListing);
@@ -68,16 +69,47 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
 
     const nav = useNavigate();
 
+    const [thumbnail, setThumbnail] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchThumbnail = async () => {
+            const url = `${env.VITE_API_URL}/listing-pictures/listing/${listing.publicId}`;
+            const res = await fetch(url);
+
+            if (res.ok) {
+                const json = (await res.json()) as {
+                    id: string;
+                    picture: string;
+                    position: number;
+                }[];
+                if (json.length > 0) {
+                    const first = json.sort(
+                        (a, b) => a.position - b.position
+                    )[0];
+                    setThumbnail(first.picture);
+                }
+            }
+        };
+        fetchThumbnail();
+    }, []);
+
     return (
         <div
             className="grid cursor-pointer grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1"
             onClick={() => nav(`/listings/${listing.publicId}`)}
         >
-            <img
-                src="https://picsum.photos/150/150"
-                height="200"
-                className="row-span-3 rounded-lg"
-            />
+            {thumbnail ? (
+                <img
+                    src={'data:image/png;base64,' + thumbnail}
+                    width="120"
+                    height="120"
+                    className="row-span-3 rounded-lg"
+                />
+            ) : (
+                <div className="row-span-3 flex h-30 w-30 items-center justify-center rounded-lg bg-[#999]">
+                    No thumbnail
+                </div>
+            )}
             <p className="col-span-2 text-lg">{title}</p>
             <div className="flex items-center">
                 <div className="bg-primary-1 text-primary-4 flex h-7 w-7 items-center justify-center rounded-full">
@@ -107,13 +139,22 @@ const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
     }
 };
 const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
-    <option value={st}>{st}</option>
+    <option value={st}>{st.charAt(0).toUpperCase() + st.slice(1)}</option>
 );
 
+type SearchParams = {
+    stype: SearchType;
+    sfor: string;
+};
 const Search: React.FC = () => {
     const navigate = useNavigate();
-    const [searchType, setSearchType] = useState<SearchType>(SearchType.Title);
-    const [searchFor, setSearchFor] = useState<string>('');
+    const params = useParams<SearchParams>();
+    const defaultType =
+        params.stype != undefined ? params.stype : SearchType.Title;
+    const defaultFor = params.sfor != undefined ? params.sfor : '';
+
+    const [searchType, setSearchType] = useState<SearchType>(defaultType);
+    const [searchFor, setSearchFor] = useState<string>(defaultFor);
 
     const extension =
         searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;

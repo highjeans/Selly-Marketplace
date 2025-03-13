@@ -28,8 +28,7 @@ public class Profile implements Serializable {
 
     public Profile() {}
 
-    public Profile(UUID id, User user, String displayName, String contact, String paymentType, String bio, byte[] profileImage, String imageType) {
-        this.id = id;
+    public Profile(User user, String displayName, String contact, String paymentType, String bio, byte[] profileImage, String imageType) {
         this.user = user;
         this.displayName = displayName;
         this.contact = contact;
@@ -76,7 +75,6 @@ public class Profile implements Serializable {
     }
     public void setUser(User user) {
         this.user = user;
-        this.id = user.getId();
     }
 
     public byte[] getProfileImage() {

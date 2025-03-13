@@ -60,9 +60,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
 //                .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
                 .headers(headers ->
-                                headers
-                                        .frameOptions(FrameOptionsConfig::sameOrigin)
-                                        .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        headers
+                                .frameOptions(FrameOptionsConfig::sameOrigin)
+                                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
 //                                .permissionsPolicy(permissions ->
 //                                        permissions.policy(
 //                                                "camera=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), sync-xhr=()"
@@ -70,27 +70,26 @@ public class SecurityConfig {
 //                                )
                 )
                 .authorizeHttpRequests(authz ->
-                                authz
-                                        .requestMatchers(mvc.pattern("/users/check")).hasAuthority("ROLE_USER")
-                                        .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
-                                        .requestMatchers(mvc.pattern("/profiles/me"), mvc.pattern("/api/profiles/**")).hasAuthority("ROLE_USER")
-                                        .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
-                                        .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
-                                        .requestMatchers(mvc.pattern("/error")).permitAll()
-                                        .requestMatchers(mvc.pattern("/tag/**")).permitAll()
-                                        .requestMatchers(mvc.pattern("/api/listing-pictures/listing/**")).permitAll()
-                                        .requestMatchers(mvc.pattern("/api/listing-pictures/**")).authenticated()
-                                        .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
-                                        .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
-                                    .requestMatchers(mvc.pattern("/api/reviews/**")).permitAll()
-
-                                        .requestMatchers(mvc.pattern("/listing-pictures/listing/**")).permitAll()
-                                        .requestMatchers(mvc.pattern(HttpMethod.POST, "/listing-pictures/**")).hasAuthority("ROLE_USER")
-                                        .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER")
+                        authz
+                                .requestMatchers(mvc.pattern("/users/check")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
+                            .requestMatchers(mvc.pattern("/profiles"), mvc.pattern("/profiles/**")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/error")).permitAll()
+                                .requestMatchers(mvc.pattern("/tag/**")).permitAll()
+                                .requestMatchers(mvc.pattern("/listing-pictures/listing/**")).permitAll()
+                                .requestMatchers(mvc.pattern("/offer/**")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/listing-pictures/**")).authenticated()
+                                .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
+                                .requestMatchers(mvc.pattern("/reviews/**")).permitAll()
+                                .requestMatchers(mvc.pattern("/listing-pictures/listing/**")).permitAll()
+                                .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER")
 //                                .requestMatchers(mvc.pattern("/index.html"), mvc.pattern("/assets/*.js"), mvc.pattern("/assets/*.css"), mvc.pattern("/assets/*.png"), mvc.pattern("/*.svg"), mvc.pattern("/*.ico")).permitAll() // Frontend routes if necessary
-                        // Below are how requests are matched in jhipster, make sure to do something similar when adding permits
-                        // You can even permit or require authentication for a route but in a specific http method, as seen a few lines later
-                        // Specify which role is required using the AuthenticationRoles enum
+                                // Below are how requests are matched in jhipster, make sure to do something similar when adding permits
+                                // You can even permit or require authentication for a route but in a specific http method, as seen a few lines later
+                                // Specify which role is required using the AuthenticationRoles enum
 //                                .requestMatchers(mvc.pattern("/app/**")).permitAll()
 //                                .requestMatchers(mvc.pattern("/i18n/**")).permitAll()
 //                                .requestMatchers(mvc.pattern("/content/**")).permitAll()

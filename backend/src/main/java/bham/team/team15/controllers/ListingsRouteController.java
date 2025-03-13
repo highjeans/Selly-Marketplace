@@ -117,6 +117,7 @@ public class ListingsRouteController {
         private String authorName;
 
         public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, List<String> tags, List<String> paymentMethods, UUID authorId, String authorName) {
+
             this.publicId = publicId;
             this.title = title;
             this.description = description;
@@ -223,7 +224,8 @@ public class ListingsRouteController {
     }
 
     @PostMapping()
-    public ResponseEntity<PublicListing> createListing(Authentication authentication, @Valid @RequestBody ListingVM listingDetails) {
+    public ResponseEntity<PublicListing> createListing(Authentication authentication,
+            @Valid @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Listing listing = this.listingService.createListing(user, listingDetails);
 
@@ -232,7 +234,8 @@ public class ListingsRouteController {
     }
 
     @GetMapping("/{listingId}")
-    public ResponseEntity<PublicListing> getListing(Authentication authentication, @PathVariable("listingId") String listingId) {
+    public ResponseEntity<PublicListing> getListing(Authentication authentication,
+            @PathVariable("listingId") String listingId) {
         Optional<User> user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
         Optional<Listing> listing = this.listingService.getListing(listingId);
 
@@ -248,30 +251,35 @@ public class ListingsRouteController {
     }
 
     @PutMapping("/{listingId}")
-    public ResponseEntity<PublicListing> updateListing(Authentication authentication, @PathVariable("listingId") String listingId, @Valid @RequestBody ListingVM listingDetails) {
+    public ResponseEntity<PublicListing> updateListing(Authentication authentication,
+            @PathVariable("listingId") String listingId, @Valid @RequestBody ListingVM listingDetails) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         Optional<Listing> listing = this.listingService.getListing(listingId);
-        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing.isEmpty())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         Listing actualListing = listing.get();
-        if (actualListing.getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        if (actualListing.getUser().getId() != user.getId())
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         this.listingService.updateListing(
                 actualListing.getPublicId(),
-                listingDetails
-        );
+                listingDetails);
 
         PublicListing publicListing = new PublicListing(actualListing);
         return ResponseEntity.status(HttpStatus.OK).body(publicListing);
     }
 
     @DeleteMapping("/{listingId}")
-    public ResponseEntity<Void> deleteListing(Authentication authentication, @PathVariable("listingId") String listingId) {
+    public ResponseEntity<Void> deleteListing(Authentication authentication,
+            @PathVariable("listingId") String listingId) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
 
         Optional<Listing> listing = this.listingService.getListing(listingId);
-        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        if (listing.isEmpty())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing.get().getUser().getId() != user.getId())
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         listingService.deleteListing(listing.get().getPublicId());
         return ResponseEntity.status(HttpStatus.OK).build();
@@ -286,7 +294,8 @@ public class ListingsRouteController {
     ) {
         final String errMsg = "Invalid search type! Must be one of: title, description, tag";
         final var searchType = ListingService.searchTypeConverter.convert(searchTypeStr);
-        if (searchType == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errMsg);
+        if (searchType == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errMsg);
 
         final var page = this.listingService
                 .search(searchFor, searchType, PageRequest.of(offset, count))
