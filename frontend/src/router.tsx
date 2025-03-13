@@ -5,19 +5,18 @@ import RootLayout from '@/layouts/root';
 import Index from '@/pages/index';
 import GDPRPolicy from '@/pages/gdpr-policy';
 
-import Login from '@/pages/auth/login';
-import SignUp from '@/pages/auth/signup';
-import SignUpSuccess from '@/pages/auth/signup-success';
-import SignUpActivate from '@/pages/auth/signup-activate';
-import ForgotPassword from '@/pages/auth/forgot-password';
-import ForgotPasswordSuccess from '@/pages/auth/forgot-password-success';
-import Profile from '@/pages/profile';
+import Login from './pages/auth/login';
+import { SignUp } from './pages/auth/signup';
+import SignUpSuccess from './pages/auth/signup-success';
+import SignUpActivate from './pages/auth/signup-activate';
+import ForgotPassword from './pages/auth/forgot-password';
+import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
+import Profile from './pages/profile';
 
-import NewListing from '@/pages/listings/new-listing';
-import EditListing from '@/pages/listings/edit-listing';
-import Listing from '@/pages/listings/listing';
-import OffersTest from '@/pages/offers/OffersTest';
-import Search from '@/pages/search';
+import NewListing from './pages/listings/new-listing';
+import EditListing from './pages/listings/edit-listing';
+import { Listing } from './pages/listings/listing';
+import Search from './pages/search';
 
 import NotFound from '@/pages/not-found';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -28,7 +27,6 @@ import MessagesLayout from '@/layouts/messages';
 import EmptyMessage from '@/pages/messages/empty';
 import OfferCreate from '@/pages/offers/OfferCreate';
 
-import MessageView from '@/pages/messages/message';
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 
@@ -86,8 +84,6 @@ function Router() {
                         path="reviews/:revieweeId"
                         element={<ReviewsPage />}
                     />
-
-                    <Route path="offertest" element={<OffersTest />}></Route>
 
                     <Route path="search/:stype?/:sfor?" element={<Search />} />
                     <Route path="listing-pictures">

@@ -52,10 +52,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
 
             if (response.ok) {
                 console.log('Review submitted successfully');
-                onSubmit({
-                    reviewer: payload.user.id,
-                    ...payload,
-                });
+                onSubmit(payload);
                 setReviewId('');
                 setStarRating(0);
                 setReviewText('');
