@@ -3,9 +3,12 @@ package bham.team.team15.controllers;
 import bham.team.team15.controllers.helpers.LoginVM;
 import bham.team.team15.controllers.helpers.SignupVM;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.Email;
+import org.hibernate.validator.constraints.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -30,16 +33,23 @@ public class UsersRouteController {
     private final UserService userService;
     private final AuthenticationManagerBuilder authenticationManager;
     private final JwtEncoder jwtEncoder;
+    private final UserRepository userRepository;
 
-    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager, JwtEncoder jwtEncoder) {
+    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager, JwtEncoder jwtEncoder, UserRepository userRepository) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/check")
     public String check() {
         return "";
+    }
+
+    @GetMapping("/usersFullName")
+    public String getUsersEmail(@UUID @RequestParam String id) {
+        return userRepository.findById(java.util.UUID.fromString(id)).orElseThrow().getFullName();
     }
 
     @PostMapping("/login")

@@ -1,6 +1,7 @@
 import { useAuth } from "../hooks/useAuth";
 import env from "../lib/env";
 import { Circle, CirclePlus, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useQuery } from "react-query";
 import { Outlet, useNavigate, useParams } from "react-router";
 
@@ -26,6 +27,8 @@ export default function MessagesLayout() {
     const navigator = useNavigate()
     const { token, user } = useAuth();
     const { recepientId } = useParams();
+    const [newUsersName, setNewUsersName] = useState<string | null>(null);
+    const [recipientError, setRecipientError] = useState<string | null>(null);
     const { isLoading, data, error } = useQuery<Message[]>({
         queryKey: ['latestMessages' + user?.email],
         queryFn: async () => {
@@ -38,6 +41,19 @@ export default function MessagesLayout() {
             return res.json();
         },
     });
+
+    useEffect(() => {
+        (async () => {
+            if (!recepientId) return;
+            const res = await fetch(env.VITE_API_URL + `/users/usersFullName?id=${recepientId}`);
+            if (!res.ok) setRecipientError("Could not get users full name.");
+            setNewUsersName(await res.text());
+        })()
+    }, [setNewUsersName, recepientId]);
+
+    if (recipientError) {
+        return recipientError
+    }
 
     if (isLoading) {
         return (
@@ -54,6 +70,10 @@ export default function MessagesLayout() {
     return (
         <div className="flex w-full h-full border border-secondary-1 **:border-secondary-1 p-4 rounded-xl gap-2 max-h-108">
             <div className="flex flex-col border justify-start rounded-md w-120 divide-secondary-1">
+                {recepientId === undefined || data.map((message) => message.sender.id).includes(recepientId) || data.map((message) => message.receiver.id).includes(recepientId) ? null :
+                    <div className="cursor-pointer w-full p-2 border-b">
+                        {newUsersName}
+                    </div>}
                 {data.map((message) => (
                     <div key={message.id} onClick={() => navigator(`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`)} className={"cursor-pointer w-full p-2 border-b " + (recepientId === message.sender.id || recepientId === message.receiver.id ? "bg-[rgba(0,0,0,0.15)]" : "hover:bg-[rgba(0,0,0,0.2)]")}>
                         <div className="flex justify-between gap-3">

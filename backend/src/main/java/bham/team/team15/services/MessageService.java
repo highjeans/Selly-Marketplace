@@ -25,7 +25,6 @@ public class MessageService {
     @Transactional
     public List<MessageDTO> getMessagesByReceiverAndSender(User receiver, User sender, User me) {
         List<Message> messages = messageRepository.findByReceiverAndSenderOrderByTimestampDesc(receiver, sender);
-        System.out.println(messages);
         return messages.stream().peek(message ->{ if (message.getReceiver().getId().equals(me.getId())) {message.setRead(true);} }).map(MessageDTO::new).collect(Collectors.toList());
     }
 
