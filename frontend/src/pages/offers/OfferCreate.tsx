@@ -55,7 +55,7 @@ const OfferCreate: React.FC = () => {
     }
     return (
         <NewOfferDialogue
-            listingID={id}
+            listingID={id!}
             listingName={data!.title}
             askingPrice={data!.askingPrice}
         />

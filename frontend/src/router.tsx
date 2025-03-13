@@ -25,9 +25,10 @@ import CreateListingPictures from './pages/listingPictures/create-listing-pictur
 import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
-import MessageView from './pages/messages/message.tsx';
 import OfferCreate from './pages/offers/OfferCreate.tsx';
 import NewMessage from './pages/messages/new.tsx';
+
+import OffersTest from './pages/offers/OffersTest.tsx';
 
 function Router() {
     return (
