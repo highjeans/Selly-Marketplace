@@ -9,6 +9,7 @@ import bham.team.team15.repositories.OfferRepository;
 import jakarta.transaction.Transactional;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,7 +27,7 @@ public class OfferService {
     @Transactional
     public Offer createOffer(User user, OfferVM offerVM, ListingRepository listingRepository) {
         Optional<Listing> listing = listingRepository.findByPublicId(offerVM.getListingPubID());
-        Offer offer = new Offer(user, listing.orElseThrow(), offerVM.getMessage(), new Date(), offerVM.getPrice(), offerVM.getPaymentMethod());
+        Offer offer = new Offer(user, listing.orElseThrow(), offerVM.getMessage().trim(), new Date(), offerVM.getPrice(), offerVM.getPaymentMethod());
         this.offerRepository.save(offer);
         return offer;
     }
@@ -37,7 +38,7 @@ public class OfferService {
 
     @Transactional
     public ResponseEntity<String> acceptOffer(Offer offer) {
-        return switch (offer.getState()){
+        return switch (offer.getState()) {
             case ACCEPTED -> ResponseEntity.badRequest().body("Offer already accepted!");
             case PENDING -> {
                 offer.setState(Offer.OfferState.ACCEPTED);
@@ -49,9 +50,9 @@ public class OfferService {
     }
 
     @Transactional
-    public ResponseEntity<String> declineOffer(Offer offer){
+    public ResponseEntity<String> declineOffer(Offer offer) {
         // ensure that offer is first pending
-        return switch (offer.getState()){
+        return switch (offer.getState()) {
             case ACCEPTED -> ResponseEntity.badRequest().body("Can't declined accepted offer!");
             case PENDING -> {
                 offer.setState(Offer.OfferState.DECLINED);
@@ -63,8 +64,8 @@ public class OfferService {
     }
 
     @Transactional
-    public ResponseEntity<String> deleteOffer(Offer offer){
-        return switch (offer.getState()){
+    public ResponseEntity<String> deleteOffer(Offer offer) {
+        return switch (offer.getState()) {
             case ACCEPTED -> ResponseEntity.badRequest().body("Can't delete accepted offer!");
             case PENDING -> {
                 this.offerRepository.delete(offer);
@@ -72,5 +73,17 @@ public class OfferService {
             }
             case DECLINED -> ResponseEntity.internalServerError().body("Can't delete declined offer!");
         };
+    }
+
+    public List<Offer> getAllOffersBy(User user) {
+        return this.offerRepository.getAllByUser(user);
+    }
+
+    public List<Offer> getOffersReceivedBy(User user) {
+        return this.offerRepository.getAllByListing_User(user);
+    }
+
+    public List<Offer> getOffersFor(String listingPubID) {
+        return this.offerRepository.getAllByListing_PublicId(listingPubID);
     }
 }
