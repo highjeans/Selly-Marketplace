@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface MessageRepository extends JpaRepository<Message, UUID> {
-    List<MessageDTO> findByReceiverAndSenderOrderByTimestampDesc(@NotNull User receiver, @NotNull User sender);
+    List<Message> findByReceiverAndSenderOrderByTimestampDesc(@NotNull User receiver, @NotNull User sender);
     @Query("""
         SELECT m FROM Message m
         WHERE m.timestamp IN (

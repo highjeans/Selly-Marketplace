@@ -37,8 +37,8 @@ public class MessagesRouteController {
     public List<MessageDTO> getConversationMessages(Authentication authentication, @UUID @RequestParam(name = "user") String recipientId) {
         User receiver = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         User sender = userRepository.findById(java.util.UUID.fromString(recipientId)).orElseThrow();
-        List<MessageDTO> messages = messageService.getMessagesByReceiverAndSender(receiver, sender);
-        return messages.isEmpty() ? messageService.getMessagesByReceiverAndSender(sender, receiver) : messages;
+        List<MessageDTO> messages = messageService.getMessagesByReceiverAndSender(receiver, sender, receiver);
+        return messages.isEmpty() ? messageService.getMessagesByReceiverAndSender(sender, receiver, receiver) : messages;
     }
 
     @PostMapping("/send")

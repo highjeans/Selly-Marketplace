@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -21,9 +22,11 @@ public class MessageService {
         this.messageRepository = messageRepository;
     }
 
-    @Transactional(readOnly = true)
-    public List<MessageDTO> getMessagesByReceiverAndSender(User receiver, User sender) {
-        return messageRepository.findByReceiverAndSenderOrderByTimestampDesc(receiver, sender);
+    @Transactional
+    public List<MessageDTO> getMessagesByReceiverAndSender(User receiver, User sender, User me) {
+        List<Message> messages = messageRepository.findByReceiverAndSenderOrderByTimestampDesc(receiver, sender);
+        System.out.println(messages);
+        return messages.stream().peek(message ->{ if (message.getReceiver().getId().equals(me.getId())) {message.setRead(true);} }).map(MessageDTO::new).collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
