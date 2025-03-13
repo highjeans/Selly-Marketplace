@@ -96,7 +96,7 @@ const Profile = () => {
                 throw new Error('Authentication token is missing');
             }
 
-            let avatarUrl = userData.avatarUrl;
+            let avatarUrl = userData.profileImage;
 
             if (avatarFile) {
                 const formData = new FormData();
