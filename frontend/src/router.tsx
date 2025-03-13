@@ -54,6 +54,11 @@ function Router() {
 
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
+
+                        <Route element={<ProtectedRoute />}>
+                            <Route path="edit" element={<EditListing />} />
+                        </Route>
+
                         <Route path="pictures" element={<ListingPictures />} />
                         <Route
                             path="edit-pictures"
@@ -62,14 +67,6 @@ function Router() {
                         <Route
                             path="upload-pictures"
                             element={<ScrollableImpageUploads />}
-                        />
-                    </Route>
-
-                    <Route element={<ProtectedRoute />}>
-                        <Route path="new-listing" element={<NewListing />} />
-                        <Route
-                            path="edit-listing/:listingId"
-                            element={<EditListing />}
                         />
                     </Route>
 

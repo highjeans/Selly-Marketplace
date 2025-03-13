@@ -3,7 +3,14 @@ import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
+import {
+    CakeSlice,
+    Coins,
+    ExternalLink,
+    Loader2,
+    Pencil,
+    Send,
+} from 'lucide-react';
 import { useQuery } from 'react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
@@ -52,7 +59,7 @@ function Listing() {
     const params = useParams();
     const listingId = params.listingId;
 
-    const { token } = useAuth();
+    const { token, user } = useAuth();
 
     const { isLoading, data, error } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
@@ -110,6 +117,8 @@ function Listing() {
         );
     }
 
+    const isAuthor = data!.authorId == user?.id;
+
     return (
         <div className="flex flex-row flex-wrap gap-8">
             <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
@@ -163,9 +172,28 @@ function Listing() {
             </div>
             <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
                 <div className="flex flex-col">
-                    <h1 className="text-secondary-1 text-xl font-bold">
-                        {data!.title}
-                    </h1>
+                    <div className="justify-bewteen flex flex-row items-center gap-2">
+                        <h1 className="text-secondary-1 text-xl font-bold">
+                            {data!.title}
+                        </h1>
+                        {isAuthor && (
+                            <div className="flex w-full flex-row justify-end">
+                                <Button
+                                    variant="secondary"
+                                    onClick={() =>
+                                        navigate(
+                                            '/listings/' + listingId + '/edit'
+                                        )
+                                    }
+                                    className="flex items-center justify-center gap-2"
+                                >
+                                    <Pencil size="16" />
+                                    <span>Edit</span>
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+
                     <TagsViewer tags={data!.tags} />
                 </div>
                 <div className="h-px bg-[#00000011]" />

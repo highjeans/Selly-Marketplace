@@ -259,6 +259,7 @@ function EditListing() {
                         <Button
                             variant="secondary"
                             disabled={!isDirty || !isValid || isSubmitting}
+                            onClick={() => navigate('/listings/' + listingId)}
                         >
                             Cancel
                         </Button>
