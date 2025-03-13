@@ -16,7 +16,6 @@ import Profile from './pages/profile';
 import NewListing from './pages/listings/new-listing';
 import EditListing from './pages/listings/edit-listing';
 import Listing from './pages/listings/listing';
-import OffersTest from './pages/offers/OffersTest';
 import Search from './pages/search';
 
 import NotFound from './pages/not-found';
@@ -26,8 +25,10 @@ import CreateListingPictures from './pages/listingPictures/create-listing-pictur
 import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
+import OfferCreate from './pages/offers/OfferCreate.tsx';
 import NewMessage from './pages/messages/new.tsx';
-import ScrollableImpageUploads from '@/components/ListingPicture/ScrollableImageUploads.tsx';
+
+import OffersTest from './pages/offers/OffersTest.tsx';
 
 function Router() {
     return (
@@ -52,6 +53,11 @@ function Router() {
                             element={<ForgotPasswordSuccess />}
                         />
                     </Route>
+
+                    <Route
+                        path="new-offer/:id"
+                        element={<OfferCreate />}
+                    ></Route>
 
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
