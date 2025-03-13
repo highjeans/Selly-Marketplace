@@ -70,8 +70,8 @@ class SearchControllerTest {
         var usr = new User();
         final Profile profile = new Profile();
         profile.setUser(usr);
-        this.profileRepository.save(profile);
         usr = this.userRepository.save(usr);
+        this.profileRepository.save(profile);
 
         this.tagRepository.clear();
         this.listingRepository.deleteAll();
