@@ -235,7 +235,9 @@ public class ListingsRouteController {
     @GetMapping("/{listingId}")
     public ResponseEntity<PublicListing> getListing(Authentication authentication,
             @PathVariable("listingId") String listingId) {
-        Optional<User> user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
+        Optional<User> user = authentication == null
+            ? Optional.empty()
+            : userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
         Optional<Listing> listing = this.listingService.getListing(listingId);
 
         return listing.map(value -> {

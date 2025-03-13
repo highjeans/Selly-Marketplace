@@ -14,7 +14,6 @@ import { useQuery, useQueryClient, UseQueryResult } from 'react-query';
 import { z } from 'zod';
 import { ZPublicListing } from './listings/listing';
 import env from '@/lib/env';
-import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
 import { useParams } from 'react-router';

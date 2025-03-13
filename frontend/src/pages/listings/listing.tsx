@@ -35,8 +35,8 @@ export const ZPublicListing = z.object({
     ),
     paymentMethods: z.array(z.string()),
     isAuthor: z.boolean(),
-    authorId: z.string(),
-    authorName: z.string(),
+    authorId: z.string().or(z.null()),
+    authorName: z.string().or(z.null()),
 });
 
 export type PublicListing = z.infer<typeof ZPublicListing>;
@@ -54,23 +54,23 @@ class HttpError extends Error {
     }
 }
 
-function Listing() {
+export function Listing() {
     const navigate = useNavigate();
     const params = useParams();
     const listingId = params.listingId;
 
-    const { token, user } = useAuth();
+    const { user } = useAuth();
 
     const { isLoading, data, error } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
         queryFn: async () => {
             const res = await fetch(
-                env.VITE_API_URL + '/listings/' + listingId,
-                {
+                env.VITE_API_URL + '/listings/' + listingId
+                /* {
                     headers: {
                         Authorization: 'Bearer ' + token,
                     },
-                }
+                } */
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
@@ -87,12 +87,12 @@ function Listing() {
         queryKey: ['listings', listingId, 'pictures'],
         queryFn: async () => {
             const res = await fetch(
-                env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
-                {
+                env.VITE_API_URL + '/listing-pictures/listing/' + listingId
+                /* {
                     headers: {
                         Authorization: 'Bearer ' + token,
                     },
-                }
+                } */
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
@@ -117,7 +117,8 @@ function Listing() {
         );
     }
 
-    const isAuthor = data!.authorId == user?.id;
+    //const isAuthor = data!.authorId == user?.id;
+    const isAuthor = user && user.id == data?.authorId;
 
     return (
         <div className="flex flex-row flex-wrap gap-8">
@@ -225,9 +226,10 @@ function Listing() {
                         }
                         fallback={
                             <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                                {data!.authorName.length > 0
-                                    ? data!.authorName[0].toUpperCase()
-                                    : '?'}
+                                {user &&
+                                    (data!.authorName!.length > 0
+                                        ? data!.authorName![0].toUpperCase()
+                                        : '?')}
                             </div>
                         }
                         className="h-10 w-10 rounded-full"
@@ -300,5 +302,3 @@ function Listing() {
         </div>
     );
 }
-
-export default Listing;

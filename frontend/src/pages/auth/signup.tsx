@@ -9,7 +9,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
-export const zPassword = z
+export const zPassword = z // eslint-disable-line
     .string({ message: 'A password must be provided.' })
     .min(8, 'Password must be at least 8 characters.')
     .regex(/[A-Z]/, 'Password must contain at least one uppercase letter.')
@@ -33,7 +33,7 @@ const SignUpFormData = z
 
 type TSignUpFormData = z.infer<typeof SignUpFormData>;
 
-function SignUp() {
+export function SignUp() {
     const {
         register,
         handleSubmit,
@@ -177,5 +177,3 @@ function SignUp() {
         </div>
     );
 }
-
-export default SignUp;
