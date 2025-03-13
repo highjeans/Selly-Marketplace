@@ -7,9 +7,10 @@ type ImageSliderProps = {
 };
 
 const mainImgHeight = '35rem';
-const bottomImageWidth = 8;
-const maxImagesAcrossBottom = 7; // Needs reworking to work on other screen sizes
-// Currently pressing through the bottom images always moves 7 images across - not good for small screens
+const bottomImageWidth = 10.5;
+const maxImagesAcrossBottom = 5; // Needs reworking to work on other screen sizes
+// Currently pressing through the bottom images always moves 5 images across - not good for small screens
+// Good idea to get feedback, maybe users would just like a scroll bar and this isn't really worth pursuing
 const pictureMargins = 0.6;
 
 // Some ideas present here were inspired by this video: https://www.youtube.com/watch?v=Kx8XlKRBZx8
@@ -135,8 +136,8 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 <div
                     style={{
                         display: 'flex',
-                        height: '14em',
-                        maxWidth: `${bottomImageWidth}em`,
+                        width: `${bottomImageWidth}em`,
+                        maxHeight: '170px',
                     }}
                 >
                     {images.map((image, imageIndex) => (
