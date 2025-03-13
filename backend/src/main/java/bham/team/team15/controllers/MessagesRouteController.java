@@ -1,6 +1,7 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.controllers.helpers.ConversationVM;
+import bham.team.team15.controllers.helpers.EditMessageVM;
 import bham.team.team15.controllers.helpers.MessageVM;
 import bham.team.team15.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
@@ -61,5 +62,19 @@ public class MessagesRouteController {
         User receiver = userRepository.findByEmail(body.getEmail()).orElseThrow();
         messageService.sendMessage(body.getMessage(), sender, receiver);
         return receiver.getId().toString();
+    }
+
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void editmessage(Authentication authentication, @PathVariable("id") String id, @Valid @RequestBody EditMessageVM body) {
+        User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+        messageService.editMessage(body.getMessage(), id, user);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMessage(Authentication authentication, @PathVariable("id") String id) {
+        User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+        messageService.deleteMessage(id, user);
     }
 }

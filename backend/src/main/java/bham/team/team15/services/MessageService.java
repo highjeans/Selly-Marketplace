@@ -36,4 +36,27 @@ public class MessageService {
     public void sendMessage(@NotNull String message, @NotNull User sender, @NotNull User receiver) {
         messageRepository.save(new Message(sender, receiver, message, Instant.now(), false, false));
     }
+
+    @Transactional
+    public void editMessage(String message, String id, User user) {
+        Message m = messageRepository.findById(java.util.UUID.fromString(id)).orElseThrow();
+        if (m.getSender().equals(user)) {
+            m.setMessage(message);
+            m.setModified(true);
+            messageRepository.save(m);
+        }
+        else {
+            throw new RuntimeException("You are not the sender of this message");
+        }
+    }
+
+    public void deleteMessage(String id, User user) {
+        Message m = messageRepository.findById(java.util.UUID.fromString(id)).orElseThrow();
+        if (m.getSender().equals(user)) {
+            messageRepository.delete(m);
+        }
+        else {
+            throw new RuntimeException("You are not the sender of this message");
+        }
+    }
 }
