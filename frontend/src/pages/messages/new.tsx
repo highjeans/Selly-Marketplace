@@ -1,7 +1,7 @@
 import Button from "@/components/common/Button";
 import { useAuth } from "@/hooks/useAuth";
 import env from "@/lib/env";
-import { FormEvent, useState } from "react";
+import { SyntheticEvent, useState } from "react";
 import { useNavigate } from "react-router";
 
 export default function NewMessage() {
@@ -9,13 +9,18 @@ export default function NewMessage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const navigator = useNavigate();
-    const submit = async (e: FormEvent) => {
+    const submit = async (e: SyntheticEvent) => {
         e.preventDefault();
         setError(null);
         setLoading(true);
 
-        const email = e.target.email.value;
-        const message = e.target.message.value;
+        const target = e.target as typeof e.target & {
+            email: { value: string },
+            message: { value: string },
+        };
+
+        const email = target.email.value;
+        const message = target.message.value;
 
         const res = await fetch(env.VITE_API_URL + "/messages/create", {
             method: "POST",

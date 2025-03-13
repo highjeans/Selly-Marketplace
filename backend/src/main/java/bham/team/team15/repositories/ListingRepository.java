@@ -1,0 +1,26 @@
+package bham.team.team15.repositories;
+
+import bham.team.team15.entities.Listing;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.lang.NonNull;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+@Transactional
+public interface ListingRepository extends CrudRepository<Listing, UUID> {
+    Optional<Listing> findByPublicId(String publicId);
+
+    // Search for listings:
+    Page<Listing> findByTitleContainingIgnoreCase(@NonNull String title, Pageable pageable);
+    Page<Listing> findByDescriptionContainingIgnoreCase(@NonNull  String description_query, Pageable pageable);
+    Page<Listing> findByTags_NameContains(@NonNull String name, Pageable pageable);
+
+    // Find all listings
+    Page<Listing> findAll(Pageable pageable);
+}

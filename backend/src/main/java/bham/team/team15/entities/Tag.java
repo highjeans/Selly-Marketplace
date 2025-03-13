@@ -12,6 +12,7 @@ import static java.lang.annotation.ElementType.*;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.util.Set;
 import java.util.Objects;
 
 /**
@@ -37,6 +38,10 @@ public class Tag {
     @Column(nullable = false)
     private Long popularity = 1L;
 
+    @ManyToMany(mappedBy = "tags", fetch = FetchType.LAZY)
+    @Transient
+    private Set<Listing> listings;
+
     protected Tag() {
     }
 
@@ -60,6 +65,14 @@ public class Tag {
     public boolean equals(Object o) {
         if (!(o instanceof Tag tag)) return false;
         return Objects.equals(getTagName(), tag.getTagName());
+    }
+
+    public Set<Listing> getListings() {
+        return listings;
+    }
+
+    public void setListings(Set<Listing> listings) {
+        this.listings = listings;
     }
 
     @Override

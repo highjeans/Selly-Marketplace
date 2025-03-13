@@ -1,3 +1,7 @@
 export default function EmptyMessage() {
-    return <div className="h-full w-full flex items-center justify-center text-secondary-1">Select a message from the left</div>;
+    return (
+        <div className="text-secondary-1 flex h-full w-full items-center justify-center">
+            Select a message from the left
+        </div>
+    );
 }

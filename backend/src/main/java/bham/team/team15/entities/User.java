@@ -30,6 +30,13 @@ public class User implements Serializable {
     @JsonIgnore
     private String resetCode;
 
+    @OneToMany(
+            mappedBy = "user",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.EAGER
+    )
+    private Set<Listing> listings;
+
     public UUID getId() {
         return id;
     }

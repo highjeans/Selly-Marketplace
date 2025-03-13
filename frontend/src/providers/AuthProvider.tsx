@@ -10,7 +10,13 @@ const AuthContext = createContext<{
         fullName: string,
         email: string,
         password: string
-    ) => Promise<{ success: boolean; error?: string }>;
+    ) => Promise<{
+        success: boolean;
+        data?: {
+            activationToken: string;
+        };
+        error?: string;
+    }>;
     attemptSignUpCallback: (
         token: string
     ) => Promise<{ success: boolean; error?: string }>;
@@ -50,6 +56,7 @@ const AuthContext = createContext<{
 });
 
 type User = {
+    id: string;
     email: string;
     roles: string[];
 };
@@ -66,8 +73,12 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         password: string
     ): Promise<{
         success: boolean;
+        data?: {
+            activationToken: string;
+        };
         error?: string;
     }> => {
+        console.log(env.VITE_API_URL);
         const res = await fetch(env.VITE_API_URL + '/users/signup', {
             headers: {
                 'Content-Type': 'application/json',
@@ -84,7 +95,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return { success: false, error: 'Failed to sign up' };
         }
 
-        return { success: true };
+        return { success: true, data: { activationToken: await res.text() } };
     };
 
     const attemptSignUpCallback = async (
@@ -213,9 +224,11 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     exp: number;
                     auth: string[];
                     iat: number;
+                    id: string;
                 } = jwtDecode(token!);
 
                 setUser({
+                    id: decoded.id,
                     email: decoded.sub,
                     roles: decoded.auth,
                 });

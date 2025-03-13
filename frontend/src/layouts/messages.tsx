@@ -7,25 +7,25 @@ import { useQuery, useQueryClient, UseQueryOptions } from "react-query";
 import { Link, Outlet, useNavigate, useParams } from "react-router";
 
 interface Message {
-    id: string,
+    id: string;
     sender: {
-        id: string,
-        fullName: string,
-        email: string,
-    },
+        id: string;
+        fullName: string;
+        email: string;
+    };
     receiver: {
-        id: string,
-        fullName: string,
-        email: string,
-    },
-    message: string,
-    timestamp: number,
-    read: boolean,
-    modified: boolean,
-};
+        id: string;
+        fullName: string;
+        email: string;
+    };
+    message: string;
+    timestamp: number;
+    read: boolean;
+    modified: boolean;
+}
 
 export default function MessagesLayout() {
-    const navigator = useNavigate()
+    const navigator = useNavigate();
     const { token, user } = useAuth();
     const { recepientId } = useParams();
     const [newUsersName, setNewUsersName] = useState<string | null>(null);
@@ -35,9 +35,9 @@ export default function MessagesLayout() {
     const queryData: UseQueryOptions<Message[]> = useMemo(() => { return {
         queryKey: ['latestMessages' + user?.email],
         queryFn: async () => {
-            const res = await fetch(env.VITE_API_URL + "/messages/latest", {
+            const res = await fetch(env.VITE_API_URL + '/messages/latest', {
                 headers: {
-                    Authorization: "Bearer " + token,
+                    Authorization: 'Bearer ' + token,
                 },
             });
             if (!res.ok) throw new Error(`Received Error Code ${res.status}`);
@@ -71,11 +71,11 @@ export default function MessagesLayout() {
             <div className="flex flex-grow items-center justify-center">
                 <Loader2 size="32" className="text-primary-1 animate-spin" />
             </div>
-        )
+        );
     }
 
     if (error || !data) {
-        return typeof error === "string" ? error : "An error occurred";
+        return typeof error === 'string' ? error : 'An error occurred';
     }
 
     return (
@@ -86,7 +86,21 @@ export default function MessagesLayout() {
                         {newUsersName}
                     </div>}
                 {data.map((message) => (
-                    <div key={message.id} onClick={() => navigator(`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`)} className={"cursor-pointer w-full p-2 border-b " + (recepientId === message.sender.id || recepientId === message.receiver.id ? "bg-[rgba(0,0,0,0.15)]" : "hover:bg-[rgba(0,0,0,0.2)]")}>
+                    <div
+                        key={message.id}
+                        onClick={() =>
+                            navigator(
+                                `/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`
+                            )
+                        }
+                        className={
+                            'w-full cursor-pointer border-b p-2 ' +
+                            (recepientId === message.sender.id ||
+                            recepientId === message.receiver.id
+                                ? 'bg-[rgba(0,0,0,0.15)]'
+                                : 'hover:bg-[rgba(0,0,0,0.2)]')
+                        }
+                    >
                         <div className="flex justify-between gap-3">
                             <div className="flex flex-col">
                                 <span className="text-secondary-1 line-clamp-1 text-wrap text-xl">{message.sender.email === user?.email ? message.receiver.fullName : message.sender.fullName}</span>
@@ -107,5 +121,5 @@ export default function MessagesLayout() {
                 { recepientId ? <MessageView reloadVal={reloadVal} reload={reload} /> : <Outlet /> }
             </div>
         </div>
-    )
+    );
 }

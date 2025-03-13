@@ -1,15 +1,15 @@
 import { Loader2, Send } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useParams } from "react-router";
-import { DispatchWithoutAction, useEffect, useReducer, useState } from "react";
+import { DispatchWithoutAction, useEffect, useState } from "react";
 import env from "@/lib/env";
 
 interface Message {
-    sender: string,
-    receiver: string,
-    message: string,
-    timestamp: number,
-    modified: boolean,
+    sender: string;
+    receiver: string;
+    message: string;
+    timestamp: number;
+    modified: boolean;
 }
 
 interface MessageViewProps {
@@ -19,7 +19,7 @@ interface MessageViewProps {
 
 export default function MessageView({ reloadVal, reload }: MessageViewProps) {
     const { user, token } = useAuth();
-    const [newMessage, setNewMessage] = useState("");
+    const [newMessage, setNewMessage] = useState('');
     const { recepientId } = useParams();
     const [errorMsg, setErrorMsg] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -49,11 +49,11 @@ export default function MessageView({ reloadVal, reload }: MessageViewProps) {
             <div className="flex flex-grow items-center justify-center">
                 <Loader2 size="32" className="text-primary-1 animate-spin" />
             </div>
-        )
+        );
     }
 
-    if (error|| !data) {
-        return typeof error === "string" ? error : "An error occurred";
+    if (error || !data) {
+        return typeof error === 'string' ? error : 'An error occurred';
     }
 
     const sendMessage = async () => {

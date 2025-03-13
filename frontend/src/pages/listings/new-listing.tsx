@@ -1,0 +1,237 @@
+import Button from '@/components/common/Button';
+import Input from '@/components/common/Input';
+import Label from '@/components/common/Label';
+import TextArea from '@/components/common/TextArea';
+import ScrollableImageUploads from '@/components/ListingPicture/ScrollableImageUploads';
+import { TagsEditor } from '@/components/Tagging';
+import { useAuth } from '@/hooks/useAuth';
+import env from '@/lib/env';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SubmitHandler, useForm, useFieldArray } from 'react-hook-form';
+import { useNavigate } from 'react-router';
+import { z } from 'zod';
+
+const NewListingData = z.object({
+    title: z.string().min(1).max(32),
+    description: z.string().max(1000),
+    askingPrice: z.number().int().min(1),
+    specifics: z
+        .array(
+            z.object({
+                name: z.string().min(1).max(16),
+                value: z.string().min(1).max(32),
+            })
+        )
+        .max(20),
+    tags: z.array(z.string()).min(1),
+    paymentMethods: z.array(z.string()).min(0),
+});
+
+export type TNewListingData = z.infer<typeof NewListingData>;
+
+function NewListing() {
+    const auth = useAuth();
+    const navigate = useNavigate();
+
+    const {
+        register,
+        handleSubmit,
+        control,
+        clearErrors,
+        formState: { isSubmitting, isDirty, isValid, errors },
+    } = useForm<TNewListingData>({
+        resolver: zodResolver(NewListingData),
+        defaultValues: {
+            specifics: [{ name: '', value: '' }],
+            tags: [],
+            paymentMethods: [],
+        },
+    });
+
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: 'specifics',
+    });
+
+    const onSubmit: SubmitHandler<TNewListingData> = async (data) => {
+        const res = await fetch(env.VITE_API_URL + '/listings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + auth.token,
+            },
+            body: JSON.stringify(data),
+        });
+
+        if (!res.ok) {
+            return alert('An error occurred');
+        }
+
+        const json = await res.json();
+        const publicId = json.publicId;
+        navigate('/listings/' + publicId);
+    };
+
+    return (
+        <div className="flex flex-grow">
+            <div className="my-2 flex w-full flex-col gap-4 sm:my-8">
+                <div className="flex flex-col">
+                    <h1 className="text-secondary-1 text-2xl font-medium">
+                        New Listing
+                    </h1>
+                </div>
+                <form
+                    className="flex flex-grow flex-col gap-4"
+                    onSubmit={handleSubmit(onSubmit)}
+                    onChange={() => clearErrors('root')}
+                >
+                    <div className="flex flex-grow flex-row flex-wrap gap-4">
+                        <div className="flex min-w-80 flex-grow basis-0 flex-col gap-4">
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="title">Title</Label>
+                                <Input
+                                    type="string"
+                                    placeholder="Title"
+                                    disabled={isSubmitting}
+                                    {...register('title')}
+                                />
+                                {errors.title && (
+                                    <p className="text-red-1 text-sm">
+                                        {errors.title.message}
+                                    </p>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="description">Description</Label>
+                                <TextArea
+                                    placeholder="Description"
+                                    disabled={isSubmitting}
+                                    className="min-h-40 resize-none"
+                                    {...register('description')}
+                                />
+                                {errors.description && (
+                                    <p className="text-red-1 text-sm">
+                                        {errors.description.message}
+                                    </p>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Label htmlFor="askingPrice">
+                                    Asking Price
+                                </Label>
+                                <Input
+                                    type="number"
+                                    placeholder="Asking Price"
+                                    disabled={isSubmitting}
+                                    {...register('askingPrice', {
+                                        valueAsNumber: true,
+                                    })}
+                                />
+                                {errors.askingPrice && (
+                                    <p className="text-red-1 text-sm">
+                                        {errors.askingPrice.message}
+                                    </p>
+                                )}
+                            </div>
+                            <TagsEditor control={control} name="tags" />
+                            <div className="flex flex-col gap-2">
+                                <Label>Specifics</Label>
+                                <div className="flex flex-col gap-2">
+                                    {fields.map((field, index) => (
+                                        <div
+                                            key={field.id}
+                                            className="flex items-end gap-2"
+                                        >
+                                            <div className="flex-1">
+                                                <Input
+                                                    placeholder="Key"
+                                                    disabled={isSubmitting}
+                                                    {...register(
+                                                        `specifics.${index}.name`
+                                                    )}
+                                                />
+                                                {errors.specifics?.[index]
+                                                    ?.name && (
+                                                    <p className="text-red-1 text-sm">
+                                                        {
+                                                            errors.specifics[
+                                                                index
+                                                            ].name?.message
+                                                        }
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <div className="flex-1">
+                                                <Input
+                                                    placeholder="Value"
+                                                    disabled={isSubmitting}
+                                                    {...register(
+                                                        `specifics.${index}.value`
+                                                    )}
+                                                />
+                                                {errors.specifics?.[index]
+                                                    ?.value && (
+                                                    <p className="text-red-1 text-sm">
+                                                        {
+                                                            errors.specifics[
+                                                                index
+                                                            ].value?.message
+                                                        }
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <Button
+                                                variant="danger"
+                                                type="button"
+                                                disabled={
+                                                    isSubmitting ||
+                                                    fields.length === 1
+                                                }
+                                                onClick={() => remove(index)}
+                                            >
+                                                Remove
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    {fields.length < 20 && (
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            disabled={isSubmitting}
+                                            onClick={() =>
+                                                append({ name: '', value: '' })
+                                            }
+                                            className="w-fit"
+                                        >
+                                            Add Specific
+                                        </Button>
+                                    )}
+                                    {errors.specifics &&
+                                        !Array.isArray(errors.specifics) && (
+                                            <p className="text-red-1 text-sm">
+                                                {errors.specifics.message}
+                                            </p>
+                                        )}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex min-h-2 min-w-80 flex-grow basis-0 flex-col gap-1">
+                            <Label>Pictures</Label>
+                            <ScrollableImageUploads />
+                        </div>
+                    </div>
+                    <Button
+                        variant="success"
+                        className="ml-auto"
+                        disabled={!isDirty || !isValid || isSubmitting}
+                    >
+                        Create Listing
+                    </Button>
+                    {!isValid && <p className="text-red-1 text-sm"></p>}
+                </form>
+            </div>
+        </div>
+    );
+}
+
+export default NewListing;
