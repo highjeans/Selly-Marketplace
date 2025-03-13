@@ -5,19 +5,29 @@ import Label from '@/components/common/Label';
 import { useAuth } from '@/hooks/useAuth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
+export const zPassword = z
+    .string({ message: 'A password must be provided.' })
+    .min(8, 'Password must be at least 8 characters.')
+    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter.')
+    .regex(/[a-z]/, 'Password must contain at least one lowercase letter.')
+    .regex(/\d/, 'Password must contain at least one number.')
+    .regex(
+        /[@#$%^&+=]/,
+        'Password must contain at least one of: @, #, $, %, ^, &, + or ='
+    );
 const SignUpFormData = z
     .object({
-        fullName: z.string(),
-        email: z.string().email(),
-        password: z.string().min(8),
-        confirmPassword: z.string().min(8),
+        fullName: z.string().min(1, 'A full name must be provided.'),
+        email: z.string().email('Invalid email.'),
+        password: zPassword,
+        confirmPassword: zPassword,
     })
     .refine((data) => data.password === data.confirmPassword, {
+        path: ['confirmPassword'],
         message: 'Passwords do not match',
     });
 
@@ -26,39 +36,15 @@ type TSignUpFormData = z.infer<typeof SignUpFormData>;
 function SignUp() {
     const {
         register,
-        watch,
         handleSubmit,
         setError,
         clearErrors,
         formState: { isSubmitting, isDirty, isValid, errors },
     } = useForm<TSignUpFormData>({
         resolver: zodResolver(SignUpFormData),
+        mode: 'onChange',
+        reValidateMode: 'onChange',
     });
-
-    const password = watch('password');
-    const confirmPassword = watch('confirmPassword');
-
-    useEffect(() => {
-        if (password && password.length < 8) {
-            setError('password', {
-                type: 'manual',
-                message: 'Password must be at least 8 characters',
-            });
-        } else {
-            clearErrors('password');
-        }
-    }, [password, setError, clearErrors]);
-
-    useEffect(() => {
-        if (password && confirmPassword && password !== confirmPassword) {
-            setError('confirmPassword', {
-                type: 'manual',
-                message: 'Passwords do not match',
-            });
-        } else {
-            clearErrors('confirmPassword');
-        }
-    }, [password, confirmPassword, setError, clearErrors]);
 
     const auth = useAuth();
     const navigate = useNavigate();

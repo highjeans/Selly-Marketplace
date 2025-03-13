@@ -1,5 +1,6 @@
 package bham.team.team15.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -25,6 +26,7 @@ public class ListingPicture {
     // Listing the Picture belongs to
     @ManyToOne
     @JoinColumn(name = "listing_id", nullable = false)
+    @JsonIgnore
     private Listing listing;
 
     public ListingPicture() {}
@@ -34,11 +36,11 @@ public class ListingPicture {
         this.position = position;
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

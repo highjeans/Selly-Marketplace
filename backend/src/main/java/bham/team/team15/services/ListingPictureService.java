@@ -1,5 +1,6 @@
 package bham.team.team15.services;
 
+import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.repositories.ListingPictureRepository;
 import jakarta.transaction.Transactional;
@@ -20,28 +21,25 @@ public class ListingPictureService {
     }
 
     @Transactional
-    public ListingPicture createListingPicture(MultipartFile imgFile, int position) {
-        try {
-            byte[] imgData = imgFile.getBytes();
-            ListingPicture newListingPicture = new ListingPicture(imgData, position);
-            return listingPictureRepository.save(newListingPicture);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public ListingPicture createListingPicture(ListingPicture listingPicture) {
+        return listingPictureRepository.save(listingPicture);
     }
 
-    public Optional<ListingPicture> getById(long id) {
+    @Transactional
+    public Optional<ListingPicture> getById(Long id) {
         return listingPictureRepository.findById(id);
     }
 
     public List<ListingPicture> getAll() {
-        return listingPictureRepository.findAll();
+        return (List<ListingPicture>) listingPictureRepository.findAll();
     }
 
     @Transactional
-    public boolean delete(long id) {
-        boolean exists = listingPictureRepository.existsById(id);
-        if (exists) {
+    public boolean delete(Long id) {
+        Optional<ListingPicture> listingPicture = listingPictureRepository.findById(id);
+        if (listingPicture.isPresent()) {
+            Listing listing = listingPicture.get().getListing();
+            listing.getListingPictures().remove(listingPicture.get());
             listingPictureRepository.deleteById(id);
             return true;
         } else {

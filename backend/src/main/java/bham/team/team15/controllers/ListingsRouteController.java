@@ -5,6 +5,7 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ListingSpecificRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -110,16 +111,13 @@ public class ListingsRouteController {
         private String description;
         private double askingPrice;
         private List<PublicListingSpecific> specifics;
-        private List<PublicListingPicture> pictures;
         private List<String> tags;
         private List<String> paymentMethods;
-        private boolean isAuthor;
         private UUID authorId;
         private String authorName;
 
-        public PublicListing(String publicId, String title, String description, double askingPrice,
-                List<PublicListingSpecific> specifics, List<String> tags, List<String> paymentMethods, boolean isAuthor,
-                UUID authorId, String authorName) {
+        public PublicListing(String publicId, String title, String description, double askingPrice, List<PublicListingSpecific> specifics, List<String> tags, List<String> paymentMethods, UUID authorId, String authorName) {
+
             this.publicId = publicId;
             this.title = title;
             this.description = description;
@@ -127,7 +125,6 @@ public class ListingsRouteController {
             this.specifics = specifics;
             this.tags = tags;
             this.paymentMethods = paymentMethods;
-            this.isAuthor = isAuthor;
             this.authorId = authorId;
             this.authorName = authorName;
         }
@@ -142,7 +139,6 @@ public class ListingsRouteController {
             this.pictures = listing.getListingPictures().stream()
                     .map(p -> new PublicListingPicture(p.getPosition(), p.getPicture())).toList();
             this.paymentMethods = listing.getPaymentMethods().stream().map(Enum::name).toList();
-            this.isAuthor = false;
             this.authorId = listing.getUser().getId();
             this.authorName = listing.getUser().getFullName();
         }
@@ -193,15 +189,6 @@ public class ListingsRouteController {
         }
 
         @JsonProperty
-        public List<PublicListingPicture> getPictures() {
-            return pictures;
-        }
-
-        public void setPictures(List<PublicListingPicture> pictures) {
-            this.pictures = pictures;
-        }
-
-        @JsonProperty
         public List<String> getTags() {
             return tags;
         }
@@ -217,15 +204,6 @@ public class ListingsRouteController {
 
         public void setPaymentMethods(List<String> paymentMethods) {
             this.paymentMethods = paymentMethods;
-        }
-
-        @JsonProperty
-        public boolean getIsAuthor() {
-            return isAuthor;
-        }
-
-        public void setIsAuthor(boolean isAuthor) {
-            this.isAuthor = isAuthor;
         }
 
         @JsonProperty
@@ -254,7 +232,6 @@ public class ListingsRouteController {
         Listing listing = this.listingService.createListing(user, listingDetails);
 
         PublicListing publicListing = new PublicListing(listing);
-        publicListing.setIsAuthor(true);
         return ResponseEntity.status(HttpStatus.OK).body(publicListing);
     }
 
@@ -269,8 +246,6 @@ public class ListingsRouteController {
             if (user.isEmpty()) {
                 body.setAuthorId(null);
                 body.setAuthorName(null);
-            } else {
-                body.setIsAuthor(value.getUser().getId() == user.get().getId());
             }
             return ResponseEntity.status(HttpStatus.OK).body(body);
         }).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
@@ -294,7 +269,6 @@ public class ListingsRouteController {
                 listingDetails);
 
         PublicListing publicListing = new PublicListing(actualListing);
-        publicListing.setIsAuthor(true);
         return ResponseEntity.status(HttpStatus.OK).body(publicListing);
     }
 
@@ -302,6 +276,7 @@ public class ListingsRouteController {
     public ResponseEntity<Void> deleteListing(Authentication authentication,
             @PathVariable("listingId") String listingId) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+
         Optional<Listing> listing = this.listingService.getListing(listingId);
         if (listing.isEmpty())
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -317,7 +292,8 @@ public class ListingsRouteController {
             @PathVariable("searchType") @NonNull String searchTypeStr,
             @PathVariable("searchFor") @NonNull String searchFor,
             @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
-            @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
+            @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset
+    ) {
         final String errMsg = "Invalid search type! Must be one of: title, description, tag";
         final var searchType = ListingService.searchTypeConverter.convert(searchTypeStr);
         if (searchType == null)
@@ -328,6 +304,13 @@ public class ListingsRouteController {
                 .map(PublicListing::new);
 
         return ResponseEntity.status(HttpStatus.OK).body(page);
+    }
+
+    @GetMapping("/all")
+    public Page<PublicListing> all(
+            @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
+            @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
+        return this.listingService.findAll(PageRequest.of(offset,count)).map(PublicListing::new);
     }
 
 }

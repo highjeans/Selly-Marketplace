@@ -3,9 +3,16 @@ import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
+import {
+    CakeSlice,
+    Coins,
+    ExternalLink,
+    Loader2,
+    Pencil,
+    Send,
+} from 'lucide-react';
 import { useQuery } from 'react-query';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
 
 export const ZPublicListing = z.object({
@@ -32,7 +39,12 @@ export const ZPublicListing = z.object({
     authorName: z.string(),
 });
 
-type PublicListing = z.infer<typeof ZPublicListing>;
+export type PublicListing = z.infer<typeof ZPublicListing>;
+
+type PublicListingPictures = {
+    picture: string;
+    position: number;
+}[];
 
 class HttpError extends Error {
     code: number;
@@ -43,10 +55,11 @@ class HttpError extends Error {
 }
 
 function Listing() {
+    const navigate = useNavigate();
     const params = useParams();
     const listingId = params.listingId;
 
-    const { token } = useAuth();
+    const { token, user } = useAuth();
 
     const { isLoading, data, error } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
@@ -66,7 +79,29 @@ function Listing() {
         retry: false,
     });
 
-    if (isLoading) {
+    const {
+        isLoading: isLoadingPictures,
+        data: pictures,
+        error: errorPictures,
+    } = useQuery<PublicListingPictures>({
+        queryKey: ['listings', listingId, 'pictures'],
+        queryFn: async () => {
+            const res = await fetch(
+                env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
+                {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                }
+            );
+
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+            return res.json();
+        },
+        retry: false,
+    });
+
+    if (isLoading || isLoadingPictures) {
         return (
             <div className="flex flex-grow items-center justify-center">
                 <Loader2 size="32" className="text-primary-1 animate-spin" />
@@ -74,7 +109,7 @@ function Listing() {
         );
     }
 
-    if (error) {
+    if (error || errorPictures) {
         return error instanceof HttpError ? (
             <>{error.code}</>
         ) : (
@@ -82,21 +117,55 @@ function Listing() {
         );
     }
 
+    const isAuthor = data!.authorId == user?.id;
+
     return (
         <div className="flex flex-row flex-wrap gap-8">
             <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
-                <div className="flex aspect-[16/9] w-full items-center justify-center bg-[#999]">
-                    <h1 className="text-[#fff]">josh's Entity</h1>
+                <div
+                    className="text-secondary-1 flex aspect-[16/9] w-full items-center justify-center bg-[#999]"
+                    onClick={() => navigate(`/listings/${listingId}/pictures`)}
+                >
+                    {pictures!.length == 0 ? (
+                        <span className="text-center">
+                            No pictures :(
+                            {isAuthor && (
+                                <>
+                                    <br />
+                                    <span className="text-secondary-2">
+                                        {' '}
+                                        Click here to add some!
+                                    </span>
+                                </>
+                            )}
+                        </span>
+                    ) : (
+                        <img
+                            src={`data:image/png;base64,${
+                                pictures!.sort(
+                                    (a, b) => a.position - b.position
+                                )[0].picture
+                            }`}
+                        />
+                    )}
                 </div>
-                <div className="flex flex-row gap-2 overflow-x-auto">
-                    {new Array(5).fill(0).map((_, i) => (
-                        <div
-                            key={i}
-                            className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
-                        >
-                            <h1 className="text-[#fff]">J</h1>
-                        </div>
-                    ))}
+
+                <div className="flex flex-row gap-2 overflow-x-auto overflow-y-hidden">
+                    {pictures!
+                        .sort((a, b) => a.position - b.position)
+                        .map((p, i) => (
+                            <div
+                                key={i}
+                                className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
+                                onClick={() =>
+                                    navigate(`/listings/${listingId}/pictures`)
+                                }
+                            >
+                                <img
+                                    src={`data:image/png;base64,${p.picture}`}
+                                />
+                            </div>
+                        ))}
                 </div>
                 <div className="hidden flex-col gap-2 sm:flex">
                     <h2 className="text-secondary-1 text-lg font-bold">
@@ -122,9 +191,28 @@ function Listing() {
             </div>
             <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
                 <div className="flex flex-col">
-                    <h1 className="text-secondary-1 text-xl font-bold">
-                        {data!.title}
-                    </h1>
+                    <div className="justify-bewteen flex flex-row items-center gap-2">
+                        <h1 className="text-secondary-1 mr-auto text-xl font-bold">
+                            {data!.title}
+                        </h1>
+                        {isAuthor && (
+                            <div className="flex flex-row justify-end">
+                                <Button
+                                    variant="secondary"
+                                    onClick={() =>
+                                        navigate(
+                                            '/listings/' + listingId + '/edit'
+                                        )
+                                    }
+                                    className="flex items-center justify-center gap-2"
+                                >
+                                    <Pencil size="16" />
+                                    <span>Edit</span>
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+
                     <TagsViewer tags={data!.tags} />
                 </div>
                 <div className="h-px bg-[#00000011]" />
@@ -159,11 +247,13 @@ function Listing() {
                         £{data!.askingPrice}
                     </span>
                 </div>
-                <div className="flex flex-col">
+                <div className="flex w-full flex-col">
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Description
                     </h2>
-                    <p className="text-secondary-2">{data!.description}</p>
+                    <p className="text-secondary-2 w-full flex-grow text-wrap break-words">
+                        {data!.description}
+                    </p>
                 </div>
                 <div className="flex flex-col">
                     <h2 className="text-secondary-1 text-lg font-bold">
@@ -186,6 +276,7 @@ function Listing() {
                     <Button
                         variant="primary"
                         className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                        onClick={() => navigate('/messages/' + data!.authorId)}
                     >
                         <Send size="16" className="mr-2" />
                         Message
