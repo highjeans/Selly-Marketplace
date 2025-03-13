@@ -2,7 +2,6 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
 import TextArea from '@/components/common/TextArea';
-import ScrollableImageUploads from '@/components/ListingPicture/ScrollableImageUploads';
 import { TagsEditor } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
@@ -77,7 +76,7 @@ function NewListing() {
 
         const json = await res.json();
         const publicId = json.publicId;
-        navigate('/listings/' + publicId);
+        navigate('/listings/' + publicId + '/upload-pictures');
     };
 
     return (
@@ -222,10 +221,6 @@ function NewListing() {
                                         )}
                                 </div>
                             </div>
-                        </div>
-                        <div className="flex min-h-2 min-w-80 flex-grow basis-0 flex-col gap-1">
-                            <Label>Pictures</Label>
-                            <ScrollableImageUploads />
                         </div>
                     </div>
                     <Button

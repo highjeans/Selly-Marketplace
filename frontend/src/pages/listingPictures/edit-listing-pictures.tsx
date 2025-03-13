@@ -12,11 +12,13 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import env from '@/lib/env';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 
 function EditListingPictures() {
+    const navigate = useNavigate();
+
     const [listingPictures, setListingPictures] = useState<ListingPicture[]>(
         []
     );
@@ -75,7 +77,7 @@ function EditListingPictures() {
                 method: 'PUT',
                 body: JSON.stringify({
                     id: listingPicture.id,
-                    picture: listingPicture.picture,
+                    picture: null,
                     position: listingPicture.position,
                 }),
             }
@@ -95,7 +97,8 @@ function EditListingPictures() {
                 console.log('You have updated: ' + originalPictures[i].id);
             }
         }
-        location.reload();
+
+        navigate('/listings/' + listingId);
     }
 
     function findCurrentById(idVal: number) {
@@ -143,9 +146,19 @@ function EditListingPictures() {
 
     return (
         <div className="relative h-full w-full">
-            <h1 className="text-secondary-1 text-2xl font-medium">
-                Edit Listing Pictures
-            </h1>
+            <div className="flex flex-row justify-between">
+                <h1 className="text-secondary-1 text-2xl font-medium">
+                    Edit Listing Pictures
+                </h1>
+                <Button
+                    variant="secondary"
+                    onClick={() =>
+                        navigate('/listings/' + listingId + '/upload-pictures')
+                    }
+                >
+                    Upload Pictures
+                </Button>
+            </div>
             <h2 className="text-secondary-1 font-medium">
                 Drag the images to reorder them
             </h2>
