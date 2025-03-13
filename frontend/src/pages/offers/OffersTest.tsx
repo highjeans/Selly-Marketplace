@@ -32,7 +32,7 @@ function OffersTest() {
             <NewOfferDialogue
                 listingName="coffee mug"
                 askingPrice={100.0}
-                listingID="123456"
+                listingID="198db5"
             />
         </div>
     );

@@ -15,7 +15,6 @@ import Profile from './pages/profile';
 
 import NewListing from './pages/listings/new-listing';
 import Listing from './pages/listings/listing';
-import OffersTest from './pages/offers/OffersTest';
 import Search from './pages/search';
 
 import NotFound from './pages/not-found';
@@ -25,6 +24,7 @@ import CreateListingPictures from '@/pages/create-listing-pictures.tsx';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
 import MessageView from './pages/messages/message.tsx';
+import OfferCreate from './pages/offers/OfferCreate.tsx';
 
 function Router() {
     return (
@@ -55,8 +55,10 @@ function Router() {
                         <Route path="new-listing" element={<NewListing />} />
                     </Route>
 
-                    {/* TODO: remove this before merging */}
-                    <Route path="offertest" element={<OffersTest />}></Route>
+                    <Route
+                        path="new-offer/:id"
+                        element={<OfferCreate />}
+                    ></Route>
 
                     <Route path="search" element={<Search />} />
                     <Route path="listing-pictures">
