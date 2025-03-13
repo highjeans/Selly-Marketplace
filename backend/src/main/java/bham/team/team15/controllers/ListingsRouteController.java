@@ -136,8 +136,6 @@ public class ListingsRouteController {
             this.askingPrice = listing.getAskingPrice();
             this.specifics = listing.getSpecifics().stream().map(PublicListingSpecific::new).toList();
             this.tags = listing.getTags().stream().map(Tag::getTagName).toList();
-            this.pictures = listing.getListingPictures().stream()
-                    .map(p -> new PublicListingPicture(p.getPosition(), p.getPicture())).toList();
             this.paymentMethods = listing.getPaymentMethods().stream().map(Enum::name).toList();
             this.authorId = listing.getUser().getId();
             this.authorName = listing.getUser().getFullName();
