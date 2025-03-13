@@ -30,15 +30,20 @@ public class MessagesRouteController {
     @GetMapping("/latest")
     public List<Message> getAllLatestMessages(Authentication authentication) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        return messageService.getLatestMessagePerSenderByReceiver(user);
+        List<Message> messages = messageService.getLatestMessagePerSenderByReceiver(user);
+        final int[] i = {-1};
+        return messages.stream().filter(message -> {
+            i[0]++;
+            if (i[0] == 0) return true;
+            return messages.subList(0, i[0]).stream().noneMatch(m -> m.getSender().equals(message.getReceiver()) && m.getReceiver().equals(message.getSender()));
+        }).toList();
     }
 
     @GetMapping("/conversation")
     public List<MessageDTO> getConversationMessages(Authentication authentication, @UUID @RequestParam(name = "user") String recipientId) {
         User receiver = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         User sender = userRepository.findById(java.util.UUID.fromString(recipientId)).orElseThrow();
-        List<MessageDTO> messages = messageService.getMessagesByReceiverAndSender(receiver, sender, receiver);
-        return messages.isEmpty() ? messageService.getMessagesByReceiverAndSender(sender, receiver, receiver) : messages;
+        return messageService.getMessagesByReceiverAndSender(receiver, sender, receiver);
     }
 
     @PostMapping("/send")

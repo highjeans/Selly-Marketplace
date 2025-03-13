@@ -1,6 +1,5 @@
 package bham.team.team15.repositories;
 
-import bham.team.team15.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
 import jakarta.validation.constraints.NotNull;
@@ -12,7 +11,12 @@ import java.util.List;
 import java.util.UUID;
 
 public interface MessageRepository extends JpaRepository<Message, UUID> {
-    List<Message> findByReceiverAndSenderOrderByTimestampDesc(@NotNull User receiver, @NotNull User sender);
+    @Query("""
+        SELECT m FROM Message m
+        WHERE m.sender = :sender AND m.receiver = :receiver OR m.sender = :receiver AND m.receiver = :sender
+        ORDER BY m.timestamp DESC
+    """)
+    List<Message> getConversation(@NotNull User receiver, @NotNull User sender);
     @Query("""
         SELECT m FROM Message m
         WHERE m.timestamp IN (
