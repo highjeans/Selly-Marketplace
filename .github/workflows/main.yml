@@ -105,7 +105,7 @@ jobs:
           "
 
   deploy-prod:
-    if: ${{ github.ref_type == 'branch' && github.ref_name == 'prod' }}
+    if: ${{ github.ref_type == 'branch' && github.ref_name == 'main' }}
     needs: [frontend-lint-and-test, backend-test]
     name: Deploy Production
     runs-on: self-hosted
