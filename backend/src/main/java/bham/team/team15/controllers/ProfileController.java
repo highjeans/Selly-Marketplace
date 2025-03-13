@@ -27,7 +27,6 @@ import java.util.UUID;
 
 import java.security.Principal;
 
-
 @RestController
 @RequestMapping("profiles")
 public class ProfileController {
@@ -44,24 +43,25 @@ public class ProfileController {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
     }
-//
-//    @PostMapping("")
-//    public ResponseEntity<?> createProfile(@RequestBody Profile profile, Principal principal) {
-//        String email = principal.getName();
-//        User user = userRepository.findByEmail(email)
-//                .orElseThrow(() -> new RuntimeException("User not found"));
-//
-//        if(profileRepository.findByUserId(user.getId()).isPresent()){
-//            throw new RuntimeException("Profile already exists");
-//        }
-//
-//        profile.setUser(user);
-//        Profile savedProfile = profileRepository.save(profile);
-//
-//        return ResponseEntity.ok(savedProfile);
-//    }
+    //
+    // @PostMapping("")
+    // public ResponseEntity<?> createProfile(@RequestBody Profile profile,
+    // Principal principal) {
+    // String email = principal.getName();
+    // User user = userRepository.findByEmail(email)
+    // .orElseThrow(() -> new RuntimeException("User not found"));
+    //
+    // if(profileRepository.findByUserId(user.getId()).isPresent()){
+    // throw new RuntimeException("Profile already exists");
+    // }
+    //
+    // profile.setUser(user);
+    // Profile savedProfile = profileRepository.save(profile);
+    //
+    // return ResponseEntity.ok(savedProfile);
+    // }
 
-    //own profile
+    // own profile
     @GetMapping("/me")
     public Profile getMyProfile(Principal principal) {
         String email = principal.getName();
@@ -70,15 +70,15 @@ public class ProfileController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         LOG.info("Fetching profile for user " + user.getId());
-      
+
         return profileRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
     }
 
-
     // another user's profile by email
     @GetMapping("/{email}")
     public ResponseEntity<Profile> getProfileByEmail(@PathVariable String email) {
+        LOG.info("Finding user with email: {}", email);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -108,7 +108,8 @@ public class ProfileController {
 
         return ResponseEntity.ok(existingProfile);
     }
-    //avatar endpoint
+
+    // avatar endpoint
     @PostMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadAvatar(@RequestParam("avatar") MultipartFile file, Principal principal) {
         String email = principal.getName();
@@ -132,9 +133,9 @@ public class ProfileController {
                     contentType.equals("image/png") ||
                     contentType.equals("image/gif") ||
                     contentType.equals("image/webp"))) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Only JPEG, PNG, GIF, and WebP files are allowed"));
+                return ResponseEntity.badRequest()
+                        .body(Map.of("error", "Only JPEG, PNG, GIF, and WebP files are allowed"));
             }
-
 
             profile.setProfileImage(file.getBytes());
             profile.setImageType(contentType);
@@ -145,7 +146,8 @@ public class ProfileController {
 
         } catch (IOException e) {
             LOG.error("Failed to upload avatar", e);
-            return ResponseEntity.internalServerError().body(Map.of("error", "Failed to upload avatar: " + e.getMessage()));
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", "Failed to upload avatar: " + e.getMessage()));
         }
     }
 
@@ -229,8 +231,7 @@ public class ProfileController {
         List<Map<String, Object>> dummyReviews = List.of(
                 Map.of("reviewer", "Alice", "rating", 5.0, "comment", "Excellent service!"),
                 Map.of("reviewer", "Bob", "rating", 4.0, "comment", "Very good, but some delays."),
-                Map.of("reviewer", "Charlie", "rating", 3.5, "comment", "Decent, but can be improved.")
-        );
+                Map.of("reviewer", "Charlie", "rating", 3.5, "comment", "Decent, but can be improved."));
 
         return ResponseEntity.ok(dummyReviews);
     }
