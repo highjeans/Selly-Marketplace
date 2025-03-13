@@ -101,7 +101,7 @@ public class ListingPicturesController {
         User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         if (listingPictureService.getById(id).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        } else if (id != newPicture.getId()) {
+        } else if (!Objects.equals(id, newPicture.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id in url and request body must be the same");
         } else {
             ListingPicture oldPicture = listingPictureService.getById(id).get();
