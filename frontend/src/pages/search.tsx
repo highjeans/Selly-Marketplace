@@ -17,13 +17,14 @@ import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth';
 import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
+import { useParams } from 'react-router';
 import Button from '@/components/common/Button';
 import { useNavigate } from 'react-router';
 
 enum SearchType {
-    Title = 'Title',
-    Description = 'Description',
-    Tag = 'Tag',
+    Title = 'title',
+    Description = 'description',
+    Tag = 'tag',
 }
 
 const _ZSearchResults = Paged(ZPublicListing);
@@ -107,13 +108,21 @@ const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
     }
 };
 const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
-    <option value={st}>{st}</option>
+    <option value={st}>{st.charAt(0).toUpperCase() + st.slice(1)}</option>
 );
 
+type SearchParams = {
+    stype: SearchType;
+    sfor: string;
+};
 const Search: React.FC = () => {
-    const navigate = useNavigate();
-    const [searchType, setSearchType] = useState<SearchType>(SearchType.Title);
-    const [searchFor, setSearchFor] = useState<string>('');
+    const params = useParams<SearchParams>();
+    const defaultType =
+        params.stype != undefined ? params.stype : SearchType.Title;
+    const defaultFor = params.sfor != undefined ? params.sfor : '';
+
+    const [searchType, setSearchType] = useState<SearchType>(defaultType);
+    const [searchFor, setSearchFor] = useState<string>(defaultFor);
 
     const extension =
         searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
