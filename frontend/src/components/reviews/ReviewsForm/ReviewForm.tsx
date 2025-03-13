@@ -13,12 +13,15 @@ interface ReviewFormProps {
     onClose: () => void;
 }
 
-const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit, initialReviewee, onClose}) => {
+const ReviewForm: React.FC<ReviewFormProps> = ({
+    onSubmit,
+    initialReviewee,
+    onClose,
+}) => {
     const [reviewer, setReviewer] = useState('');
     const [reviewee, setReviewee] = useState(initialReviewee);
     const [starRating, setStarRating] = useState<number>(0);
     const [reviewText, setReviewText] = useState('');
-
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -26,39 +29,42 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit, initialReviewee, onCl
         const payload = { reviewer, reviewee, starRating, reviewText };
 
         try {
-            const response = await fetch("http://localhost:8080/api/reviews", {
-                method: "POST",
+            const response = await fetch('http://localhost:8080/api/reviews', {
+                method: 'POST',
                 headers: {
-                    "Content-Type": "application/json",
+                    'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(payload),
             });
 
             if (response.ok) {
-                console.log("Review submitted successfully");
+                console.log('Review submitted successfully');
                 onSubmit(payload);
                 setReviewer('');
                 setReviewee(initialReviewee);
                 setStarRating(0);
                 setReviewText('');
             } else {
-                console.error("Failed to submit review. Status:", response.status);
+                console.error(
+                    'Failed to submit review. Status:',
+                    response.status
+                );
             }
         } catch (error) {
-            console.error("Error submitting review:", error);
+            console.error('Error submitting review:', error);
         }
     };
-
 
     return (
         <div className={styles.ReviewFormContainer}>
             <form onSubmit={handleSubmit}>
                 <div className={styles.inputGroup}>
                     <label>Reviewer: </label>
-                    <input type="text"
-                           value={reviewer}
-                           onChange={(e) => setReviewer(e.target.value)}
-                           required
+                    <input
+                        type="text"
+                        value={reviewer}
+                        onChange={(e) => setReviewer(e.target.value)}
+                        required
                     />
                 </div>
 
@@ -89,16 +95,13 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit, initialReviewee, onCl
                 <button
                     className={styles.button2}
                     type="button"
-                    onClick= {onClose}
+                    onClick={onClose}
                 >
                     Return
                 </button>
             </form>
         </div>
-
-
     );
 };
 
 export default ReviewForm;
-

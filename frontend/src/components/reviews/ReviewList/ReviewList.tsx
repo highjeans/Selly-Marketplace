@@ -14,9 +14,13 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
     useEffect(() => {
         const fetchReviews = async () => {
             try {
-                const response = await fetch(`http://localhost:8080/api/reviews/reviewee/${reviewee}`);
+                const response = await fetch(
+                    `http://localhost:8080/api/reviews/reviewee/${reviewee}`
+                );
                 if (!response.ok) {
-                    throw new Error(`Failed to fetch reviews. Status: ${response.status}`);
+                    throw new Error(
+                        `Failed to fetch reviews. Status: ${response.status}`
+                    );
                 }
                 const data: ReviewItemType[] = await response.json();
                 setReviews(data);
@@ -28,20 +32,20 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
         fetchReviews();
     }, [reviewee]);
 
-
-
     if (error || reviews.length === 0) {
         return <p>No reviews for {reviewee} yet.</p>;
     }
 
     return (
         <div>
-            {reviews.slice().reverse().map((review) => (
-                <ReviewItem key={review.reviewId} review={review} />
-            ))}
+            {reviews
+                .slice()
+                .reverse()
+                .map((review) => (
+                    <ReviewItem key={review.reviewId} review={review} />
+                ))}
         </div>
     );
 };
 
 export default ReviewList;
-
