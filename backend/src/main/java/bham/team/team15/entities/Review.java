@@ -24,9 +24,7 @@ public class Review implements Serializable{
     @Max(5)
     private Integer starRating;
 
-    @CreationTimestamp
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
+
 
     @ManyToOne
     @JoinColumn(name = "reviewee_id", nullable = false)
@@ -53,10 +51,7 @@ public class Review implements Serializable{
 
     public Integer getStarRating() {return starRating;}
     public void setStarRating(Integer starRating) {this.starRating = starRating;}
-
-    public LocalDateTime getCreatedAt() {return createdAt;}
-    public void setCreatedAt(LocalDateTime createdAt) {this.createdAt = createdAt;}
-
+    
     public User getReviewee() {return reviewee;}
     public void setReviewee(User reviewee) {this.reviewee = reviewee;}
 
