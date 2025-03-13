@@ -7,24 +7,36 @@ import java.io.Serializable;
 import java.util.UUID;
 
 public class OfferDTO implements Serializable {
-    private UUID offerMaker;
+    private UUID offerid;
+    private UUID offerMakerid;
     private String message;
     private OfferState state;
+
+
     private String listingPubID;
 
-    public OfferDTO (Offer offer){
-        this.offerMaker = offer.getUser().getId();
+    public OfferDTO(Offer offer) {
+        this.offerid = offer.getOfferId();
+        this.offerMakerid = offer.getUser().getId();
         this.message = offer.getMessage();
         this.state = offer.getState();
         this.listingPubID = offer.getListing().getPublicId();
     }
 
-    public UUID getOfferMaker() {
-        return offerMaker;
+    public UUID getOfferid() {
+        return offerid;
     }
 
-    public void setOfferMaker(UUID offerMaker) {
-        this.offerMaker = offerMaker;
+    public void setOfferid(UUID offerid) {
+        this.offerid = offerid;
+    }
+
+    public UUID getOfferMakerid() {
+        return offerMakerid;
+    }
+
+    public void setOfferMakerid(UUID offerMakerid) {
+        this.offerMakerid = offerMakerid;
     }
 
     public String getMessage() {
