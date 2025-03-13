@@ -12,9 +12,15 @@ import { useNavigate } from 'react-router';
 import { z } from 'zod';
 
 const NewListingData = z.object({
-    title: z.string().min(1).max(32),
-    description: z.string().max(1000),
-    askingPrice: z.number().int().min(1),
+    title: z
+        .string()
+        .min(1, 'Title must be provided.')
+        .max(32, 'Title too long.'),
+    description: z.string().max(1000, 'Description too long.'),
+    askingPrice: z
+        .number()
+        .multipleOf(0.01, 'Asking price must be a whole number of pence.')
+        .min(1, 'Asking price must be at least £1.00'),
     specifics: z
         .array(
             z.object({
@@ -23,7 +29,7 @@ const NewListingData = z.object({
             })
         )
         .max(20),
-    tags: z.array(z.string()).min(1),
+    tags: z.array(z.string()).min(0),
     paymentMethods: z.array(z.string()).min(0),
 });
 
@@ -46,6 +52,8 @@ function NewListing() {
             tags: [],
             paymentMethods: [],
         },
+        mode: 'onChange',
+        reValidateMode: 'onChange',
     });
 
     const { fields, append, remove } = useFieldArray({
