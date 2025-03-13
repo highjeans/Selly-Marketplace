@@ -52,6 +52,8 @@ function Router() {
                         />
                     </Route>
 
+                    <Route path="reviews" element={<ReviewsPage />} />
+
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
                         <Route path="pictures" element={<ListingPictures />} />
