@@ -45,6 +45,7 @@ export default function MessagesLayout() {
                     throw new Error(`Received Error Code ${res.status}`);
                 return res.json();
             },
+            refetchInterval: 2000,
         };
     }, [user, token]);
 
