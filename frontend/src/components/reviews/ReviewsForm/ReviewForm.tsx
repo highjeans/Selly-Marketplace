@@ -18,7 +18,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     initialReviewee,
     onClose,
 }) => {
-    const[reviewId, setReviewId] = useState('');
+    const [reviewId, setReviewId] = useState('');
     const [reviewer, setReviewer] = useState('');
     const [reviewee, setReviewee] = useState(initialReviewee);
     const [starRating, setStarRating] = useState<number>(0);
@@ -27,7 +27,13 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const payload = { reviewId, reviewer, reviewee, starRating, reviewText };
+        const payload = {
+            reviewId,
+            reviewer,
+            reviewee,
+            starRating,
+            reviewText,
+        };
 
         try {
             const response = await fetch('http://localhost:8080/api/reviews', {

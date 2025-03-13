@@ -1,8 +1,0 @@
-{
-  "devDependencies": {
-    "eslint": "^9.22.0"
-  },
-  "dependencies": {
-    "react-query": "^3.39.3"
-  }
-}
