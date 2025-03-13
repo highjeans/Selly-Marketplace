@@ -123,7 +123,6 @@ const Search: React.FC = () => {
 
     const [searchType, setSearchType] = useState<SearchType>(defaultType);
     const [searchFor, setSearchFor] = useState<string>(defaultFor);
-    const navigate = useNavigate();
 
     const extension =
         searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
