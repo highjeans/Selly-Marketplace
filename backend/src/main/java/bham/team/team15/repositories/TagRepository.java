@@ -15,6 +15,7 @@ public interface TagRepository extends JpaRepository<Tag, @Tag.TagName String> {
             final var listings = tag.getListings();
             if (listings == null) return;
             listings.forEach(listing -> listing.getTags().remove(tag));
+
             this.delete(tag);
         });
     }

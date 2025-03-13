@@ -48,14 +48,17 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
         );
     const lit = !highlight(text)
         ? ''
-        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5';
+        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5';
     return (
         <p
             className={twMerge(
                 'text-primary-1 bg-secondary-5 m-1 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
                 lit
             )}
-            onClick={oc}
+            onClick={(e) => {
+                e.stopPropagation();
+                oc?.(e);
+            }}
         >
             {text}
             {btn}
