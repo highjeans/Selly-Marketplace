@@ -192,11 +192,11 @@ function Listing() {
             <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
                 <div className="flex flex-col">
                     <div className="justify-bewteen flex flex-row items-center gap-2">
-                        <h1 className="text-secondary-1 text-xl font-bold">
+                        <h1 className="text-secondary-1 mr-auto text-xl font-bold">
                             {data!.title}
                         </h1>
                         {isAuthor && (
-                            <div className="flex w-full flex-row justify-end">
+                            <div className="flex flex-row justify-end">
                                 <Button
                                     variant="secondary"
                                     onClick={() =>
