@@ -18,7 +18,7 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
         WHERE m.timestamp IN (
             SELECT MAX(m2.timestamp) FROM Message m2
             WHERE m2.receiver = :user OR m2.sender = :user
-            GROUP BY m2.sender
+            GROUP BY m2.sender, m2.receiver
         )
         ORDER BY m.timestamp DESC
         """)
