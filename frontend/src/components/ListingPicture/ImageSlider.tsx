@@ -137,7 +137,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     style={{
                         display: 'flex',
                         width: `${bottomImageWidth}em`,
-                        maxHeight: '170px',
+                        height: '170px',
                     }}
                 >
                     {images.map((image, imageIndex) => (
