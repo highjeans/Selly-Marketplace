@@ -35,7 +35,8 @@ public class UsersRouteController {
     private final JwtEncoder jwtEncoder;
     private final UserRepository userRepository;
 
-    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager, JwtEncoder jwtEncoder, UserRepository userRepository) {
+    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager,
+            JwtEncoder jwtEncoder, UserRepository userRepository) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
@@ -48,8 +49,13 @@ public class UsersRouteController {
     }
 
     @GetMapping("/usersFullName")
-    public String getUsersEmail(@UUID @RequestParam String id) {
+    public String getUsersFullName(@UUID @RequestParam String id) {
         return userRepository.findById(java.util.UUID.fromString(id)).orElseThrow().getFullName();
+    }
+
+    @GetMapping("/usersEmail")
+    public String getUsersEmail(@UUID @RequestParam String id) {
+        return userRepository.findById(java.util.UUID.fromString(id)).orElseThrow().getEmail();
     }
 
     @PostMapping("/login")

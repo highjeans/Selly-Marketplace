@@ -1,9 +1,9 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 
-import RootLayout from './layouts/root.tsx';
+import RootLayout from '@/layouts/root';
 
-import Index from './pages/index';
-import GDPRPolicy from './pages/gdpr-policy';
+import Index from '@/pages/index';
+import GDPRPolicy from '@/pages/gdpr-policy';
 
 import Login from './pages/auth/login';
 import { SignUp } from './pages/auth/signup';
@@ -18,17 +18,17 @@ import EditListing from './pages/listings/edit-listing';
 import { Listing } from './pages/listings/listing';
 import Search from './pages/search';
 
-import NotFound from './pages/not-found';
-import ProtectedRoute from './components/ProtectedRoute';
-import ListingPictures from './pages/listingPictures/listing-pictures.tsx';
-import CreateListingPictures from './pages/listingPictures/create-listing-pictures.tsx';
-import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
-import MessagesLayout from './layouts/messages';
-import EmptyMessage from './pages/messages/empty.tsx';
-import OfferCreate from './pages/offers/OfferCreate.tsx';
-import NewMessage from './pages/messages/new.tsx';
+import NotFound from '@/pages/not-found';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import ListingPictures from '@/pages/listingPictures/listing-pictures';
+import CreateListingPictures from '@/pages/listingPictures/create-listing-pictures';
+import EditListingPictures from '@/pages/listingPictures/edit-listing-pictures';
+import MessagesLayout from '@/layouts/messages';
+import EmptyMessage from '@/pages/messages/empty';
+import OfferCreate from '@/pages/offers/OfferCreate';
 
-import OffersTest from './pages/offers/OffersTest.tsx';
+import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
+import NewMessage from '@/pages/messages/new';
 
 function Router() {
     return (
@@ -80,9 +80,19 @@ function Router() {
                         <Route path="new-listing" element={<NewListing />} />
                     </Route>
 
-                    <Route path="offertest" element={<OffersTest />}></Route>
+                    <Route
+                        path="reviews/:revieweeId"
+                        element={<ReviewsPage />}
+                    />
 
                     <Route path="search/:stype?/:sfor?" element={<Search />} />
+                    <Route path="listing-pictures">
+                        <Route index element={<ListingPictures />} />
+                        <Route
+                            path=":productid"
+                            element={<ListingPictures />}
+                        />
+                    </Route>
 
                     <Route path="profile">
                         <Route index element={<Profile />} />
