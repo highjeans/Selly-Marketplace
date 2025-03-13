@@ -2,7 +2,6 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
 import TextArea from '@/components/common/TextArea';
-import ScrollableImageUploads from '@/components/ListingPicture/ScrollableImageUploads';
 import { TagsEditor } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
@@ -12,9 +11,15 @@ import { useNavigate } from 'react-router';
 import { z } from 'zod';
 
 const NewListingData = z.object({
-    title: z.string().min(1).max(32),
-    description: z.string().max(1000),
-    askingPrice: z.number().int().min(1),
+    title: z
+        .string()
+        .min(1, 'Title must be provided.')
+        .max(32, 'Title too long.'),
+    description: z.string().max(1000, 'Description too long.'),
+    askingPrice: z
+        .number()
+        .multipleOf(0.01, 'Asking price must be a whole number of pence.')
+        .min(1, 'Asking price must be at least £1.00'),
     specifics: z
         .array(
             z.object({
@@ -23,7 +28,7 @@ const NewListingData = z.object({
             })
         )
         .max(20),
-    tags: z.array(z.string()).min(1),
+    tags: z.array(z.string()).min(0),
     paymentMethods: z.array(z.string()).min(0),
 });
 
@@ -46,6 +51,8 @@ function NewListing() {
             tags: [],
             paymentMethods: [],
         },
+        mode: 'onChange',
+        reValidateMode: 'onChange',
     });
 
     const { fields, append, remove } = useFieldArray({
@@ -69,7 +76,7 @@ function NewListing() {
 
         const json = await res.json();
         const publicId = json.publicId;
-        navigate('/listings/' + publicId);
+        navigate('/listings/' + publicId + '/upload-pictures');
     };
 
     return (
@@ -214,10 +221,6 @@ function NewListing() {
                                         )}
                                 </div>
                             </div>
-                        </div>
-                        <div className="flex min-h-2 min-w-80 flex-grow basis-0 flex-col gap-1">
-                            <Label>Pictures</Label>
-                            <ScrollableImageUploads />
                         </div>
                     </div>
                     <Button

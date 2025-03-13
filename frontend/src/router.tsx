@@ -14,6 +14,7 @@ import ForgotPasswordSuccess from './pages/auth/forgot-password-success';
 import Profile from './pages/profile';
 
 import NewListing from './pages/listings/new-listing';
+import EditListing from './pages/listings/edit-listing';
 import Listing from './pages/listings/listing';
 import OffersTest from './pages/offers/OffersTest';
 import Search from './pages/search';
@@ -21,6 +22,7 @@ import Search from './pages/search';
 import NotFound from './pages/not-found';
 import ProtectedRoute from './components/ProtectedRoute';
 import ListingPictures from './pages/listingPictures/listing-pictures.tsx';
+import CreateListingPictures from './pages/listingPictures/create-listing-pictures.tsx';
 import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
 import MessagesLayout from './layouts/messages';
 import EmptyMessage from './pages/messages/empty.tsx';
@@ -53,6 +55,10 @@ function Router() {
 
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
+
+                        <Route element={<ProtectedRoute />}>
+                            <Route path="edit" element={<EditListing />} />
+                        </Route>
                         <Route path="pictures" element={<ListingPictures />} />
                         <Route
                             path="edit-pictures"
@@ -60,7 +66,7 @@ function Router() {
                         />
                         <Route
                             path="upload-pictures"
-                            element={<ScrollableImpageUploads />}
+                            element={<CreateListingPictures />}
                         />
                     </Route>
 

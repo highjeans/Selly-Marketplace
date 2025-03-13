@@ -10,7 +10,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 const ForgotPasswordFormData = z.object({
-    email: z.string().email(),
+    email: z.string().email('Invalid email.'),
 });
 
 type TForgotPasswordFormData = z.infer<typeof ForgotPasswordFormData>;
@@ -24,6 +24,8 @@ function ForgotPassword() {
         formState: { isSubmitting, isDirty, isValid, errors },
     } = useForm<TForgotPasswordFormData>({
         resolver: zodResolver(ForgotPasswordFormData),
+        mode: 'onChange',
+        reValidateMode: 'onChange',
     });
 
     const auth = useAuth();
