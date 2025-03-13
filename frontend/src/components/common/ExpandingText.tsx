@@ -25,7 +25,7 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({ text, className }) => {
     return (
         <Button
             className={twMerge(
-                'text-secondary-4 relative h-fit w-fit cursor-pointer overflow-hidden rounded-md text-left text-sm transition-all duration-200 ease-in-out hover:brightness-90 focus:outline-none disabled:cursor-not-allowed ' +
+                'text-secondary-4 relative h-fit w-fit cursor-pointer overflow-hidden rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-80 focus:outline-none disabled:cursor-not-allowed ' +
                     (shouldClamp ? '' : 'pointer-events-none'),
                 className
             )}
