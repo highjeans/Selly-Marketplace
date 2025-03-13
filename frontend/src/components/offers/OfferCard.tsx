@@ -61,7 +61,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                         paymentMethod={PaymentMethod.CASH}
                     />
                     <ExpandingText
-                        className="bg-primary-3 px-1 py-1"
+                        className="px-1 py-1"
                         text={offer.message || 'No message'}
                     />
                     <SeperatedComponents
