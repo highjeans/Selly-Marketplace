@@ -1,10 +1,11 @@
 import Button from '@/components/common/Button';
+import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { CakeSlice, Coins, ExternalLink, Loader2, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
-import { useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
 
 export const ZPublicListing = z.object({
@@ -19,11 +20,24 @@ export const ZPublicListing = z.object({
         })
     ),
     tags: z.array(z.string()),
+    pictures: z.array(
+        z.object({
+            position: z.number(),
+            data: z.string(),
+        })
+    ),
+    paymentMethods: z.array(z.string()),
+    isAuthor: z.boolean(),
     authorId: z.string(),
     authorName: z.string(),
 });
 
 type PublicListing = z.infer<typeof ZPublicListing>;
+
+type PublicListingPictures = {
+    picture: string;
+    position: number;
+}[];
 
 class HttpError extends Error {
     code: number;
@@ -34,6 +48,7 @@ class HttpError extends Error {
 }
 
 function Listing() {
+    const navigate = useNavigate();
     const params = useParams();
     const listingId = params.listingId;
 
@@ -57,7 +72,29 @@ function Listing() {
         retry: false,
     });
 
-    if (isLoading) {
+    const {
+        isLoading: isLoadingPictures,
+        data: pictures,
+        error: errorPictures,
+    } = useQuery<PublicListingPictures>({
+        queryKey: ['listings', listingId, 'pictures'],
+        queryFn: async () => {
+            const res = await fetch(
+                env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
+                {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                }
+            );
+
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+            return res.json();
+        },
+        retry: false,
+    });
+
+    if (isLoading || isLoadingPictures) {
         return (
             <div className="flex flex-grow items-center justify-center">
                 <Loader2 size="32" className="text-primary-1 animate-spin" />
@@ -65,7 +102,7 @@ function Listing() {
         );
     }
 
-    if (error) {
+    if (error || errorPictures) {
         return error instanceof HttpError ? (
             <>{error.code}</>
         ) : (
@@ -76,16 +113,29 @@ function Listing() {
     return (
         <div className="flex flex-row flex-wrap gap-8">
             <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
-                <div className="flex aspect-[16/9] w-full items-center justify-center bg-[#999]">
-                    <h1 className="text-[#fff]">josh's Entity</h1>
+                <div className="text-secondary-1 flex aspect-[16/9] w-full items-center justify-center bg-[#999]">
+                    {pictures!.length == 0 ? (
+                        <span>No pictures :(</span>
+                    ) : (
+                        <Link to={`/listing/${listingId}/pictures`}>
+                            <img
+                                src={`data:image/png;base64,${pictures![0].picture}`}
+                            />
+                        </Link>
+                    )}
                 </div>
-                <div className="flex flex-row gap-2 overflow-x-auto">
-                    {new Array(5).fill(0).map((_, i) => (
+
+                <div className="flex flex-row gap-2 overflow-x-auto overflow-y-hidden">
+                    {pictures!.map((p, i) => (
                         <div
                             key={i}
                             className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
                         >
-                            <h1 className="text-[#fff]">J</h1>
+                            <Link to={`/listing/${listingId}/pictures`}>
+                                <img
+                                    src={`data:image/png;base64,${p.picture}`}
+                                />
+                            </Link>
                         </div>
                     ))}
                 </div>
@@ -112,15 +162,29 @@ function Listing() {
                 </div>
             </div>
             <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
-                <h1 className="text-secondary-1 text-xl font-bold">
-                    {data!.title}
-                </h1>
+                <div className="flex flex-col">
+                    <h1 className="text-secondary-1 text-xl font-bold">
+                        {data!.title}
+                    </h1>
+                    <TagsViewer tags={data!.tags} />
+                </div>
                 <div className="h-px bg-[#00000011]" />
-                <TagsViewer tags={data!.tags} />
                 <div className="flex flex-row items-center gap-2">
-                    <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                        f
-                    </div>
+                    <Image
+                        src={
+                            env.VITE_API_URL +
+                            '/profiles/avatars/' +
+                            data!.authorId
+                        }
+                        fallback={
+                            <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                                {data!.authorName.length > 0
+                                    ? data!.authorName[0].toUpperCase()
+                                    : '?'}
+                            </div>
+                        }
+                        className="h-10 w-10 rounded-full"
+                    />
                     <div className="flex flex-col">
                         <span className="text-secondary-1 text-sm font-semibold">
                             {data!.authorName}
@@ -146,13 +210,13 @@ function Listing() {
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Specifics
                     </h2>
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-row flex-wrap gap-x-2 gap-y-1">
                         {data!.specifics.map((specific) => (
-                            <div className="flex flex-row justify-between">
-                                <span className="text-secondary-3 font-light">
+                            <div className="flex min-w-[250px] flex-grow basis-0 flex-row justify-between gap-1">
+                                <span className="text-secondary-3 text-sm font-light">
                                     {specific.name}
                                 </span>
-                                <span className="text-secondary-1">
+                                <span className="text-secondary-1 text-sm">
                                     {specific.value}
                                 </span>
                             </div>
@@ -163,6 +227,11 @@ function Listing() {
                     <Button
                         variant="primary"
                         className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                        onClick={() =>
+                            navigate(
+                                '/messages/new?recipient=' + data!.authorId
+                            )
+                        }
                     >
                         <Send size="16" className="mr-2" />
                         Message

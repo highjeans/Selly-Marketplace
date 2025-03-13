@@ -3,9 +3,11 @@ package bham.team.team15.controllers;
 import bham.team.team15.controllers.helpers.LoginVM;
 import bham.team.team15.controllers.helpers.SignupVM;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -30,11 +32,13 @@ public class UsersRouteController {
     private final UserService userService;
     private final AuthenticationManagerBuilder authenticationManager;
     private final JwtEncoder jwtEncoder;
+    private final UserRepository userRepository;
 
-    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager, JwtEncoder jwtEncoder) {
+    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager, JwtEncoder jwtEncoder, UserRepository userRepository) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/check")
@@ -43,8 +47,9 @@ public class UsersRouteController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<JWTToken> login(@RequestBody LoginVM loginDetails) {
-        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(loginDetails.getEmail(), loginDetails.getPassword());
+    public ResponseEntity<JWTToken> login(@Valid @RequestBody LoginVM loginDetails) {
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(loginDetails.getEmail(),
+                loginDetails.getPassword());
         Authentication authentication = authenticationManager.getObject().authenticate(auth);
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = createToken(authentication);
@@ -63,20 +68,23 @@ public class UsersRouteController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<String> signup(@RequestBody SignupVM userDetails) {
+    public ResponseEntity<String> signup(@Valid @RequestBody SignupVM userDetails) {
         User user = userService.registerUser(userDetails);
         // TODO: Send activation Email
-        return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is not functional
+        return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is
+                                                                                   // not functional
     }
 
     private String createToken(Authentication authentication) {
-        List<String> authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        List<String> authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+                .toList();
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuedAt(now)
                 .expiresAt(now.plus(7, ChronoUnit.DAYS))
                 .subject(authentication.getName())
                 .claim("auth", authorities)
+                .claim("id", userRepository.findByEmail(authentication.getName()).orElseThrow().getId())
                 .build();
         JwsHeader jwsHeader = JwsHeader.with(JwtUtils.JWT_ALGORITHM).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
@@ -84,6 +92,7 @@ public class UsersRouteController {
 
     public static class JWTToken {
         private String token;
+
         public JWTToken(String token) {
             this.token = token;
         }
@@ -92,6 +101,7 @@ public class UsersRouteController {
         public String getToken() {
             return token;
         }
+
         public void setToken(String token) {
             this.token = token;
         }

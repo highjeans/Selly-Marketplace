@@ -1,5 +1,6 @@
 package bham.team.team15.entities;
 
+import bham.team.team15.utils.PaymentMethod;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
@@ -28,7 +29,8 @@ public class Listing {
     @OneToMany(
             mappedBy = "listing",
             cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER
+            fetch = FetchType.EAGER,
+            orphanRemoval = true
     )
     private List<ListingSpecific> specifics;
 
@@ -37,6 +39,19 @@ public class Listing {
             fetch = FetchType.EAGER)
     @JoinTable
     private Set<Tag> tags = new HashSet<>();
+
+    @OneToMany(
+            mappedBy = "listing",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.EAGER,
+            orphanRemoval = true
+    )
+    private Set<ListingPicture> listingPictures;
+
+    @ElementCollection(targetClass = PaymentMethod.class)
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    Set<PaymentMethod> paymentMethods;
 
     public UUID getId() {
         return id;
@@ -86,6 +101,14 @@ public class Listing {
         this.specifics = specifics;
     }
 
+    public Set<PaymentMethod> getPaymentMethods() {
+        return paymentMethods;
+    }
+
+    public void setPaymentMethods(Set<PaymentMethod> paymentMethods) {
+        this.paymentMethods = paymentMethods;
+    }
+
     public Listing() {
     }
 
@@ -133,5 +156,23 @@ public class Listing {
 
     public void setTags(Set<Tag> tags) {
         this.tags = tags;
+    }
+
+    public Set<ListingPicture> getListingPictures() {return this.listingPictures;}
+
+    public void setListingPictures(Set<ListingPicture> listingPictures) {
+        this.listingPictures = listingPictures;
+    }
+
+    public Listing addPicture(ListingPicture listingPicture) {
+        this.listingPictures.add(listingPicture);
+        listingPicture.setListing(this);
+        return this;
+    }
+
+    public Listing removePicture(ListingPicture listingPicture) {
+        this.listingPictures.remove(listingPicture);
+        listingPicture.setListing(null);
+        return this;
     }
 }
