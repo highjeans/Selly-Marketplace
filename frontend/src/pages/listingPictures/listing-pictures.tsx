@@ -50,7 +50,7 @@ function ListingPictures() {
         getPictures();
     }, []);
 
-    const { isLoading, data, error } = useQuery<PublicListing>({
+    const { isLoading, data } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
         queryFn: async () => {
             const res = await fetch(
