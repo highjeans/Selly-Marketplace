@@ -64,15 +64,14 @@ function SignUp() {
     const navigate = useNavigate();
 
     const onSubmit: SubmitHandler<TSignUpFormData> = async (data) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
         const res = await auth.attemptSignUp(
             data.fullName,
             data.email,
             data.password
         );
+
         if (res.success) {
-            navigate('/signup/success');
+            navigate('/signup/success?token=' + res.data?.activationToken);
         } else {
             setError('root', {
                 type: 'manual',

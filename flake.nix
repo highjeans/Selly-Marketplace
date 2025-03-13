@@ -16,6 +16,7 @@
           {
             nativeBuildInputs = with pkgs; [
               # vite # not required
+              husky
               unstable.bun
               jdk # jdk 21
               (pkgs.writeShellScriptBin "init" ''
@@ -29,8 +30,13 @@
 
             buildInputs = [ ];
 
+            shellHook = ''
+              husky install
+            '';
+
+            VITE_API_URL = "http://localhost:8080";
+            VITE_PUBLIC_URL = "http://localhost:5173";
             DEV_ENV_LOADED = "You have successfully loaded into the dev environment!";
           };
       });
 }
-

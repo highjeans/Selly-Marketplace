@@ -30,8 +30,6 @@ function Login() {
     const auth = useAuth();
 
     const onSubmit: SubmitHandler<TLoginFormData> = async (data) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
         const res = await auth.attemptSignIn(data.email, data.password);
         if (res.success) {
             redirect('/profile');

@@ -1,9 +1,11 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { LogIn, Mail, Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
+import env from '@/lib/env';
+import Image from '../common/Image';
 
 function Notifications({ count }: { count: number }) {
     return (
@@ -23,11 +25,17 @@ function Notifications({ count }: { count: number }) {
     );
 }
 
-function Avatar({ name }: { name: string }) {
+function Avatar({ url, name }: { url: string; name: string }) {
     return (
-        <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
-            {name.length > 0 ? name[0] : '?'}
-        </div>
+        <Image
+            src={url}
+            fallback={
+                <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
+                    {name.length > 0 ? name[0] : '?'}
+                </div>
+            }
+            className="h-10 w-10 rounded-full"
+        />
     );
 }
 
@@ -98,7 +106,24 @@ function MobileNav({
 function Nav() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-    const { isLoggedIn } = useAuth();
+    const { token, user, isLoggedIn } = useAuth();
+    const [me, setMe] = useState<{
+        user: { fullName: string }; // i think this is what the api returns that we need?
+    } | null>(null);
+
+    // probably should use react-query here..
+    useEffect(() => {
+        if (isLoggedIn()) {
+            fetch(`${env.VITE_API_URL}/profiles/me`, {
+                method: 'GET',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                },
+            })
+                .then((res) => res.json())
+                .then((data) => setMe(data));
+        }
+    }, [token, isLoggedIn]);
 
     return (
         <>
@@ -114,7 +139,14 @@ function Nav() {
                                     <Notifications count={5} />
                                 </Link>
                                 <Link to="/profile">
-                                    <Avatar name="fred" />
+                                    <Avatar
+                                        url={
+                                            env.VITE_API_URL +
+                                            '/profiles/avatar' +
+                                            user?.id
+                                        }
+                                        name={me?.user?.fullName || '?'}
+                                    />
                                 </Link>
                             </>
                         ) : (
