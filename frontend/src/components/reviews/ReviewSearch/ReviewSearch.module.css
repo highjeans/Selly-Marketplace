@@ -1,4 +1,6 @@
-.inputGroup input[type="text"], input[type="number"], textarea {
+.inputGroup input[type='text'],
+input[type='number'],
+textarea {
     width: 100%;
     padding: 0.5rem;
     border: 1px solid #ccc;
@@ -8,5 +10,4 @@
     font-size: 0.7rem;
     font-family: 'DM Sans', sans-serif;
     color: #4d4642;
-
 }

@@ -16,18 +16,23 @@ interface User {
     fullName: string;
 }
 
-
 const API_BASE_URL = '/api/reviews';
 
-
-
-export const createReview = async (review: Omit<Review, 'reviewId'>): Promise<Review> => {
+export const createReview = async (
+    review: Omit<Review, 'reviewId'>
+): Promise<Review> => {
     const response = await axios.post<Review>(API_BASE_URL, review);
     return response.data;
-}
+};
 
-export const updateReview = async (reviewId: UUID, reviewUpdates: Partial<Review>): Promise<Review> => {
-    const response = await axios.put<Review>(`${API_BASE_URL}/${reviewId}`, reviewUpdates);
+export const updateReview = async (
+    reviewId: UUID,
+    reviewUpdates: Partial<Review>
+): Promise<Review> => {
+    const response = await axios.put<Review>(
+        `${API_BASE_URL}/${reviewId}`,
+        reviewUpdates
+    );
     return response.data;
 };
 
@@ -37,12 +42,16 @@ export const getAllReviews = async (): Promise<Review[]> => {
 };
 
 export const getReviewsByReviewer = async (userId: UUID): Promise<Review[]> => {
-    const response = await axios.get<Review[]>(`${API_BASE_URL}/reviewer/${userId}`);
+    const response = await axios.get<Review[]>(
+        `${API_BASE_URL}/reviewer/${userId}`
+    );
     return response.data;
 };
 
 export const getReviewsByReviewee = async (userId: UUID): Promise<Review[]> => {
-    const response = await axios.get<Review[]>(`${API_BASE_URL}/reviewee/${userId}`);
+    const response = await axios.get<Review[]>(
+        `${API_BASE_URL}/reviewee/${userId}`
+    );
     return response.data;
 };
 
@@ -57,7 +66,6 @@ export const getReviewById = async (reviewId: string): Promise<Review> => {
 
 export const getUserById = async (userId: string): Promise<User> => {
     const response = await axios.get<User>(`${API_BASE_URL}/${userId}`);
-    const {fullName} = response.data;
-    return {fullName};
-
+    const { fullName } = response.data;
+    return { fullName };
 };

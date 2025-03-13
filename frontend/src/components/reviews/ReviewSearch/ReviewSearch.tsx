@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './ReviewSearch.module.css'
+import styles from './ReviewSearch.module.css';
 
 const SearchBar: React.FC = () => {
     return (

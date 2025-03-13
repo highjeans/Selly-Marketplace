@@ -2,13 +2,11 @@ import React from 'react';
 import styles from './ReviewProfile.module.css';
 import profilePic from './profile.jpeg';
 
-
 interface User {
     name: string;
     age: number;
     address: string;
 }
-
 
 interface ReviewProfileProps {
     user: User;
@@ -17,14 +15,14 @@ interface ReviewProfileProps {
 const ReviewProfile: React.FC<ReviewProfileProps> = ({ user }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
-            <img src={profilePic} alt="Profile picture" className={styles.profileimage}/>
+            <img
+                src={profilePic}
+                alt="Profile picture"
+                className={styles.profileimage}
+            />
             <p className={styles.profileText}>{user.name}</p>
-            <p className={styles.profileText}>
-                Age: {user.age}
-            </p>
-            <p className={styles.profileText}>
-                Address: {user.address}
-            </p>
+            <p className={styles.profileText}>Age: {user.age}</p>
+            <p className={styles.profileText}>Address: {user.address}</p>
         </div>
     );
 };

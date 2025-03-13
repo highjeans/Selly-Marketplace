@@ -7,7 +7,6 @@ export interface ReviewItemType {
     reviewee: string;
     starRating: number;
     reviewText: string;
-
 }
 
 interface ReviewItemProps {
@@ -18,12 +17,8 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review }) => {
     return (
         <div className={styles.reviewContainer}>
             <p className={styles.reviewHeader}>{review.reviewer}</p>
-            <p className={styles.reviewText}>
-                Rating: {review.starRating} / 5
-            </p>
-            <p className={styles.reviewText}>
-                 {review.reviewText}
-            </p>
+            <p className={styles.reviewText}>Rating: {review.starRating} / 5</p>
+            <p className={styles.reviewText}>{review.reviewText}</p>
         </div>
     );
 };

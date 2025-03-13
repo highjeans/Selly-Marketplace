@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import styles from './ReviewPage.module.css';
 //import { v4 as uuidv4 } from 'uuid';
@@ -39,7 +38,6 @@ const ReviewsPage: React.FC<ReviewsPageProps> = ({ revieweeId }) => {
     useEffect(() => {
         getReviewsByReviewee(revieweeId)
             .then((data) => {
-
                 const fixedData: ReviewItemType[] = data.map((review) => ({
                     ...review,
                     reviewId: review.reviewId ?? 'default',
@@ -60,7 +58,6 @@ const ReviewsPage: React.FC<ReviewsPageProps> = ({ revieweeId }) => {
         return <div>Loading...</div>;
     }
 
-
     const reviewee = userData.name;
 
     const handleNewReview = (data: {
@@ -80,7 +77,9 @@ const ReviewsPage: React.FC<ReviewsPageProps> = ({ revieweeId }) => {
 
     return (
         <div className={styles.pageWrapper}>
-            <a href="login"><h1 className={styles.pageTitle}>Selly Marketplace</h1></a>
+            <a href="login">
+                <h1 className={styles.pageTitle}>Selly Marketplace</h1>
+            </a>
             <SearchBar />
             <div className={styles.reviewsPageContainer}>
                 <div className={styles.leftColumn}>
@@ -88,12 +87,19 @@ const ReviewsPage: React.FC<ReviewsPageProps> = ({ revieweeId }) => {
                 </div>
                 <div className={styles.rightColumn}>
                     {!showForm && (
-                        <button className={styles.buttons} onClick={() => setShowForm(true)}>
+                        <button
+                            className={styles.buttons}
+                            onClick={() => setShowForm(true)}
+                        >
                             Leave a Review
                         </button>
                     )}
                     {showForm && (
-                        <ReviewForm onSubmit={handleNewReview} initialReviewee={reviewee} onClose={() => setShowForm(false)} />
+                        <ReviewForm
+                            onSubmit={handleNewReview}
+                            initialReviewee={reviewee}
+                            onClose={() => setShowForm(false)}
+                        />
                     )}
                     <ReviewList reviews={reviews} reviewee={reviewee} />
                 </div>

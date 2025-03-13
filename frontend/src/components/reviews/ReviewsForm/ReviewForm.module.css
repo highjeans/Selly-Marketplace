@@ -14,7 +14,9 @@
     font-family: 'DM Sans', sans-serif;
 }
 
-.inputGroup input[type="text"], input[type="number"], textarea {
+.inputGroup input[type='text'],
+input[type='number'],
+textarea {
     width: 100%;
     padding: 0.5rem;
     border: 1px solid #ccc;
@@ -24,7 +26,6 @@
     font-size: 0.7rem;
     font-family: 'DM Sans', sans-serif;
     color: #4d4642;
-
 }
 .buttons {
     background-color: rgba(99, 72, 54, 0.6);
@@ -33,7 +34,6 @@
     padding: 0.5rem 1rem;
     border-radius: 4px;
     cursor: pointer;
-
 }
 
 .button2 {
@@ -44,5 +44,4 @@
     border-radius: 4px;
     cursor: pointer;
     float: right;
-
 }

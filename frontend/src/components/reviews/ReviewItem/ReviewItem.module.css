@@ -5,15 +5,13 @@
     margin: 2px;
     background-color: #d3ba78;
     color: #4d4642;
-
 }
 
 .reviewHeader {
-     margin: 2px 0 0 2px;
-     font-family: 'DM Sans', sans-serif;
+    margin: 2px 0 0 2px;
+    font-family: 'DM Sans', sans-serif;
     color: #1a1a1a;
-
- }
+}
 
 .reviewText {
     font-family: 'DM Sans', sans-serif;
@@ -22,6 +20,3 @@
     margin: 2px;
     font-size: 0.8rem;
 }
-
-
-
