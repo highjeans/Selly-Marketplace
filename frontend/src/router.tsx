@@ -53,15 +53,14 @@ function Router() {
                             element={<ForgotPasswordSuccess />}
                         />
                     </Route>
-                   
+
                     <Route
                         path="new-offer/:id"
                         element={<OfferCreate />}
                     ></Route>
-                  
+
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
-
 
                         <Route element={<ProtectedRoute />}>
                             <Route path="edit" element={<EditListing />} />
