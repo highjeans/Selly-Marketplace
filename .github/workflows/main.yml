@@ -25,8 +25,12 @@ jobs:
 
       - name: Run eslint
         run: cd frontend && bun lint
+
       - name: Check formatting with prettier
         run: cd frontend && bun format:check
+
+      - name: Dry Build the frontend to test
+        run: cd frontend && bun run build
 
   backend-test:
     runs-on: self-hosted
