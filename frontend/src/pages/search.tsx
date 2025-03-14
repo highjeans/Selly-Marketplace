@@ -2,7 +2,6 @@ import { Paged } from '@/lib/paged';
 import Input from '@/components/common/Input';
 import {
     Baseline,
-    Coins,
     Loader2,
     Package,
     SearchIcon,
@@ -172,6 +171,8 @@ const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
             return <Tags className="text-secondary-2" />;
     }
 };
+
+// @ts-expect-error Could be used in the future
 const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
     <option value={st}>{st.charAt(0).toUpperCase() + st.slice(1)}</option>
 );

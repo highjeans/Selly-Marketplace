@@ -6,7 +6,6 @@ import env from '@/lib/env';
 import {
     CakeSlice,
     Coins,
-    ExternalLink,
     Loader2,
     Pencil,
     Send,
