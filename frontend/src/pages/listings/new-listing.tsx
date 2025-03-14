@@ -20,14 +20,22 @@ const NewListingData = z.object({
         .number()
         .multipleOf(0.01, 'Asking price must be a whole number of pence.')
         .min(1, 'Asking price must be at least £1.00'),
-    specifics: z
-        .array(
-            z.object({
-                name: z.string().min(1).max(16),
-                value: z.string().min(1).max(32),
-            })
-        )
-        .max(20),
+    specifics: z.preprocess(
+        (val) => {
+            if (!Array.isArray(val)) {
+                return [];
+            }
+            return val.filter((v) => v.name && v.value);
+        },
+        z
+            .array(
+                z.object({
+                    name: z.string().min(1).max(16),
+                    value: z.string().min(1).max(32),
+                })
+            )
+            .max(20)
+    ),
     tags: z.array(z.string()).min(0),
     paymentMethods: z.array(z.string()).min(0),
 });

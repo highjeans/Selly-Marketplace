@@ -8,8 +8,8 @@ import {
     Tags,
     Text,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient, UseQueryResult } from 'react-query';
+import { useState } from 'react';
+import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
 import { ZPublicListing } from './listings/listing';
 import env from '@/lib/env';
@@ -19,6 +19,7 @@ import Button from '@/components/common/Button';
 import { useNavigate } from 'react-router';
 import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
+import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
 
 enum SearchType {
@@ -64,53 +65,63 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
             : listing.description;
     const tagfn =
         searchType === SearchType.Tag
-            ? (name: string) => name.indexOf(searchFor) != -1
+            ? (name: string) =>
+                  searchFor.length == 0 ? false : name.indexOf(searchFor) != -1
             : undefined;
 
     const nav = useNavigate();
 
-    const [thumbnail, setThumbnail] = useState<string | null>(null);
-
-    useEffect(() => {
-        const fetchThumbnail = async () => {
+    const thumbnail_res = useQuery({
+        queryKey: `search-listing-thumbnail/${listing.publicId}`,
+        queryFn: async () => {
             const url = `${env.VITE_API_URL}/listing-pictures/listing/${listing.publicId}`;
             const res = await fetch(url);
 
-            if (res.ok) {
-                const json = (await res.json()) as {
-                    id: string;
-                    picture: string;
-                    position: number;
-                }[];
-                if (json.length > 0) {
-                    const first = json.sort(
-                        (a, b) => a.position - b.position
-                    )[0];
-                    setThumbnail(first.picture);
-                }
+            if (!res.ok) return;
+            const json = (await res.json()) as {
+                id: string;
+                picture: string;
+                position: number;
+            }[];
+            if (json.length > 0) {
+                const first = json.sort((a, b) => a.position - b.position)[0];
+                return first.picture;
             }
-        };
-        fetchThumbnail();
-    }, []);
+        },
+    });
+
+    const pfp_res = useQuery({
+        queryKey: `search-listing-pfp/${listing.publicId}`,
+        queryFn: async () => {
+            const url =
+                env.VITE_API_URL + '/profiles/avatars/' + listing.authorId;
+            const res = await fetch(url);
+
+            if (!res.ok) return undefined;
+
+            return URL.createObjectURL(await res.blob());
+        },
+    });
 
     return (
         <div
             className="flex cursor-pointer flex-row items-center gap-4"
             onClick={() => nav(`/listings/${listing.publicId}`)}
         >
+            <p>{pfp_res.isError}</p>
             <div className="relative flex aspect-[16/9] h-30 overflow-hidden bg-[#999]">
-                {thumbnail ? (
+                {thumbnail_res.data ? (
                     <>
                         <div
                             className="absolute inset-0 bg-cover bg-center"
                             style={{
-                                backgroundImage: `url('data:image/png;base64,${thumbnail}')`,
+                                backgroundImage: `url('data:image/png;base64,${thumbnail_res.data}')`,
                                 filter: 'blur(20px)',
                                 transform: 'scale(1.1)',
                             }}
                         />
                         <img
-                            src={'data:image/png;base64,' + thumbnail}
+                            src={'data:image/png;base64,' + thumbnail_res.data}
                             className="relative h-full w-full rounded-lg object-contain"
                         />
                     </>
@@ -127,22 +138,19 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                     <div className="text-secondary-1 mt-2 flex flex-row items-center gap-1">
                         <p>Listed by</p>
                         <Image
-                            src={
-                                env.VITE_API_URL +
-                                '/profiles/avatars/' +
-                                listing.authorId
-                            }
+                            src={pfp_res.data}
+                            forceFallback={pfp_res.data == undefined}
                             className="h-5 w-5 rounded-full"
                             fallback={
                                 <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
                                     {listing.authorName &&
                                     listing.authorName.length > 0
                                         ? listing.authorName[0].toUpperCase()
-                                        : '?'}
+                                        : 'A'}
                                 </div>
                             }
                         />
-                        <p>{listing.authorName}</p>
+                        <p>{listing.authorName || 'Anonymous'}</p>
                     </div>
                     <p className="text-secondary-2 text-sm italic">
                         99% positive reviews
@@ -177,9 +185,10 @@ type SearchParams = {
     sfor: string;
 };
 const Search: React.FC = () => {
-    const { isLoggedIn } = useAuth();
+    const { isLoggedIn, token } = useAuth();
     const navigate = useNavigate();
     const params = useParams<SearchParams>();
+
     const defaultType =
         params.stype != undefined ? params.stype : SearchType.Title;
     const defaultFor = params.sfor != undefined ? params.sfor : '';
@@ -187,23 +196,28 @@ const Search: React.FC = () => {
     const [searchType, setSearchType] = useState<SearchType>(defaultType);
     const [searchFor, setSearchFor] = useState<string>(defaultFor);
 
+    const [searchForDB] = useDebounce(searchFor, 1000);
+
     const extension =
-        searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
+        searchForDB.trim().length === 0
+            ? 'all'
+            : `${searchType}/${searchForDB || 'all'}`;
     const queryData = {
         queryKey: ['search' + extension],
         queryFn: async () => {
             const url = `${env.VITE_API_URL}/search/` + extension;
-            const res = await fetch(url);
+            const res = await fetch(url, {
+                headers: {
+                    ...(isLoggedIn()
+                        ? { Authorization: 'Bearer ' + token }
+                        : {}),
+                },
+            });
             // TODO: Use listing's HttpError (but public)
             if (!res.ok) return Promise.reject('Failed to search!');
             return res.json();
         },
     };
-    // Invalidate queries when search parameters are changed:
-    const qClient = useQueryClient();
-    useEffect(() => {
-        if (searchFor.length > 0) qClient.fetchQuery(queryData);
-    }, [searchType, searchFor]);
 
     const results = useQuery<SearchResults, string>(queryData);
 
@@ -235,7 +249,7 @@ const Search: React.FC = () => {
             <DisplayListing
                 key={i}
                 listing={l}
-                searchFor={searchFor}
+                searchFor={searchFor.trim()}
                 searchType={searchType}
             />
         );
@@ -285,7 +299,7 @@ const Search: React.FC = () => {
                     </Button>
                 </div>
             )}
-            <div className="text-secondary-1 mb-2 flex gap-2">
+            <div className="text-secondary-1 mb-2 flex items-center gap-2">
                 <div className="relative h-fit w-full">
                     <SearchIcon
                         size={16}
@@ -302,18 +316,14 @@ const Search: React.FC = () => {
                         setSearchType(e.currentTarget.value as SearchType)
                     }
                 >
-                    <SelectItem value={SearchType.Title}>
-                        <div className="flex flex-row items-center gap-1">
-                            <span>Title</span>
-                        </div>
-                    </SelectItem>
+                    <SelectItem value={SearchType.Title}>Title</SelectItem>
                     <SelectItem value={SearchType.Description}>
                         Description
                     </SelectItem>
                     <SelectItem value={SearchType.Tag}>Tag</SelectItem>
                 </Select>
 
-                <STIcon type={SearchType.Title} />
+                <STIcon type={searchType} />
             </div>
             <DisplayResults {...results} />
         </div>
