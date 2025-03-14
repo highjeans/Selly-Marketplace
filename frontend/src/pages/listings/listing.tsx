@@ -3,13 +3,7 @@ import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import {
-    CakeSlice,
-    Coins,
-    Loader2,
-    Pencil,
-    Send,
-} from 'lucide-react';
+import { CakeSlice, Coins, Loader2, Pencil, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
