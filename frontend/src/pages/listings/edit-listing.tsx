@@ -13,20 +13,35 @@ import { z } from 'zod';
 import { PublicListing } from './listing';
 
 const EditListingData = z.object({
-    title: z.string().min(1).max(32),
-    description: z.string().max(1000),
-    askingPrice: z.number().int().min(1),
-    specifics: z
-        .array(
-            z.object({
-                name: z.string().min(1).max(16),
-                value: z.string().min(1).max(32),
-            })
-        )
-        .max(20),
-    tags: z.array(z.string()).min(1),
+    title: z
+        .string()
+        .min(1, 'Title must be provided.')
+        .max(32, 'Title too long.'),
+    description: z.string().max(1000, 'Description too long.'),
+    askingPrice: z
+        .number()
+        .multipleOf(0.01, 'Asking price must be a whole number of pence.')
+        .min(1, 'Asking price must be at least £1.00'),
+    specifics: z.preprocess(
+        (val) => {
+            if (!Array.isArray(val)) {
+                return [];
+            }
+            return val.filter((v) => v.name && v.value);
+        },
+        z
+            .array(
+                z.object({
+                    name: z.string().min(1).max(16),
+                    value: z.string().min(1).max(32),
+                })
+            )
+            .max(20)
+    ),
+    tags: z.array(z.string()).min(0),
     paymentMethods: z.array(z.string()).min(0),
 });
+
 
 export type TEditListingData = z.infer<typeof EditListingData>;
 
@@ -59,6 +74,8 @@ function EditListing() {
             tags: [],
             paymentMethods: [],
         },
+        mode: 'onChange',
+        reValidateMode: 'onChange',
     });
 
     useQuery<PublicListing>({
