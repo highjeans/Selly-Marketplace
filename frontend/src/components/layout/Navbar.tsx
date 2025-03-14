@@ -140,7 +140,7 @@ function Nav() {
                                     <Avatar
                                         url={
                                             env.VITE_API_URL +
-                                            '/profiles/avatar' +
+                                            '/profiles/avatars/' +
                                             user?.id
                                         }
                                         name={me?.user?.fullName || '?'}
