@@ -45,6 +45,7 @@ export default function MessagesLayout() {
                     throw new Error(`Received Error Code ${res.status}`);
                 return res.json();
             },
+            refetchInterval: 2000,
         };
     }, [user, token]);
 
@@ -154,7 +155,11 @@ export default function MessagesLayout() {
             </div>
             <div className="flex h-full w-full flex-col justify-end gap-2 rounded-md border p-4">
                 {recepientId ? (
-                    <MessageView reloadVal={reloadVal} reload={reload} />
+                    <MessageView
+                        reloadVal={reloadVal}
+                        reload={reload}
+                        queryClient={queryClient}
+                    />
                 ) : (
                     <Outlet />
                 )}

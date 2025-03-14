@@ -1,8 +1,9 @@
 import { Loader2, Send } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useParams } from 'react-router';
-import { DispatchWithoutAction, useEffect, useState } from 'react';
+import { DispatchWithoutAction, useEffect, useMemo, useState } from 'react';
 import env from '@/lib/env';
+import { QueryClient, UseQueryOptions, useQuery } from 'react-query';
 
 interface Message {
     sender: string;
@@ -15,36 +16,48 @@ interface Message {
 interface MessageViewProps {
     reloadVal: boolean;
     reload: DispatchWithoutAction;
+    queryClient: QueryClient;
 }
 
-export default function MessageView({ reloadVal, reload }: MessageViewProps) {
+export default function MessageView({
+    reloadVal,
+    reload,
+    queryClient,
+}: MessageViewProps) {
     const { user, token } = useAuth();
     const [newMessage, setNewMessage] = useState('');
     const { recepientId } = useParams();
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
     const [sending, setSending] = useState<boolean>(false);
-    const [data, setData] = useState<Message[]>([]);
-    const [error, setError] = useState<string | null>(null);
+
+    const queryData: UseQueryOptions<Message[]> = useMemo(() => {
+        return {
+            queryKey: ['conversation' + user?.id + recepientId],
+            queryFn: async () => {
+                const res = await fetch(
+                    env.VITE_API_URL +
+                        `/messages/conversation?user=${recepientId}`,
+                    {
+                        headers: {
+                            Authorization: 'Bearer ' + token,
+                        },
+                    }
+                );
+                if (!res.ok)
+                    throw new Error(`Received Error Code ${res.status}`);
+                return res.json();
+            },
+            refetchInterval: 2000,
+        };
+    }, [token, recepientId]);
+
+    const { isLoading, data, error } = useQuery<Message[]>(queryData);
 
     useEffect(() => {
         (async () => {
-            const res = await fetch(
-                env.VITE_API_URL + `/messages/conversation?user=${recepientId}`,
-                {
-                    headers: {
-                        Authorization: 'Bearer ' + token,
-                    },
-                }
-            );
-            if (!res.ok) {
-                setError(`Received Error Code ${res.status}`);
-            } else {
-                setData(await res.json());
-                setIsLoading(false);
-            }
-        })();
-    }, [recepientId, token, reloadVal]);
+            await queryClient.fetchQuery(queryData);
+        })().catch((e) => console.log(e));
+    }, [reloadVal, queryData]);
 
     if (isLoading) {
         return (
