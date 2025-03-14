@@ -233,7 +233,7 @@ const Search: React.FC = () => {
         // Undefined or empty content
         if (res.data == undefined || res.data.content.length == 0)
             return (
-                <div className="h-full text-center">
+                <div className="h-full flex-grow text-center">
                     <h1 className="text-secondary-1 m-auto w-fit text-2xl">
                         No listings found :(
                     </h1>
@@ -275,8 +275,8 @@ const Search: React.FC = () => {
                     </Button>
                 </div>
             )}
-            <div className="text-secondary-1 mb-2 flex flex-grow items-center gap-2">
-                <div className="relative w-full">
+            <div className="text-secondary-1 mb-2 flex gap-2">
+                <div className="relative h-fit w-full">
                     <SearchIcon
                         size={16}
                         className="text-secondary-2 absolute top-1/2 left-3 -translate-y-1/2"
