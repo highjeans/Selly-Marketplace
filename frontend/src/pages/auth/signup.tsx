@@ -25,6 +25,7 @@ const SignUpFormData = z
         email: z.string().email('Invalid email.'),
         password: zPassword,
         confirmPassword: zPassword,
+        secret: z.string(),
     })
     .refine((data) => data.password === data.confirmPassword, {
         path: ['confirmPassword'],
@@ -53,7 +54,8 @@ export function SignUp() {
         const res = await auth.attemptSignUp(
             data.fullName,
             data.email,
-            data.password
+            data.password,
+            data.secret
         );
 
         if (res.success) {
@@ -145,6 +147,20 @@ export function SignUp() {
                         {errors.confirmPassword && (
                             <p className="text-red-1 text-sm">
                                 {errors.confirmPassword.message}
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="secret">Secret</Label>
+                        <Input
+                            type="text"
+                            placeholder="Secret (In our M2 doc)"
+                            disabled={isSubmitting}
+                            {...register('secret')}
+                        />
+                        {errors.secret && (
+                            <p className="text-red-1 text-sm">
+                                {errors.secret.message}
                             </p>
                         )}
                     </div>

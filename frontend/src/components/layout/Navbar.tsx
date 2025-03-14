@@ -17,7 +17,7 @@ function Notifications({ count }: { count: number }) {
                 className="text-secondary-2"
             />
             {count > 0 && (
-                <div className="bg-red-1 text-light-gray-1 absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-sm"></div>
+                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm"></div>
             )}
         </div>
     );
@@ -131,7 +131,7 @@ function Nav() {
                         Selly Marketplace
                     </Link>
                     <div className="hidden flex-row items-center gap-8 sm:flex">
-                        {isLoggedIn() ? (
+                        {user ? (
                             <>
                                 <Link to="/messages">
                                     <Notifications count={5} />
@@ -140,7 +140,7 @@ function Nav() {
                                     <Avatar
                                         url={
                                             env.VITE_API_URL +
-                                            '/profiles/avatar' +
+                                            '/profiles/avatars/' +
                                             user?.id
                                         }
                                         name={me?.user?.fullName || '?'}

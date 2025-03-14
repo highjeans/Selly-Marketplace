@@ -107,6 +107,8 @@ public class ListingPicturesController {
             ListingPicture oldPicture = listingPictureService.getById(id).get();
             Listing listing = oldPicture.getListing();
             // Check they own the related listing
+            System.out.println("Listing user id: " + listing.getUser().getId());
+            System.out.println("Current user id: " + currentUser.getId());
             if (!listing.getUser().getId().equals(currentUser.getId())) {
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);
             }

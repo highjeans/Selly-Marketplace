@@ -70,7 +70,7 @@ function ListingPictures() {
 
     if (isLoading) return <div>Loading...</div>;
 
-    const isAuthor = data!.authorId == auth.user?.id;
+    const isAuthor = auth.isLoggedIn() && data!.authorId == auth.user?.id;
 
     return (
         <>
