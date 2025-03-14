@@ -9,7 +9,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 
-export const zPassword = z
+export const zPassword = z // eslint-disable-line
     .string({ message: 'A password must be provided.' })
     .min(8, 'Password must be at least 8 characters.')
     .regex(/[A-Z]/, 'Password must contain at least one uppercase letter.')
@@ -25,6 +25,7 @@ const SignUpFormData = z
         email: z.string().email('Invalid email.'),
         password: zPassword,
         confirmPassword: zPassword,
+        secret: z.string(),
     })
     .refine((data) => data.password === data.confirmPassword, {
         path: ['confirmPassword'],
@@ -33,7 +34,7 @@ const SignUpFormData = z
 
 type TSignUpFormData = z.infer<typeof SignUpFormData>;
 
-function SignUp() {
+export function SignUp() {
     const {
         register,
         handleSubmit,
@@ -53,7 +54,8 @@ function SignUp() {
         const res = await auth.attemptSignUp(
             data.fullName,
             data.email,
-            data.password
+            data.password,
+            data.secret
         );
 
         if (res.success) {
@@ -148,6 +150,20 @@ function SignUp() {
                             </p>
                         )}
                     </div>
+                    <div className="flex flex-col gap-1">
+                        <Label htmlFor="secret">Secret</Label>
+                        <Input
+                            type="text"
+                            placeholder="Secret (In our M2 doc)"
+                            disabled={isSubmitting}
+                            {...register('secret')}
+                        />
+                        {errors.secret && (
+                            <p className="text-red-1 text-sm">
+                                {errors.secret.message}
+                            </p>
+                        )}
+                    </div>
 
                     <div className="flex flex-col gap-1">
                         <Button
@@ -177,5 +193,3 @@ function SignUp() {
         </div>
     );
 }
-
-export default SignUp;

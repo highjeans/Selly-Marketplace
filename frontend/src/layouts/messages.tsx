@@ -45,6 +45,7 @@ export default function MessagesLayout() {
                     throw new Error(`Received Error Code ${res.status}`);
                 return res.json();
             },
+            refetchInterval: 2000,
         };
     }, [user, token]);
 
@@ -93,7 +94,11 @@ export default function MessagesLayout() {
                 data
                     .map((message) => message.receiver.id)
                     .includes(recepientId) ? null : (
-                    <div className="w-full cursor-pointer border-b p-2">
+                    <div className="text-secondary-1 w-full cursor-pointer border-b bg-[rgba(0,0,0,0.15)] p-2 text-center">
+                        <span className="text-secondary-1 text-xl">
+                            New DM With:
+                        </span>
+                        <br />
                         {newUsersName}
                     </div>
                 )}
@@ -154,7 +159,11 @@ export default function MessagesLayout() {
             </div>
             <div className="flex h-full w-full flex-col justify-end gap-2 rounded-md border p-4">
                 {recepientId ? (
-                    <MessageView reloadVal={reloadVal} reload={reload} />
+                    <MessageView
+                        reloadVal={reloadVal}
+                        reload={reload}
+                        queryClient={queryClient}
+                    />
                 ) : (
                     <Outlet />
                 )}

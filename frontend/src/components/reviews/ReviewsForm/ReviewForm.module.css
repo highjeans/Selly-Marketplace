@@ -1,0 +1,47 @@
+.ReviewFormContainer {
+    margin: 2px;
+    padding: 5px;
+    border-radius: 5px;
+    background-color: #f3eed7;
+    border: 1px ridge #4d4642;
+}
+
+.inputGroup {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #634836;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.inputGroup input[type='text'],
+.inputGroup input[type='number'],
+.inputGroup textarea {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: rgba(165, 154, 140, 60%);
+    box-sizing: border-box;
+    font-size: 0.7rem;
+    font-family: 'DM Sans', sans-serif;
+    color: #4d4642;
+}
+.buttons {
+    background-color: rgba(99, 72, 54, 0.6);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.button2 {
+    background-color: rgba(99, 72, 54, 0.6);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    float: right;
+}
