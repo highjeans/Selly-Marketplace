@@ -30,7 +30,7 @@ jobs:
         run: cd frontend && bun format:check
 
       - name: Dry Build the frontend to test
-        run: cd frontend && bun run build
+        run: cd frontend && VITE_API_URL="https://test.com" VITE_PUBLIC_URL="https://test.com" bun run build
 
   backend-test:
     runs-on: self-hosted
