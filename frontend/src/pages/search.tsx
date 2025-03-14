@@ -8,7 +8,7 @@ import {
     Tags,
     Text,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
 import { ZPublicListing } from './listings/listing';
@@ -35,13 +35,11 @@ type DisplayListingProps = {
     listing: z.infer<typeof ZPublicListing>;
     searchType: SearchType;
     searchFor: string;
-    isLoggedIn: boolean;
 };
 const DisplayListing: React.FC<DisplayListingProps> = ({
     listing,
     searchFor,
     searchType,
-    isLoggedIn,
 }) => {
     const safe = searchFor.replace(/[#-.]|[[-^]|[?|{}]/g, '\\$&');
     const regex = new RegExp(`(${safe})`, 'gi');
@@ -67,53 +65,63 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
             : listing.description;
     const tagfn =
         searchType === SearchType.Tag
-            ? (name: string) => searchFor && name.indexOf(searchFor) != -1
+            ? (name: string) =>
+                  searchFor.length == 0 ? false : name.indexOf(searchFor) != -1
             : undefined;
 
     const nav = useNavigate();
 
-    const [thumbnail, setThumbnail] = useState<string | null>(null);
-
-    useEffect(() => {
-        const fetchThumbnail = async () => {
+    const thumbnail_res = useQuery({
+        queryKey: `search-listing-thumbnail/${listing.publicId}`,
+        queryFn: async () => {
             const url = `${env.VITE_API_URL}/listing-pictures/listing/${listing.publicId}`;
             const res = await fetch(url);
 
-            if (res.ok) {
-                const json = (await res.json()) as {
-                    id: string;
-                    picture: string;
-                    position: number;
-                }[];
-                if (json.length > 0) {
-                    const first = json.sort(
-                        (a, b) => a.position - b.position
-                    )[0];
-                    setThumbnail(first.picture);
-                }
+            if (!res.ok) return;
+            const json = (await res.json()) as {
+                id: string;
+                picture: string;
+                position: number;
+            }[];
+            if (json.length > 0) {
+                const first = json.sort((a, b) => a.position - b.position)[0];
+                return first.picture;
             }
-        };
-        fetchThumbnail();
-    }, []);
+        },
+    });
+
+    const pfp_res = useQuery({
+        queryKey: `search-listing-pfp/${listing.publicId}`,
+        queryFn: async () => {
+            const url =
+                env.VITE_API_URL + '/profiles/avatars/' + listing.authorId;
+            const res = await fetch(url);
+
+            if (!res.ok) return undefined;
+
+            return URL.createObjectURL(await res.blob());
+        },
+    });
 
     return (
         <div
             className="flex cursor-pointer flex-row items-center gap-4"
             onClick={() => nav(`/listings/${listing.publicId}`)}
         >
+            <p>{pfp_res.isError}</p>
             <div className="relative flex aspect-[16/9] h-30 overflow-hidden bg-[#999]">
-                {thumbnail ? (
+                {thumbnail_res.data ? (
                     <>
                         <div
                             className="absolute inset-0 bg-cover bg-center"
                             style={{
-                                backgroundImage: `url('data:image/png;base64,${thumbnail}')`,
+                                backgroundImage: `url('data:image/png;base64,${thumbnail_res.data}')`,
                                 filter: 'blur(20px)',
                                 transform: 'scale(1.1)',
                             }}
                         />
                         <img
-                            src={'data:image/png;base64,' + thumbnail}
+                            src={'data:image/png;base64,' + thumbnail_res.data}
                             className="relative h-full w-full rounded-lg object-contain"
                         />
                     </>
@@ -130,12 +138,8 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                     <div className="text-secondary-1 mt-2 flex flex-row items-center gap-1">
                         <p>Listed by</p>
                         <Image
-                            src={
-                                env.VITE_API_URL +
-                                '/profiles/avatars/' +
-                                listing.authorId
-                            }
-                            forceFallback={!isLoggedIn}
+                            src={pfp_res.data}
+                            forceFallback={pfp_res.data == undefined}
                             className="h-5 w-5 rounded-full"
                             fallback={
                                 <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
@@ -243,7 +247,6 @@ const Search: React.FC = () => {
 
         const disp = (l: z.infer<typeof ZPublicListing>, i: number) => (
             <DisplayListing
-                isLoggedIn={isLoggedIn()}
                 key={i}
                 listing={l}
                 searchFor={searchFor.trim()}
