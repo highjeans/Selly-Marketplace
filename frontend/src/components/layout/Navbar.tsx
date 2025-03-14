@@ -17,7 +17,7 @@ function Notifications({ count }: { count: number }) {
                 className="text-secondary-2"
             />
             {count > 0 && (
-                <div className="bg-red-1 text-light-gray-1 absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-sm"></div>
+                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm"></div>
             )}
         </div>
     );

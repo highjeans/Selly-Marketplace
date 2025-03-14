@@ -60,7 +60,7 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
     return (
         <p
             className={twMerge(
-                'text-primary-1 bg-secondary-5 m-1 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
+                'text-primary-1 bg-secondary-5 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
                 lit,
                 cursor
             )}
@@ -213,5 +213,5 @@ export const TagsViewer: React.FC<TagViewerProps> = ({
             highlight={highlight}
         />
     );
-    return <div className="flex min-h-fit">{tags.map(showTag)}</div>;
+    return <div className="flex min-h-fit gap-1">{tags.map(showTag)}</div>;
 };
