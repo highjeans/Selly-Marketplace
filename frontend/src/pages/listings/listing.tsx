@@ -34,7 +34,6 @@ export const ZPublicListing = z.object({
         })
     ),
     paymentMethods: z.array(z.string()),
-    isAuthor: z.boolean(),
     authorId: z.string().or(z.null()),
     authorName: z.string().or(z.null()),
 });
@@ -301,32 +300,37 @@ export function Listing() {
                         ))}
                     </div>
                 </div>
-                <div className="flex flex-row flex-wrap gap-2">
-                    <Button
-                        variant="primary"
-                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                        onClick={() => navigate('/messages/' + data!.authorId)}
-                    >
-                        <Send size="16" className="mr-2" />
-                        Message
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                    >
-                        <Coins size="16" className="mr-2" />
-                        Send Offer
-                    </Button>
-                    <Button
-                        variant="tertiary"
-                        className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                        disabled
-                    >
-                        <CakeSlice size="16" className="mr-2" />
-                        Save
-                    </Button>
-                    {/* save not yet implemented */}
-                </div>
+                {isLoggedIn() && data!.authorId != user!.id && (
+                    <div className="flex flex-row flex-wrap gap-2">
+                        <Button
+                            variant="primary"
+                            className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                            onClick={() =>
+                                navigate('/messages/' + data!.authorId)
+                            }
+                        >
+                            <Send size="16" className="mr-2" />
+                            Message
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                            onClick={() => navigate('/new-offer/' + listingId)}
+                        >
+                            <Coins size="16" className="mr-2" />
+                            Send Offer
+                        </Button>
+                        <Button
+                            variant="tertiary"
+                            className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                            disabled
+                        >
+                            <CakeSlice size="16" className="mr-2" />
+                            Save
+                        </Button>
+                        {/* save not yet implemented */}
+                    </div>
+                )}
             </div>
         </div>
     );
