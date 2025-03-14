@@ -172,11 +172,6 @@ const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
     }
 };
 
-// @ts-expect-error Could be used in the future
-const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
-    <option value={st}>{st.charAt(0).toUpperCase() + st.slice(1)}</option>
-);
-
 type SearchParams = {
     stype: SearchType;
     sfor: string;
