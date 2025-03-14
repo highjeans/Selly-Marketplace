@@ -94,7 +94,11 @@ export default function MessagesLayout() {
                 data
                     .map((message) => message.receiver.id)
                     .includes(recepientId) ? null : (
-                    <div className="w-full cursor-pointer border-b p-2">
+                    <div className="text-secondary-1 w-full cursor-pointer border-b bg-[rgba(0,0,0,0.15)] p-2 text-center">
+                        <span className="text-secondary-1 text-xl">
+                            New DM With:
+                        </span>
+                        <br />
                         {newUsersName}
                     </div>
                 )}
