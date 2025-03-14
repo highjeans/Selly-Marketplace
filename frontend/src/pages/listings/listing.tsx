@@ -120,31 +120,7 @@ export function Listing() {
         );
     }
 
-    //const isAuthor = data!.authorId == user?.id;
     const isAuthor = user && user.id == data?.authorId;
-    //
-    // <div className="relative flex aspect-[16/9] h-30 overflow-hidden bg-[#999]">
-    //     {thumbnail ? (
-    //         <>
-    //             <div
-    //                 className="absolute inset-0 bg-cover bg-center"
-    //                 style={{
-    //                     backgroundImage: `url('data:image/png;base64,${thumbnail}')`,
-    //                     filter: 'blur(20px)',
-    //                     transform: 'scale(1.1)',
-    //                 }}
-    //             />
-    //             <img
-    //                 src={'data:image/png;base64,' + thumbnail}
-    //                 className="relative h-full w-full rounded-lg object-contain"
-    //             />
-    //         </>
-    //     ) : (
-    //         <div className=" flex h-30 w-full items-center justify-center">
-    //             No image :(
-    //         </div>
-    //     )}
-    // </div>
 
     return (
         <div className="flex flex-row flex-wrap gap-8">
@@ -255,10 +231,10 @@ export function Listing() {
                                             '/listings/' + listingId + '/edit'
                                         )
                                     }
-                                    className="flex items-center justify-center gap-2"
+                                    className="flex items-center justify-center gap-2 px-4 py-1"
                                 >
+                                    <span>Edit Details</span>
                                     <Pencil size="16" />
-                                    <span>Edit</span>
                                 </Button>
                             </div>
                         )}
