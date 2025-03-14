@@ -285,7 +285,7 @@ const Search: React.FC = () => {
                     </Button>
                 </div>
             )}
-            <div className="text-secondary-1 mb-2 flex gap-2">
+            <div className="text-secondary-1 mb-2 flex gap-2 items-center">
                 <div className="relative h-fit w-full">
                     <SearchIcon
                         size={16}
@@ -313,7 +313,7 @@ const Search: React.FC = () => {
                     <SelectItem value={SearchType.Tag}>Tag</SelectItem>
                 </Select>
 
-                <STIcon type={SearchType.Title} />
+                <STIcon type={searchType} />
             </div>
             <DisplayResults {...results} />
         </div>
