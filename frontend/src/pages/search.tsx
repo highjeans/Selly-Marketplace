@@ -120,11 +120,11 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                     </div>
                 )}
             </div>
-            <div className="flex min-h-30 flex-grow flex-row flex-wrap items-center">
-                <div className="flex h-30 w-[300px] flex-col">
+            <div className="flex min-h-30 flex-grow flex-row flex-wrap items-center gap-1">
+                <div className="flex h-30 w-[300px] flex-col justify-center">
                     <p className="text-lg">{title}</p>
                     <TagsViewer tags={listing.tags} highlight={tagfn} />
-                    <div className="text-secondary-1 mt-4 flex flex-row items-center gap-1">
+                    <div className="text-secondary-1 mt-2 flex flex-row items-center gap-1">
                         <p>Listed by</p>
                         <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
                             f

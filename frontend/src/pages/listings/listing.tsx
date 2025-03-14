@@ -59,18 +59,21 @@ export function Listing() {
     const params = useParams();
     const listingId = params.listingId;
 
-    const { user } = useAuth();
+    const { isLoggedIn, token, user } = useAuth();
 
     const { isLoading, data, error } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
         queryFn: async () => {
             const res = await fetch(
-                env.VITE_API_URL + '/listings/' + listingId
-                /* {
+                env.VITE_API_URL + '/listings/' + listingId,
+                {
                     headers: {
-                        Authorization: 'Bearer ' + token,
+                        ...(isLoggedIn()
+                            ? { Authorization: 'Bearer ' + token }
+                            : {}),
                     },
-                } */
+                    // commenting this out broke being logged in
+                }
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
@@ -88,11 +91,11 @@ export function Listing() {
         queryFn: async () => {
             const res = await fetch(
                 env.VITE_API_URL + '/listing-pictures/listing/' + listingId
-                /* {
-                    headers: {
-                        Authorization: 'Bearer ' + token,
-                    },
-                } */
+                // {
+                //     headers: {
+                //         Authorization: 'Bearer ' + token,
+                //     },
+                // }
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
@@ -119,12 +122,35 @@ export function Listing() {
 
     //const isAuthor = data!.authorId == user?.id;
     const isAuthor = user && user.id == data?.authorId;
+    //
+    // <div className="relative flex aspect-[16/9] h-30 overflow-hidden bg-[#999]">
+    //     {thumbnail ? (
+    //         <>
+    //             <div
+    //                 className="absolute inset-0 bg-cover bg-center"
+    //                 style={{
+    //                     backgroundImage: `url('data:image/png;base64,${thumbnail}')`,
+    //                     filter: 'blur(20px)',
+    //                     transform: 'scale(1.1)',
+    //                 }}
+    //             />
+    //             <img
+    //                 src={'data:image/png;base64,' + thumbnail}
+    //                 className="relative h-full w-full rounded-lg object-contain"
+    //             />
+    //         </>
+    //     ) : (
+    //         <div className=" flex h-30 w-full items-center justify-center">
+    //             No image :(
+    //         </div>
+    //     )}
+    // </div>
 
     return (
         <div className="flex flex-row flex-wrap gap-8">
             <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
                 <div
-                    className="text-secondary-1 flex aspect-[16/9] w-full items-center justify-center bg-[#999]"
+                    className="text-secondary-1 relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-[#999]"
                     onClick={() => navigate(`/listings/${listingId}/pictures`)}
                 >
                     {pictures!.length == 0 ? (
@@ -141,13 +167,28 @@ export function Listing() {
                             )}
                         </span>
                     ) : (
-                        <img
-                            src={`data:image/png;base64,${
-                                pictures!.sort(
-                                    (a, b) => a.position - b.position
-                                )[0].picture
-                            }`}
-                        />
+                        <>
+                            <div
+                                className="absolute inset-0 bg-cover bg-center"
+                                style={{
+                                    backgroundImage: `url('data:image/png;base64,${
+                                        pictures!.sort(
+                                            (a, b) => a.position - b.position
+                                        )[0].picture
+                                    }')`,
+                                    filter: 'blur(20px)',
+                                    transform: 'scale(1.1)',
+                                }}
+                            />
+                            <img
+                                src={`data:image/png;base64,${
+                                    pictures!.sort(
+                                        (a, b) => a.position - b.position
+                                    )[0].picture
+                                }`}
+                                className="relative h-full w-full rounded-lg object-contain"
+                            />
+                        </>
                     )}
                 </div>
 
@@ -157,18 +198,27 @@ export function Listing() {
                         .map((p, i) => (
                             <div
                                 key={i}
-                                className="mb-1 flex aspect-[16/9] h-15 items-center justify-center bg-[#999]"
+                                className="text-secondary-1 relative mb-1 flex aspect-[16/9] h-16 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-[#999]"
                                 onClick={() =>
                                     navigate(`/listings/${listingId}/pictures`)
                                 }
                             >
+                                <div
+                                    className="absolute inset-0 bg-cover bg-center"
+                                    style={{
+                                        backgroundImage: `url('data:image/png;base64,${p.picture}')`,
+                                        filter: 'blur(20px)',
+                                        transform: 'scale(1.1)',
+                                    }}
+                                />
                                 <img
                                     src={`data:image/png;base64,${p.picture}`}
+                                    className="relative h-full w-full rounded-lg object-contain"
                                 />
                             </div>
                         ))}
                 </div>
-                <div className="hidden flex-col gap-2 sm:flex">
+                {/*<div className="hidden flex-col gap-2 sm:flex">
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Similar Items
                     </h2>
@@ -188,11 +238,11 @@ export function Listing() {
                         <h3 className="text-secondary-1 text-sm">View more</h3>
                         <ExternalLink size="16" className="text-secondary-1" />
                     </div>
-                </div>
+                </div>*/}
             </div>
             <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
                 <div className="flex flex-col">
-                    <div className="justify-bewteen flex flex-row items-center gap-2">
+                    <div className="justify-bewteen mb-1 flex flex-row items-center gap-2">
                         <h1 className="text-secondary-1 mr-auto text-xl font-bold">
                             {data!.title}
                         </h1>
@@ -226,17 +276,18 @@ export function Listing() {
                         }
                         fallback={
                             <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                                {user &&
-                                    (data!.authorName!.length > 0
+                                {isLoggedIn()
+                                    ? data!.authorName!.length > 0
                                         ? data!.authorName![0].toUpperCase()
-                                        : '?')}
+                                        : '?'
+                                    : '?'}
                             </div>
                         }
                         className="h-10 w-10 rounded-full"
                     />
                     <div className="flex flex-col">
                         <span className="text-secondary-1 text-sm font-semibold">
-                            {data!.authorName}
+                            {data!.authorName || 'Anonymous'}
                         </span>
                         <span className="text-secondary-2 text-xs">
                             99% positive feedback
@@ -293,10 +344,12 @@ export function Listing() {
                     <Button
                         variant="tertiary"
                         className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                        disabled
                     >
                         <CakeSlice size="16" className="mr-2" />
                         Save
                     </Button>
+                    {/* save not yet implemented */}
                 </div>
             </div>
         </div>
