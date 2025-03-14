@@ -20,6 +20,7 @@ import Button from '@/components/common/Button';
 import { useNavigate } from 'react-router';
 import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
+import Image from '@/components/common/Image';
 
 enum SearchType {
     Title = 'title',
@@ -126,9 +127,22 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                     <TagsViewer tags={listing.tags} highlight={tagfn} />
                     <div className="text-secondary-1 mt-2 flex flex-row items-center gap-1">
                         <p>Listed by</p>
-                        <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
-                            f
-                        </div>
+                        <Image
+                            src={
+                                env.VITE_API_URL +
+                                '/profiles/avatars/' +
+                                listing.authorId
+                            }
+                            className="h-5 w-5 rounded-full"
+                            fallback={
+                                <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
+                                    {listing.authorName &&
+                                    listing.authorName.length > 0
+                                        ? listing.authorName[0].toUpperCase()
+                                        : '?'}
+                                </div>
+                            }
+                        />
                         <p>{listing.authorName}</p>
                     </div>
                     <p className="text-secondary-2 text-sm italic">

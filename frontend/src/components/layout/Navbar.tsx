@@ -131,7 +131,7 @@ function Nav() {
                         Selly Marketplace
                     </Link>
                     <div className="hidden flex-row items-center gap-8 sm:flex">
-                        {isLoggedIn() ? (
+                        {user ? (
                             <>
                                 <Link to="/messages">
                                     <Notifications count={5} />
