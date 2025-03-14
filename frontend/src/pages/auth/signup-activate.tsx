@@ -1,48 +1,59 @@
 import { useAuth } from '@/hooks/useAuth';
-import { useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 
 function SignUpActivate() {
     const [searchParams] = useSearchParams();
     const token = searchParams.get('token');
-
+    const hasMutated = useRef(false);
     const auth = useAuth();
-    const mutation = useMutation<void, Error, string>({
-        mutationFn: async (token: string) => {
-            const { success, error } = await auth.attemptSignUpCallback(token);
-            if (!success) throw new Error(error);
-        },
-    });
+    const [isLoading, setIsLoading] = useState(false);
+    const [isSuccess, setIsSuccess] = useState(false);
+    const [isError, setIsError] = useState(false);
 
     useEffect(() => {
-        if (
-            !token ||
-            mutation.isLoading ||
-            mutation.isSuccess ||
-            mutation.isError
-        )
-            return;
-        mutation.mutate(token);
-    }, [token, mutation]);
+        if (!token || hasMutated.current || isLoading) return;
+        hasMutated.current = true;
 
-    if (mutation.isSuccess) return <Navigate to="/login" />;
+        (async () => {
+            setIsLoading(true);
+            try {
+                const { success } = await auth.attemptSignUpCallback(token);
+                if (success) {
+                    setIsSuccess(true);
+                } else {
+                    setIsError(true);
+                }
+            } catch {
+                setIsError(true);
+            }
+            setIsLoading(false);
+        })();
+    }, [token]);
 
-    if (mutation.isError)
+    if (isLoading)
+        return (
+            <div className="flex flex-grow items-center justify-center">
+                <Loader2 className="text-secondary-1 animate-spin" />
+            </div>
+        );
+
+    if (isSuccess) return <Navigate to="/login" />;
+
+    if (isError)
         return (
             <div className="flex flex-grow items-center justify-center">
                 <div className="my-8 flex w-full max-w-sm flex-col">
                     <h1 className="text-secondary-2 text-3xl font-bold">
                         Activation failed
                     </h1>
-                    <p className="text-secondary-1">
-                        {mutation.error.message || 'An error occurred'}
-                    </p>
+                    <p className="text-secondary-1">An error occurred</p>
                 </div>
             </div>
         );
 
-    return null; // Renders nothing while mutation is in progress
+    return null;
 }
 
 export default SignUpActivate;
