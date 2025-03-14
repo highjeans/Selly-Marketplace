@@ -285,7 +285,7 @@ const Search: React.FC = () => {
                     </Button>
                 </div>
             )}
-            <div className="text-secondary-1 mb-2 flex gap-2 items-center">
+            <div className="text-secondary-1 mb-2 flex items-center gap-2">
                 <div className="relative h-fit w-full">
                     <SearchIcon
                         size={16}
