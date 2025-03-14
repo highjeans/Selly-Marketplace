@@ -9,7 +9,8 @@ const AuthContext = createContext<{
     attemptSignUp: (
         fullName: string,
         email: string,
-        password: string
+        password: string,
+        secret: string
     ) => Promise<{
         success: boolean;
         data?: {
@@ -70,7 +71,8 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const attemptSignUp = async (
         fullName: string,
         email: string,
-        password: string
+        password: string,
+        secret: string
     ): Promise<{
         success: boolean;
         data?: {
@@ -88,6 +90,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 fullName: fullName,
                 email: email,
                 password: password,
+                secret: secret,
             }),
         });
 

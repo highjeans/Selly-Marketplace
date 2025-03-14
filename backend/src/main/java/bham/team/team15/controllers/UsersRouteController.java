@@ -81,6 +81,10 @@ public class UsersRouteController {
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<String> signup(@Valid @RequestBody SignupVM userDetails) {
+        if (userDetails.getSecret() == null || !userDetails.getSecret().equals("pancakes")) {
+            return new ResponseEntity<>("Invalid secret", HttpStatus.BAD_REQUEST);
+        }
+
         User user = userService.registerUser(userDetails);
         // TODO: Send activation Email
         return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is
