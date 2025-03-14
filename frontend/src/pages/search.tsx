@@ -138,11 +138,11 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                                     {listing.authorName &&
                                     listing.authorName.length > 0
                                         ? listing.authorName[0].toUpperCase()
-                                        : '?'}
+                                        : 'A'}
                                 </div>
                             }
                         />
-                        <p>{listing.authorName}</p>
+                        <p>{listing.authorName || 'Anonymous'}</p>
                     </div>
                     <p className="text-secondary-2 text-sm italic">
                         99% positive reviews
@@ -177,7 +177,7 @@ type SearchParams = {
     sfor: string;
 };
 const Search: React.FC = () => {
-    const { isLoggedIn } = useAuth();
+    const { isLoggedIn, token } = useAuth();
     const navigate = useNavigate();
     const params = useParams<SearchParams>();
     const defaultType =
@@ -193,7 +193,13 @@ const Search: React.FC = () => {
         queryKey: ['search' + extension],
         queryFn: async () => {
             const url = `${env.VITE_API_URL}/search/` + extension;
-            const res = await fetch(url);
+            const res = await fetch(url, {
+                headers: {
+                    ...(isLoggedIn()
+                        ? { Authorization: 'Bearer ' + token }
+                        : {}),
+                },
+            });
             // TODO: Use listing's HttpError (but public)
             if (!res.ok) return Promise.reject('Failed to search!');
             return res.json();

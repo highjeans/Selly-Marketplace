@@ -5,6 +5,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,10 +45,18 @@ public class SearchController {
 
     @GetMapping("/all")
     public Page<ListingsRouteController.PublicListing> all(
+            Authentication auth,
             @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
             @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
         return this.listingService.findAll(PageRequest.of(offset, count))
-                .map(ListingsRouteController.PublicListing::new);
+                .map(listing -> {
+                    final var pub = new ListingsRouteController.PublicListing(listing);
+                    if (auth == null) {
+                        pub.setAuthorId(null);
+                        pub.setAuthorName(null);
+                    }
+                    return pub;
+                });
     }
 
 }
