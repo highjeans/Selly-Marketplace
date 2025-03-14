@@ -9,7 +9,7 @@ import {
     Text,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient, UseQueryResult } from 'react-query';
+import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
 import { ZPublicListing } from './listings/listing';
 import env from '@/lib/env';
@@ -19,6 +19,7 @@ import Button from '@/components/common/Button';
 import { useNavigate } from 'react-router';
 import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
+import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
 
 enum SearchType {
@@ -34,11 +35,13 @@ type DisplayListingProps = {
     listing: z.infer<typeof ZPublicListing>;
     searchType: SearchType;
     searchFor: string;
+    isLoggedIn: boolean;
 };
 const DisplayListing: React.FC<DisplayListingProps> = ({
     listing,
     searchFor,
     searchType,
+    isLoggedIn,
 }) => {
     const safe = searchFor.replace(/[#-.]|[[-^]|[?|{}]/g, '\\$&');
     const regex = new RegExp(`(${safe})`, 'gi');
@@ -64,7 +67,7 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
             : listing.description;
     const tagfn =
         searchType === SearchType.Tag
-            ? (name: string) => name.indexOf(searchFor) != -1
+            ? (name: string) => searchFor && name.indexOf(searchFor) != -1
             : undefined;
 
     const nav = useNavigate();
@@ -132,6 +135,7 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                                 '/profiles/avatars/' +
                                 listing.authorId
                             }
+                            forceFallback={!isLoggedIn}
                             className="h-5 w-5 rounded-full"
                             fallback={
                                 <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
@@ -180,6 +184,7 @@ const Search: React.FC = () => {
     const { isLoggedIn, token } = useAuth();
     const navigate = useNavigate();
     const params = useParams<SearchParams>();
+
     const defaultType =
         params.stype != undefined ? params.stype : SearchType.Title;
     const defaultFor = params.sfor != undefined ? params.sfor : '';
@@ -187,8 +192,12 @@ const Search: React.FC = () => {
     const [searchType, setSearchType] = useState<SearchType>(defaultType);
     const [searchFor, setSearchFor] = useState<string>(defaultFor);
 
+    const [searchForDB] = useDebounce(searchFor, 1000);
+
     const extension =
-        searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
+        searchForDB.trim().length === 0
+            ? 'all'
+            : `${searchType}/${searchForDB || 'all'}`;
     const queryData = {
         queryKey: ['search' + extension],
         queryFn: async () => {
@@ -205,11 +214,6 @@ const Search: React.FC = () => {
             return res.json();
         },
     };
-    // Invalidate queries when search parameters are changed:
-    const qClient = useQueryClient();
-    useEffect(() => {
-        if (searchFor.length > 0) qClient.fetchQuery(queryData);
-    }, [searchType, searchFor]);
 
     const results = useQuery<SearchResults, string>(queryData);
 
@@ -239,9 +243,10 @@ const Search: React.FC = () => {
 
         const disp = (l: z.infer<typeof ZPublicListing>, i: number) => (
             <DisplayListing
+                isLoggedIn={isLoggedIn()}
                 key={i}
                 listing={l}
-                searchFor={searchFor}
+                searchFor={searchFor.trim()}
                 searchType={searchType}
             />
         );
@@ -308,11 +313,7 @@ const Search: React.FC = () => {
                         setSearchType(e.currentTarget.value as SearchType)
                     }
                 >
-                    <SelectItem value={SearchType.Title}>
-                        <div className="flex flex-row items-center gap-1">
-                            <span>Title</span>
-                        </div>
-                    </SelectItem>
+                    <SelectItem value={SearchType.Title}>Title</SelectItem>
                     <SelectItem value={SearchType.Description}>
                         Description
                     </SelectItem>

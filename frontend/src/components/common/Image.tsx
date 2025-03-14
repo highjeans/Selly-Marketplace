@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 
 type ImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
+    forceFallback?: boolean;
     fallback: string | React.ReactNode;
 };
 
 const Image = React.forwardRef<HTMLImageElement, ImageProps>(
-    ({ src, fallback, ...props }, ref) => {
+    ({ src, fallback, forceFallback = false, ...props }, ref) => {
         const [hasError, setHasError] = useState(false);
 
-        if (hasError && React.isValidElement(fallback)) {
+        if (forceFallback || (hasError && React.isValidElement(fallback))) {
             return fallback;
         }
 
