@@ -43,7 +43,7 @@ function ImageUpload({
                             src={URL.createObjectURL(imgFile)}
                             style={{
                                 maxWidth: '100%',
-                                zIndex: '-1',
+                                zIndex: '1',
                             }}
                         />
                     </>

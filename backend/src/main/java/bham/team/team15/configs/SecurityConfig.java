@@ -78,8 +78,7 @@ public class SecurityConfig {
                         .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/search/**")).permitAll()
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/listing-pictures/listing/**")).permitAll()
-                        .requestMatchers(mvc.pattern(HttpMethod.POST, "/listing-pictures/**"))
-                        .hasAuthority("ROLE_USER"))
+                        .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())
