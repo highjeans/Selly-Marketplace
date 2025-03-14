@@ -42,7 +42,6 @@ const EditListingData = z.object({
     paymentMethods: z.array(z.string()).min(0),
 });
 
-
 export type TEditListingData = z.infer<typeof EditListingData>;
 
 class HttpError extends Error {
