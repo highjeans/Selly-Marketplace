@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -242,18 +243,24 @@ class ListingServiceMockedTest {
         final BiPredicate<Listing, Page<Listing>> containsListing = (listing, page) ->
             page.getContent().stream().map(Listing::getPublicId).anyMatch(id -> id.equals(listing.getPublicId()));
 
-        final Function<List<Listing>, Page<Listing>> fromList = listings ->
-            new PageImpl<>(listings, Pageable.unpaged(), listings.size());
+        // All this just so I can have nice varargs on toPage
+        @FunctionalInterface
+        interface ToPage extends Function<Listing[],Page<Listing>> {
+            @Override
+            Page<Listing> apply(Listing...args);
+        }
+        final ToPage toPage = (Listing ...listings) ->
+            new PageImpl<>(Arrays.stream(listings).toList(), Pageable.unpaged(), listings.length);
 
         // Title tests
         when(this.listingRepository.findByTitleContainingIgnoreCase("xbox", PageRequest.of(0, 3)))
-            .thenReturn(fromList.apply(List.of(xbox)));
+            .thenReturn(toPage.apply(xbox));
         when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 3)))
-            .thenReturn(fromList.apply(List.of(ps3, xbox)));
+            .thenReturn(toPage.apply(ps3, xbox));
         when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 1)))
-            .thenReturn(fromList.apply(List.of(ps3)));
+            .thenReturn(toPage.apply(ps3));
         when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(1, 10)))
-            .thenReturn(fromList.apply(List.of(xbox)));
+            .thenReturn(toPage.apply(xbox));
         when(this.listingRepository.findByTitleContainingIgnoreCase("fort", Pageable.unpaged())).thenReturn(Page.empty());
 
         var results = this.listingService.search("xbox", ListingService.SearchType.TITLE, PageRequest.of(0, 3));
@@ -274,5 +281,39 @@ class ListingServiceMockedTest {
 
         verify(this.listingRepository, times(5)).findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
 
+        // Description tests
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", Pageable.unpaged()))
+            .thenReturn(toPage.apply(xbox,ps3));
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(0,1)))
+            .thenReturn(toPage.apply(ps3));
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(1,1)))
+            .thenReturn(toPage.apply(xbox));
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("p", Pageable.unpaged()))
+            .thenReturn(toPage.apply(ps3));
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("60", Pageable.unpaged()))
+            .thenReturn(toPage.apply(xbox));
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("fort", Pageable.unpaged()))
+            .thenReturn(Page.empty());
+
+        results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
+        assertTrue(containsListing.test(xbox, results));
+        assertTrue(containsListing.test(ps3, results));
+        results = this.listingService.search("p", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
+        assertFalse(containsListing.test(xbox, results));
+        assertTrue(containsListing.test(ps3, results));
+        results = this.listingService.search("60", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
+        assertTrue(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+        results = this.listingService.search("fort", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
+        assertFalse(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+        results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, PageRequest.of(0,1));
+        assertFalse(containsListing.test(xbox, results));
+        assertTrue(containsListing.test(ps3, results));
+        results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, PageRequest.of(1,1));
+        assertTrue(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+
+        verify(this.listingRepository, times(6)).findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
     }
 }
