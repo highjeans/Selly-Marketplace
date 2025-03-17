@@ -3,7 +3,7 @@ import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { CakeSlice, Coins, Loader2, Pencil, Send } from 'lucide-react';
+import { Bookmark, Coins, Loader2, Pencil, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
@@ -318,7 +318,7 @@ export function Listing() {
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             disabled
                         >
-                            <CakeSlice size="16" className="mr-2" />
+                            <Bookmark size="16" className="mr-2" />
                             Save
                         </Button>
                         {/* save not yet implemented */}
