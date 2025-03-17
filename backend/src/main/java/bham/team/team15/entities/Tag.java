@@ -1,5 +1,9 @@
 package bham.team.team15.entities;
 
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import jakarta.persistence.*;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;
@@ -9,6 +13,8 @@ import jakarta.validation.constraints.Positive;
 import org.springframework.lang.NonNull;
 
 import static java.lang.annotation.ElementType.*;
+
+import java.io.IOException;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
@@ -19,6 +25,7 @@ import java.util.Objects;
  * Tag: a tag that can be applied to a product (eg: "laptop", "as-new", "ps5").
  */
 @Entity
+@JsonSerialize(using = Tag.TagSerializer.class)
 public class Tag {
     /**
      * The actual text of the tag (eg: "laptop")
@@ -105,6 +112,19 @@ public class Tag {
         @Override
         public boolean isValid(String s, ConstraintValidatorContext constraintValidatorContext) {
             return s != null && s.matches(TAG_NAME_REGEX);
+        }
+    }
+
+    public static class TagSerializer extends StdSerializer<Tag> {
+        public TagSerializer() {
+            this(null);
+        }
+        public TagSerializer(Class<Tag> t) {
+            super(t);
+        }
+        @Override
+        public void serialize(Tag tag, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException {
+            jsonGenerator.writeString(tag.getTagName());
         }
     }
 }
