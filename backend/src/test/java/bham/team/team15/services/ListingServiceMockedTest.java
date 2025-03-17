@@ -13,14 +13,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.util.*;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -45,7 +48,6 @@ class ListingServiceMockedTest {
 
     @BeforeEach
     void setUp() {
-        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, this.tagService, this.listingPictureRepository);
         this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository,
             this.tagService, this.listingPictureRepository);
         this.testListing = new Listing(new User(), "apubid", "title", "desc", 9.4);
@@ -132,11 +134,6 @@ class ListingServiceMockedTest {
         assertEquals("desc2", created2.getDescription());
         assertEquals(0.3, created2.getAskingPrice());
         assertEquals(1, created2.getSpecifics().size());
-        assertTrue(created2.getSpecifics().stream().anyMatch(spec ->
-                spec.getListing() == created2
-                        && spec.getName().equals("key")
-                        && spec.getValue().equals("value")
-        ));
         assertTrue(created2.getSpecifics().stream().anyMatch(spec -> spec.getListing() == created2
             && spec.getName().equals("key")
             && spec.getValue().equals("value")));
@@ -235,5 +232,47 @@ class ListingServiceMockedTest {
 
         verify(this.listingRepository, times(1)).findAll(captor.capture());
         assertEquals(Pageable.unpaged(), captor.getValue());
+    }
+
+    @Test
+    void search() {
+        final Listing xbox = new Listing(null, "test1", "Xbox 360", "Xbox 360 games console", 75);
+        final Listing ps3 = new Listing(null, "test2", "Playstation 3", "Games console ps3", 85.5);
+
+        final BiPredicate<Listing, Page<Listing>> containsListing = (listing, page) ->
+            page.getContent().stream().map(Listing::getPublicId).anyMatch(id -> id.equals(listing.getPublicId()));
+
+        final Function<List<Listing>, Page<Listing>> fromList = listings ->
+            new PageImpl<>(listings, Pageable.unpaged(), listings.size());
+
+        // Title tests
+        when(this.listingRepository.findByTitleContainingIgnoreCase("xbox", PageRequest.of(0, 3)))
+            .thenReturn(fromList.apply(List.of(xbox)));
+        when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 3)))
+            .thenReturn(fromList.apply(List.of(ps3, xbox)));
+        when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 1)))
+            .thenReturn(fromList.apply(List.of(ps3)));
+        when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(1, 10)))
+            .thenReturn(fromList.apply(List.of(xbox)));
+        when(this.listingRepository.findByTitleContainingIgnoreCase("fort", Pageable.unpaged())).thenReturn(Page.empty());
+
+        var results = this.listingService.search("xbox", ListingService.SearchType.TITLE, PageRequest.of(0, 3));
+        assertTrue(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+        results = this.listingService.search("3 lions", ListingService.SearchType.TITLE, PageRequest.of(0, 3));
+        assertTrue(containsListing.test(xbox, results));
+        assertTrue(containsListing.test(ps3, results));
+        results = this.listingService.search("3 lions", ListingService.SearchType.TITLE, PageRequest.of(0, 1));
+        assertTrue(containsListing.test(ps3, results));
+        assertFalse(containsListing.test(xbox, results));
+        results = this.listingService.search("3 lions", ListingService.SearchType.TITLE, PageRequest.of(1, 10));
+        assertTrue(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+        results = this.listingService.search("fort", ListingService.SearchType.TITLE, Pageable.unpaged());
+        assertFalse(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+
+        verify(this.listingRepository, times(5)).findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
+
     }
 }
