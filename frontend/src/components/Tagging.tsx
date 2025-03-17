@@ -51,15 +51,13 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
                 className="cursor-pointer"
             />
         );
-    const lit = !highlight(text)
-        ? ''
-        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5';
+    const lit = !highlight(text) ? '' : 'text-primary-3 bg-primary-1 font-bold';
     const cursor =
         functionality.key === 'click' ? 'cursor-pointer' : 'cursor-default';
     return (
         <p
             className={twMerge(
-                'text-primary-1 bg-secondary-5 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
+                'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-lg px-2 py-1 text-xs font-medium',
                 lit,
                 cursor
             )}
