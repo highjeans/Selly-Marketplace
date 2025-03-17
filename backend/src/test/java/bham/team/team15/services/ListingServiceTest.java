@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ExtendWith(MockitoExtension.class)
-class ListingServiceMockedTest {
+class ListingServiceTest {
 
     private ListingService listingService;
 
@@ -51,9 +51,9 @@ class ListingServiceMockedTest {
     void setUp() {
         this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository,
             this.tagService, this.listingPictureRepository);
-        this.testListing = new Listing(new User(), "apubid", "title", "desc", 9.4);
+        this.testListing = new Listing(new User(), "test1", "title", "desc", 9.4);
         final var specific1 = new ListingSpecific(this.testListing, "key", "value");
-        final var specific2 = new ListingSpecific(this.testListing, "another key", "another value");
+        final var specific2 = new ListingSpecific(this.testListing, "test2r key", "test2r value");
         final var specifics = new ArrayList<ListingSpecific>();
         specifics.add(specific1);
         specifics.add(specific2);
@@ -70,27 +70,27 @@ class ListingServiceMockedTest {
 
     @Test
     void getListing() {
-        final Listing listing = new Listing(new User(), "apubid", "title", "desc", 9.4);
-        final Listing listing2 = new Listing(new User(), "pubid2", "title2", "a desc", 0.3);
-        when(listingRepository.findByPublicId("apubid")).thenReturn(Optional.of(listing));
-        when(listingRepository.findByPublicId("pubid2")).thenReturn(Optional.of(listing2));
+        final Listing listing = new Listing(new User(), "test1", "title", "desc", 9.4);
+        final Listing listing2 = new Listing(new User(), "test2", "title2", "a desc", 0.3);
+        when(listingRepository.findByPublicId("test1")).thenReturn(Optional.of(listing));
+        when(listingRepository.findByPublicId("test2")).thenReturn(Optional.of(listing2));
 
-        var got = this.listingService.getListing("apubid");
+        var got = this.listingService.getListing("test1");
         assertTrue(got.isPresent());
-        assertEquals("apubid", got.get().getPublicId());
+        assertEquals("test1", got.get().getPublicId());
         assertEquals("title", got.get().getTitle());
         assertEquals("desc", got.get().getDescription());
         assertEquals(9.4, got.get().getAskingPrice());
 
-        got = this.listingService.getListing("pubid2");
+        got = this.listingService.getListing("test2");
         assertTrue(got.isPresent());
-        assertEquals("pubid2", got.get().getPublicId());
+        assertEquals("test2", got.get().getPublicId());
         assertEquals("title2", got.get().getTitle());
         assertEquals("a desc", got.get().getDescription());
         assertEquals(0.3, got.get().getAskingPrice());
 
-        verify(listingRepository, times(1)).findByPublicId("apubid");
-        verify(listingRepository, times(1)).findByPublicId("pubid2");
+        verify(listingRepository, times(1)).findByPublicId("test1");
+        verify(listingRepository, times(1)).findByPublicId("test2");
     }
 
     @Test
@@ -151,7 +151,7 @@ class ListingServiceMockedTest {
     void updateListing() {
         final var tag1 = new Tag("tag1");
         tag1.setPopularity(20L);
-        when(this.listingRepository.findByPublicId("apubid")).thenReturn(Optional.of(this.testListing));
+        when(this.listingRepository.findByPublicId("test1")).thenReturn(Optional.of(this.testListing));
         when(this.tagService.getTag("tag1")).thenReturn(Optional.of(tag1));
         when(this.tagService.getTag("tag3")).thenReturn(Optional.of(new Tag("tag3")));
 
@@ -163,11 +163,11 @@ class ListingServiceMockedTest {
         vm.setTags(Arrays.asList("tag1", "tag3"));
         vm.setPaymentMethods(new ArrayList<>());
 
-        assertThrows(RuntimeException.class, () -> this.listingService.updateListing("anothe", new ListingVM()));
-        this.listingService.updateListing("apubid", vm);
+        assertThrows(RuntimeException.class, () -> this.listingService.updateListing("test2", new ListingVM()));
+        this.listingService.updateListing("test1", vm);
 
-        verify(this.listingRepository, times(1)).findByPublicId("apubid");
-        verify(this.listingRepository, times(1)).findByPublicId("anothe");
+        verify(this.listingRepository, times(1)).findByPublicId("test1");
+        verify(this.listingRepository, times(1)).findByPublicId("test2");
         verify(this.listingRepository, times(1)).save(listingCaptor.capture());
         verify(this.tagService, times(1)).registerTag("tag3");
         verify(this.tagService, times(1)).unRegisterTag("tag2");
@@ -186,13 +186,13 @@ class ListingServiceMockedTest {
 
     @Test
     void deleteListing() {
-        assertThrows(RuntimeException.class, () -> this.listingService.deleteListing("anothe"));
+        assertThrows(RuntimeException.class, () -> this.listingService.deleteListing("test2"));
 
-        when(this.listingRepository.findByPublicId("apubid")).thenReturn(Optional.of(this.testListing));
-        this.listingService.deleteListing("apubid");
+        when(this.listingRepository.findByPublicId("test1")).thenReturn(Optional.of(this.testListing));
+        this.listingService.deleteListing("test1");
 
-        verify(this.listingRepository, times(1)).findByPublicId("anothe");
-        verify(this.listingRepository, times(1)).findByPublicId("apubid");
+        verify(this.listingRepository, times(1)).findByPublicId("test2");
+        verify(this.listingRepository, times(1)).findByPublicId("test1");
         verify(this.tagService, times(1)).unRegisterTag("tag1");
         verify(this.tagService, times(1)).unRegisterTag("tag2");
     }
@@ -201,7 +201,7 @@ class ListingServiceMockedTest {
     void searchSelection() {
         assertNull(ListingService.searchTypeConverter.convert("invalid search type!"));
         assertEquals(ListingService.SearchType.TITLE, ListingService.searchTypeConverter.convert("tItLe"));
-        assertEquals(ListingService.SearchType.DESCRIPTION, ListingService.searchTypeConverter.convert("DescriPTION"));
+        assertEquals(ListingService.SearchType.DESCRIPTION, ListingService.searchTypeConverter.convert("Description"));
         assertEquals(ListingService.SearchType.TAG, ListingService.searchTypeConverter.convert("tAg"));
 
         when(this.listingRepository.findByTitleContainingIgnoreCase(anyString(), any(Pageable.class)))
@@ -315,5 +315,30 @@ class ListingServiceMockedTest {
         assertFalse(containsListing.test(ps3, results));
 
         verify(this.listingRepository, times(6)).findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
+
+        // Tag tests
+        when(this.listingRepository.findByTags_NameContains("gaming", Pageable.unpaged()))
+            .thenReturn(toPage.apply(xbox, ps3));
+        when(this.listingRepository.findByTags_NameContains("xbox", Pageable.unpaged()))
+            .thenReturn(toPage.apply(xbox));
+        when(this.listingRepository.findByTags_NameContains("ps3", Pageable.unpaged()))
+            .thenReturn(toPage.apply(ps3));
+        when(this.listingRepository.findByTags_NameContains("fort", Pageable.unpaged()))
+            .thenReturn(toPage.apply());
+
+        results = this.listingService.search("gaming", ListingService.SearchType.TAG, Pageable.unpaged());
+        assertTrue(containsListing.test(xbox, results));
+        assertTrue(containsListing.test(ps3, results));
+        results = this.listingService.search("xbox", ListingService.SearchType.TAG, Pageable.unpaged());
+        assertTrue(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+        results = this.listingService.search("ps3", ListingService.SearchType.TAG, Pageable.unpaged());
+        assertFalse(containsListing.test(xbox, results));
+        assertTrue(containsListing.test(ps3, results));
+        results = this.listingService.search("fort", ListingService.SearchType.TAG, Pageable.unpaged());
+        assertFalse(containsListing.test(xbox, results));
+        assertFalse(containsListing.test(ps3, results));
+
+        verify(listingRepository, times(4)).findByTags_NameContains(anyString(), any(Pageable.class));
     }
 }
