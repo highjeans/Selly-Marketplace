@@ -3,7 +3,6 @@ package bham.team.team15.controllers;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.services.TagService;
 import com.jayway.jsonpath.JsonPath;
-import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,7 +44,6 @@ class TagControllerTest {
     private final ConstraintViolationException invalidTagName = new ConstraintViolationException("Test", null);
 
     @BeforeEach
-    @Transactional
     void setUp() {
         this.mockMvc = MockMvcBuilders.standaloneSetup(new TagController(this.tagService)).build();
 
@@ -66,7 +64,6 @@ class TagControllerTest {
     }
 
     @Test
-    @Transactional
     void recommendations() throws Exception {
         when(this.tagService.recommendations(eq("invalid_request"), any(Pageable.class)))
             // Hacky fix to avoid: https://github.com/spring-projects/spring-data-commons/issues/2987:
@@ -106,7 +103,6 @@ class TagControllerTest {
     }
 
     @Test
-    @Transactional
     void register() throws Exception {
         when(this.tagService.registerTag("xbox")).thenReturn(5L);
         when(this.tagService.registerTag("ps-vita")).thenReturn(1L);
@@ -123,7 +119,6 @@ class TagControllerTest {
     }
 
     @Test
-    @Transactional
     void unRegister() throws Exception {
         when(this.tagService.unRegisterTag("invalid_name")).thenThrow(invalidTagName);
         when(this.tagService.unRegisterTag("xbox")).thenReturn(3L);
