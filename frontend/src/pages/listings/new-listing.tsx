@@ -2,7 +2,6 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
 import TextArea from '@/components/common/TextArea';
-import ScrollableImageUploads from '@/components/ListingPicture/ScrollableImageUploads';
 import { TagsEditor } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
@@ -21,14 +20,22 @@ const NewListingData = z.object({
         .number()
         .multipleOf(0.01, 'Asking price must be a whole number of pence.')
         .min(1, 'Asking price must be at least £1.00'),
-    specifics: z
-        .array(
-            z.object({
-                name: z.string().min(1).max(16),
-                value: z.string().min(1).max(32),
-            })
-        )
-        .max(20),
+    specifics: z.preprocess(
+        (val) => {
+            if (!Array.isArray(val)) {
+                return [];
+            }
+            return val.filter((v) => v.name && v.value);
+        },
+        z
+            .array(
+                z.object({
+                    name: z.string().min(1).max(16),
+                    value: z.string().min(1).max(32),
+                })
+            )
+            .max(20)
+    ),
     tags: z.array(z.string()).min(0),
     paymentMethods: z.array(z.string()).min(0),
 });
@@ -77,7 +84,7 @@ function NewListing() {
 
         const json = await res.json();
         const publicId = json.publicId;
-        navigate('/listings/' + publicId);
+        navigate('/listings/' + publicId + '/upload-pictures');
     };
 
     return (
@@ -222,10 +229,6 @@ function NewListing() {
                                         )}
                                 </div>
                             </div>
-                        </div>
-                        <div className="flex min-h-2 min-w-80 flex-grow basis-0 flex-col gap-1">
-                            <Label>Pictures</Label>
-                            <ScrollableImageUploads />
                         </div>
                     </div>
                     <Button

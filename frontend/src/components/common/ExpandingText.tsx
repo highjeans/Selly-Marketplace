@@ -1,0 +1,49 @@
+import { Button } from '@headlessui/react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { twMerge } from 'tailwind-merge';
+
+export interface ExpandingTextProps {
+    text: string;
+    className?: string;
+}
+const ExpandingText: React.FC<ExpandingTextProps> = ({ text, className }) => {
+    // const line_number = 2;
+    const [shouldClamp, setShouldClamp] = useState(false);
+    // Check if text is clamped
+    const [isClamped, setClamped] = useState(true);
+    const textRef = useRef<HTMLParagraphElement | null>(null);
+
+    useLayoutEffect(() => {
+        if (
+            textRef.current &&
+            textRef.current.clientHeight < textRef.current.scrollHeight
+        ) {
+            setShouldClamp(true);
+        }
+    }, [textRef]);
+
+    return (
+        <Button
+            className={twMerge(
+                'text-secondary-4 relative h-fit w-fit cursor-pointer overflow-hidden rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-80 focus:outline-none disabled:cursor-not-allowed ' +
+                    (shouldClamp ? '' : 'pointer-events-none'),
+                className
+            )}
+            onClick={setClamped.bind(undefined, !isClamped)}
+        >
+            <p
+                ref={textRef}
+                className={
+                    'text-secondary-2 text-ellipsis italic transition-all duration-200 ease-in-out ' +
+                    (isClamped ? 'line-clamp-2' : '')
+                }
+            >
+                {text}
+            </p>
+        </Button>
+    );
+    /* <p>{shouldClamp ? "true" : "false"}</p>
+    <p>{isClamped ? "true" : "false"}</p> */
+};
+
+export default ExpandingText;
