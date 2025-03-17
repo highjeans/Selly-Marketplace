@@ -46,6 +46,8 @@ class ListingServiceMockedTest {
     @BeforeEach
     void setUp() {
         this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, this.tagService, this.listingPictureRepository);
+        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository,
+            this.tagService, this.listingPictureRepository);
         this.testListing = new Listing(new User(), "apubid", "title", "desc", 9.4);
         final var specific1 = new ListingSpecific(this.testListing, "key", "value");
         final var specific2 = new ListingSpecific(this.testListing, "another key", "another value");
@@ -135,6 +137,9 @@ class ListingServiceMockedTest {
                         && spec.getName().equals("key")
                         && spec.getValue().equals("value")
         ));
+        assertTrue(created2.getSpecifics().stream().anyMatch(spec -> spec.getListing() == created2
+            && spec.getName().equals("key")
+            && spec.getValue().equals("value")));
         assertEquals(2, created2.getTags().size());
         assertTrue(created2.hasTagName("tag1"));
         assertTrue(created2.hasTagName("tag2"));
@@ -190,8 +195,8 @@ class ListingServiceMockedTest {
 
         verify(this.listingRepository, times(1)).findByPublicId("anothe");
         verify(this.listingRepository, times(1)).findByPublicId("apubid");
-        verify(this.tagService,times(1)).unRegisterTag("tag1");
-        verify(this.tagService,times(1)).unRegisterTag("tag2");
+        verify(this.tagService, times(1)).unRegisterTag("tag1");
+        verify(this.tagService, times(1)).unRegisterTag("tag2");
     }
 
     @Test
@@ -202,21 +207,33 @@ class ListingServiceMockedTest {
         assertEquals(ListingService.SearchType.TAG, ListingService.searchTypeConverter.convert("tAg"));
 
         when(this.listingRepository.findByTitleContainingIgnoreCase(anyString(), any(Pageable.class)))
-                .thenReturn(Page.empty());
+            .thenReturn(Page.empty());
         when(this.listingRepository.findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class)))
-                .thenReturn(Page.empty());
+            .thenReturn(Page.empty());
         when(this.listingRepository.findByTags_NameContains(anyString(), any(Pageable.class)))
-                .thenReturn(Page.empty());
+            .thenReturn(Page.empty());
 
         this.listingService.search("", ListingService.SearchType.TITLE, Pageable.unpaged());
         this.listingService.search("", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
         this.listingService.search("", ListingService.SearchType.TAG, Pageable.unpaged());
 
         verify(listingRepository, times(1))
-                .findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
+            .findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
         verify(listingRepository, times(1))
-                .findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
+            .findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
         verify(listingRepository, times(1))
-                .findByTags_NameContains(anyString(), any(Pageable.class));
+            .findByTags_NameContains(anyString(), any(Pageable.class));
+    }
+
+    @Test
+    void findAll() {
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        when(this.listingRepository.findAll(Pageable.unpaged()))
+            .thenReturn(new PageImpl<>(List.of(this.testListing), Pageable.unpaged(), 1));
+        final var results = this.listingService.findAll(Pageable.unpaged());
+        assertEquals(List.of(this.testListing), results.getContent());
+
+        verify(this.listingRepository, times(1)).findAll(captor.capture());
+        assertEquals(Pageable.unpaged(), captor.getValue());
     }
 }
