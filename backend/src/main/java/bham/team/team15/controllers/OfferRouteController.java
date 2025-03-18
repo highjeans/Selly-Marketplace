@@ -1,13 +1,13 @@
 package bham.team.team15.controllers;
 
-import bham.team.team15.controllers.helpers.offer.OfferVM;
-import bham.team.team15.dtos.OfferDTO;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.OfferService;
+import bham.team.team15.transfer.dtos.OfferDTO;
+import bham.team.team15.transfer.vms.OfferVM;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;

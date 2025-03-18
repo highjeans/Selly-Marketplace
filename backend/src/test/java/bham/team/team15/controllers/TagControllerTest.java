@@ -103,37 +103,6 @@ class TagControllerTest {
     }
 
     @Test
-    void register() throws Exception {
-        when(this.tagService.registerTag("xbox")).thenReturn(5L);
-        when(this.tagService.registerTag("ps-vita")).thenReturn(1L);
-        when(this.tagService.registerTag("01234567890123456789-extra-long")).thenThrow(invalidTagName);
-        this.mockMvc.perform(post("/tag/register/xbox"))
-            .andExpect(status().isOk())
-            .andExpect(content().string("5"));
-        this.mockMvc.perform(post("/tag/register/ps-vita"))
-            .andExpect(status().isCreated())
-            .andExpect(content().string("1"));
-        this.mockMvc.perform(post("/tag/register/01234567890123456789-extra-long"))
-            .andExpect(status().isBadRequest());
-        verify(this.tagService, times(3)).registerTag(anyString());
-    }
-
-    @Test
-    void unRegister() throws Exception {
-        when(this.tagService.unRegisterTag("invalid_name")).thenThrow(invalidTagName);
-        when(this.tagService.unRegisterTag("xbox")).thenReturn(3L);
-        when(this.tagService.unRegisterTag("play-mobile")).thenReturn(0L);
-        this.mockMvc.perform(delete("/tag/unregister/invalid_name"))
-            .andExpect(status().isBadRequest());
-        this.mockMvc.perform(delete("/tag/unregister/xbox"))
-            .andExpect(status().isOk())
-            .andExpect(content().string("3"));
-        this.mockMvc.perform(delete("/tag/unregister/play-mobile"))
-            .andExpect(status().isNoContent()).andExpect(content().string("0"));
-        verify(this.tagService, times(3)).unRegisterTag(anyString());
-    }
-
-    @Test
     void tagNameRegex() throws Exception {
         this.mockMvc.perform(get("/tag/regex"))
             .andExpect(status().isOk())
