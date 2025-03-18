@@ -7,17 +7,10 @@ import env from '@/lib/env';
 import { useQuery } from 'react-query';
 import { ZPublicListing } from '../listings/listing';
 import { Loader2 } from 'lucide-react';
+import { HttpError } from '../listings/listing';
 
 // a lot of the code here is from fred
 type PublicListing = z.infer<typeof ZPublicListing>;
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
 
 const OfferCreate: React.FC = () => {
     const { token } = useAuth();
