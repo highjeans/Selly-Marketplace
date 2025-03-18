@@ -2,7 +2,6 @@ package bham.team.team15.controllers.helpers;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
-import org.hibernate.validator.constraints.UUID;
 
 public class MessageVM {
     @Email
