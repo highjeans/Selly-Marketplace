@@ -25,7 +25,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
 }): React.ReactNode => {
     const container = (content: React.ReactNode): React.ReactNode => {
         return (
-            <div className="bg-primary-3 hover:border-primary-2 rounded-lg border-3 border-transparent px-3 py-3 transition-all duration-200 ease-in-out">
+            <div className="bg-primary-5 flex overflow-hidden rounded-md duration-200 ease-in-out">
                 {content}
             </div>
         );
@@ -45,43 +45,41 @@ export const OfferCard: React.FC<OfferCardProps> = ({
 
     const buttonCN = 'px-5 py-3 font-bold w-full';
     const contents = (
-        <div className="flex flex-row justify-between gap-6">
-            <div className="flex w-full flex-row gap-3">
-                <img
-                    className="h-full w-42 rounded-lg object-cover"
-                    src={offer.image_uri}
-                    height="200"
-                ></img>
-                <div className="w-full">
-                    <p className="text-secondary-1 text-lg font-semibold">
-                        {offer.product_name}
-                    </p>
-                    <PriceInPM
-                        price={offer.price}
-                        paymentMethod={PaymentMethod.CASH}
-                    />
-                    <ExpandingText
-                        className="px-1 py-1"
-                        text={offer.message || 'No message'}
-                    />
-                    <SeperatedComponents
-                        components={information}
-                        separator={<p className="text-secondary-1">|</p>}
-                        className="items-center"
-                    />
-                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
-                        <Button variant="primary" className={buttonCN}>
-                            Accept
-                        </Button>
-                        <Button variant="tertiary" className={buttonCN}>
-                            {/* TODO: 
+        <div className="flex w-full flex-col sm:flex-row">
+            <img
+                className="h-40 w-full object-cover sm:h-full sm:w-42"
+                src={offer.image_uri}
+                height="200"
+            ></img>
+            <div className="w-full p-3">
+                <p className="text-secondary-1 text-lg font-semibold">
+                    {offer.product_name}
+                </p>
+                <PriceInPM
+                    price={offer.price}
+                    paymentMethod={PaymentMethod.CASH}
+                />
+                <ExpandingText
+                    className="px-1 py-1"
+                    text={offer.message || 'No message'}
+                />
+                <SeperatedComponents
+                    components={information}
+                    separator={<p className="text-secondary-1">|</p>}
+                    className="items-center"
+                />
+                <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                    <Button variant="primary" className={buttonCN}>
+                        Accept
+                    </Button>
+                    <Button variant="tertiary" className={buttonCN}>
+                        {/* TODO: 
                                 Link to /messages/new?recepient=<id of the recepient>*/}
-                            Message
-                        </Button>
-                        <Button variant="secondary" className={buttonCN}>
-                            Decline
-                        </Button>
-                    </div>
+                        Message
+                    </Button>
+                    <Button variant="secondary" className={buttonCN}>
+                        Decline
+                    </Button>
                 </div>
             </div>
         </div>
