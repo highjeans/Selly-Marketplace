@@ -1,4 +1,4 @@
-package bham.team.team15.controllers.helpers.listing;
+package bham.team.team15.transfer.vms.listing;
 
 public class ListingSpecificVM {
     private String name;

@@ -1,6 +1,6 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.offer.OfferVM;
+import bham.team.team15.transfer.vms.OfferVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;

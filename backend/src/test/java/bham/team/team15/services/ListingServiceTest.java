@@ -1,7 +1,7 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.listing.ListingSpecificVM;
-import bham.team.team15.controllers.helpers.listing.ListingVM;
+import bham.team.team15.transfer.vms.listing.ListingSpecificVM;
+import bham.team.team15.transfer.vms.listing.ListingVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;

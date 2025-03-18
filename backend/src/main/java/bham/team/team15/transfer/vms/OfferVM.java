@@ -1,7 +1,6 @@
-package bham.team.team15.controllers.helpers.offer;
+package bham.team.team15.transfer.vms;
 
 import bham.team.team15.utils.PaymentMethod;
-import jakarta.validation.constraints.Min;
 import org.hibernate.validator.constraints.Length;
 
 public class OfferVM {
