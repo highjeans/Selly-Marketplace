@@ -2,7 +2,6 @@ package bham.team.team15.controllers.helpers;
 
 import org.hibernate.validator.constraints.UUID;
 
-import bham.team.team15.entities.Review;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
