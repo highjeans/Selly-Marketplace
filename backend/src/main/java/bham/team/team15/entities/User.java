@@ -113,6 +113,10 @@ public class User implements Serializable {
         return profile;
     }
 
+    public void setProfile(Profile profile) {
+        this.profile = profile;
+    }
+
     public Set<Listing> getListings() {
         return listings;
     }
