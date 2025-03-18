@@ -6,16 +6,8 @@ import { Link, useParams } from 'react-router';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 import { CircleArrowLeft, Pencil } from 'lucide-react';
 import { useQuery } from 'react-query';
-import { PublicListing } from '../listings/listing';
 import { useAuth } from '@/hooks/useAuth';
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
+import { HttpError, PublicListing } from '@/lib/types';
 
 function ListingPictures() {
     const [images, setImages] = useState<string[] | null>(null);

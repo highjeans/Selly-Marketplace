@@ -1,4 +1,4 @@
-import { Paged } from '@/lib/paged';
+import { Paged } from '@/lib/types';
 import Input from '@/components/common/Input';
 import {
     Baseline,
@@ -11,7 +11,6 @@ import {
 import { useState } from 'react';
 import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
-import { ZPublicListing } from './listings/listing';
 import env from '@/lib/env';
 import { TagsViewer } from '@/components/Tagging';
 import { useParams } from 'react-router';
@@ -21,6 +20,7 @@ import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
+import { PublicListing, ZPublicListing } from '@/lib/types';
 
 enum SearchType {
     Title = 'title',
@@ -32,7 +32,7 @@ const _ZSearchResults = Paged(ZPublicListing);
 type SearchResults = z.infer<typeof _ZSearchResults>;
 
 type DisplayListingProps = {
-    listing: z.infer<typeof ZPublicListing>;
+    listing: PublicListing;
     searchType: SearchType;
     searchFor: string;
 };
@@ -245,7 +245,7 @@ const Search: React.FC = () => {
             );
         }
 
-        const disp = (l: z.infer<typeof ZPublicListing>, i: number) => (
+        const disp = (l: PublicListing, i: number) => (
             <DisplayListing
                 key={i}
                 listing={l}

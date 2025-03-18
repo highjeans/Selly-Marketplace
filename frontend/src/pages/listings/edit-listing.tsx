@@ -5,52 +5,16 @@ import TextArea from '@/components/common/TextArea';
 import { TagsEditor } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
+import {
+    ZEditListingData,
+    PublicListing,
+    EditListingData,
+    HttpError,
+} from '@/lib/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm, useFieldArray } from 'react-hook-form';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
-import { PublicListing } from './listing';
-
-const EditListingData = z.object({
-    title: z
-        .string()
-        .min(1, 'Title must be provided.')
-        .max(32, 'Title too long.'),
-    description: z.string().max(1000, 'Description too long.'),
-    askingPrice: z
-        .number()
-        .multipleOf(0.01, 'Asking price must be a whole number of pence.')
-        .min(1, 'Asking price must be at least £1.00'),
-    specifics: z.preprocess(
-        (val) => {
-            if (!Array.isArray(val)) {
-                return [];
-            }
-            return val.filter((v) => v.name && v.value);
-        },
-        z
-            .array(
-                z.object({
-                    name: z.string().min(1).max(16),
-                    value: z.string().min(1).max(32),
-                })
-            )
-            .max(20)
-    ),
-    tags: z.array(z.string()).min(0),
-    paymentMethods: z.array(z.string()).min(0),
-});
-
-export type TEditListingData = z.infer<typeof EditListingData>;
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
 
 function EditListing() {
     const params = useParams();
@@ -66,8 +30,8 @@ function EditListing() {
         control,
         clearErrors,
         formState: { isSubmitting, isDirty, isValid, errors },
-    } = useForm<TEditListingData>({
-        resolver: zodResolver(EditListingData),
+    } = useForm<EditListingData>({
+        resolver: zodResolver(ZEditListingData),
         defaultValues: {
             specifics: [{ name: '', value: '' }],
             tags: [],
@@ -108,7 +72,7 @@ function EditListing() {
         name: 'specifics',
     });
 
-    const onSubmit: SubmitHandler<TEditListingData> = async (data) => {
+    const onSubmit: SubmitHandler<EditListingData> = async (data) => {
         const res = await fetch(env.VITE_API_URL + '/listings/' + listingId, {
             method: 'PUT',
             headers: {

@@ -2,22 +2,10 @@ import NewOfferDialogue from '@/components/offers/NewOfferDialogue';
 import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
 import { useParams } from 'react-router';
-import { z } from 'zod';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
-import { ZPublicListing } from '../listings/listing';
 import { Loader2 } from 'lucide-react';
-
-// a lot of the code here is from fred
-type PublicListing = z.infer<typeof ZPublicListing>;
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
+import { HttpError, PublicListing } from '@/lib/types';
 
 const OfferCreate: React.FC = () => {
     const { token } = useAuth();

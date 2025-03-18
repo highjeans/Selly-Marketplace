@@ -3,48 +3,15 @@ import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
+import { HttpError, PublicListing } from '@/lib/types';
 import { CakeSlice, Coins, Loader2, Pencil, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
-
-export const ZPublicListing = z.object({
-    publicId: z.string(),
-    title: z.string().min(1),
-    description: z.string(),
-    askingPrice: z.number().gt(0),
-    specifics: z.array(
-        z.object({
-            name: z.string(),
-            value: z.string(),
-        })
-    ),
-    tags: z.array(z.string()),
-    pictures: z.array(
-        z.object({
-            position: z.number(),
-            data: z.string(),
-        })
-    ),
-    paymentMethods: z.array(z.string()),
-    authorId: z.string().or(z.null()),
-    authorName: z.string().or(z.null()),
-});
-
-export type PublicListing = z.infer<typeof ZPublicListing>;
 
 type PublicListingPictures = {
     picture: string;
     position: number;
 }[];
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
 
 export function Listing() {
     const navigate = useNavigate();

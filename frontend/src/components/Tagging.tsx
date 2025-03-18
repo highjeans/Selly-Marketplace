@@ -1,6 +1,6 @@
 import env from '@/lib/env';
-import { Paged } from '@/lib/paged';
-import { TNewListingData } from '@/pages/listings/new-listing';
+import { Paged } from '@/lib/types';
+import { NewListingData } from '@/lib/types';
 import { X } from 'lucide-react';
 import React, {
     Reducer,
@@ -75,7 +75,7 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
 };
 
 // Tag editor component:
-type TagsEditorProps = UseControllerProps<TNewListingData, 'tags'>;
+type TagsEditorProps = UseControllerProps<NewListingData, 'tags'>;
 export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     // Allow this element to be used in forms:
     const { field } = useController(props);
