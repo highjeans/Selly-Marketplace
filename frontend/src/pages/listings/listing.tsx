@@ -50,11 +50,6 @@ export function Listing() {
         queryFn: async () => {
             const res = await fetch(
                 env.VITE_API_URL + '/listing-pictures/listing/' + listingId
-                // {
-                //     headers: {
-                //         Authorization: 'Bearer ' + token,
-                //     },
-                // }
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
