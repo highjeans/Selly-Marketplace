@@ -2,6 +2,7 @@ package bham.team.team15.dtos;
 
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.Offer.OfferState;
+import bham.team.team15.utils.PaymentMethod;
 
 import java.io.Serializable;
 import java.util.UUID;
@@ -9,15 +10,17 @@ import java.util.UUID;
 public class OfferDTO implements Serializable {
     private UUID offerid;
     private UUID offerMakerid;
+    private Double price;
+    private PaymentMethod paymentMethod;
     private String message;
     private OfferState state;
-
-
     private String listingPubID;
 
     public OfferDTO(Offer offer) {
         this.offerid = offer.getOfferId();
         this.offerMakerid = offer.getUser().getId();
+        this.price = offer.getPrice();
+        this.paymentMethod = offer.getPaymentMethod();
         this.message = offer.getMessage();
         this.state = offer.getState();
         this.listingPubID = offer.getListing().getPublicId();
@@ -63,4 +66,19 @@ public class OfferDTO implements Serializable {
         this.listingPubID = listingPubID;
     }
 
+    public Double getPrice() {
+        return price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
 }
