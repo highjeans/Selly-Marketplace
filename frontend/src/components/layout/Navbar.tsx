@@ -24,7 +24,6 @@ function Notifications({ count }: { count: number }) {
 }
 
 function Avatar({ data, name }: { data: Blob | null; name: string }) {
-    console.log(data);
     return (
         <Image
             src={'data:image/png;base64,' + data}
