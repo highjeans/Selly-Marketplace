@@ -5,7 +5,7 @@ import Input from '@/components/common/Input';
 import TextArea from '@/components/common/TextArea';
 import Label from '@/components/common/Label';
 import Button from '@/components/common/Button';
-import { PaymentMethod, PMToString } from '@/types/PaymentMethod';
+import { PaymentMethod } from '@/types/PaymentMethod';
 import { defClassName as priceClassName } from '@/components/common/Price';
 import { Dropdown } from '@/components/common/Dropdown';
 import { Coins } from 'lucide-react';
@@ -59,7 +59,8 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 message: data.message.trim(),
                 listingPubID: listingID,
                 price: data.price,
-                paymentMethod: PMToString(data.paymentMethod),
+                // TODO: ensure this is converted to a string
+                paymentMethod: data.paymentMethod,
             }),
         });
 

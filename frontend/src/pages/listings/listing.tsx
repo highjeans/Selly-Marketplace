@@ -38,7 +38,7 @@ type PublicListingPictures = {
     position: number;
 }[];
 
-class HttpError extends Error {
+export class HttpError extends Error {
     code: number;
     constructor(message: string, code: number) {
         super(message);
@@ -308,7 +308,7 @@ export function Listing() {
                         <Button
                             variant="secondary"
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                            onClick={() => navigate('/new-offer/' + listingId)}
+                            onClick={() => navigate('/offers/new/' + listingId)}
                         >
                             <Coins size="16" className="mr-2" />
                             Send Offer

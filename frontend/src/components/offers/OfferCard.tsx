@@ -5,18 +5,19 @@ import { PaymentMethod } from '@/types/PaymentMethod';
 import PriceInPM from '../common/PriceInPM';
 import Rating from '../common/Rating';
 import ExpandingText from '../common/ExpandingText';
+import { OfferDTO } from '@/types/OfferDTO';
 
 // not final, just a bunch of test structs
 export interface Offer {
     product_name: string;
-    user: string;
+    offerMakerName: string;
     message: string;
     price: number;
     image_uri: string;
 }
 
 export interface OfferCardProps {
-    offer: Offer;
+    offer: OfferDTO;
 }
 
 // TODO: convert to DTO and fetch requests
@@ -25,7 +26,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
 }): React.ReactNode => {
     const container = (content: React.ReactNode): React.ReactNode => {
         return (
-            <div className="bg-primary-5 flex overflow-hidden rounded-md duration-200 ease-in-out">
+            <div className="bg-primary-5 flex overflow-hidden rounded-xl duration-200 ease-in-out">
                 {content}
             </div>
         );
@@ -37,7 +38,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
         <div className="flex flex-row items-center gap-1">
             <CircleUser className={'text-secondary-1 ' + iconsSize} />
             <p className="text-secondary-1 line-clamp-1 font-semibold">
-                {offer.user}
+                {offer.offerMakerid}
             </p>
         </div>,
         <Rating rating={3} starClassName={iconsSize} />,
@@ -48,16 +49,16 @@ export const OfferCard: React.FC<OfferCardProps> = ({
         <div className="flex w-full flex-col sm:flex-row">
             <img
                 className="h-40 w-full object-cover sm:h-full sm:w-42"
-                src={offer.image_uri}
+                src="https://picsum.photos/500/300"
                 height="200"
             ></img>
             <div className="w-full p-3">
                 <p className="text-secondary-1 text-lg font-semibold">
-                    {offer.product_name}
+                    {offer.listingPubID}
                 </p>
                 <PriceInPM
                     price={offer.price}
-                    paymentMethod={PaymentMethod.CASH}
+                    paymentMethod={offer.paymentMethod}
                 />
                 <ExpandingText
                     className="px-1 py-1"
