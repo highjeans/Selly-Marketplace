@@ -40,7 +40,6 @@ import java.util.Collection;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final Environment env;
     private static final Logger LOG = LoggerFactory.getLogger(SecurityConfig.class);
 
     public SecurityConfig(Environment env) {

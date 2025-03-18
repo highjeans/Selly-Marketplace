@@ -43,6 +43,7 @@ public class UsersRouteController {
         this.userRepository = userRepository;
     }
 
+    @SuppressWarnings("SameReturnValue")
     @GetMapping("/check")
     public String check() {
         return "";
@@ -70,6 +71,7 @@ public class UsersRouteController {
         return new ResponseEntity<>(new JWTToken(jwt), headers, HttpStatus.OK);
     }
 
+    @SuppressWarnings("SameReturnValue")
     @PostMapping("/signup/activate")
     public String activate(@RequestParam String token) {
         if (userService.activateUser(token).isEmpty()) {

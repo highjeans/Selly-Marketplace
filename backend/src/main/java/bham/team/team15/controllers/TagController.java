@@ -29,6 +29,7 @@ public class TagController {
      *         Fetched as part of the frontend for the tag entity so that it can be
      *         re-used for the front-end.
      */
+    @SuppressWarnings("SameReturnValue")
     @GetMapping(value = "/regex")
     public String tagNameRegex() {
         return Tag.TAG_NAME_REGEX;

@@ -18,7 +18,7 @@ public class ReviewDTO implements Serializable {
         this.starRating = review.getStarRating();
         this.reviewText = review.getReviewText();
         this.reviewId = review.getReviewId();
-        this.reviewer = review.getReviewer().getFullName().toString();
+        this.reviewer = review.getReviewer().getFullName();
     }
 
     public String getReviewer() {
