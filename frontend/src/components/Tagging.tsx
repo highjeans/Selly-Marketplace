@@ -51,7 +51,9 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
                 className="cursor-pointer"
             />
         );
-    const lit = !highlight(text) ? '' : 'text-primary-3 bg-primary-1 font-bold';
+    const lit = !highlight(text)
+        ? ''
+        : 'text-primary-3 bg-primary-1 font-bold underline';
     const cursor =
         functionality.key === 'click' ? 'cursor-pointer' : 'cursor-default';
     return (
