@@ -1,10 +1,11 @@
 import Button from '@/components/common/Button';
 import Image from '@/components/common/Image';
+import { Loading } from '@/components/common/Loading';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { HttpError, PublicListing } from '@/lib/types';
-import { CakeSlice, Coins, Loader2, Pencil, Send } from 'lucide-react';
+import { CakeSlice, Coins, Pencil, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 
@@ -59,11 +60,7 @@ export function Listing() {
     });
 
     if (isLoading || isLoadingPictures) {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
+        return <Loading />;
     }
 
     if (error || errorPictures) {

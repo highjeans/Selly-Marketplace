@@ -1,13 +1,6 @@
-import { Paged } from '@/lib/types';
+import { HttpError, Paged } from '@/lib/types';
 import Input from '@/components/common/Input';
-import {
-    Baseline,
-    Loader2,
-    Package,
-    SearchIcon,
-    Tags,
-    Text,
-} from 'lucide-react';
+import { Baseline, Package, SearchIcon, Tags, Text } from 'lucide-react';
 import { useState } from 'react';
 import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
@@ -21,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
 import { PublicListing, ZPublicListing } from '@/lib/types';
+import { Loading } from '@/components/common/Loading';
 
 enum SearchType {
     Title = 'title',
@@ -213,8 +207,7 @@ const Search: React.FC = () => {
                         : {}),
                 },
             });
-            // TODO: Use listing's HttpError (but public)
-            if (!res.ok) return Promise.reject('Failed to search!');
+            if (!res.ok) return new HttpError(res.statusText, res.status);
             return res.json();
         },
     };
@@ -235,14 +228,7 @@ const Search: React.FC = () => {
             );
         // TODO: refactor this so it is shared with listing
         if (res.status === 'loading') {
-            return (
-                <div className="flex flex-grow items-center justify-center">
-                    <Loader2
-                        size="32"
-                        className="text-primary-1 animate-spin"
-                    />
-                </div>
-            );
+            return <Loading />;
         }
 
         const disp = (l: PublicListing, i: number) => (

@@ -4,8 +4,8 @@ import React from 'react';
 import { useParams } from 'react-router';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
-import { Loader2 } from 'lucide-react';
 import { HttpError, PublicListing } from '@/lib/types';
+import { Loading } from '@/components/common/Loading';
 
 const OfferCreate: React.FC = () => {
     const { token } = useAuth();
@@ -27,11 +27,7 @@ const OfferCreate: React.FC = () => {
     });
 
     if (isLoading) {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
+        return <Loading />;
     }
 
     if (error) {
