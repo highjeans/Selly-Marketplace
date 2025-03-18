@@ -1,18 +1,39 @@
-package bham.team.team15.controllers.helpers.listing;
+package bham.team.team15.dtos.listing;
 
+import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.utils.PaymentMethod;
 
 import java.util.List;
 
-public class ListingVM {
+public class ListingDTO {
 
     private String title;
     private String description;
     private double askingPrice;
-    private ListingSpecificVM[] specifics;
+    private List<ListingSpecificDTO> specifics;
     private List<@Tag.TagName String> tags;
     private List<PaymentMethod> paymentMethods;
+
+    public ListingDTO(String title, String description, double askingPrice, List<ListingSpecificDTO> specifics, List<@Tag.TagName String> tags, List<PaymentMethod> paymentMethods) {
+        this.title = title;
+        this.description = description;
+        this.askingPrice = askingPrice;
+        this.specifics = specifics;
+        this.tags = tags;
+        this.paymentMethods = paymentMethods;
+    }
+
+    public ListingDTO(Listing listing) {
+        this(
+            listing.getTitle(),
+            listing.getDescription(),
+            listing.getAskingPrice(),
+            listing.getSpecifics().stream().map(ListingSpecificDTO::new).toList(),
+            listing.getTags().stream().map(Tag::getTagName).toList(),
+            listing.getPaymentMethods().stream().toList()
+        );
+    }
 
     public String getTitle() {
         return title;
@@ -38,11 +59,11 @@ public class ListingVM {
         this.askingPrice = askingPrice;
     }
 
-    public ListingSpecificVM[] getSpecifics() {
+    public List<ListingSpecificDTO> getSpecifics() {
         return specifics;
     }
 
-    public void setSpecifics(ListingSpecificVM[] specifics) {
+    public void setSpecifics(List<ListingSpecificDTO> specifics) {
         this.specifics = specifics;
     }
 

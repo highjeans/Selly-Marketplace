@@ -37,8 +37,6 @@ class SearchControllerTest {
     @Autowired
     private ListingSpecificRepository listingSpecificRepository;
     @Autowired
-    private ListingPictureRepository listingPictureRepository;
-    @Autowired
     private TagRepository tagRepository;
     @Autowired
     private UserRepository userRepository;
@@ -60,7 +58,7 @@ class SearchControllerTest {
     @BeforeEach
     @Transactional
     void setUp() {
-        final var service = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository), this.listingPictureRepository);
+        final var service = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository));
         this.controller = new SearchController(service);
 
         this.mockMvc = MockMvcBuilders.standaloneSetup(this.controller).build();

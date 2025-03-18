@@ -40,7 +40,7 @@ public class ListingServiceUnMockedTest {
     @BeforeEach
     @Transactional
     void setup() {
-        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository), this.listingPictureRepository);
+        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, new TagService(this.tagRepository));
         this.tagRepository.clear();
         this.profileRepository.deleteAll(); // TODO: Replace with proper cascading!
         this.userRepository.deleteAll();

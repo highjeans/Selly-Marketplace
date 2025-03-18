@@ -1,7 +1,7 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.listing.ListingSpecificVM;
-import bham.team.team15.controllers.helpers.listing.ListingVM;
+import bham.team.team15.dtos.listing.ListingDTO;
+import bham.team.team15.dtos.listing.ListingSpecificDTO;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
@@ -45,7 +45,7 @@ class ListingServiceMockedTest {
 
     @BeforeEach
     void setUp() {
-        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, this.tagService, this.listingPictureRepository);
+        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository, this.tagService);
         this.testListing = new Listing(new User(), "apubid", "title", "desc", 9.4);
         final var specific1 = new ListingSpecific(this.testListing, "key", "value");
         final var specific2 = new ListingSpecific(this.testListing, "another key", "another value");
@@ -90,33 +90,36 @@ class ListingServiceMockedTest {
 
     @Test
     void createListing() {
-        final var vm = new ListingVM();
-        vm.setTitle("title");
-        vm.setDescription("desc");
-        vm.setAskingPrice(9.4);
-        vm.setSpecifics(new ListingSpecificVM[]{});
-        vm.setTags(new ArrayList<>());
-        vm.setPaymentMethods(new ArrayList<>());
+        final var listing = new ListingDTO(
+                "title",
+                "desc",
+                9.4,
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>()
+        );
 
-        final var vm2 = new ListingVM();
-        vm2.setTitle("title2");
-        vm2.setDescription("desc2");
-        vm2.setAskingPrice(0.3);
-        final var specificsVM = new ListingSpecificVM[1];
-        specificsVM[0] = new ListingSpecificVM("key", "value");
-        vm2.setSpecifics(specificsVM);
-        vm2.setTags(Arrays.asList("tag1", "tag2"));
-        vm2.setPaymentMethods(new ArrayList<>());
+        final var listing2 = new ListingDTO(
+                "title2",
+                "desc2",
+                0.3,
+                new ArrayList<>(List.of(
+                        new ListingSpecificDTO("key", "value")
+                )),
+                new ArrayList<>(Arrays.asList("tag1", "tag2")),
+                new ArrayList<>()
+        );
 
         final var tag1 = new Tag("tag1");
         tag1.setPopularity(20L);
+
         final var tag2 = new Tag("tag2");
         tag2.setPopularity(30L);
 
         when(tagService.getTag("tag1")).thenReturn(Optional.of(tag1));
         when(tagService.getTag("tag2")).thenReturn(Optional.of(tag2));
 
-        final var created = this.listingService.createListing(new User(), vm);
+        final var created = this.listingService.createListing(new User(), listing);
         assertEquals(6, created.getPublicId().length());
         assertEquals("title", created.getTitle());
         assertEquals("desc", created.getDescription());
@@ -124,7 +127,7 @@ class ListingServiceMockedTest {
         assertEquals(0, created.getSpecifics().size());
         assertEquals(0, created.getTags().size());
 
-        final var created2 = this.listingService.createListing(new User(), vm2);
+        final var created2 = this.listingService.createListing(new User(), listing2);
         assertEquals(6, created2.getPublicId().length());
         assertEquals("title2", created2.getTitle());
         assertEquals("desc2", created2.getDescription());
@@ -152,16 +155,26 @@ class ListingServiceMockedTest {
         when(this.tagService.getTag("tag1")).thenReturn(Optional.of(tag1));
         when(this.tagService.getTag("tag3")).thenReturn(Optional.of(new Tag("tag3")));
 
-        final var vm = new ListingVM();
-        vm.setTitle("new title");
-        vm.setDescription("new desc");
-        vm.setAskingPrice(94.0);
-        vm.setSpecifics(new ListingSpecificVM[]{});
-        vm.setTags(Arrays.asList("tag1", "tag3"));
-        vm.setPaymentMethods(new ArrayList<>());
+        final var listing = new ListingDTO(
+                "title",
+                "desc",
+                9.4,
+                new ArrayList<>(),
+                new ArrayList<>(
+                        Arrays.asList("tag1", "tag3")
+                ),
+                new ArrayList<>()
+        );
 
-        assertThrows(RuntimeException.class, () -> this.listingService.updateListing("anothe", new ListingVM()));
-        this.listingService.updateListing("apubid", vm);
+        assertThrows(RuntimeException.class, () -> this.listingService.updateListing("anothe", new ListingDTO(
+                "new title",
+                "new desc",
+                94.0,
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>()
+        )));
+        this.listingService.updateListing("apubid", listing);
 
         verify(this.listingRepository, times(1)).findByPublicId("apubid");
         verify(this.listingRepository, times(1)).findByPublicId("anothe");

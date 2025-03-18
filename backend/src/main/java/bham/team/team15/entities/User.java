@@ -14,12 +14,16 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+
     private String fullName;
     private String email;
+
     @JsonIgnore
     private String password;
+
     @JsonIgnore
     private String activationCode;
+
     @JsonIgnore
     private boolean activated;
 
@@ -27,8 +31,12 @@ public class User implements Serializable {
     @JsonIgnore
     @JoinTable(name = "user_authorities_join", joinColumns = { @JoinColumn(name = "userId", referencedColumnName = "id") }, inverseJoinColumns = { @JoinColumn(name = "authorityName", referencedColumnName = "name") })
     private Set<Authorities> roles;
+
     @JsonIgnore
     private String resetCode;
+
+    @OneToOne
+    private Profile profile;
 
     @OneToMany(
             mappedBy = "user",
@@ -99,6 +107,14 @@ public class User implements Serializable {
 
     public void setResetCode(String resetCode) {
         this.resetCode = resetCode;
+    }
+
+    public Profile getProfile() {
+        return profile;
+    }
+
+    public Set<Listing> getListings() {
+        return listings;
     }
 
     @Override

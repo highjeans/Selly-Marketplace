@@ -1,12 +1,19 @@
-package bham.team.team15.controllers.helpers.listing;
+package bham.team.team15.dtos.listing;
 
-public class ListingSpecificVM {
+import bham.team.team15.entities.ListingSpecific;
+
+public class ListingSpecificDTO {
+
     private String name;
     private String value;
 
-    public ListingSpecificVM(String name, String value) {
+    public ListingSpecificDTO(String name, String value) {
         this.name = name;
         this.value = value;
+    }
+
+    public ListingSpecificDTO(ListingSpecific listingSpecific) {
+        this(listingSpecific.getName(), listingSpecific.getValue());
     }
 
     public String getName() {
@@ -24,4 +31,5 @@ public class ListingSpecificVM {
     public void setValue(String value) {
         this.value = value;
     }
+
 }

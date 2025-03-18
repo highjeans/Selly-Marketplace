@@ -1,15 +1,13 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.listing.ListingVM;
-import bham.team.team15.controllers.helpers.listing.ListingSpecificVM;
+import bham.team.team15.dtos.listing.ListingDTO;
+import bham.team.team15.dtos.listing.ListingSpecificDTO;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.ListingSpecificRepository;
-import bham.team.team15.utils.PaymentMethod;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,16 +27,14 @@ public class ListingService {
 
     private final ListingRepository listingRepository;
     private final ListingSpecificRepository listingSpecificRepository;
-    private final ListingPictureRepository listingPictureRepository;
 
     private final TagService tagService;
     private final Logger logger = LoggerFactory.getLogger(ListingService.class);
 
-    public ListingService(ListingRepository listingRepository, ListingSpecificRepository listingSpecificRepository, TagService tagService, ListingPictureRepository listingPictureRepository) {
+    public ListingService(ListingRepository listingRepository, ListingSpecificRepository listingSpecificRepository, TagService tagService) {
         this.listingRepository = listingRepository;
         this.listingSpecificRepository = listingSpecificRepository;
         this.tagService = tagService;
-        this.listingPictureRepository = listingPictureRepository;
     }
 
     private String generatePublicId() {
@@ -51,7 +47,7 @@ public class ListingService {
     }
 
     @Transactional
-    public Listing createListing(User user, ListingVM listingDetails) {
+    public Listing createListing(User user, ListingDTO listingDetails) {
         Listing listing = new Listing(
                 user,
                 generatePublicId(),
@@ -61,7 +57,7 @@ public class ListingService {
         );
 
         List<ListingSpecific> specifics = new ArrayList<>();
-        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
+        for (ListingSpecificDTO specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),
@@ -91,7 +87,7 @@ public class ListingService {
     }
 
     @Transactional
-    public void updateListing(String publicId, ListingVM listingDetails) {
+    public void updateListing(String publicId, ListingDTO listingDetails) {
         Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
 
@@ -102,7 +98,7 @@ public class ListingService {
         listingSpecificRepository.deleteAll(listing.getSpecifics());
 
         List<ListingSpecific> specifics = new ArrayList<>();
-        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
+        for (ListingSpecificDTO specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),

@@ -1,0 +1,103 @@
+package bham.team.team15.controllers;
+
+import java.util.Optional;
+
+import bham.team.team15.dtos.listing.ListingDTO;
+import bham.team.team15.dtos.listing.ListingDetailsDTO;
+import bham.team.team15.utils.JwtUtils;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.User;
+import bham.team.team15.repositories.UserRepository;
+import bham.team.team15.services.ListingService;
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/listings")
+public class ListingsController {
+
+    private final UserRepository userRepository;
+    private final ListingService listingService;
+
+    public ListingsController(UserRepository userRepository, ListingService listingService) {
+        this.userRepository = userRepository;
+        this.listingService = listingService;
+    }
+
+    @PostMapping()
+    public ResponseEntity<ListingDetailsDTO> createListing(
+        Authentication authentication,
+        @Valid @RequestBody ListingDTO listingDetails
+    ) {
+        User user = Optional.ofNullable(authentication)
+            .map(auth -> (Jwt) auth.getPrincipal())
+            .map(Jwt::getSubject)
+            .flatMap(userRepository::findByEmail)
+            .orElseThrow();
+
+        Listing listing = this.listingService.createListing(user, listingDetails);
+        return ResponseEntity.status(HttpStatus.OK).body(new ListingDetailsDTO(listing, listing.getUser()));
+    }
+
+    @GetMapping("/{listingId}")
+    public ResponseEntity<ListingDetailsDTO> getListing(
+        Authentication authentication,
+        @PathVariable("listingId") String listingId
+    ) {
+        Optional<User> user = JwtUtils.getUser(userRepository, authentication);
+
+        Listing listing = this.listingService.getListing(listingId).orElse(null);
+        if (listing == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        ListingDetailsDTO body = new ListingDetailsDTO(listing, listing.getUser());
+        if (user.isEmpty()) {
+            body.setAuthorName(null);
+            body.setAuthorAvatar(null);
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(body);
+    }
+
+    @PutMapping("/{listingId}")
+    public ResponseEntity<ListingDetailsDTO> updateListing(
+        Authentication authentication,
+        @PathVariable("listingId") String listingId,
+        @Valid @RequestBody ListingDTO listingDetails
+    ) {
+        User user = JwtUtils.getUser(userRepository, authentication).orElseThrow();
+        Optional<Listing> listing = this.listingService.getListing(listingId);
+        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+        this.listingService.updateListing(listing.get().getPublicId(), listingDetails);
+
+        ListingDetailsDTO body = new ListingDetailsDTO(listing.get(), listing.get().getUser());
+        return ResponseEntity.status(HttpStatus.OK).body(body);
+    }
+
+    @DeleteMapping("/{listingId}")
+    public ResponseEntity<Void> deleteListing(
+        Authentication authentication,
+        @PathVariable("listingId") String listingId
+    ) {
+        User user = JwtUtils.getUser(userRepository, authentication).orElseThrow();
+        Optional<Listing> listing = this.listingService.getListing(listingId);
+        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+        this.listingService.deleteListing(listingId);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+}
