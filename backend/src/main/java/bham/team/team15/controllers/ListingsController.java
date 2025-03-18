@@ -63,6 +63,7 @@ public class ListingsController {
 
         ListingDetailsDTO body = new ListingDetailsDTO(listing, listing.getUser());
         if (user.isEmpty()) {
+            body.setAuthorId(null);
             body.setAuthorName(null);
             body.setAuthorAvatar(null);
         }

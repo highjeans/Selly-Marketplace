@@ -6,35 +6,25 @@ import env from '@/lib/env';
 import { CakeSlice, Coins, Loader2, Pencil, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
 
-export const ZPublicListing = z.object({
-    publicId: z.string(),
-    title: z.string().min(1),
-    description: z.string(),
-    askingPrice: z.number().gt(0),
-    specifics: z.array(
-        z.object({
-            name: z.string(),
-            value: z.string(),
-        })
-    ),
-    tags: z.array(z.string()),
-    pictures: z.array(
-        z.object({
-            position: z.number(),
-            data: z.string(),
-        })
-    ),
-    paymentMethods: z.array(z.string()),
-    authorId: z.string().or(z.null()),
-    authorName: z.string().or(z.null()),
-});
-
-export type PublicListing = z.infer<typeof ZPublicListing>;
+export type PublicListing = {
+    title: string;
+    description: string;
+    askingPrice: number;
+    specifics: {
+        name: string;
+        value: string;
+    }[];
+    tags: string[];
+    paymentMethods: string[];
+    publicId: string;
+    authorId: string | null;
+    authorName: string | null;
+    authorAvatar: Blob | null;
+};
 
 type PublicListingPictures = {
-    picture: string;
+    picture: Blob;
     position: number;
 }[];
 
@@ -64,12 +54,11 @@ export function Listing() {
                             ? { Authorization: 'Bearer ' + token }
                             : {}),
                     },
-                    // commenting this out broke being logged in
                 }
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
-            return res.json();
+            return (await res.json()) as PublicListing;
         },
         retry: false,
     });
@@ -83,15 +72,10 @@ export function Listing() {
         queryFn: async () => {
             const res = await fetch(
                 env.VITE_API_URL + '/listing-pictures/listing/' + listingId
-                // {
-                //     headers: {
-                //         Authorization: 'Bearer ' + token,
-                //     },
-                // }
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
-            return res.json();
+            return (await res.json()) as PublicListingPictures;
         },
         retry: false,
     });
