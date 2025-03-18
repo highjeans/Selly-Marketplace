@@ -13,6 +13,8 @@ public class ListingDetailsDTO extends ListingDTO {
     private String authorName;
     private byte[] authorAvatar;
 
+    public ListingDetailsDTO() {}
+
     public ListingDetailsDTO(Listing listing, User author) {
         super(listing);
         this.publicId = listing.getPublicId();

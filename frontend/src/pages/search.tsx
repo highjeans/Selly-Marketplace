@@ -11,7 +11,6 @@ import {
 import { useState } from 'react';
 import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
-import { ZPublicListing } from './listings/listing';
 import env from '@/lib/env';
 import { TagsViewer } from '@/components/Tagging';
 import { useParams } from 'react-router';
@@ -21,6 +20,7 @@ import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
+import { ZPublicListing } from './listings/listing';
 
 enum SearchType {
     Title = 'title',
@@ -90,25 +90,11 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
         },
     });
 
-    const pfp_res = useQuery({
-        queryKey: `search-listing-pfp/${listing.publicId}`,
-        queryFn: async () => {
-            const url =
-                env.VITE_API_URL + '/profiles/avatars/' + listing.authorId;
-            const res = await fetch(url);
-
-            if (!res.ok) return undefined;
-
-            return URL.createObjectURL(await res.blob());
-        },
-    });
-
     return (
         <div
             className="flex cursor-pointer flex-row items-center gap-4"
             onClick={() => nav(`/listings/${listing.publicId}`)}
         >
-            <p>{pfp_res.isError}</p>
             <div className="relative flex aspect-[16/9] h-30 overflow-hidden bg-[#999]">
                 {thumbnail_res.data ? (
                     <>
@@ -138,15 +124,17 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                     <div className="text-secondary-1 mt-2 flex flex-row items-center gap-1">
                         <p>Listed by</p>
                         <Image
-                            src={pfp_res.data}
-                            forceFallback={pfp_res.data == undefined}
+                            src={
+                                'data:image/png;base64,' + listing.authorAvatar
+                            }
+                            forceFallback={listing.authorAvatar == undefined}
                             className="h-5 w-5 rounded-full"
                             fallback={
                                 <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
                                     {listing.authorName &&
                                     listing.authorName.length > 0
                                         ? listing.authorName[0].toUpperCase()
-                                        : 'A'}
+                                        : '?'}
                                 </div>
                             }
                         />
@@ -196,7 +184,7 @@ const Search: React.FC = () => {
     const [searchType, setSearchType] = useState<SearchType>(defaultType);
     const [searchFor, setSearchFor] = useState<string>(defaultFor);
 
-    const [searchForDB] = useDebounce(searchFor, 1000);
+    const [searchForDB] = useDebounce(searchFor, 250);
 
     const extension =
         searchForDB.trim().length === 0

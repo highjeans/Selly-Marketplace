@@ -106,7 +106,7 @@ function Nav() {
 
     const { token, user, isLoggedIn } = useAuth();
     const [me, setMe] = useState<{
-        user: { fullName: string }; // i think this is what the api returns that we need?
+        displayName: string;
     } | null>(null);
 
     // probably should use react-query here..
@@ -143,7 +143,7 @@ function Nav() {
                                             '/profiles/avatars/' +
                                             user?.id
                                         }
-                                        name={me?.user?.fullName || '?'}
+                                        name={me?.displayName || '?'}
                                     />
                                 </Link>
                             </>

@@ -7,6 +7,8 @@ public class ListingSpecificDTO {
     private String name;
     private String value;
 
+    public ListingSpecificDTO() {}
+
     public ListingSpecificDTO(String name, String value) {
         this.name = name;
         this.value = value;

@@ -3,6 +3,7 @@ package bham.team.team15.dtos.listing;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.utils.PaymentMethod;
+import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.util.List;
 
@@ -14,6 +15,8 @@ public class ListingDTO {
     private List<ListingSpecificDTO> specifics;
     private List<@Tag.TagName String> tags;
     private List<PaymentMethod> paymentMethods;
+
+    public ListingDTO() {}
 
     public ListingDTO(String title, String description, double askingPrice, List<ListingSpecificDTO> specifics, List<@Tag.TagName String> tags, List<PaymentMethod> paymentMethods) {
         this.title = title;

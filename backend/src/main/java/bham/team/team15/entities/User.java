@@ -35,7 +35,7 @@ public class User implements Serializable {
     @JsonIgnore
     private String resetCode;
 
-    @OneToOne
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Profile profile;
 
     @OneToMany(

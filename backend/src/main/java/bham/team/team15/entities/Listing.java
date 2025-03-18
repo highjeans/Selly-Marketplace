@@ -1,6 +1,7 @@
 package bham.team.team15.entities;
 
 import bham.team.team15.utils.PaymentMethod;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
