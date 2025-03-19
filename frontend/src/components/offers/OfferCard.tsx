@@ -15,14 +15,15 @@ export interface Offer {
     image_uri: string;
 }
 
-export interface OfferCardProps {
+interface OfferCardProps {
     offer: OfferDTO;
-    highlight?: string
+    highlight?: string;
 }
 
 // TODO: convert to DTO and fetch requests
-export const OfferCard: React.FC<OfferCardProps> = ({
-    offer, highlight
+const OfferCard: React.FC<OfferCardProps> = ({
+    offer,
+    highlight,
 }): React.ReactNode => {
     const container = (content: React.ReactNode): React.ReactNode => {
         return (

@@ -7,9 +7,10 @@ import { HttpError } from '@/lib/types/misc';
 import { Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import OfferCard from '@/components/offers/OfferCard';
+import MiniListing from '@/components/common/MiniListing';
 
-const ZOfferDTOList = z.array(ZOfferDTO);
-type OfferDTOList = z.infer<typeof ZOfferDTOList>;
+const _ZOfferDTOList = z.array(ZOfferDTO);
+type OfferDTOList = z.infer<typeof _ZOfferDTOList>;
 
 const ReceivedOffers: React.FC = () => {
     const { token } = useAuth();
@@ -48,8 +49,13 @@ const ReceivedOffers: React.FC = () => {
         <>
             <div className="flex flex-col gap-3">
                 {data!.length > 0 ? (
-                    data!.map((offerDTO) => {
-                        return <OfferCard offer={offerDTO} />;
+                    data!.map((offerDTO, i) => {
+                        return (
+                            <React.Fragment key={i}>
+                                <MiniListing type="offer" offer={offerDTO} />
+                                <OfferCard offer={offerDTO} />
+                            </React.Fragment>
+                        );
                     })
                 ) : (
                     <p>No received offers</p>
