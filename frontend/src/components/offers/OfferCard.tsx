@@ -17,11 +17,12 @@ export interface Offer {
 
 export interface OfferCardProps {
     offer: OfferDTO;
+    highlight?: string
 }
 
 // TODO: convert to DTO and fetch requests
 export const OfferCard: React.FC<OfferCardProps> = ({
-    offer,
+    offer, highlight
 }): React.ReactNode => {
     const container = (content: React.ReactNode): React.ReactNode => {
         return (
@@ -62,6 +63,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                 <ExpandingText
                     className="px-1 py-1"
                     text={offer.message || 'No message'}
+                    bolding={highlight}
                 />
                 <SeperatedComponents
                     components={information}

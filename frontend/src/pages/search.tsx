@@ -15,6 +15,7 @@ import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
 import { PublicListing, ZPublicListing } from '@/lib/types/Listing';
 import { Loading } from '@/components/common/Loading';
+import highlight from '@/lib/highlight';
 
 enum SearchType {
     Title = 'title',
@@ -35,27 +36,13 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
     searchFor,
     searchType,
 }) => {
-    const safe = searchFor.replace(/[#-.]|[[-^]|[?|{}]/g, '\\$&');
-    const regex = new RegExp(`(${safe})`, 'gi');
-
-    const highlight = (str: string) =>
-        str.split(regex).map((s, i) =>
-            s.toLowerCase() == searchFor.toLowerCase() ? (
-                <strong className="underline" key={i}>
-                    {s}
-                </strong>
-            ) : (
-                <span key={i}>{s}</span>
-            )
-        );
-
     const title =
         searchType === SearchType.Title
-            ? highlight(listing.title)
+            ? highlight(listing.title, searchFor)
             : listing.title;
     const description =
         searchType === SearchType.Description
-            ? highlight(listing.description)
+            ? highlight(listing.description, searchFor)
             : listing.description;
     const tagfn =
         searchType === SearchType.Tag

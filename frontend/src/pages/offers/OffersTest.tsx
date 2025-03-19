@@ -29,7 +29,7 @@ function OffersTest() {
                     state: OfferState.PENDING,
                     listingPubID: 'no id',
                 };
-                return <OfferCard key={ind} offer={offer} />;
+                return <OfferCard key={ind} offer={offer} highlight="e" />;
             })}
             <NewOfferDialogue
                 listingName="coffee mug"
