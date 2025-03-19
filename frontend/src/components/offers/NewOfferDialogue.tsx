@@ -8,16 +8,19 @@ import Button from '@/components/common/Button';
 import { PaymentMethod } from '@/types/PaymentMethod';
 import { defClassName as priceClassName } from '@/components/common/Price';
 import { Dropdown } from '@/components/common/Dropdown';
-import { Coins } from 'lucide-react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { Coins, Loader2 } from 'lucide-react';
+import { FieldError, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useImperativeHandle, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 
-const zprice = z.number().gt(0).multipleOf(0.01);
+const zprice = z
+    .number({ message: 'Please enter a valid number' })
+    .gt(0)
+    .multipleOf(0.01, 'Offer price must be a whole number of pence.');
 
 const NewOfferData = z.object({
-    message: z.string().max(512),
+    message: z.string().max(512, 'Message too long!'),
     price: zprice,
     paymentMethod: z.nativeEnum(PaymentMethod),
 });
@@ -29,6 +32,13 @@ export interface NewOfferDialogueProps {
     askingPrice: number;
     listingID: string;
 }
+
+const errorMessage = (field: FieldError | undefined): JSX.Element => {
+    if (field) {
+        return <p className="text-red-1 text-sm">{field.message}</p>;
+    }
+    return <></>;
+};
 
 const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     listingName,
@@ -44,8 +54,17 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     const [paymentMethod, setPaymentMethod] = useState(PaymentMethod.CASH);
     const isValid = zprice.safeParse(price).success; */
 
-    const { register, handleSubmit, control, formState, clearErrors } =
-        useForm<TNewOfferData>({ resolver: zodResolver(NewOfferData) });
+    const {
+        register,
+        handleSubmit,
+        control,
+        formState: { isSubmitting, isDirty, isValid, errors },
+        clearErrors,
+    } = useForm<TNewOfferData>({
+        resolver: zodResolver(NewOfferData),
+        mode: 'onChange',
+        reValidateMode: 'onChange',
+    });
 
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
         const res = await fetch(env.VITE_API_URL + '/offer/create', {
@@ -105,6 +124,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                         }}
                     />
                 </div>
+                {errorMessage(errors.price)}
 
                 <Dropdown
                     options={PaymentMethod}
@@ -125,6 +145,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
 
                 {/* error messages */}
                 {/* message*/}
+                <Label htmlFor="message">Message</Label>
                 <TextArea
                     className="h-50 border-none"
                     placeholder="Message..."
@@ -138,12 +159,18 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                     {...rest}
                     ref={messageRef}
                 />
+                {errorMessage(errors.message)}
+
                 <Button
                     variant="primary"
                     className="ml-auto"
-                    disabled={!formState.isValid}
+                    disabled={!isValid || isSubmitting}
                 >
-                    Make Offer
+                    {!isSubmitting ? (
+                        'Make Offer'
+                    ) : (
+                        <Loader2 className="animate-spin" />
+                    )}
                 </Button>
             </form>
         </div>
