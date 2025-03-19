@@ -16,7 +16,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @ExtendWith(MockitoExtension.class)
-class TagServiceMockedTest {
+class TagServiceTest {
 
     private TagService tagService;
 

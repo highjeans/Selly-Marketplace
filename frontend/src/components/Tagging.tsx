@@ -117,15 +117,12 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             return;
         }
         if (!regex) return; // TODO: Handle Error
-        const tag = z.object({
-            popularity: z.number().gte(1),
-            tagName: z.string().regex(regex),
-        });
+        const tag = z.string().regex(regex);
         const res = await fetch(env.VITE_API_URL + `/tag/complete/${text}`);
         if (!res.ok) return; // TODO: Handle Error
         const parsed = Paged(tag).safeParse(await res.json());
         if (!parsed.success) return; // TODO: Handle Error
-        setcmpltns(parsed.data.content.map((x) => x.tagName));
+        setcmpltns(parsed.data.content);
     };
     useEffect(() => {
         complete();

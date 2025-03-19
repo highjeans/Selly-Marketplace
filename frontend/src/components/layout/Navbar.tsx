@@ -23,10 +23,11 @@ function Notifications({ count }: { count: number }) {
     );
 }
 
-function Avatar({ url, name }: { url: string; name: string }) {
+function Avatar({ data, name }: { data: Blob | null; name: string }) {
     return (
         <Image
-            src={url}
+            src={'data:image/png;base64,' + data}
+            forceFallback={data == null}
             fallback={
                 <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
                     {name.length > 0 ? name[0] : '?'}
@@ -107,6 +108,7 @@ function Nav() {
     const { token, user, isLoggedIn } = useAuth();
     const [me, setMe] = useState<{
         user: { fullName: string }; // i think this is what the api returns that we need?
+        profileImage: Blob;
     } | null>(null);
 
     // probably should use react-query here..
@@ -138,11 +140,7 @@ function Nav() {
                                 </Link>
                                 <Link to="/profile">
                                     <Avatar
-                                        url={
-                                            env.VITE_API_URL +
-                                            '/profiles/avatars/' +
-                                            user?.id
-                                        }
+                                        data={me?.profileImage || null}
                                         name={me?.user?.fullName || '?'}
                                     />
                                 </Link>
