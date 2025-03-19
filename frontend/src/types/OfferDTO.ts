@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PaymentMethod } from './PaymentMethod';
 const zuuid = z.string().length(36);
 
 export enum OfferState {
@@ -10,13 +11,11 @@ export enum OfferState {
 export const ZOfferDTO = z.object({
     offerid: zuuid,
     offerMakerid: zuuid,
+    price: z.number().gt(0),
+    paymentMethod: z.nativeEnum(PaymentMethod),
     message: z.string().max(512),
     state: z.nativeEnum(OfferState),
+    listingPubID: z.string().length(6),
 });
 
-export interface OfferDTO {
-    offerid: string;
-    offerMakerid: string;
-    message: string;
-    state: OfferState;
-}
+export type OfferDTO = z.infer<typeof ZOfferDTO>;

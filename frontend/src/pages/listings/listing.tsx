@@ -5,7 +5,7 @@ import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { HttpError, PublicListing } from '@/lib/types';
-import { CakeSlice, Coins, Pencil, Send } from 'lucide-react';
+import { Bookmark, Coins, Pencil, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 
@@ -267,7 +267,7 @@ export function Listing() {
                         <Button
                             variant="secondary"
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                            onClick={() => navigate('/new-offer/' + listingId)}
+                            onClick={() => navigate('/offers/new/' + listingId)}
                         >
                             <Coins size="16" className="mr-2" />
                             Send Offer
@@ -277,7 +277,7 @@ export function Listing() {
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             disabled
                         >
-                            <CakeSlice size="16" className="mr-2" />
+                            <Bookmark size="16" className="mr-2" />
                             Save
                         </Button>
                         {/* save not yet implemented */}

@@ -1,5 +1,7 @@
 import NewOfferDialogue from '@/components/offers/NewOfferDialogue';
-import { Offer, OfferCard } from '@/components/offers/OfferCard';
+import { OfferCard } from '@/components/offers/OfferCard';
+import { OfferState } from '@/types/OfferDTO';
+import { PaymentMethod } from '@/types/PaymentMethod';
 
 function OffersTest() {
     const names = ['bob', 'alice'];
@@ -18,14 +20,14 @@ function OffersTest() {
                     );
                 }
 
-                const offer: Offer = {
-                    product_name: product_name.join(' '),
-                    user: name,
-                    message: messages[ind % messages.length],
+                const offer = {
+                    offerid: 'no id',
+                    offerMakerid: name,
                     price: getRandomFloat(1, 100),
-                    // this is done to randomize each image instead giving them free cache hits
-                    image_uri: `https://picsum.photos/500/${300 + ind}`,
-                    // wanted_location: "Binley Rd, Binley, Coventry CV3 2TN"
+                    paymentMethod: PaymentMethod.CASH,
+                    message: messages[ind % messages.length],
+                    state: OfferState.PENDING,
+                    listingPubID: 'no id',
                 };
                 return <OfferCard key={ind} offer={offer} />;
             })}

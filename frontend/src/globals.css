@@ -5,7 +5,7 @@
     --color-*: initial;
     --color-primary-1: #634836;
     --color-primary-2: #955b32;
-    --color-primary-3: #efdebd;
+    --color-primary-3: #e8d0a3;
     --color-primary-4: #f3eed7;
     --color-primary-5: #f1e3c9;
     --color-secondary-1: #1d1d1d;
@@ -24,6 +24,7 @@
     .hide-scrollbar::-webkit-scrollbar {
         display: none;
     }
+
     .hide-scrollbar {
         -ms-overflow-style: none;
         scrollbar-width: none;
