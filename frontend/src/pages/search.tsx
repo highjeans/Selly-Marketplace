@@ -21,6 +21,7 @@ import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
+import PlaceHolderImage from '@/components/common/PlaceHolderImage';
 
 enum SearchType {
     Title = 'title',
@@ -126,9 +127,7 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                         />
                     </>
                 ) : (
-                    <div className="row-span-3 flex h-30 w-full items-center justify-center">
-                        No image :(
-                    </div>
+                    <PlaceHolderImage />
                 )}
             </div>
             <div className="flex min-h-30 flex-grow flex-row flex-wrap items-center gap-1">

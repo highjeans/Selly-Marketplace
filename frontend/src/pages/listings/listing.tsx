@@ -1,5 +1,6 @@
 import Button from '@/components/common/Button';
 import Image from '@/components/common/Image';
+import PlaceHolderImage from '@/components/common/PlaceHolderImage';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
@@ -122,18 +123,19 @@ export function Listing() {
                     onClick={() => navigate(`/listings/${listingId}/pictures`)}
                 >
                     {pictures!.length == 0 ? (
-                        <span className="text-center">
-                            No pictures :(
-                            {isAuthor && (
-                                <>
-                                    <br />
-                                    <span className="text-secondary-2">
-                                        {' '}
-                                        Click here to add some!
-                                    </span>
-                                </>
-                            )}
-                        </span>
+                        <PlaceHolderImage
+                            children={[
+                                isAuthor && (
+                                    <>
+                                        <br />
+                                        <span className="text-secondary-2">
+                                            {' '}
+                                            Click here to add some!
+                                        </span>
+                                    </>
+                                ),
+                            ]}
+                        />
                     ) : (
                         <>
                             <div
