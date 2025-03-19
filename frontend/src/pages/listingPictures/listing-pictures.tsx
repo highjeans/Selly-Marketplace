@@ -7,6 +7,7 @@ import { useQuery } from 'react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { HttpError } from '@/lib/types/misc';
 import { PublicListing } from '@/lib/types/Listing';
+import { Loading } from '@/components/common/Loading';
 
 function ListingPictures() {
     const params = useParams();
@@ -55,7 +56,7 @@ function ListingPictures() {
         retry: false,
     });
 
-    if (loadingImgs || loadingListing) return <div>Loading...</div>;
+    if (loadingImgs || loadingListing) return <Loading />;
 
     const isAuthor = auth.isLoggedIn() && data!.authorId == auth.user?.id;
 

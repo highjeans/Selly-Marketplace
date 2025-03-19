@@ -1,5 +1,5 @@
 import NewOfferDialogue from '@/components/offers/NewOfferDialogue';
-import { OfferCard } from '@/components/offers/OfferCard';
+import OfferCard from '@/components/offers/OfferCard';
 import { OfferState } from '@/lib/types/OfferDTO';
 import { PaymentMethod } from '@/lib/types/misc';
 
@@ -29,7 +29,11 @@ function OffersTest() {
                     state: OfferState.PENDING,
                     listingPubID: 'no id',
                 };
-                return <OfferCard key={ind} offer={offer} highlight="e" />;
+                return (
+                    <>
+                        <OfferCard key={ind} offer={offer} highlight="e" />
+                    </>
+                );
             })}
             <NewOfferDialogue
                 listingName="coffee mug"

@@ -1,4 +1,4 @@
-import { HttpError, Paged } from '@/lib/types/misc';
+import { HttpError, Paged, SearchType } from '@/lib/types/misc';
 import Input from '@/components/common/Input';
 import { Baseline, Package, SearchIcon, Tags, Text } from 'lucide-react';
 import { useState } from 'react';
@@ -16,12 +16,6 @@ import Image from '@/components/common/Image';
 import { PublicListing, ZPublicListing } from '@/lib/types/Listing';
 import { Loading } from '@/components/common/Loading';
 import highlight from '@/lib/highlight';
-
-enum SearchType {
-    Title = 'title',
-    Description = 'description',
-    Tag = 'tag',
-}
 
 const _ZSearchResults = Paged(ZPublicListing);
 type SearchResults = z.infer<typeof _ZSearchResults>;
@@ -47,7 +41,7 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
     const tagfn =
         searchType === SearchType.Tag
             ? (name: string) =>
-                  searchFor.length == 0 ? false : name.indexOf(searchFor) != -1
+                searchFor.length == 0 ? false : name.indexOf(searchFor) != -1
             : undefined;
 
     const nav = useNavigate();
@@ -125,7 +119,7 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
                             fallback={
                                 <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
                                     {listing.authorName &&
-                                    listing.authorName.length > 0
+                                        listing.authorName.length > 0
                                         ? listing.authorName[0].toUpperCase()
                                         : 'A'}
                                 </div>
