@@ -1,7 +1,7 @@
 import NewOfferDialogue from '@/components/offers/NewOfferDialogue';
 import { OfferCard } from '@/components/offers/OfferCard';
-import { OfferState } from '@/types/OfferDTO';
-import { PaymentMethod } from '@/types/PaymentMethod';
+import { OfferState } from '@/lib/types/OfferDTO';
+import { PaymentMethod } from '@/lib/types/misc';
 
 function OffersTest() {
     const names = ['bob', 'alice'];

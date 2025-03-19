@@ -5,12 +5,12 @@ import TextArea from '@/components/common/TextArea';
 import { TagsEditor } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
+import { HttpError } from '@/lib/types/misc';
 import {
+    EditListingData,
     ZEditListingData,
     PublicListing,
-    EditListingData,
-    HttpError,
-} from '@/lib/types';
+} from '@/lib/types/Listing';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm, useFieldArray } from 'react-hook-form';
 import { useQuery } from 'react-query';

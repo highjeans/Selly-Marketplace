@@ -1,6 +1,6 @@
 import env from '@/lib/env';
-import { HttpError, Paged } from '@/lib/types';
-import { NewListingData } from '@/lib/types';
+import { HttpError, Paged } from '@/lib/types/misc';
+import { NewListingData } from '@/lib/types/Listing';
 import { X } from 'lucide-react';
 import React, {
     Reducer,

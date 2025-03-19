@@ -4,7 +4,8 @@ import React from 'react';
 import { useParams } from 'react-router';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
-import { HttpError, PublicListing } from '@/lib/types';
+import { HttpError } from '@/lib/types/misc';
+import { PublicListing } from '@/lib/types/Listing';
 import { Loading } from '@/components/common/Loading';
 
 const OfferCreate: React.FC = () => {

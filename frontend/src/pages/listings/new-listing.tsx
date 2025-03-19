@@ -5,7 +5,7 @@ import TextArea from '@/components/common/TextArea';
 import { TagsEditor } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { ZNewListingData, NewListingData } from '@/lib/types';
+import { ZNewListingData, NewListingData } from '@/lib/types/Listing';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm, useFieldArray } from 'react-hook-form';
 import { useNavigate } from 'react-router';

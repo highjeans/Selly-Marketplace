@@ -1,4 +1,4 @@
-import { HttpError, Paged } from '@/lib/types';
+import { HttpError, Paged } from '@/lib/types/misc';
 import Input from '@/components/common/Input';
 import { Baseline, Package, SearchIcon, Tags, Text } from 'lucide-react';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from 'use-debounce';
 import Image from '@/components/common/Image';
-import { PublicListing, ZPublicListing } from '@/lib/types';
+import { PublicListing, ZPublicListing } from '@/lib/types/Listing';
 import { Loading } from '@/components/common/Loading';
 
 enum SearchType {

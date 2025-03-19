@@ -5,7 +5,7 @@ import Input from '@/components/common/Input';
 import TextArea from '@/components/common/TextArea';
 import Label from '@/components/common/Label';
 import Button from '@/components/common/Button';
-import { PaymentMethod } from '@/types/PaymentMethod';
+import { PaymentMethod } from '@/lib/types/misc';
 import { defClassName as priceClassName } from '@/components/common/Price';
 import { Dropdown } from '@/components/common/Dropdown';
 import { Coins } from 'lucide-react';

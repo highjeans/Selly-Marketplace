@@ -4,7 +4,7 @@ import { CircleUser } from 'lucide-react';
 import PriceInPM from '../common/PriceInPM';
 import Rating from '../common/Rating';
 import ExpandingText from '../common/ExpandingText';
-import { OfferDTO } from '@/types/OfferDTO';
+import { OfferDTO } from '@/lib/types/OfferDTO';
 
 // not final, just a bunch of test structs
 export interface Offer {

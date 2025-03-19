@@ -1,5 +1,5 @@
 import React from 'react';
-import { PaymentMethod, PMToString } from '@/types/PaymentMethod';
+import { PaymentMethod, PMToString } from '@/lib/types/misc';
 import Price from './Price';
 
 interface PriceInPMProps {

@@ -5,7 +5,8 @@ import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.t
 import { CircleArrowLeft, Pencil } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useAuth } from '@/hooks/useAuth';
-import { HttpError, PublicListing } from '@/lib/types';
+import { HttpError } from '@/lib/types/misc';
+import { PublicListing } from '@/lib/types/Listing';
 
 function ListingPictures() {
     const params = useParams();

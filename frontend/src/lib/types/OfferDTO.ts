@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PaymentMethod } from './PaymentMethod';
+import { PaymentMethod } from '@/lib/types/misc';
 const zuuid = z.string().length(36);
 
 export enum OfferState {
