@@ -12,7 +12,7 @@ import { useQuery } from 'react-query';
 import env from '@/lib/env';
 import { HttpError } from '@/pages/listings/listing';
 import PlaceHolderImage from '../common/PlaceHolderImage';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 const ZOfferCardDTO = z.object({
     listingTitle: z.string(),
@@ -52,6 +52,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
     };
 
     const { token } = useAuth();
+    const redirect = useNavigate();
 
     const { isLoading, data, error } = useQuery<OfferCardDTO>({
         queryKey: ['offer', 'card', offer.offerid],
@@ -117,7 +118,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
             ) : (
                 <PlaceHolderImage className={imageCN} />
             )}
-            <div className="w-full p-3">
+            <div className="border-secondary-5 w-full rounded-tr-xl rounded-br-xl border-t-2 border-r-2 border-b-2 p-3">
                 <Link
                     className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
                     to={'/listings/' + offer.listingPubID}
@@ -141,9 +142,13 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                     <Button variant="primary" className={buttonCN}>
                         Accept
                     </Button>
-                    <Button variant="tertiary" className={buttonCN}>
-                        {/* TODO: 
-                                Link to /messages/new?recepient=<id of the recepient>*/}
+                    <Button
+                        variant="tertiary"
+                        onClick={() =>
+                            redirect(`/messages/${offer.offerMakerid}`)
+                        }
+                        className={buttonCN}
+                    >
                         Message
                     </Button>
                     <Button variant="secondary" className={buttonCN}>
