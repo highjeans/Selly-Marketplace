@@ -52,7 +52,7 @@ function Footer() {
                             </div>
                         </div>
                     </div>
-                    <p className="text-secondary-3 text-center text-white">
+                    <p className="text-secondary-4 text-center text-white">
                         © Team 15 Contributors
                     </p>
                 </div>
