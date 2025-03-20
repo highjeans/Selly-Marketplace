@@ -6,7 +6,6 @@ import { ZOfferDTO } from '@/lib/types/OfferDTO';
 import { HttpError } from '@/lib/types/misc';
 import { Loader2 } from 'lucide-react';
 import { z } from 'zod';
-import OfferCard from '@/components/offers/OfferCard';
 import MiniListing from '@/components/common/MiniListing';
 
 const _ZOfferDTOList = z.array(ZOfferDTO);
@@ -51,10 +50,11 @@ const ReceivedOffers: React.FC = () => {
                 {data!.length > 0 ? (
                     data!.map((offerDTO, i) => {
                         return (
-                            <React.Fragment key={i}>
-                                <MiniListing type="offer" offer={offerDTO} />
-                                <OfferCard offer={offerDTO} />
-                            </React.Fragment>
+                            <MiniListing
+                                type="offer"
+                                offer={offerDTO}
+                                key={i}
+                            />
                         );
                     })
                 ) : (

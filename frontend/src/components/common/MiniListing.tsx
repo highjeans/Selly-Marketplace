@@ -6,7 +6,7 @@ import Button from './Button';
 import { useQuery } from 'react-query';
 import { Loading } from './Loading';
 import highlight from '@/lib/highlight';
-import { SearchType } from '@/lib/types/misc';
+import { PaymentMethod, SearchType } from '@/lib/types/misc';
 import PriceInPM from './PriceInPM';
 import ExpandingText from './ExpandingText';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,92 +24,98 @@ type MiniListingProps =
           searchFor: string;
       };
 
-const MiniListing: React.FC<MiniListingProps> = (props) => {
-    const title = (() => {
-        switch (props.type) {
-            case 'offer':
-                return 'TODO: Get title for offers!';
-            case 'search':
-                return props.searchType != SearchType.Title ? (
+type MiniListingDetails = {
+    title: string | JSX.Element;
+    price: number;
+    paymentMethod?: PaymentMethod;
+    text: string;
+    pubID: string;
+    buttons?: JSX.Element;
+    descHighlight?: string;
+    tags?: JSX.Element;
+};
+
+function handleCases(props: MiniListingProps): MiniListingDetails {
+    const buttonCN = 'px-5 py-3 font-bold w-full';
+
+    switch (props.type) {
+        case 'offer': {
+            return {
+                title: 'TODO: Get title for offers!',
+                price: props.offer.price,
+                paymentMethod: props.offer.paymentMethod,
+                text: props.offer.message,
+                pubID: props.offer.listingPubID,
+                buttons: (
+                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                        <OfferButtons offer={props.offer} css={buttonCN} />
+                    </div>
+                ),
+            };
+        }
+        case 'search': {
+            const title =
+                props.searchType != SearchType.Title ? (
                     props.listing.title
                 ) : (
                     <>{highlight(props.listing.title, props.searchFor)}</>
                 );
+            const fn =
+                props.searchType != SearchType.Tag ||
+                props.searchFor.trim().length === 0
+                    ? undefined
+                    : (name: string) => name.indexOf(props.searchFor) != -1;
+            return {
+                title: title,
+                price: props.listing.askingPrice,
+                text: props.listing.description,
+                pubID: props.listing.publicId,
+                descHighlight:
+                    props.searchType === SearchType.Description
+                        ? props.searchFor
+                        : undefined,
+                tags: <TagsViewer tags={props.listing.tags} highlight={fn} />,
+            };
         }
-    })();
+    }
+}
 
-    const buttonCN = 'px-5 py-3 font-bold w-full';
-    const [price, text, buttons] = (() => {
-        switch (props.type) {
-            case 'offer':
-                return [
-                    props.offer.price,
-                    props.offer.message,
-                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
-                        <OfferButtons offer={props.offer} css={buttonCN} />,
-                    </div>,
-                ];
-            case 'search':
-                return [props.listing.askingPrice, props.listing.description];
-        }
-    })();
-
-    const descHighlight =
-        props.type === 'search' && props.searchType === SearchType.Description
-            ? props.searchFor
-            : undefined;
-
-    const tags = () => {
-        if (props.type === 'offer') return;
-        const fn =
-            props.searchType != SearchType.Tag ||
-            props.searchFor.trim().length === 0
-                ? undefined
-                : (name: string) => name.indexOf(props.searchFor) != -1;
-        return <TagsViewer tags={props.listing.tags} highlight={fn} />;
-    };
+const MiniListing: React.FC<MiniListingProps> = (props) => {
+    const info = handleCases(props);
 
     return (
         <div className="bg-primary-5 flex overflow-hidden rounded-xl">
             <div className="flex w-full flex-col items-center sm:flex-row">
-                <Thumbnail {...props} />
-                <div className="w-full content-center p-3">
-                    <p className="text-secondary-1 text-lg font-semibold">
-                        {title}
-                    </p>
+                <Thumbnail pubid={info.pubID} />
+                <div className="w-full content-center p-3 *:m-1">
+                    <a
+                        href={`/listings/${info.pubID}`}
+                        className="text-secondary-1 text-lg font-semibold hover:underline"
+                    >
+                        {info.title}
+                    </a>
                     <PriceInPM
-                        price={price}
-                        paymentMethod={
-                            props.type != 'offer'
-                                ? undefined
-                                : props.offer.paymentMethod
-                        }
+                        price={info.price}
+                        paymentMethod={info.paymentMethod}
                     />
-                    <ExpandingText text={text} bolding={descHighlight} />
-                    {tags()}
+                    <ExpandingText
+                        text={info.text}
+                        bolding={info.descHighlight}
+                    />
+                    {info.tags}
                     <UserInfo {...props} />
-                    {buttons}
+                    {info.buttons}
                 </div>
             </div>
         </div>
     );
 };
 
-const Thumbnail: React.FC<MiniListingProps> = (props) => {
-    let pubID;
-    switch (props.type) {
-        case 'offer':
-            pubID = props.offer.listingPubID;
-            break;
-        case 'search':
-            pubID = props.listing.publicId;
-            break;
-    }
-
+const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     const { data, status } = useQuery({
-        queryKey: `listing-thumbnail/${pubID}`,
+        queryKey: `listing-thumbnail/${pubid}`,
         queryFn: async () => {
-            const url = `${env.VITE_API_URL}/listing-pictures/listing/${pubID}`;
+            const url = `${env.VITE_API_URL}/listing-pictures/listing/${pubid}`;
             const res = await fetch(url);
 
             if (!res.ok) return;
@@ -131,7 +137,7 @@ const Thumbnail: React.FC<MiniListingProps> = (props) => {
         case 'error':
             return <NoData />;
         default:
-            return data ? <ImageBG data={data} /> : <NoData />;
+            return data ? <ImageBG data={data} pubid={pubid} /> : <NoData />;
     }
 };
 
@@ -141,22 +147,17 @@ const NoData = () => (
         No image :({' '}
     </div>
 );
-const ImageBG = ({ data }: { data: string }) => (
-    <div className="relative max-h-55 overflow-y-clip sm:h-full sm:w-42">
-        <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{
-                backgroundImage: `url('data:image/png;base64,${data}')`,
-                filter: 'blur(20px)',
-                transform: 'scale(1.1)',
-            }}
-        />
+const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
+    <a
+        href={`/listings/${pubid}/pictures`}
+        className="relative max-h-55 overflow-y-clip sm:h-full sm:w-42"
+    >
         <Image
             src={`data:image/png;base64,${data}`}
-            className="relative h-full w-full rounded-lg object-contain"
+            className="relative h-full w-full rounded-lg object-cover"
             fallback={<NoData />}
         />
-    </div>
+    </a>
 );
 
 const UserInfo: React.FC<MiniListingProps> = (props) => {
@@ -195,7 +196,7 @@ const UserInfo: React.FC<MiniListingProps> = (props) => {
         <SeperatedComponents
             components={items}
             separator={<p className="text-secondary-1">|</p>}
-            className="items-center"
+            className="items-center py-1"
         />
     );
 };
