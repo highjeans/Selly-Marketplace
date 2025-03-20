@@ -1,11 +1,27 @@
 import Button from '../common/Button';
 import SeperatedComponents from '../common/SeperatedComponents';
-import { CircleUser } from 'lucide-react';
+import { CircleUser, Loader2 } from 'lucide-react';
 import { PaymentMethod } from '@/types/PaymentMethod';
 import PriceInPM from '../common/PriceInPM';
 import Rating from '../common/Rating';
 import ExpandingText from '../common/ExpandingText';
 import { OfferDTO } from '@/types/OfferDTO';
+import { useAuth } from '@/hooks/useAuth';
+import { z } from 'zod';
+import { useQuery } from 'react-query';
+import env from '@/lib/env';
+import { HttpError } from '@/pages/listings/listing';
+import PlaceHolderImage from '../common/PlaceHolderImage';
+import { Link } from 'react-router';
+
+const ZOfferCardDTO = z.object({
+    listingTitle: z.string(),
+    makerName: z.string(),
+    makerRating: z.number(),
+    listingPicture: z.nullable(z.string()),
+});
+
+type OfferCardDTO = z.infer<typeof ZOfferCardDTO>;
 
 // not final, just a bunch of test structs
 export interface Offer {
@@ -20,42 +36,94 @@ export interface OfferCardProps {
     offer: OfferDTO;
 }
 
-// TODO: convert to DTO and fetch requests
 export const OfferCard: React.FC<OfferCardProps> = ({
     offer,
+    ...props
 }): React.ReactNode => {
     const container = (content: React.ReactNode): React.ReactNode => {
         return (
-            <div className="bg-primary-5 flex overflow-hidden rounded-xl duration-200 ease-in-out">
+            <div
+                className="bg-primary-5 flex overflow-hidden rounded-xl duration-200 ease-in-out"
+                {...props}
+            >
                 {content}
             </div>
         );
     };
 
+    const { token } = useAuth();
+
+    const { isLoading, data, error } = useQuery<OfferCardDTO>({
+        queryKey: ['offer', 'card', offer.offerid],
+        queryFn: async () => {
+            console.log(offer.offerid);
+            const res = await fetch(
+                env.VITE_API_URL + '/offer/card/' + offer.offerid,
+                {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                }
+            );
+
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+            return res.json();
+        },
+        retry: false,
+    });
+
+    if (isLoading) {
+        return container(
+            <div className="flex flex-grow items-center justify-center">
+                <Loader2 size="32" className="text-primary-1 animate-spin" />
+            </div>
+        );
+    }
+
+    if (error) {
+        return container(
+            <p className="text-secondary-1 p-2 text-center">
+                {error instanceof HttpError
+                    ? `Failed to retrieve offer: ${error.code}`
+                    : 'Unexpected error occured while retrieving the offer'}
+            </p>
+        );
+    }
+
+    // actual content
     const iconsSize = 'h-5 w-5';
     const information: React.ReactNode[] = [
         // user
         <div className="flex flex-row items-center gap-1">
             <CircleUser className={'text-secondary-1 ' + iconsSize} />
             <p className="text-secondary-1 line-clamp-1 font-semibold">
-                {offer.offerMakerid}
+                {data!.makerName}
             </p>
         </div>,
-        <Rating rating={3} starClassName={iconsSize} />,
+        <Rating rating={data!.makerRating} starClassName={iconsSize} />,
     ];
 
     const buttonCN = 'px-5 py-3 font-bold w-full';
+    const imageCN = 'h-40 w-full object-cover sm:h-full sm:w-42';
+
     const contents = (
         <div className="flex w-full flex-col sm:flex-row">
-            <img
-                className="h-40 w-full object-cover sm:h-full sm:w-42"
-                src="https://picsum.photos/500/300"
-                height="200"
-            ></img>
+            {data!.listingPicture ? (
+                <img
+                    className={imageCN}
+                    src={'data:image/png;base64,' + data!.listingPicture}
+                    height="200"
+                ></img>
+            ) : (
+                <PlaceHolderImage className={imageCN} />
+            )}
             <div className="w-full p-3">
-                <p className="text-secondary-1 text-lg font-semibold">
-                    {offer.listingPubID}
-                </p>
+                <Link
+                    className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
+                    to={'/listings/' + offer.listingPubID}
+                >
+                    {data!.listingTitle}
+                </Link>
                 <PriceInPM
                     price={offer.price}
                     paymentMethod={offer.paymentMethod}

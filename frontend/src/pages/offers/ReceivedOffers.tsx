@@ -48,8 +48,8 @@ const ReceivedOffers: React.FC = () => {
         <>
             <div className="flex flex-col gap-3">
                 {data!.length > 0 ? (
-                    data!.map((offerDTO) => {
-                        return <OfferCard offer={offerDTO} />;
+                    data!.map((offerDTO, i) => {
+                        return <OfferCard offer={offerDTO} key={i} />;
                     })
                 ) : (
                     <p>No received offers</p>
