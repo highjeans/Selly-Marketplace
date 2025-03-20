@@ -112,7 +112,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
     ];
 
     const buttonCN = 'px-5 py-3 font-bold w-full';
-    const imageCN = 'h-40 w-full object-cover sm:h-full sm:w-42';
+    const imageCN = 'h-40 w-full object-cover sm:h-full sm:w-64';
     const listingURL = '/listings/' + offer.listingPubID;
 
     const contents = (
