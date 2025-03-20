@@ -1,5 +1,5 @@
 import { PublicListing } from '@/lib/types/Listing';
-import { OfferDTO } from '@/lib/types/OfferDTO';
+import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
 import env from '@/lib/env';
 import Image from '@/components/common/Image';
 import Button from './Button';
@@ -16,7 +16,7 @@ import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
 
 type MiniListingProps =
-    | { type: 'offer'; offer: OfferDTO }
+    | { type: 'offer'; offer: OfferCardDTO }
     | {
           type: 'search';
           listing: PublicListing;
@@ -30,6 +30,8 @@ type MiniListingDetails = {
     paymentMethod?: PaymentMethod;
     text: string;
     pubID: string;
+    creatorID: string;
+    creatorName: string;
     buttons?: JSX.Element;
     descHighlight?: string;
     tags?: JSX.Element;
@@ -46,9 +48,15 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 paymentMethod: props.offer.paymentMethod,
                 text: props.offer.message,
                 pubID: props.offer.listingPubID,
+                creatorID: props.offer.makerid,
+                creatorName: props.offer.makerName,
                 buttons: (
                     <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
-                        <OfferButtons offer={props.offer} css={buttonCN} />
+                        <OfferButtons
+                            offerState={props.offer.state}
+                            makerId={props.offer.makerid}
+                            className={buttonCN}
+                        />
                     </div>
                 ),
             };
@@ -70,6 +78,8 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 price: props.listing.askingPrice,
                 text: props.listing.description,
                 pubID: props.listing.publicId,
+                creatorID: props.listing.authorId || 'Anonymous',
+                creatorName: props.listing.authorName || 'Anonymous',
                 descHighlight:
                     props.searchType === SearchType.Description
                         ? props.searchFor
@@ -103,7 +113,10 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                         bolding={info.descHighlight}
                     />
                     {info.tags}
-                    <UserInfo {...props} />
+                    <UserInfo
+                        creatorName={info.creatorName}
+                        creatorId={info.creatorID}
+                    />
                     {info.buttons}
                 </div>
             </div>
@@ -160,35 +173,26 @@ const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
     </a>
 );
 
-const UserInfo: React.FC<MiniListingProps> = (props) => {
+const UserInfo: React.FC<{ creatorId: string; creatorName: string }> = ({
+    creatorId: makerId,
+    creatorName: makerName,
+}) => {
     const { isLoggedIn } = useAuth();
-
-    const [id, name] = (() => {
-        switch (props.type) {
-            case 'offer':
-                return [props.offer.offerMakerid, 'TODO'];
-            case 'search':
-                return [
-                    props.listing.authorId,
-                    isLoggedIn()
-                        ? props.listing.authorName || '?'
-                        : 'Anonymous',
-                ];
-        }
-    })();
 
     const iconsSize = 'h-5 w-5';
     const items = [
         <Image
-            src={`${env.VITE_API_URL}/profiles/avatars/${id}`}
+            src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
             fallback={
                 <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                    {isLoggedIn() ? name[0] : '?'}
+                    {isLoggedIn() ? makerName[0] : '?'}
                 </div>
             }
             className={twMerge('rounded-full', iconsSize)}
         />,
-        <p className="text-secondary-1 line-clamp-1 font-semibold">{name}</p>,
+        <p className="text-secondary-1 line-clamp-1 font-semibold">
+            {makerName}
+        </p>,
         <Rating rating={3} starClassName={iconsSize} />,
         '<-- TODO: Fetch rating from server',
     ];
@@ -201,21 +205,22 @@ const UserInfo: React.FC<MiniListingProps> = (props) => {
     );
 };
 
-const OfferButtons: React.FC<{ offer: OfferDTO; css: string }> = ({
-    offer,
-    css,
-}) => {
+const OfferButtons: React.FC<{
+    offerState: OfferState;
+    makerId: string;
+    className: string;
+}> = ({ offerState, className, makerId }) => {
     return (
         <>
-            <Button variant="primary" className={css}>
-                Accept {offer.state}
+            <Button variant="primary" className={className}>
+                Accept {offerState} {makerId}
             </Button>
-            <Button variant="tertiary" className={css}>
+            <Button variant="tertiary" className={className}>
                 {/* TODO: 
                                 Link to /messages/new?recepient=<id of the recepient>*/}
                 Message
             </Button>
-            <Button variant="secondary" className={css}>
+            <Button variant="secondary" className={className}>
                 Decline
             </Button>
         </>

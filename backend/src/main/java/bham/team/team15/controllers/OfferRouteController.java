@@ -6,6 +6,7 @@ import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.OfferService;
+import bham.team.team15.transfer.dtos.OfferCardDTO;
 import bham.team.team15.transfer.dtos.OfferDTO;
 import bham.team.team15.transfer.vms.OfferVM;
 import jakarta.validation.Valid;
@@ -68,6 +69,37 @@ public class OfferRouteController {
         return ResponseEntity.ok(offers.stream().map(OfferDTO::new).collect(Collectors.toList()));
     }
 
+    @GetMapping("/card/{offerid}")
+    public ResponseEntity<OfferCardDTO> getOfferCard(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+        UUID offerid;
+        try {
+            offerid = UUID.fromString(offerid_string);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        // required to check access rights
+        Optional<User> user = getUser(authentication);
+
+        if (user.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        UUID userid = user.get().getId();
+
+        Optional<Offer> offerOptional = this.offerService.getOffer(offerid);
+        if (offerOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Offer offer = offerOptional.get();
+        if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()) {
+            // TODO: create offer DTO
+            return ResponseEntity.ok(new OfferCardDTO(offer));
+        } else {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+    }
     @GetMapping("/for/{listingpubid}")
     public ResponseEntity<List<OfferDTO>> offersForListing(Authentication authentication, @PathVariable("listingpubid") String listingPubID) {
         Optional<User> useropt = getUser(authentication);

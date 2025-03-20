@@ -2,13 +2,13 @@ import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
-import { ZOfferDTO } from '@/lib/types/OfferDTO';
+import { ZOfferCardDTO } from '@/lib/types/OfferDTO';
 import { HttpError } from '@/lib/types/misc';
 import { Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import MiniListing from '@/components/common/MiniListing';
 
-const _ZOfferDTOList = z.array(ZOfferDTO);
+const _ZOfferDTOList = z.array(ZOfferCardDTO);
 type OfferDTOList = z.infer<typeof _ZOfferDTOList>;
 
 const ReceivedOffers: React.FC = () => {
