@@ -16,6 +16,7 @@ export const ZOfferDTO = z.object({
     message: z.string().max(512),
     state: z.nativeEnum(OfferState),
     listingPubID: z.string().length(6),
+    madeAt: z.date(),
 });
 
 export type OfferDTO = z.infer<typeof ZOfferDTO>;
