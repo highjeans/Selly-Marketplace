@@ -33,7 +33,8 @@ public class OfferRouteController {
     private final OfferService offerService;
     private final ListingRepository listingRepository;
 
-    public OfferRouteController(UserRepository userRepository, OfferService offerService, ListingRepository listingRepository) {
+    public OfferRouteController(UserRepository userRepository, OfferService offerService,
+            ListingRepository listingRepository) {
         this.userRepository = userRepository;
         this.offerService = offerService;
         this.listingRepository = listingRepository;
@@ -57,7 +58,7 @@ public class OfferRouteController {
     }
 
     @GetMapping("/received")
-    public ResponseEntity<List<OfferDTO>> receivedOffers(Authentication authentication) {
+    public ResponseEntity<List<OfferCardDTO>> receivedOffers(Authentication authentication) {
         Optional<User> useropt = getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -66,11 +67,12 @@ public class OfferRouteController {
 
         // get all offers received by user
         List<Offer> offers = this.offerService.getOffersReceivedBy(user);
-        return ResponseEntity.ok(offers.stream().map(OfferDTO::new).collect(Collectors.toList()));
+        return ResponseEntity.ok(offers.stream().map(OfferCardDTO::new).collect(Collectors.toList()));
     }
 
     @GetMapping("/card/{offerid}")
-    public ResponseEntity<OfferCardDTO> getOfferCard(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+    public ResponseEntity<OfferCardDTO> getOfferCard(Authentication authentication,
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -100,8 +102,10 @@ public class OfferRouteController {
         }
 
     }
+
     @GetMapping("/for/{listingpubid}")
-    public ResponseEntity<List<OfferDTO>> offersForListing(Authentication authentication, @PathVariable("listingpubid") String listingPubID) {
+    public ResponseEntity<List<OfferDTO>> offersForListing(Authentication authentication,
+            @PathVariable("listingpubid") String listingPubID) {
         Optional<User> useropt = getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -110,17 +114,18 @@ public class OfferRouteController {
         User user = useropt.get();
 
         Optional<Listing> listingOptional = this.listingRepository.findByPublicId(listingPubID);
-        if (listingOptional.isEmpty()){
+        if (listingOptional.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         Listing listing = listingOptional.get();
 
-        // check the user can actually access this offer, they should either be the listing owner OR the offer maker
+        // check the user can actually access this offer, they should either be the
+        // listing owner OR the offer maker
         Stream<Offer> offerStream = this.offerService.getOffersFor(listingPubID).stream();
 
         // if they are not the listing owner, get rid of all offers not made by user
-        if (!user.equals(listing.getUser())){
-             offerStream = offerStream.filter(offer -> offer.getUser().equals(user));
+        if (!user.equals(listing.getUser())) {
+            offerStream = offerStream.filter(offer -> offer.getUser().equals(user));
         }
 
         return ResponseEntity.ok(offerStream.map(OfferDTO::new).collect(Collectors.toList()));
@@ -148,7 +153,8 @@ public class OfferRouteController {
     }
 
     @GetMapping("/{offerid}")
-    public ResponseEntity<OfferDTO> getOffer(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+    public ResponseEntity<OfferDTO> getOffer(Authentication authentication,
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -180,7 +186,8 @@ public class OfferRouteController {
     }
 
     @PostMapping("/accept/{offerid}")
-    public ResponseEntity<String> acceptOffer(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+    public ResponseEntity<String> acceptOffer(Authentication authentication,
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -204,10 +211,12 @@ public class OfferRouteController {
 
         Offer offer = offerOptional.get();
 
-        // now we need to get who made the offer and check it against the person attempting to access it
+        // now we need to get who made the offer and check it against the person
+        // attempting to access it
         User listingUser = offer.getListing().getUser();
         if (userid != listingUser.getId()) {
-            // the person attempting to accept is different from the person who created the listing therefore reject
+            // the person attempting to accept is different from the person who created the
+            // listing therefore reject
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
@@ -217,7 +226,8 @@ public class OfferRouteController {
     }
 
     @PostMapping("/decline/{offerid}")
-    public ResponseEntity<String> declineOffer(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+    public ResponseEntity<String> declineOffer(Authentication authentication,
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -241,10 +251,12 @@ public class OfferRouteController {
 
         Offer offer = offerOptional.get();
 
-        // now we need to get who made the offer and check it against the person attempting to access it
+        // now we need to get who made the offer and check it against the person
+        // attempting to access it
         User listingUser = offer.getListing().getUser();
         if (userid != listingUser.getId()) {
-            // the person attempting to decline is different from the person who created the listing therefore reject
+            // the person attempting to decline is different from the person who created the
+            // listing therefore reject
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
@@ -254,7 +266,8 @@ public class OfferRouteController {
     }
 
     @DeleteMapping("{offerid}")
-    public ResponseEntity<String> deleteOffer(Authentication authentication, @PathVariable("offerid") String offerid_string) {
+    public ResponseEntity<String> deleteOffer(Authentication authentication,
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);

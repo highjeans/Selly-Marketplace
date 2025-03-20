@@ -2,18 +2,14 @@ import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
-import { ZOfferCardDTO } from '@/lib/types/OfferDTO';
 import { HttpError } from '@/lib/types/misc';
 import { Loader2 } from 'lucide-react';
-import { z } from 'zod';
 import MiniListing from '@/components/common/MiniListing';
-
-const _ZOfferDTOList = z.array(ZOfferCardDTO);
-type OfferDTOList = z.infer<typeof _ZOfferDTOList>;
+import { OfferCardDTO } from '@/lib/types/OfferDTO';
 
 const ReceivedOffers: React.FC = () => {
     const { token } = useAuth();
-    const { isLoading, data, error } = useQuery<OfferDTOList>({
+    const { isLoading, data, error } = useQuery<OfferCardDTO[]>({
         queryKey: ['offer', 'recieved'],
         queryFn: async () => {
             const res = await fetch(env.VITE_API_URL + '/offer/received', {
