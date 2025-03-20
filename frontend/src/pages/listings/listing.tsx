@@ -3,7 +3,14 @@ import Image from '@/components/common/Image';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { CakeSlice, Coins, Loader2, Pencil, Send } from 'lucide-react';
+import {
+    CakeSlice,
+    Coins,
+    ImagePlus,
+    Loader2,
+    Pencil,
+    Send,
+} from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
@@ -82,7 +89,18 @@ function Pictures({
 
     return (
         <div className="flex flex-col gap-2">
-            <div
+            <Button
+                variant="secondary"
+                onClick={() =>
+                    navigate('/listings/' + listingId + '/edit-pictures')
+                }
+                className="ml-auto flex items-center justify-center gap-2 px-4 py-1"
+            >
+                <span>Edit Pictures</span>
+                <ImagePlus size="16" />
+            </Button>
+
+            <button
                 className="text-secondary-1 relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-[#999]"
                 onClick={() => navigate(`/listings/${listingId}/pictures`)}
             >
@@ -109,14 +127,15 @@ function Pictures({
                         <img
                             src={`data:image/png;base64,${data[0].picture}`}
                             className="relative h-full w-full rounded-lg object-contain"
+                            alt="Main image"
                         />
                     </>
                 )}
-            </div>
+            </button>
 
             <div className="flex flex-row gap-2 overflow-x-auto overflow-y-hidden">
                 {data.map((p, i) => (
-                    <div
+                    <button
                         key={i}
                         className="text-secondary-1 relative mb-1 flex aspect-[16/9] h-16 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-[#999]"
                         onClick={() =>
@@ -134,8 +153,9 @@ function Pictures({
                         <img
                             src={`data:image/png;base64,${p.picture}`}
                             className="relative h-full w-full rounded-lg object-contain"
+                            alt={i + ' image'}
                         />
-                    </div>
+                    </button>
                 ))}
             </div>
         </div>
@@ -252,6 +272,7 @@ export function Listing() {
                                     : '?'}
                             </div>
                         }
+                        alt="Author's profile picture"
                         className="h-10 w-10 rounded-full"
                     />
                     <div className="flex flex-col">

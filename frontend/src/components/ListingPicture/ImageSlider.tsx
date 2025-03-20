@@ -118,7 +118,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 className="absolute top-0 flex w-full items-center justify-between px-8"
                 style={{ height: mainImgHeight }}
             >
-                <button onClick={goLeft}>
+                <button onClick={goLeft} className="hidden sm:block">
                     <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                 </button>
                 <button onClick={goRight}>
