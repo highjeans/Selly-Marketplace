@@ -128,7 +128,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                     <PlaceHolderImage className={imageCN} />
                 )}
             </Link>
-            <div className="border-secondary-5 w-full rounded-tr-xl rounded-br-xl border-t-2 border-r-2 border-b-2 p-3">
+            <div className="border-secondary-5 sm:rounded-bl-0 w-full rounded-br-xl rounded-bl-xl border-r-2 border-b-2 border-l-2 p-3 sm:rounded-tr-xl sm:border-t-2 sm:border-l-0">
                 <Link
                     className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
                     to={listingURL}

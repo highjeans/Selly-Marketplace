@@ -5,6 +5,7 @@ import bham.team.team15.entities.Offer.OfferState;
 import bham.team.team15.utils.PaymentMethod;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.UUID;
 
 public class OfferDTO implements Serializable {
@@ -15,6 +16,7 @@ public class OfferDTO implements Serializable {
     private String message;
     private OfferState state;
     private String listingPubID;
+    private Date madeAt;
 
     public OfferDTO(Offer offer) {
         this.offerid = offer.getOfferId();
@@ -24,6 +26,7 @@ public class OfferDTO implements Serializable {
         this.message = offer.getMessage();
         this.state = offer.getState();
         this.listingPubID = offer.getListing().getPublicId();
+        this.madeAt = offer.getMadeAt();
     }
 
     public UUID getOfferid() {
@@ -80,5 +83,13 @@ public class OfferDTO implements Serializable {
 
     public void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
+    }
+
+    public Date getMadeAt() {
+        return madeAt;
+    }
+
+    public void setMadeAt(Date madeAt) {
+        this.madeAt = madeAt;
     }
 }
