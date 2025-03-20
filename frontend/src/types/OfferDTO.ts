@@ -3,9 +3,9 @@ import { PaymentMethod } from './PaymentMethod';
 const zuuid = z.string().length(36);
 
 export enum OfferState {
-    PENDING,
-    ACCEPTED,
-    DECLINED,
+    PENDING = 'PENDING',
+    ACCEPTED = 'ACCEPTED',
+    DECLINED = 'DECLINED',
 }
 
 export const ZOfferDTO = z.object({
