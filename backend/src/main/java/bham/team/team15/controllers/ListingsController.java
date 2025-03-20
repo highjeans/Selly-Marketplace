@@ -41,12 +41,7 @@ public class ListingsController {
         Authentication authentication,
         @Valid @RequestBody ListingDTO listingDetails
     ) {
-        User user = Optional.ofNullable(authentication)
-            .map(auth -> (Jwt) auth.getPrincipal())
-            .map(Jwt::getSubject)
-            .flatMap(userRepository::findByEmail)
-            .orElseThrow();
-
+        User user = JwtUtils.getUser(userRepository, authentication).orElseThrow();
         Listing listing = this.listingService.createListing(user, listingDetails);
         return ResponseEntity.status(HttpStatus.OK).body(new ListingDetailsDTO(listing, listing.getUser()));
     }
