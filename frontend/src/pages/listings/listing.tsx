@@ -124,6 +124,7 @@ export function Listing() {
                 >
                     {pictures!.length == 0 ? (
                         <PlaceHolderImage
+                            className="h-full w-full"
                             children={[
                                 isAuthor && (
                                     <>
