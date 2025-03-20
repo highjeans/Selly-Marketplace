@@ -80,7 +80,7 @@ public class OfferService {
     }
 
     public List<Offer> getOffersReceivedBy(User user) {
-        return this.offerRepository.getAllByListing_User(user);
+        return this.offerRepository.getAllByListing_UserOrderByMadeAtDesc(user);
     }
 
     public List<Offer> getOffersFor(String listingPubID) {
