@@ -14,7 +14,7 @@ public class OfferCardDTO implements Serializable {
 
     public OfferCardDTO(Offer offer) {
         this.listingTitle = offer.getListing().getTitle();
-        this.makerName = offer.getListing().getUser().getFullName();
+        this.makerName = offer.getUser().getFullName();
         // TODO: set this to the user's actual rating
         this.makerRating = 1.0;
         var listingPictures = offer.getListing().getListingPictures().stream();
