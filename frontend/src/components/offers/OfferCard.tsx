@@ -96,10 +96,17 @@ export const OfferCard: React.FC<OfferCardProps> = ({
     const information: React.ReactNode[] = [
         // user
         <div className="flex flex-row items-center gap-1">
-            <CircleUser className={'text-secondary-1 ' + iconsSize} />
-            <p className="text-secondary-1 line-clamp-1 font-semibold">
+            <Link
+                className="text-secondary-1 line-clamp-1 flex flex-row items-center gap-1 font-semibold decoration-2 hover:underline"
+                to={
+                    // TODO: set this link to point to the actual user's profile, currently the param id on this routing is not used
+                    // Also this is could be better structured as html
+                    '/profile/' + offer.offerMakerid
+                }
+            >
+                <CircleUser className={iconsSize} />
                 {data!.makerName}
-            </p>
+            </Link>
         </div>,
         <Rating rating={data!.makerRating} starClassName={iconsSize} />,
     ];
