@@ -5,7 +5,7 @@ import { PaymentMethod } from '@/types/PaymentMethod';
 import PriceInPM from '../common/PriceInPM';
 import Rating from '../common/Rating';
 import ExpandingText from '../common/ExpandingText';
-import { OfferDTO } from '@/types/OfferDTO';
+import { OfferDTO, OfferState } from '@/types/OfferDTO';
 import { useAuth } from '@/hooks/useAuth';
 import { z } from 'zod';
 import { useQuery } from 'react-query';
@@ -148,23 +148,25 @@ export const OfferCard: React.FC<OfferCardProps> = ({
                     separator={<p className="text-secondary-1">|</p>}
                     className="items-center"
                 />
-                <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
-                    <Button variant="primary" className={buttonCN}>
-                        Accept
-                    </Button>
-                    <Button
-                        variant="tertiary"
-                        onClick={() =>
-                            redirect(`/messages/${offer.offerMakerid}`)
-                        }
-                        className={buttonCN}
-                    >
-                        Message
-                    </Button>
-                    <Button variant="secondary" className={buttonCN}>
-                        Decline
-                    </Button>
-                </div>
+                {offer.state === OfferState.PENDING && (
+                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                        <Button variant="primary" className={buttonCN}>
+                            Accept
+                        </Button>
+                        <Button
+                            variant="tertiary"
+                            onClick={() =>
+                                redirect(`/messages/${offer.offerMakerid}`)
+                            }
+                            className={buttonCN}
+                        >
+                            Message
+                        </Button>
+                        <Button variant="secondary" className={buttonCN}>
+                            Decline
+                        </Button>
+                    </div>
+                )}
             </div>
         </div>
     );
