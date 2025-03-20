@@ -45,7 +45,9 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                 return [
                     props.offer.price,
                     props.offer.message,
-                    <OfferButtons offer={props.offer} css={buttonCN} />,
+                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                        <OfferButtons offer={props.offer} css={buttonCN} />,
+                    </div>,
                 ];
             case 'search':
                 return [props.listing.askingPrice, props.listing.description];
@@ -69,9 +71,9 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 
     return (
         <div className="bg-primary-5 flex overflow-hidden rounded-xl">
-            <div className="flex w-full flex-col sm:flex-row">
+            <div className="flex w-full flex-col items-center sm:flex-row">
                 <Thumbnail {...props} />
-                <div className="w-full p-3">
+                <div className="w-full content-center p-3">
                     <p className="text-secondary-1 text-lg font-semibold">
                         {title}
                     </p>
@@ -86,9 +88,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                     <ExpandingText text={text} bolding={descHighlight} />
                     {tags()}
                     <UserInfo {...props} />
-                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
-                        {buttons}
-                    </div>
+                    {buttons}
                 </div>
             </div>
         </div>
@@ -136,13 +136,13 @@ const Thumbnail: React.FC<MiniListingProps> = (props) => {
 };
 
 const NoData = () => (
-    <div className="row-span-3 flex h-30 w-full items-center justify-center">
+    <div className="flex w-full items-center justify-center sm:w-42">
         {' '}
         No image :({' '}
     </div>
 );
 const ImageBG = ({ data }: { data: string }) => (
-    <div className="relative h-40 sm:h-full sm:w-42">
+    <div className="relative max-h-55 overflow-y-clip sm:h-full sm:w-42">
         <div
             className="absolute inset-0 bg-cover bg-center"
             style={{
