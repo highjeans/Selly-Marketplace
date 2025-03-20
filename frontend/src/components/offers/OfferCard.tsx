@@ -106,22 +106,25 @@ export const OfferCard: React.FC<OfferCardProps> = ({
 
     const buttonCN = 'px-5 py-3 font-bold w-full';
     const imageCN = 'h-40 w-full object-cover sm:h-full sm:w-42';
+    const listingURL = '/listings/' + offer.listingPubID;
 
     const contents = (
         <div className="flex w-full flex-col sm:flex-row">
-            {data!.listingPicture ? (
-                <img
-                    className={imageCN}
-                    src={'data:image/png;base64,' + data!.listingPicture}
-                    height="200"
-                ></img>
-            ) : (
-                <PlaceHolderImage className={imageCN} />
-            )}
+            <Link to={listingURL}>
+                {data!.listingPicture ? (
+                    <img
+                        className={imageCN}
+                        src={'data:image/png;base64,' + data!.listingPicture}
+                        height="200"
+                    ></img>
+                ) : (
+                    <PlaceHolderImage className={imageCN} />
+                )}
+            </Link>
             <div className="border-secondary-5 w-full rounded-tr-xl rounded-br-xl border-t-2 border-r-2 border-b-2 p-3">
                 <Link
                     className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
-                    to={'/listings/' + offer.listingPubID}
+                    to={listingURL}
                 >
                     {data!.listingTitle}
                 </Link>
