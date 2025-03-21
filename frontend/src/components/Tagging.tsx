@@ -10,8 +10,10 @@ import {
 import { X } from 'lucide-react';
 import React, { Reducer, ChangeEventHandler, useEffect, useState } from 'react';
 import { useController, UseControllerProps } from 'react-hook-form';
+import { useInfiniteQuery } from 'react-query';
 import { useNavigate } from 'react-router';
 import { twMerge } from 'tailwind-merge';
+import { useDebounce } from 'use-debounce';
 import { z } from 'zod';
 
 // The reducer used to add and remove tags:
@@ -37,9 +39,13 @@ type TagFunctionalityMaker = (t: string, i: number) => TagFunctionality;
 type TagProps = {
     text: string;
     functionality: TagFunctionality;
-    highlight: (n: string) => boolean;
+    highlight?: (n: string) => boolean;
 };
-const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
+const Tag: React.FC<TagProps> = ({
+    text,
+    functionality,
+    highlight = (_) => false,
+}) => {
     const oc =
         functionality.key === 'click' ? functionality.onclick : undefined;
     const btn =
@@ -77,6 +83,11 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
     );
 };
 
+// Create a forward ref to an input element to make all props of an input element available
+const extendWithInputProps = React.forwardRef<
+    HTMLInputElement,
+    React.InputHTMLAttributes<HTMLInputElement>
+>((props, ref) => <input ref={ref} {...props} />);
 // Tag editor component:
 type TagsEditorProps = UseControllerProps<TNewListingData, 'tags'>;
 export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
@@ -128,69 +139,101 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     };
 
     // Fetch recommendations when input changes:
-    const [cmpltns, setcmpltns] = useState<string[]>([]);
-    const complete = async () => {
-        if (text.length === 0) {
-            setcmpltns([]);
-            return;
-        }
-        if (!regex) return; // TODO: Handle Error
-        const tag = z.string().regex(regex.full);
-        const res = await fetch(env.VITE_API_URL + `/tag/complete/${text}`);
-        if (!res.ok) return; // TODO: Handle Error
-        const parsed = Paged(tag).safeParse(await res.json());
-        if (!parsed.success) return; // TODO: Handle Error
-        setcmpltns(parsed.data.content);
-    };
+    const [textDB] = useDebounce(text, 250);
+    const [currentPage, setPage] = useState(0);
+    const recq = useInfiniteQuery({
+        queryKey: ['tag', 'completions'],
+        queryFn: async ({ pageParam = 0 }) => {
+            if (text.length === 0) {
+                return;
+            }
+            setPage(pageParam);
+            if (!regex) return; // TODO: Handle Error
+            const tag = z.string().regex(regex.full);
+            const res = await fetch(
+                `${env.VITE_API_URL}/tag/complete/${textDB}?page=${pageParam}`
+            );
+            if (!res.ok) return; // TODO: Handle Error
+            const parsed = Paged(tag).safeParse(await res.json());
+            if (!parsed.success) return; // TODO: Handle Error
+            return parsed.data;
+        },
+        getNextPageParam: (page) =>
+            page ? page.number + (page.last ? 0 : 1) : 0,
+        getPreviousPageParam: (page) =>
+            page ? Math.max(0, page.number - 1) : 0,
+    });
     useEffect(() => {
-        complete();
-    }, [text]);
-
-    // Render the list of completions:
-    const completionList = (
-        regex?.full.test(text) && cmpltns[0] != text ? [text] : []
-    )
-        .concat(cmpltns)
-        .map((t, i) => (
-            <ComboboxOption
-                key={i}
-                value={t}
-                className="data-[focus]:*:bg-primary-5 my-1 data-[focus]:*:border-2"
-            >
-                <Tag
-                    text={t}
-                    highlight={(_) => false}
-                    functionality={{ key: 'click' }}
-                />
-            </ComboboxOption>
-        ));
+        recq.refetch();
+    }, [textDB]);
 
     // Output:
     return (
-        <>
-            <div className="text-primary-1 flex min-h-fit max-w-full items-center">
-                {field.value.length === 0 ? undefined : (
-                    <div className="w-fit max-w-200">
-                        <TagsViewer tags={field.value} mkFunct={mkRemove} />
-                    </div>
-                )}
-                <Combobox
-                    onChange={addTag}
-                    onClose={() => setText('')}
-                    disabled={field.disabled}
-                >
-                    <ComboboxInput
-                        value={text}
-                        onChange={controlComponent}
-                        placeholder="...tag your listing!"
-                        className="ml-1 min-w-fit grow"
-                    />
-                    <ComboboxOptions className="" anchor="bottom start">
-                        {completionList}
-                    </ComboboxOptions>
-                </Combobox>
-            </div>
-        </>
+        <div className="text-primary-1 flex min-h-fit max-w-full items-center">
+            {field.value.length === 0 ? undefined : (
+                <div className="w-fit max-w-200">
+                    <TagsViewer tags={field.value} mkFunct={mkRemove} />
+                </div>
+            )}
+            <Combobox
+                onChange={(v: string) => v && addTag(v)}
+                onClose={() => setText('')}
+                disabled={field.disabled}
+            >
+                {({ activeIndex }) => {
+                    const handleKeyPress: React.KeyboardEventHandler<
+                        HTMLInputElement
+                    > = (e) => {
+                        console.log(
+                            activeIndex,
+                            recq.data?.pages.at(currentPage)
+                                ?.numberOfElements || 0
+                        );
+
+                        if (
+                            activeIndex == null ||
+                            activeIndex + 1 <
+                                (recq.data?.pages.at(currentPage)
+                                    ?.numberOfElements || 0)
+                        )
+                            return;
+                        console.log('magic');
+
+                        if (e.key === 'ArrowDown') recq.fetchNextPage();
+                        if (e.key === 'ArrowUp') recq.fetchPreviousPage();
+                    };
+
+                    return (
+                        <>
+                            <ComboboxInput
+                                as={extendWithInputProps}
+                                value={text}
+                                onChange={controlComponent}
+                                placeholder="...tag your listing!"
+                                className="ml-1 min-w-fit grow"
+                                onKeyDownCapture={handleKeyPress}
+                            />
+                            <ComboboxOptions anchor="bottom start" className="">
+                                {recq.data?.pages
+                                    .at(currentPage)
+                                    ?.content.map((s, i) => (
+                                        <ComboboxOption
+                                            key={i}
+                                            value={s}
+                                            className="data-[focus]:*:bg-primary-5 py-0.5 data-[focus]:*:border-1"
+                                        >
+                                            <Tag
+                                                text={s}
+                                                functionality={{ key: 'click' }}
+                                            />
+                                        </ComboboxOption>
+                                    )) || []}
+                            </ComboboxOptions>
+                        </>
+                    );
+                }}
+            </Combobox>
+        </div>
     );
 };
 
