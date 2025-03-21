@@ -1,7 +1,6 @@
 package bham.team.team15.controllers;
 
-import bham.team.team15.dtos.listing.ListingDetailsDTO;
-import bham.team.team15.dtos.listing.ListingSpecificDTO;
+import bham.team.team15.transfer.dtos.listing.ListingDetailsDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;

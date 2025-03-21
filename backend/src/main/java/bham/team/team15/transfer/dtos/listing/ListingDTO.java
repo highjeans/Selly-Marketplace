@@ -1,9 +1,8 @@
-package bham.team.team15.dtos.listing;
+package bham.team.team15.transfer.dtos.listing;
 
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.utils.PaymentMethod;
-import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.util.List;
 

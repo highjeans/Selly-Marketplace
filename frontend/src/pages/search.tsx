@@ -110,10 +110,7 @@ const Search: React.FC = () => {
         return (
             <div className="text-secondary-1 h-full">
                 {res.data?.content.map((item, index) => (
-                    <div
-                        key={index}
-                        className="mb-2 border-b border-[#00000011] pb-2 last:mb-0 last:border-b-0 last:pb-0"
-                    >
+                    <div key={index} className="mb-2 last:mb-0">
                         {disp(item, index)}
                     </div>
                 ))}

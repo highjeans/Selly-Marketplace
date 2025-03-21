@@ -1,7 +1,6 @@
-package bham.team.team15.dtos.listing;
+package bham.team.team15.transfer.dtos.listing;
 
 import bham.team.team15.entities.Listing;
-import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;
 
 import java.util.UUID;

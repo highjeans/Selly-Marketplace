@@ -2,8 +2,8 @@ package bham.team.team15.controllers;
 
 import java.util.Optional;
 
-import bham.team.team15.dtos.listing.ListingDTO;
-import bham.team.team15.dtos.listing.ListingDetailsDTO;
+import bham.team.team15.transfer.dtos.listing.ListingDTO;
+import bham.team.team15.transfer.dtos.listing.ListingDetailsDTO;
 import bham.team.team15.utils.JwtUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

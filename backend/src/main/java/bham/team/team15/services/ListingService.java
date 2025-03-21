@@ -1,13 +1,13 @@
 package bham.team.team15.services;
 
-import bham.team.team15.dtos.listing.ListingDTO;
-import bham.team.team15.dtos.listing.ListingSpecificDTO;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.transfer.dtos.listing.ListingDTO;
+import bham.team.team15.transfer.dtos.listing.ListingSpecificDTO;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
