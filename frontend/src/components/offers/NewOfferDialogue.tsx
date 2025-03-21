@@ -8,11 +8,12 @@ import Button from '@/components/common/Button';
 import { PaymentMethod } from '@/lib/types/misc';
 import { defClassName as priceClassName } from '@/components/common/Price';
 import { Dropdown } from '@/components/common/Dropdown';
-import { Coins, Loader2 } from 'lucide-react';
+import { Coins } from 'lucide-react';
 import { FieldError, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useImperativeHandle, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { Loading } from '../common/Loading';
 
 const zprice = z
     .number({ message: 'Please enter a valid number' })
@@ -166,11 +167,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                     className="ml-auto"
                     disabled={!isValid || isSubmitting}
                 >
-                    {!isSubmitting ? (
-                        'Make Offer'
-                    ) : (
-                        <Loader2 className="animate-spin" />
-                    )}
+                    {!isSubmitting ? 'Make Offer' : <Loading />}
                 </Button>
             </form>
         </div>

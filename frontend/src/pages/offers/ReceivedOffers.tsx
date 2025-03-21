@@ -3,9 +3,9 @@ import React from 'react';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
 import { HttpError } from '@/lib/types/misc';
-import { Loader2 } from 'lucide-react';
 import MiniListing from '@/components/common/MiniListing';
 import { OfferCardDTO } from '@/lib/types/OfferDTO';
+import { Loading } from '@/components/common/Loading';
 
 const ReceivedOffers: React.FC = () => {
     const { token } = useAuth();
@@ -27,7 +27,7 @@ const ReceivedOffers: React.FC = () => {
     if (isLoading) {
         return (
             <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
+                <Loading />
             </div>
         );
     }
