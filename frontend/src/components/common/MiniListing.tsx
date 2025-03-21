@@ -100,7 +100,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
             <div className="flex w-full flex-col items-center sm:flex-row">
                 <Thumbnail pubid={info.pubID} />
 
-                <div className="border-secondary-5 h-full w-full rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
+                <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
                     <a
                         href={`/listings/${info.pubID}`}
                         className="text-secondary-1 text-lg font-semibold hover:underline"
@@ -125,7 +125,6 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                     <UserInfo
                         creatorName={info.creatorName}
                         creatorId={info.creatorID}
-                        // TODO: fix mt-auto
                         className="mt-auto"
                     />
                     {info.buttons}
