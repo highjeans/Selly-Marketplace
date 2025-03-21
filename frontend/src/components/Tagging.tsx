@@ -108,6 +108,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     // Event handler for the main combobox
     const addTag = (tag: string) => {
         if (tag == null || !regex?.full.test(tag)) return;
+        setText('');
         updateTags({ key: 'add', toAdd: tag.replace(/-$/, '') });
     };
 
@@ -121,7 +122,6 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             .replace(regex?.char || '', '')
             .replace(/--$/, '-');
         setText(newText);
-        e.currentTarget.value = newText;
     };
 
     // Fetch recommendations when input changes:
@@ -144,29 +144,19 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     }, [text]);
 
     // Render the list of completions:
-    const completionList = cmpltns.map((t, i) => (
-        <ComboboxOption
-            key={i}
-            value={t}
-            className="bg-secondary-5 m-1 inline h-full justify-center rounded-full border px-2 text-xs"
-        >
-            {t}
-        </ComboboxOption>
-    ));
-
-    const tagNotFound = regex?.full.test(text) ? (
-        <ComboboxOption key="new tag" value={text}>
-            No tags found!<br></br> Hit enter to create a new tag: "{text}"
-        </ComboboxOption>
-    ) : text.trim().length == 0 ? undefined : (
-        <p>Invalid tag!</p>
-    );
-
-    /* const tagNotFound = !regex?.test(text)
-        ? undefined
-        : <><ComboboxOption key="new tag" value={text}>
-            {text}
-        </ComboboxOption></> */
+    const completionList = (
+        regex?.full.test(text) && cmpltns[0] != text ? [text] : []
+    )
+        .concat(cmpltns)
+        .map((t, i) => (
+            <ComboboxOption
+                key={i}
+                value={t}
+                className="bg-secondary-5 m-1 inline h-full justify-center rounded-full border px-2 text-xs"
+            >
+                {t}
+            </ComboboxOption>
+        ));
 
     // Output:
     return (
@@ -175,32 +165,24 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                 {field.value.length === 0 ? undefined : (
                     <TagsViewer tags={field.value} mkFunct={mkRemove} />
                 )}
-                <Combobox onChange={addTag} onClose={() => setText('')}>
-                    <ComboboxInput onChange={controlComponent} />
+                <Combobox
+                    onChange={addTag}
+                    onClose={() => setText('')}
+                    disabled={field.disabled}
+                >
+                    <ComboboxInput
+                        value={text}
+                        onChange={controlComponent}
+                        placeholder="...tag your listing!"
+                    />
                     <ComboboxOptions anchor="bottom">
-                        {cmpltns.length > 0 ? completionList : tagNotFound}
+                        {completionList}
                     </ComboboxOptions>
                 </Combobox>
             </div>
         </>
     );
 };
-/*
-                <div className="relative flex flex-col">
-                    <input
-                        onChange={controlComponent}
-                        disabled={field.disabled}
-                        value={text}
-                        onBlur={field.onBlur}
-                        onKeyDown={keyPress}
-                        placeholder="...tag your listing!"
-                        className="border-primary-1 m-1 rounded-full border px-2 py-1 text-xs"
-                    />
-                    <div className="absolute top-10 max-w-fit">
-                        {completionList}
-                    </div>
-                </div>
-*/
 
 // View a list of strings as tags:
 type TagViewerProps = {
