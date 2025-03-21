@@ -102,7 +102,7 @@ function Router() {
 
                     <Route path="profile">
                         <Route index element={<Profile />} />
-                        <Route path=":profileid" element={<Profile />} />
+                        <Route path=":profileId" element={<Profile />} />
                     </Route>
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>

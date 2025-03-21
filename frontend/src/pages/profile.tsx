@@ -1,30 +1,31 @@
 import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
+import { useParams } from 'react-router';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import env from '@/lib/env';
 import { Loading } from '@/components/common/Loading';
 
 const Profile = () => {
-    const { token, logout } = useAuth();
+    const { token, logout, user } = useAuth();
+    const { profileId } = useParams();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [userData, setUserData] = useState({
-        displayName: 'My Name',
-        contact: '+44 7111022333',
-        paymentType: 'PayPal',
-        bio: 'Hi, I sell pretty much anything you want! I am a first-year Business student and love dogs!',
-        profileImage: 'https://via.placeholder.com/150',
+        displayName: '',
+        contact: '',
+        paymentType: '',
+        bio: '',
+        profileImage: '',
     });
     const [initialUserData, setInitialUserData] = useState(userData);
-    const [reviews, setReviews] = useState<
-        { reviewer: string; rating: number; comment: string }[]
-    >([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigator = useNavigate();
+
+    const isOwnProfile = !profileId || user?.id === profileId;
 
     useEffect(() => {
         const doFetch = async () => {
@@ -35,55 +36,27 @@ const Profile = () => {
             }
 
             try {
-                const userDataResponse = await fetch(
-                    env.VITE_API_URL + '/profiles/me',
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                    }
-                );
+                const profileUrl = profileId
+                    ? `${env.VITE_API_URL}/profiles/${profileId}` // view another user's profile
+                    : `${env.VITE_API_URL}/profiles/me`; // view own profile
 
-                console.log('User data response:', userDataResponse);
+                const response = await fetch(profileUrl, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
 
-                if (!userDataResponse.ok) {
-                    throw new Error('Error fetching profile');
-                }
+                if (!response.ok) throw new Error('Error fetching profile');
 
-                const userData = await userDataResponse.json();
-
-                console.log('Fetched user data:', userData);
-
-                setUserData(userData);
-                setInitialUserData(userData);
-
-                const reviewsResponse = await fetch(
-                    env.VITE_API_URL + '/profiles/me/reviews',
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                    }
-                );
-
-                if (!reviewsResponse.ok) {
-                    throw new Error('Error fetching reviews');
-                }
-
-                const reviewsData = await reviewsResponse.json();
-                setReviews(reviewsData);
-            } catch (err: unknown) {
-                if (err instanceof Error) {
-                    setError(err.message);
-                    console.error(err);
-                }
+                const data = await response.json();
+                setUserData(data);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'Unknown error');
             } finally {
                 setLoading(false);
             }
         };
 
-        doFetch().catch((err) => console.error(err));
-    }, [token]);
+        doFetch();
+    }, [token, profileId]);
 
     const handleEdit = () => setIsEditing(true);
     const handleCancel = () => {
@@ -184,9 +157,12 @@ const Profile = () => {
                                         userData.profileImage
                                 }
                                 className="border-secondary-2 h-40 w-40 cursor-pointer rounded-full border-4 object-cover shadow-md"
-                                onClick={handleImageClick}
+                                onClick={
+                                    isOwnProfile ? handleImageClick : undefined
+                                }
+                                alt={'Profile Avatar'}
                             />
-                            {isEditing && (
+                            {isEditing && isOwnProfile && (
                                 <div
                                     className="bg-opacity-50 absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black text-lg font-semibold text-white opacity-0 transition-opacity hover:opacity-100"
                                     onClick={handleImageClick}
@@ -195,13 +171,15 @@ const Profile = () => {
                                 </div>
                             )}
                         </div>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            accept="image/*"
-                            onChange={handleAvatarChange}
-                            className="hidden"
-                        />
+                        {isOwnProfile && (
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                accept="image/*"
+                                onChange={handleAvatarChange}
+                                className="hidden"
+                            />
+                        )}
                     </div>
 
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
@@ -224,29 +202,31 @@ const Profile = () => {
                                     className="focus:border-primary-2 text-secondary-2 border-b-2 border-gray-400 text-3xl font-semibold outline-none"
                                 />
                             )}
-                            {!isEditing ? (
+                            {isOwnProfile && !isEditing ? (
                                 <>
                                     <Button onClick={handleEdit}>
                                         Edit Profile
                                     </Button>
-
                                     <Button
                                         onClick={() => {
                                             logout();
                                             navigator('/login');
                                         }}
                                     >
-                                        {' '}
                                         Logout
                                     </Button>
                                 </>
                             ) : (
-                                <div className="space-x-2">
-                                    <Button onClick={handleSave}>Save</Button>
-                                    <Button onClick={handleCancel}>
-                                        Cancel
-                                    </Button>
-                                </div>
+                                isOwnProfile && (
+                                    <div className="space-x-2">
+                                        <Button onClick={handleSave}>
+                                            Save
+                                        </Button>
+                                        <Button onClick={handleCancel}>
+                                            Cancel
+                                        </Button>
+                                    </div>
+                                )
                             )}
                         </div>
 
@@ -299,11 +279,15 @@ const Profile = () => {
                         </div>
 
                         <div className="text-secondary-2 mt-4">
-                            <strong>Bio:</strong>
+                            <label htmlFor="bio" className="font-bold">
+                                Bio:
+                            </label>
+
                             {!isEditing ? (
                                 <p className="mt-1">{userData.bio}</p>
                             ) : (
                                 <textarea
+                                    id="bio"
                                     name="bio"
                                     value={userData.bio}
                                     onChange={(e) =>
@@ -325,37 +309,7 @@ const Profile = () => {
                     <Loading />
                 ) : error ? (
                     <p className="text-red-500">{error}</p>
-                ) : (
-                    <div className="mt-8">
-                        <h3 className="text-secondary-2 mb-4 text-2xl font-semibold">
-                            Reviews
-                        </h3>
-                        {reviews.length > 0 ? (
-                            <ul>
-                                {reviews.map((review, index) => (
-                                    <li
-                                        key={index}
-                                        className="bg-secondary-5 my-2 rounded-md p-4"
-                                    >
-                                        <p className="text-secondary-1 font-semibold">
-                                            {review.reviewer}
-                                        </p>
-                                        <p className="text-yellow-500">
-                                            {'★'.repeat(
-                                                Math.round(review.rating)
-                                            )}
-                                        </p>
-                                        <p className="text-secondary-2">
-                                            {review.comment}
-                                        </p>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="text-secondary-3">No reviews yet.</p>
-                        )}
-                    </div>
-                )}
+                ) : null}
             </div>
         </div>
     );
