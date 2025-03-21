@@ -29,7 +29,7 @@ const tagEditorReducer: TagReducer = (st, action) => {
 
 // Tags can either be clicked themselves or have a clickable delete button:
 type TagFunctionality =
-    | { key: 'click'; onclick: React.MouseEventHandler }
+    | { key: 'click'; onclick?: React.MouseEventHandler }
     | { key: 'delete'; ondelete: () => void };
 type TagFunctionalityMaker = (t: string, i: number) => TagFunctionality;
 
@@ -59,14 +59,17 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
     return (
         <p
             className={twMerge(
-                'text-primary-1 bg-secondary-5 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
+                'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
                 lit,
                 cursor
             )}
-            onClick={(e) => {
-                e.stopPropagation();
-                oc?.(e);
-            }}
+            onClick={
+                oc &&
+                ((e) => {
+                    e.stopPropagation();
+                    oc?.(e);
+                })
+            }
         >
             {text}
             {btn}
@@ -152,18 +155,24 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             <ComboboxOption
                 key={i}
                 value={t}
-                className="bg-secondary-5 m-1 inline h-full justify-center rounded-full border px-2 text-xs"
+                className="data-[focus]:*:bg-primary-5 my-1 data-[focus]:*:border-2"
             >
-                {t}
+                <Tag
+                    text={t}
+                    highlight={(_) => false}
+                    functionality={{ key: 'click' }}
+                />
             </ComboboxOption>
         ));
 
     // Output:
     return (
         <>
-            <div className="text-primary-1 flex min-h-fit max-w-fit items-center">
+            <div className="text-primary-1 flex min-h-fit max-w-full items-center">
                 {field.value.length === 0 ? undefined : (
-                    <TagsViewer tags={field.value} mkFunct={mkRemove} />
+                    <div className="w-fit max-w-200">
+                        <TagsViewer tags={field.value} mkFunct={mkRemove} />
+                    </div>
                 )}
                 <Combobox
                     onChange={addTag}
@@ -174,8 +183,9 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                         value={text}
                         onChange={controlComponent}
                         placeholder="...tag your listing!"
+                        className="ml-1 min-w-fit grow"
                     />
-                    <ComboboxOptions anchor="bottom">
+                    <ComboboxOptions className="" anchor="bottom start">
                         {completionList}
                     </ComboboxOptions>
                 </Combobox>
@@ -211,5 +221,9 @@ export const TagsViewer: React.FC<TagViewerProps> = ({
             highlight={highlight}
         />
     );
-    return <div className="flex min-h-fit gap-1">{tags.map(showTag)}</div>;
+    return (
+        <div className="flex min-h-fit flex-wrap gap-1">
+            {tags.map(showTag)}
+        </div>
+    );
 };
