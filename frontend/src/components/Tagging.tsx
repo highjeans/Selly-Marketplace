@@ -1,6 +1,12 @@
 import env from '@/lib/env';
 import { Paged } from '@/lib/paged';
 import { TNewListingData } from '@/pages/listings/new-listing';
+import {
+    Combobox,
+    ComboboxInput,
+    ComboboxOption,
+    ComboboxOptions,
+} from '@headlessui/react';
 import { X } from 'lucide-react';
 import React, {
     Reducer,
@@ -82,8 +88,6 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
 
     const updateTags = (action: TagAction) =>
         field.onChange(tagEditorReducer(field.value, action));
-
-    // Create state that uses this reducer.
     // Functionality generator that removes the tag:
     const mkRemove: TagFunctionalityMaker = (_, i) => ({
         key: 'delete',
@@ -101,13 +105,17 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     useEffect(() => {
         getRegex();
     }, []);
+    //
+    // Event handler for the main combobox
+    const addTag = (tag: string) => {
+        if (tag == null || !regex?.test(tag)) return;
+        updateTags({ key: 'add', toAdd: tag });
+    };
 
     // Use the input element as a controlled component:
     const [text, setText] = useState('');
-    const controlComponent: ChangeEventHandler<HTMLInputElement> = (e) => {
-        e.preventDefault();
+    const controlComponent: ChangeEventHandler<HTMLInputElement> = (e) =>
         setText(e.currentTarget.value);
-    };
 
     // Fetch recommendations when input changes:
     const [cmpltns, setcmpltns] = useState<string[]>([]);
@@ -128,28 +136,15 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
         complete();
     }, [text]);
 
-    // Handle keys being pressed:
-    const keyPress: KeyboardEventHandler<HTMLInputElement> = (e) => {
-        switch (e.key) {
-            case 'Enter':
-                e.preventDefault();
-                if (!regex?.test(text)) break; // TODO: show they can't
-                updateTags({ key: 'add', toAdd: text });
-                setText('');
-                break;
-            default:
-                break;
-        }
-    };
-
     // Render the list of completions:
     const completionList = cmpltns.map((t, i) => (
-        <p
+        <ComboboxOption
             key={i}
-            className="bg-secondary-5 m-1 h-full justify-center rounded-full border px-2 text-xs"
+            value={t}
+            className="bg-secondary-5 m-1 inline h-full justify-center rounded-full border px-2 text-xs"
         >
             {t}
-        </p>
+        </ComboboxOption>
     ));
 
     // Output:
@@ -159,6 +154,20 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                 {field.value.length === 0 ? undefined : (
                     <TagsViewer tags={field.value} mkFunct={mkRemove} />
                 )}
+                <Combobox onChange={addTag} onClose={() => setText('')}>
+                    <ComboboxInput
+                        displayValue={(_) => text}
+                        onChange={controlComponent}
+                    />
+                    <ComboboxOptions anchor="bottom">
+                        {completionList}
+                    </ComboboxOptions>
+                </Combobox>
+            </div>
+        </>
+    );
+};
+/*
                 <div className="relative flex flex-col">
                     <input
                         onChange={controlComponent}
@@ -173,10 +182,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                         {completionList}
                     </div>
                 </div>
-            </div>
-        </>
-    );
-};
+*/
 
 // View a list of strings as tags:
 type TagViewerProps = {
