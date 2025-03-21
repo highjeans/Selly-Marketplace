@@ -15,6 +15,5 @@ export type OfferCardDTO = {
     makerRating: number;
     message: string;
     listingPubID: string;
-    listingPicture: string | null;
     state: OfferState;
 };

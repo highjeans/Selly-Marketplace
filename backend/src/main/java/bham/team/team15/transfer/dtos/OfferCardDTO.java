@@ -18,7 +18,6 @@ public class OfferCardDTO implements Serializable {
     private Double makerRating;
     private String message;
     private String listingPubID;
-    private Optional<byte[]> listingPicture;
     private OfferState offerState;
 
     public OfferCardDTO(Offer offer) {
@@ -30,12 +29,6 @@ public class OfferCardDTO implements Serializable {
         this.makerRating = 1.0; // TODO: Get from Sam
         this.message = offer.getMessage();
         this.listingPubID = offer.getListing().getPublicId();
-        this.listingPicture = offer
-                .getListing()
-                .getListingPictures()
-                .stream()
-                .filter(pic -> pic.getPosition() == 0)
-                .findFirst().map(ListingPicture::getPicture);
         this.offerState = offer.getState();
     }
 
@@ -103,13 +96,6 @@ public class OfferCardDTO implements Serializable {
         this.listingPubID = listingPubID;
     }
 
-    public Optional<byte[]> getListingPicture() {
-        return listingPicture;
-    }
-
-    public void setListingPicture(Optional<byte[]> listingPicture) {
-        listingPicture = listingPicture;
-    }
 
     public OfferState getOfferState() {
         return offerState;
