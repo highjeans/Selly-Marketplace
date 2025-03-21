@@ -99,7 +99,8 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
         <div className="bg-primary-5 flex overflow-hidden rounded-xl">
             <div className="flex w-full flex-col items-center sm:flex-row">
                 <Thumbnail pubid={info.pubID} />
-                <div className="border-secondary-5 sm:rounded-bl-0 w-full rounded-br-xl border-r-2 border-b-2 border-l-2 p-3 sm:rounded-tr-xl sm:border-t-2 sm:border-l-0">
+
+                <div className="border-secondary-5 h-full w-full rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
                     <a
                         href={`/listings/${info.pubID}`}
                         className="text-secondary-1 text-lg font-semibold hover:underline"
@@ -124,6 +125,8 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                     <UserInfo
                         creatorName={info.creatorName}
                         creatorId={info.creatorID}
+                        // TODO: fix mt-auto
+                        className="mt-auto"
                     />
                     {info.buttons}
                 </div>
@@ -175,24 +178,32 @@ const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
     </a>
 );
 
-const UserInfo: React.FC<{ creatorId: string; creatorName: string }> = ({
-    creatorId: makerId,
-    creatorName: makerName,
-}) => {
+const UserInfo: React.FC<{
+    creatorId: string;
+    creatorName: string;
+    className?: string;
+}> = ({ creatorId: makerId, creatorName: makerName, className = '' }) => {
     const { isLoggedIn } = useAuth();
 
     const iconsSize = 'h-5 w-5';
     const items = [
-        <div className="flex flex-row items-center gap-2">
+        <div className="flex flex-row items-center justify-center gap-2">
             <Image
                 src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
+                // TODO: Fix icon refreshing on focus for some odd reason
                 fallback={
-                    <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                    <div
+                        className={
+                            'bg-primary-1 text-primary-4 flex items-center justify-center rounded-full ' +
+                            iconsSize
+                        }
+                        style={{ fontSize: 12 }}
+                    >
+                        {/*TODO: Fix avatar being too small to fit text, currently font is set to a very small size which may be hard to read */}
                         {isLoggedIn() ? makerName[0] : '?'}
                     </div>
                 }
-                // TODO: fix iconsSize not being applied to image
-                className={twMerge('rounded-full', iconsSize)}
+                className={'rounded-full'}
             />
             <p className="text-secondary-1 line-clamp-1 font-semibold">
                 {makerName}
@@ -205,7 +216,7 @@ const UserInfo: React.FC<{ creatorId: string; creatorName: string }> = ({
         <SeperatedComponents
             components={items}
             separator={<p className="text-secondary-1">|</p>}
-            className="items-center py-1"
+            className={twMerge('items-center py-1', className)}
         />
     );
 };
