@@ -1,7 +1,6 @@
 package bham.team.team15.entities;
 
 import bham.team.team15.utils.PaymentMethod;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
@@ -9,6 +8,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 @Table(name = "listings")
@@ -30,7 +32,8 @@ public class Listing {
     @OneToMany(
             mappedBy = "listing",
             cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER
+            fetch = FetchType.EAGER,
+            orphanRemoval = true
     )
     private List<ListingSpecific> specifics;
 
@@ -43,13 +46,15 @@ public class Listing {
     @OneToMany(
             mappedBy = "listing",
             cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER
+            fetch = FetchType.EAGER,
+            orphanRemoval = true
     )
     private Set<ListingPicture> listingPictures;
 
     @ElementCollection(targetClass = PaymentMethod.class)
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     Set<PaymentMethod> paymentMethods;
 
     public UUID getId() {

@@ -3,11 +3,14 @@ package bham.team.team15.services;
 import bham.team.team15.dtos.listing.ListingDTO;
 import bham.team.team15.dtos.listing.ListingSpecificDTO;
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.ListingSpecificRepository;
+import bham.team.team15.repositories.TagRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,13 +30,23 @@ public class ListingService {
 
     private final ListingRepository listingRepository;
     private final ListingSpecificRepository listingSpecificRepository;
+    private final ListingPictureRepository listingPictureRepository;
+    private final TagRepository tagRepository;
 
     private final TagService tagService;
     private final Logger logger = LoggerFactory.getLogger(ListingService.class);
 
-    public ListingService(ListingRepository listingRepository, ListingSpecificRepository listingSpecificRepository, TagService tagService) {
+    public ListingService(
+        ListingRepository listingRepository,
+        ListingSpecificRepository listingSpecificRepository,
+        ListingPictureRepository listingPictureRepository,
+        TagRepository tagRepository,
+        TagService tagService
+    ) {
         this.listingRepository = listingRepository;
         this.listingSpecificRepository = listingSpecificRepository;
+        this.listingPictureRepository = listingPictureRepository;
+        this.tagRepository = tagRepository;
         this.tagService = tagService;
     }
 
@@ -123,6 +136,7 @@ public class ListingService {
         listingRepository.save(listing);
     }
 
+    @Transactional
     public void deleteListing(String publicId) {
         Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
@@ -131,7 +145,22 @@ public class ListingService {
         for (var tag : listing.getTags())
             this.tagService.unRegisterTag(tag.getTagName());
 
-        listingRepository.delete(listing);
+        for (ListingSpecific specific : new ArrayList<>(listing.getSpecifics())) {
+            listing.getSpecifics().remove(specific);
+            specific.setListing(null);
+        }
+
+        for (ListingPicture picture : new ArrayList<>(listing.getListingPictures())) {
+            listing.getListingPictures().remove(picture);
+            picture.setListing(null);
+        }
+
+        for (Tag tag : new ArrayList<>(listing.getTags())) {
+            listing.getTags().remove(tag);
+        }
+
+        listingRepository.save(listing);
+        listingRepository.deleteByIdForReal(listing.getId());
     }
 
     public enum SearchType {TITLE, DESCRIPTION, TAG}
