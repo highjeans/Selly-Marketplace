@@ -23,10 +23,11 @@ function Notifications({ count }: { count: number }) {
     );
 }
 
-function Avatar({ url, name }: { url: string; name: string }) {
+function Avatar({ data, name }: { data: Blob | null; name: string }) {
     return (
         <Image
-            src={url}
+            src={'data:image/png;base64,' + data}
+            forceFallback={data == null}
             fallback={
                 <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
                     {name.length > 0 ? name[0] : '?'}
@@ -52,6 +53,7 @@ function MobileNav({
             onClose={() => setMobileNavOpen(false)}
             transition
             className="relative z-50"
+            title="Mobile navigation"
         >
             <DialogBackdrop
                 transition
@@ -67,12 +69,12 @@ function MobileNav({
                 />
                 {isLoggedIn ? (
                     <>
-                        <Link to="/messages">
+                        <Link to="/messages" aria-label="Go to messages">
                             <Button variant="secondary" className="w-full">
                                 Notifications
                             </Button>
                         </Link>
-                        <Link to="/profile">
+                        <Link to="/profile" aria-label="Go to profile">
                             <Button variant="primary" className="w-full">
                                 Your Profile
                             </Button>
@@ -80,12 +82,12 @@ function MobileNav({
                     </>
                 ) : (
                     <>
-                        <Link to="/login">
+                        <Link to="/login" aria-label="Login">
                             <Button variant="secondary" className="w-full">
                                 Login
                             </Button>
                         </Link>
-                        <Link to="/signup">
+                        <Link to="/signup" aria-label="Signup">
                             <Button
                                 variant="primary"
                                 className="flex w-full flex-row items-center justify-center gap-2"
@@ -106,7 +108,8 @@ function Nav() {
 
     const { token, user, isLoggedIn } = useAuth();
     const [me, setMe] = useState<{
-        displayName: string;
+        user: { fullName: string }; // i think this is what the api returns that we need?
+        profileImage: Blob;
     } | null>(null);
 
     // probably should use react-query here..
@@ -133,17 +136,16 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
-                                <Link to="/messages">
+                                <Link
+                                    to="/messages"
+                                    aria-label="Go to messages"
+                                >
                                     <Notifications count={5} />
                                 </Link>
-                                <Link to="/profile">
+                                <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
-                                        url={
-                                            env.VITE_API_URL +
-                                            '/profiles/avatars/' +
-                                            user?.id
-                                        }
-                                        name={me?.displayName || '?'}
+                                        data={me?.profileImage || null}
+                                        name={me?.user?.fullName || '?'}
                                     />
                                 </Link>
                             </>
