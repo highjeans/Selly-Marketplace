@@ -8,13 +8,7 @@ import {
     ComboboxOptions,
 } from '@headlessui/react';
 import { X } from 'lucide-react';
-import React, {
-    Reducer,
-    ChangeEventHandler,
-    KeyboardEventHandler,
-    useEffect,
-    useState,
-} from 'react';
+import React, { Reducer, ChangeEventHandler, useEffect, useState } from 'react';
 import { useController, UseControllerProps } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { twMerge } from 'tailwind-merge';
@@ -147,6 +141,20 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
         </ComboboxOption>
     ));
 
+    const tagNotFound = regex?.test(text) ? (
+        <ComboboxOption key="new tag" value={text}>
+            No tags found!<br></br> Hit enter to create a new tag: "{text}"
+        </ComboboxOption>
+    ) : text.trim().length == 0 ? undefined : (
+        <p>Invalid tag!</p>
+    );
+
+    /* const tagNotFound = !regex?.test(text)
+        ? undefined
+        : <><ComboboxOption key="new tag" value={text}>
+            {text}
+        </ComboboxOption></> */
+
     // Output:
     return (
         <>
@@ -160,7 +168,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                         onChange={controlComponent}
                     />
                     <ComboboxOptions anchor="bottom">
-                        {completionList}
+                        {cmpltns.length > 0 ? completionList : tagNotFound}
                     </ComboboxOptions>
                 </Combobox>
             </div>
