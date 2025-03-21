@@ -109,10 +109,16 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                         price={info.price}
                         paymentMethod={info.paymentMethod}
                     />
-                    <ExpandingText
-                        text={info.text}
-                        bolding={info.descHighlight}
-                    />
+                    {
+                        // expanding text can take up space causing weird layouts if text is not set
+
+                        info.text && (
+                            <ExpandingText
+                                text={info.text}
+                                bolding={info.descHighlight}
+                            />
+                        )
+                    }
                     {info.tags}
                     <UserInfo
                         creatorName={info.creatorName}
