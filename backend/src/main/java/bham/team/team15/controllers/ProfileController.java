@@ -24,6 +24,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Base64;
 
 import java.security.Principal;
 
@@ -75,11 +76,11 @@ public class ProfileController {
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
     }
 
-    // another user's profile by email
-    @GetMapping("/{email}")
-    public ResponseEntity<Profile> getProfileByEmail(@PathVariable String email) {
-        LOG.info("Finding user with email: {}", email);
-        User user = userRepository.findByEmail(email)
+    // get profile by id
+    @GetMapping("/{profileId}")
+    public ResponseEntity<Profile> getProfileById(@PathVariable String profileId) {
+        LOG.info("Finding user with id: {}", profileId);
+        User user = userRepository.findById(UUID.fromString(profileId))
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         Profile profile = profileRepository.findByUserId(user.getId())
@@ -218,7 +219,7 @@ public class ProfileController {
     }
 
     // dummy reviews to calculate seller average
-    @GetMapping("/me/reviews")
+   /* @GetMapping("/me/reviews")
     public ResponseEntity<?> getDummyReviews(Principal principal) {
         String email = principal.getName();
         User user = userRepository.findByEmail(email)
@@ -235,4 +236,6 @@ public class ProfileController {
 
         return ResponseEntity.ok(dummyReviews);
     }
+
+    */
 }
