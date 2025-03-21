@@ -65,7 +65,7 @@ function EditListing() {
         handleSubmit,
         control,
         clearErrors,
-        formState: { isSubmitting, isDirty, isValid, errors },
+        formState: { isSubmitting, isDirty, isValid, errors, dirtyFields },
     } = useForm<TEditListingData>({
         resolver: zodResolver(EditListingData),
         defaultValues: {
@@ -93,12 +93,25 @@ function EditListing() {
             return res.json();
         },
         onSuccess: (data) => {
-            setValue('title', data.title);
-            setValue('description', data.description);
-            setValue('askingPrice', data.askingPrice);
-            setValue('tags', data.tags);
-            setValue('paymentMethods', data.paymentMethods);
-            setValue('specifics', data.specifics);
+            const any = (arr?: boolean | boolean[]) =>
+                typeof arr == 'boolean' ? arr : arr?.reduce((l, r) => l || r);
+
+            if (!dirtyFields.title) setValue('title', data.title);
+            if (!dirtyFields.description)
+                setValue('description', data.description);
+            if (!dirtyFields.askingPrice)
+                setValue('askingPrice', data.askingPrice);
+            if (!any(dirtyFields.tags)) setValue('tags', data.tags);
+            if (!any(dirtyFields.paymentMethods))
+                setValue('paymentMethods', data.paymentMethods);
+            if (
+                !any(
+                    dirtyFields.specifics?.map(
+                        (s) => s.name || s.value || false
+                    )
+                )
+            )
+                setValue('specifics', data.specifics);
         },
         retry: false,
     });
@@ -274,7 +287,8 @@ function EditListing() {
                     <div className="ml-auto flex flex-row gap-2">
                         <Button
                             variant="secondary"
-                            disabled={!isDirty || !isValid || isSubmitting}
+                            type="button"
+                            disabled={isSubmitting}
                             onClick={() => navigate('/listings/' + listingId)}
                         >
                             Cancel
