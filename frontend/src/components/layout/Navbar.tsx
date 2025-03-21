@@ -53,6 +53,7 @@ function MobileNav({
             onClose={() => setMobileNavOpen(false)}
             transition
             className="relative z-50"
+            title="Mobile navigation"
         >
             <DialogBackdrop
                 transition
@@ -68,12 +69,12 @@ function MobileNav({
                 />
                 {isLoggedIn ? (
                     <>
-                        <Link to="/messages">
+                        <Link to="/messages" aria-label="Go to messages">
                             <Button variant="secondary" className="w-full">
                                 Notifications
                             </Button>
                         </Link>
-                        <Link to="/profile">
+                        <Link to="/profile" aria-label="Go to profile">
                             <Button variant="primary" className="w-full">
                                 Your Profile
                             </Button>
@@ -81,12 +82,12 @@ function MobileNav({
                     </>
                 ) : (
                     <>
-                        <Link to="/login">
+                        <Link to="/login" aria-label="Login">
                             <Button variant="secondary" className="w-full">
                                 Login
                             </Button>
                         </Link>
-                        <Link to="/signup">
+                        <Link to="/signup" aria-label="Signup">
                             <Button
                                 variant="primary"
                                 className="flex w-full flex-row items-center justify-center gap-2"
@@ -135,10 +136,13 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
-                                <Link to="/messages">
+                                <Link
+                                    to="/messages"
+                                    aria-label="Go to messages"
+                                >
                                     <Notifications count={5} />
                                 </Link>
-                                <Link to="/profile">
+                                <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
                                         data={me?.profileImage || null}
                                         name={me?.user?.fullName || '?'}
