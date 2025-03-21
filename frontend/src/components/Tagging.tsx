@@ -89,27 +89,40 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     });
 
     // Get the regex used to validate tags from the backend:
-    const [regex, setRegex] = useState<RegExp | undefined>(undefined);
+    const [regex, setRegex] = useState<
+        { char: RegExp; full: RegExp } | undefined
+    >(undefined);
     const getRegex = async () => {
         const res = await fetch(env.VITE_API_URL + '/tag/regex');
         if (!res.ok) return; // TODO: Handle Error
         const regexTxt = await res.text();
-        setRegex(new RegExp(regexTxt));
+        const char = regexTxt
+            .replace(/(?<=\[).*(?=\])/, (m) => '^' + m)
+            .replace(/.*(?=\[)|(?<=\]).*/g, '');
+        setRegex({ char: new RegExp(char), full: new RegExp(regexTxt) });
     };
     useEffect(() => {
         getRegex();
     }, []);
-    //
+
     // Event handler for the main combobox
     const addTag = (tag: string) => {
-        if (tag == null || !regex?.test(tag)) return;
-        updateTags({ key: 'add', toAdd: tag });
+        if (tag == null || !regex?.full.test(tag)) return;
+        updateTags({ key: 'add', toAdd: tag.replace(/-$/, '') });
     };
 
     // Use the input element as a controlled component:
     const [text, setText] = useState('');
-    const controlComponent: ChangeEventHandler<HTMLInputElement> = (e) =>
-        setText(e.currentTarget.value);
+    const controlComponent: ChangeEventHandler<HTMLInputElement> = (e) => {
+        const newText = e.currentTarget.value
+            .toLowerCase()
+            .trimStart()
+            .replace(/\s/, '-')
+            .replace(regex?.char || '', '')
+            .replace(/--$/, '-');
+        setText(newText);
+        e.currentTarget.value = newText;
+    };
 
     // Fetch recommendations when input changes:
     const [cmpltns, setcmpltns] = useState<string[]>([]);
@@ -119,7 +132,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             return;
         }
         if (!regex) return; // TODO: Handle Error
-        const tag = z.string().regex(regex);
+        const tag = z.string().regex(regex.full);
         const res = await fetch(env.VITE_API_URL + `/tag/complete/${text}`);
         if (!res.ok) return; // TODO: Handle Error
         const parsed = Paged(tag).safeParse(await res.json());
@@ -141,7 +154,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
         </ComboboxOption>
     ));
 
-    const tagNotFound = regex?.test(text) ? (
+    const tagNotFound = regex?.full.test(text) ? (
         <ComboboxOption key="new tag" value={text}>
             No tags found!<br></br> Hit enter to create a new tag: "{text}"
         </ComboboxOption>
@@ -163,10 +176,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                     <TagsViewer tags={field.value} mkFunct={mkRemove} />
                 )}
                 <Combobox onChange={addTag} onClose={() => setText('')}>
-                    <ComboboxInput
-                        displayValue={(_) => text}
-                        onChange={controlComponent}
-                    />
+                    <ComboboxInput onChange={controlComponent} />
                     <ComboboxOptions anchor="bottom">
                         {cmpltns.length > 0 ? completionList : tagNotFound}
                     </ComboboxOptions>
