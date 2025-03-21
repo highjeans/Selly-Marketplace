@@ -1,17 +1,19 @@
 import env from '@/lib/env';
-import { Paged } from '@/lib/paged';
-import { TNewListingData } from '@/pages/listings/new-listing';
+import { HttpError, Paged } from '@/lib/types/misc';
+import { NewListingData } from '@/lib/types/Listing';
 import { X } from 'lucide-react';
 import React, {
     Reducer,
     ChangeEventHandler,
     KeyboardEventHandler,
-    useEffect,
     useState,
+    useRef,
 } from 'react';
 import { useController, UseControllerProps } from 'react-hook-form';
+import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router';
 import { twMerge } from 'tailwind-merge';
+import { useDebounce } from 'use-debounce';
 import { z } from 'zod';
 
 // The reducer used to add and remove tags:
@@ -53,13 +55,13 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
         );
     const lit = !highlight(text)
         ? ''
-        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5';
+        : 'text-primary-3 bg-primary-1 font-bold underline';
     const cursor =
         functionality.key === 'click' ? 'cursor-pointer' : 'cursor-default';
     return (
         <p
             className={twMerge(
-                'text-primary-1 bg-secondary-5 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
+                'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-lg px-2 py-1 text-xs font-medium',
                 lit,
                 cursor
             )}
@@ -73,60 +75,73 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
         </p>
     );
 };
+// Render the list of completions:
+const CompletionList: React.FC<{ completions?: string[] }> = ({
+    completions,
+}) => (
+    <div className="absolute top-10 z-10 max-w-fit">
+        {completions?.map((t, i) => (
+            <p
+                key={i}
+                className="bg-secondary-5 m-1 h-full justify-center rounded-full border px-2 text-xs"
+            >
+                {t}
+            </p>
+        ))}
+    </div>
+);
 
 // Tag editor component:
-type TagsEditorProps = UseControllerProps<TNewListingData, 'tags'>;
+type TagsEditorProps = UseControllerProps<NewListingData, 'tags'>;
 export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     // Allow this element to be used in forms:
     const { field } = useController(props);
 
-    const updateTags = (action: TagAction) =>
-        field.onChange(tagEditorReducer(field.value, action));
-
-    // Create state that uses this reducer.
-    // Functionality generator that removes the tag:
-    const mkRemove: TagFunctionalityMaker = (_, i) => ({
-        key: 'delete',
-        ondelete: () => updateTags({ key: 'remove', removeAt: i }),
-    });
-
     // Get the regex used to validate tags from the backend:
-    const [regex, setRegex] = useState<RegExp | undefined>(undefined);
-    const getRegex = async () => {
-        const res = await fetch(env.VITE_API_URL + '/tag/regex');
-        if (!res.ok) return; // TODO: Handle Error
-        const regexTxt = await res.text();
-        setRegex(new RegExp(regexTxt));
-    };
-    useEffect(() => {
-        getRegex();
-    }, []);
+    const { data: regex } = useQuery<RegExp>({
+        queryKey: ['tag', 'regex'],
+        queryFn: async () => {
+            const res = await fetch(env.VITE_API_URL + '/tag/regex');
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+            const regexTxt = await res.text();
+            return new RegExp(regexTxt);
+        },
+    });
 
     // Use the input element as a controlled component:
     const [text, setText] = useState('');
     const controlComponent: ChangeEventHandler<HTMLInputElement> = (e) => {
-        e.preventDefault();
+        e.preventDefault(); // To allow us to use arrow keys etc
         setText(e.currentTarget.value);
     };
 
-    // Fetch recommendations when input changes:
-    const [cmpltns, setcmpltns] = useState<string[]>([]);
-    const complete = async () => {
-        if (text.length === 0) {
-            setcmpltns([]);
-            return;
-        }
-        if (!regex) return; // TODO: Handle Error
-        const tag = z.string().regex(regex);
-        const res = await fetch(env.VITE_API_URL + `/tag/complete/${text}`);
-        if (!res.ok) return; // TODO: Handle Error
-        const parsed = Paged(tag).safeParse(await res.json());
-        if (!parsed.success) return; // TODO: Handle Error
-        setcmpltns(parsed.data.content);
-    };
-    useEffect(() => {
-        complete();
-    }, [text]);
+    const textRef = useRef<HTMLInputElement>(null);
+
+    // Fetch recommendations when input stops changing:
+    const [textDB] = useDebounce(text, 250);
+    const { data: cmps } = useQuery<string[]>({
+        queryKey: ['tag', 'complete', textDB],
+        queryFn: async () => {
+            if (textDB.length === 0 || !regex) {
+                return [];
+            }
+            const tagName = z.string().regex(regex);
+            const res = await fetch(env.VITE_API_URL + `/tag/complete/${text}`);
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+            const parsed = Paged(tagName).safeParse(await res.json());
+            if (!parsed.success) throw new Error('Invalid Tag');
+            textRef.current?.focus();
+            return parsed.data.content;
+        },
+    });
+
+    // Functionality generator that removes the tag:
+    const updateTags = (action: TagAction) =>
+        field.onChange(tagEditorReducer(field.value, action));
+    const mkRemove: TagFunctionalityMaker = (_, i) => ({
+        key: 'delete',
+        ondelete: () => updateTags({ key: 'remove', removeAt: i }),
+    });
 
     // Handle keys being pressed:
     const keyPress: KeyboardEventHandler<HTMLInputElement> = (e) => {
@@ -142,16 +157,6 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
         }
     };
 
-    // Render the list of completions:
-    const completionList = cmpltns.map((t, i) => (
-        <p
-            key={i}
-            className="bg-secondary-5 m-1 h-full justify-center rounded-full border px-2 text-xs"
-        >
-            {t}
-        </p>
-    ));
-
     // Output:
     return (
         <>
@@ -164,14 +169,13 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                         onChange={controlComponent}
                         disabled={field.disabled}
                         value={text}
+                        ref={textRef}
                         onBlur={field.onBlur}
                         onKeyDown={keyPress}
                         placeholder="...tag your listing!"
                         className="border-primary-1 m-1 rounded-full border px-2 py-1 text-xs"
                     />
-                    <div className="absolute top-10 max-w-fit">
-                        {completionList}
-                    </div>
+                    <CompletionList completions={cmps} />
                 </div>
             </div>
         </>

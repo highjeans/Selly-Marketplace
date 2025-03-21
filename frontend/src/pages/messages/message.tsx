@@ -1,9 +1,10 @@
-import { Loader2, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useParams } from 'react-router';
 import { DispatchWithoutAction, useEffect, useMemo, useState } from 'react';
 import env from '@/lib/env';
 import { QueryClient, UseQueryOptions, useQuery } from 'react-query';
+import { Loading } from '@/components/common/Loading';
 
 interface Message {
     sender: string;
@@ -60,11 +61,7 @@ export default function MessageView({
     }, [reloadVal, queryData]);
 
     if (isLoading) {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
+        return <Loading />;
     }
 
     if (error || !data) {
@@ -130,11 +127,7 @@ export default function MessageView({
                     }}
                 />
                 {sending ? (
-                    <Loader2
-                        size="32"
-                        strokeWidth="1"
-                        className="text-secondary-1 cursor-not-allowed"
-                    />
+                    <Loading />
                 ) : (
                     <Send
                         size="32"

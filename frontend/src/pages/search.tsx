@@ -1,161 +1,23 @@
-import { Paged } from '@/lib/paged';
+import { HttpError, Paged, SearchType } from '@/lib/types/misc';
 import Input from '@/components/common/Input';
-import {
-    Baseline,
-    Loader2,
-    Package,
-    SearchIcon,
-    Tags,
-    Text,
-} from 'lucide-react';
+import { Baseline, Package, SearchIcon, Tags, Text } from 'lucide-react';
 import { useState } from 'react';
 import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
 import env from '@/lib/env';
-import { TagsViewer } from '@/components/Tagging';
 import { useParams } from 'react-router';
 import Button from '@/components/common/Button';
 import { useNavigate } from 'react-router';
 import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from 'use-debounce';
-import Image from '@/components/common/Image';
-import { ZPublicListing } from './listings/listing';
-
-enum SearchType {
-    Title = 'title',
-    Description = 'description',
-    Tag = 'tag',
-}
+import { PublicListing, ZPublicListing } from '@/lib/types/Listing';
+import { Loading } from '@/components/common/Loading';
+import React from 'react';
+import MiniListing from '@/components/common/MiniListing';
 
 const _ZSearchResults = Paged(ZPublicListing);
 type SearchResults = z.infer<typeof _ZSearchResults>;
-
-type DisplayListingProps = {
-    listing: z.infer<typeof ZPublicListing>;
-    searchType: SearchType;
-    searchFor: string;
-};
-const DisplayListing: React.FC<DisplayListingProps> = ({
-    listing,
-    searchFor,
-    searchType,
-}) => {
-    const safe = searchFor.replace(/[#-.]|[[-^]|[?|{}]/g, '\\$&');
-    const regex = new RegExp(`(${safe})`, 'gi');
-
-    const highlight = (str: string) =>
-        str.split(regex).map((s, i) =>
-            s.toLowerCase() == searchFor.toLowerCase() ? (
-                <strong className="underline" key={i}>
-                    {s}
-                </strong>
-            ) : (
-                <span key={i}>{s}</span>
-            )
-        );
-
-    const title =
-        searchType === SearchType.Title
-            ? highlight(listing.title)
-            : listing.title;
-    const description =
-        searchType === SearchType.Description
-            ? highlight(listing.description)
-            : listing.description;
-    const tagfn =
-        searchType === SearchType.Tag
-            ? (name: string) =>
-                  searchFor.length == 0 ? false : name.indexOf(searchFor) != -1
-            : undefined;
-
-    const nav = useNavigate();
-
-    const thumbnail_res = useQuery({
-        queryKey: `search-listing-thumbnail/${listing.publicId}`,
-        queryFn: async () => {
-            const url = `${env.VITE_API_URL}/listing-pictures/listing/${listing.publicId}`;
-            const res = await fetch(url);
-
-            if (!res.ok) return;
-            const json = (await res.json()) as {
-                id: string;
-                picture: string;
-                position: number;
-            }[];
-            if (json.length > 0) {
-                const first = json.sort((a, b) => a.position - b.position)[0];
-                return first.picture;
-            }
-        },
-    });
-
-    return (
-        <div
-            className="flex cursor-pointer flex-row items-center gap-4"
-            onClick={() => nav(`/listings/${listing.publicId}`)}
-        >
-            <div className="relative flex aspect-[16/9] h-30 overflow-hidden bg-[#999]">
-                {thumbnail_res.data ? (
-                    <>
-                        <div
-                            className="absolute inset-0 bg-cover bg-center"
-                            style={{
-                                backgroundImage: `url('data:image/png;base64,${thumbnail_res.data}')`,
-                                filter: 'blur(20px)',
-                                transform: 'scale(1.1)',
-                            }}
-                        />
-                        <img
-                            src={'data:image/png;base64,' + thumbnail_res.data}
-                            className="relative h-full w-full rounded-lg object-contain"
-                        />
-                    </>
-                ) : (
-                    <div className="row-span-3 flex h-30 w-full items-center justify-center">
-                        No image :(
-                    </div>
-                )}
-            </div>
-            <div className="flex min-h-30 flex-grow flex-row flex-wrap items-center gap-1">
-                <div className="flex h-30 w-[300px] flex-col justify-center">
-                    <p className="text-lg">{title}</p>
-                    <TagsViewer tags={listing.tags} highlight={tagfn} />
-                    <div className="text-secondary-1 mt-2 flex flex-row items-center gap-1">
-                        <p>Listed by</p>
-                        <Image
-                            src={
-                                'data:image/png;base64,' + listing.authorAvatar
-                            }
-                            forceFallback={listing.authorAvatar == undefined}
-                            className="h-5 w-5 rounded-full"
-                            fallback={
-                                <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
-                                    {listing.authorName &&
-                                    listing.authorName.length > 0
-                                        ? listing.authorName[0].toUpperCase()
-                                        : '?'}
-                                </div>
-                            }
-                        />
-                        <p>{listing.authorName || 'Anonymous'}</p>
-                    </div>
-                    <p className="text-secondary-2 text-sm italic">
-                        99% positive reviews
-                    </p>
-                </div>
-                <div className="flex w-[250px] flex-col">
-                    <p className="text-3xl font-bold">
-                        £{listing.askingPrice.toFixed(2)}
-                    </p>
-                    <p className="text-secondary-2 text-sm italic">
-                        {description}
-                    </p>
-                </div>
-            </div>
-        </div>
-    );
-};
 
 const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
     switch (type) {
@@ -201,8 +63,7 @@ const Search: React.FC = () => {
                         : {}),
                 },
             });
-            // TODO: Use listing's HttpError (but public)
-            if (!res.ok) return Promise.reject('Failed to search!');
+            if (!res.ok) return new HttpError(res.statusText, res.status);
             return res.json();
         },
     };
@@ -223,22 +84,16 @@ const Search: React.FC = () => {
             );
         // TODO: refactor this so it is shared with listing
         if (res.status === 'loading') {
-            return (
-                <div className="flex flex-grow items-center justify-center">
-                    <Loader2
-                        size="32"
-                        className="text-primary-1 animate-spin"
-                    />
-                </div>
-            );
+            return <Loading />;
         }
 
-        const disp = (l: z.infer<typeof ZPublicListing>, i: number) => (
-            <DisplayListing
+        const disp = (l: PublicListing, i: number) => (
+            <MiniListing
                 key={i}
-                listing={l}
-                searchFor={searchFor.trim()}
+                type="search"
+                searchFor={searchFor}
                 searchType={searchType}
+                listing={l}
             />
         );
 

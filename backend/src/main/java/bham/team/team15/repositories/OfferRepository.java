@@ -26,4 +26,6 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
     List<Offer> getAllByListing_User(User listingUser);
 
     List<Offer> getAllByListing_PublicId(String listingPublicId);
+
+    List<Offer> getAllByListing_UserOrderByMadeAtDesc(User user);
 }

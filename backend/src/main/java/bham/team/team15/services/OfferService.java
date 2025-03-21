@@ -1,6 +1,6 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.offer.OfferVM;
+import bham.team.team15.transfer.vms.OfferVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
@@ -80,7 +80,7 @@ public class OfferService {
     }
 
     public List<Offer> getOffersReceivedBy(User user) {
-        return this.offerRepository.getAllByListing_User(user);
+        return this.offerRepository.getAllByListing_UserOrderByMadeAtDesc(user);
     }
 
     public List<Offer> getOffersFor(String listingPubID) {

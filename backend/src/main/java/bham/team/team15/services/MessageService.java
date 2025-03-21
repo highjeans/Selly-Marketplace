@@ -1,6 +1,6 @@
 package bham.team.team15.services;
 
-import bham.team.team15.dtos.MessageDTO;
+import bham.team.team15.transfer.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.MessageRepository;

@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import env from '@/lib/env';
+import { Loading } from '@/components/common/Loading';
 
 const Profile = () => {
     const { token, logout } = useAuth();
@@ -321,7 +322,7 @@ const Profile = () => {
 
                 {/* Loading/Error handling */}
                 {loading ? (
-                    <p>Loading...</p>
+                    <Loading />
                 ) : error ? (
                     <p className="text-red-500">{error}</p>
                 ) : (

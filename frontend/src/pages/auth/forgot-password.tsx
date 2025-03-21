@@ -1,10 +1,10 @@
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
+import { Loading } from '@/components/common/Loading';
 
 import { useAuth } from '@/hooks/useAuth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
@@ -89,15 +89,7 @@ function ForgotPassword() {
                             type="submit"
                             disabled={!isDirty || !isValid || isSubmitting}
                         >
-                            {isSubmitting ? (
-                                <Loader2
-                                    width={20}
-                                    height={20}
-                                    className="animate-spin"
-                                />
-                            ) : (
-                                'Recover'
-                            )}
+                            {isSubmitting ? <Loading /> : 'Recover'}
                         </Button>
                         {errors.root && (
                             <p className="text-red-1 text-sm">

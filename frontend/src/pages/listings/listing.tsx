@@ -1,10 +1,12 @@
 import Button from '@/components/common/Button';
 import Image from '@/components/common/Image';
+import { Loading } from '@/components/common/Loading';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
+import { HttpError } from '@/lib/types/misc';
 import env from '@/lib/env';
 import {
-    CakeSlice,
+    Bookmark,
     Coins,
     ImagePlus,
     Loader2,
@@ -13,40 +15,12 @@ import {
 } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
-
-export const ZPublicListing = z.object({
-    title: z.string(),
-    description: z.string(),
-    askingPrice: z.number(),
-    specifics: z.array(
-        z.object({
-            name: z.string(),
-            value: z.string(),
-        })
-    ),
-    tags: z.array(z.string()),
-    paymentMethods: z.array(z.string()),
-    publicId: z.string(),
-    authorId: z.string().nullable(),
-    authorName: z.string().nullable(),
-    authorAvatar: z.string().nullable(),
-});
-
-export type PublicListing = z.infer<typeof ZPublicListing>;
+import { PublicListing } from '@/lib/types/Listing';
 
 type PublicListingPictures = {
     picture: Blob;
     position: number;
 }[];
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
 
 function Pictures({
     listingId,
@@ -192,11 +166,7 @@ export function Listing() {
     });
 
     if (status == 'loading' || status == 'idle') {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
+        return <Loading />;
     }
 
     if (status == 'error') {
@@ -333,7 +303,7 @@ export function Listing() {
                         <Button
                             variant="secondary"
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                            onClick={() => navigate('/new-offer/' + listingId)}
+                            onClick={() => navigate('/offers/new/' + listingId)}
                         >
                             <Coins size="16" className="mr-2" />
                             Send Offer
@@ -343,7 +313,7 @@ export function Listing() {
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             disabled
                         >
-                            <CakeSlice size="16" className="mr-2" />
+                            <Bookmark size="16" className="mr-2" />
                             Save
                         </Button>
                     </div>

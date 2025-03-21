@@ -1,7 +1,7 @@
 package bham.team.team15.services;
 
 import bham.team.team15.configs.AuthenticationRoles;
-import bham.team.team15.controllers.helpers.SignupVM;
+import bham.team.team15.transfer.vms.auth.SignupVM;
 import bham.team.team15.entities.Authorities;
 import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;

@@ -136,7 +136,7 @@ public class ListingService {
 
     public enum SearchType {TITLE, DESCRIPTION, TAG}
     @SuppressWarnings("Convert2Lambda")
-    public static Converter<String,SearchType> searchTypeConverter = new Converter<>() {
+    public static final Converter<String,SearchType> searchTypeConverter = new Converter<>() {
         @Override
         public SearchType convert(String source) {
             try {
