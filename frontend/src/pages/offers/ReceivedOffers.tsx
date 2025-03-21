@@ -1,11 +1,12 @@
 import { useAuth } from '@/hooks/useAuth';
-import React from 'react';
+import React, { ReactNode } from 'react';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
 import { HttpError } from '@/lib/types/misc';
 import MiniListing from '@/components/common/MiniListing';
-import { OfferCardDTO } from '@/lib/types/OfferDTO';
+import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
 import { Loading } from '@/components/common/Loading';
+import CollapsibleList from '@/components/common/CollapsibleList';
 
 const ReceivedOffers: React.FC = () => {
     const { token } = useAuth();
@@ -40,24 +41,49 @@ const ReceivedOffers: React.FC = () => {
         );
     }
 
+    const toMiniListing = (
+        offerCardDTO: OfferCardDTO,
+        i: number
+    ): JSX.Element => {
+        return <MiniListing type="offer" offer={offerCardDTO} key={i} />;
+    };
+
+    const filterMapOfferState = (
+        data: OfferCardDTO[],
+        state: OfferState
+    ): JSX.Element[] => {
+        return data!
+            .filter(({ offerState }) => {
+                return offerState === state;
+            })
+            .map(toMiniListing);
+    };
+
+    const accepted = filterMapOfferState(data!, OfferState.ACCEPTED);
+    const pending = filterMapOfferState(data!, OfferState.PENDING);
+    const declined = filterMapOfferState(data!, OfferState.DECLINED);
+
+    const replaceWithText = (list: JSX.Element[], text: string) => {
+        return list.length < 1
+            ? [<div className="text-secondary-1">{text}</div>]
+            : list;
+    };
+
     return (
-        <>
-            <div className="flex flex-col gap-3">
-                {data!.length > 0 ? (
-                    data!.map((offerDTO, i) => {
-                        return (
-                            <MiniListing
-                                type="offer"
-                                offer={offerDTO}
-                                key={i}
-                            />
-                        );
-                    })
-                ) : (
-                    <p>No received offers</p>
-                )}
-            </div>
-        </>
+        <div className="flex flex-col gap-1">
+            <CollapsibleList
+                title="Pending"
+                list={replaceWithText(pending, 'No pending offers')}
+            />
+            <CollapsibleList
+                title="Accepted"
+                list={replaceWithText(accepted, 'No accepted offers')}
+            />
+            <CollapsibleList
+                title="Declined"
+                list={replaceWithText(declined, 'No declined offers')}
+            />
+        </div>
     );
 };
 
