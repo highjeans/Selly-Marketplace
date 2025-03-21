@@ -15,6 +15,7 @@ import Rating from './Rating';
 import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
 import { useNavigate } from 'react-router';
+import PlaceHolderImage from './PlaceHolderImage';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -161,17 +162,11 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     }
 };
 
-const NoData = () => (
-    <div className="flex w-full items-center justify-center sm:w-42">
-        {' '}
-        No image :({' '}
-    </div>
-);
+// TODO: get hux review the following 2 functional components in case of any breaking changes
+const imageClassName = 'relative overflow-y-clip h-48 w-full sm:h-full sm:w-64';
+const NoData = () => <PlaceHolderImage className={imageClassName} />;
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
-    <a
-        href={`/listings/${pubid}/pictures`}
-        className="relative overflow-y-clip sm:h-full sm:w-64"
-    >
+    <a href={`/listings/${pubid}/pictures`} className={imageClassName}>
         <Image
             src={`data:image/png;base64,${data}`}
             className="relative h-full w-full object-cover"
