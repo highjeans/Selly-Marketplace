@@ -14,6 +14,7 @@ import { twMerge } from 'tailwind-merge';
 import Rating from './Rating';
 import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
+import { useNavigate } from 'react-router';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -43,18 +44,18 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
     switch (props.type) {
         case 'offer': {
             return {
-                title: 'TODO: Get title for offers!',
+                title: props.offer.listingTitle,
                 price: props.offer.price,
                 paymentMethod: props.offer.paymentMethod,
                 text: props.offer.message,
                 pubID: props.offer.listingPubID,
-                creatorID: props.offer.makerid,
+                creatorID: props.offer.makerID,
                 creatorName: props.offer.makerName,
                 buttons: (
                     <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
                         <OfferButtons
-                            offerState={props.offer.state}
-                            makerId={props.offer.makerid}
+                            offerState={props.offer.offerState}
+                            makerID={props.offer.makerID}
                             className={buttonCN}
                         />
                     </div>
@@ -97,7 +98,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
         <div className="bg-primary-5 flex overflow-hidden rounded-xl">
             <div className="flex w-full flex-col items-center sm:flex-row">
                 <Thumbnail pubid={info.pubID} />
-                <div className="w-full content-center p-3 *:m-1">
+                <div className="border-secondary-5 sm:rounded-bl-0 w-full rounded-br-xl border-r-2 border-b-2 border-l-2 p-3 sm:rounded-tr-xl sm:border-t-2 sm:border-l-0">
                     <a
                         href={`/listings/${info.pubID}`}
                         className="text-secondary-1 text-lg font-semibold hover:underline"
@@ -163,11 +164,11 @@ const NoData = () => (
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
     <a
         href={`/listings/${pubid}/pictures`}
-        className="relative max-h-55 overflow-y-clip sm:h-full sm:w-42"
+        className="relative overflow-y-clip sm:h-full sm:w-64"
     >
         <Image
             src={`data:image/png;base64,${data}`}
-            className="relative h-full w-full rounded-lg object-cover"
+            className="relative h-full w-full object-cover"
             fallback={<NoData />}
         />
     </a>
@@ -181,18 +182,21 @@ const UserInfo: React.FC<{ creatorId: string; creatorName: string }> = ({
 
     const iconsSize = 'h-5 w-5';
     const items = [
-        <Image
-            src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
-            fallback={
-                <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                    {isLoggedIn() ? makerName[0] : '?'}
-                </div>
-            }
-            className={twMerge('rounded-full', iconsSize)}
-        />,
-        <p className="text-secondary-1 line-clamp-1 font-semibold">
-            {makerName}
-        </p>,
+        <div className="flex flex-row items-center gap-2">
+            <Image
+                src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
+                fallback={
+                    <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                        {isLoggedIn() ? makerName[0] : '?'}
+                    </div>
+                }
+                // TODO: fix iconsSize not being applied to image
+                className={twMerge('rounded-full', iconsSize)}
+            />
+            <p className="text-secondary-1 line-clamp-1 font-semibold">
+                {makerName}
+            </p>
+        </div>,
         <Rating rating={3} starClassName={iconsSize} />,
         '<-- TODO: Fetch rating from server',
     ];
@@ -207,23 +211,29 @@ const UserInfo: React.FC<{ creatorId: string; creatorName: string }> = ({
 
 const OfferButtons: React.FC<{
     offerState: OfferState;
-    makerId: string;
+    makerID: string;
     className: string;
-}> = ({ offerState, className, makerId }) => {
-    return (
+}> = ({ offerState, className, makerID }) => {
+    const redirect = useNavigate();
+
+    return offerState === OfferState.PENDING ? (
         <>
             <Button variant="primary" className={className}>
-                Accept {offerState} {makerId}
+                Accept
             </Button>
-            <Button variant="tertiary" className={className}>
-                {/* TODO: 
-                                Link to /messages/new?recepient=<id of the recepient>*/}
+            <Button
+                variant="tertiary"
+                onClick={() => redirect(`/messages/${makerID}`)}
+                className={className}
+            >
                 Message
             </Button>
             <Button variant="secondary" className={className}>
                 Decline
             </Button>
         </>
+    ) : (
+        <></>
     );
 };
 

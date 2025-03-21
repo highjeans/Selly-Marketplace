@@ -10,10 +10,10 @@ export type OfferCardDTO = {
     price: number;
     paymentMethod: PaymentMethod;
     listingTitle: string;
-    makerid: string;
+    makerID: string;
     makerName: string;
     makerRating: number;
     message: string;
     listingPubID: string;
-    state: OfferState;
+    offerState: OfferState;
 };
