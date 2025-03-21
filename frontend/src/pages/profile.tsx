@@ -1,6 +1,6 @@
 import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
-import { useParams } from "react-router";
+import { useParams } from 'react-router';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import env from '@/lib/env';
@@ -156,8 +156,11 @@ const Profile = () => {
                                         userData.profileImage
                                 }
                                 className="border-secondary-2 h-40 w-40 cursor-pointer rounded-full border-4 object-cover shadow-md"
-                                onClick={isOwnProfile ? handleImageClick : undefined}
-                             alt={'Profile Avatar'}/>
+                                onClick={
+                                    isOwnProfile ? handleImageClick : undefined
+                                }
+                                alt={'Profile Avatar'}
+                            />
                             {isEditing && isOwnProfile && (
                                 <div
                                     className="bg-opacity-50 absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black text-lg font-semibold text-white opacity-0 transition-opacity hover:opacity-100"
@@ -215,7 +218,9 @@ const Profile = () => {
                             ) : (
                                 isOwnProfile && (
                                     <div className="space-x-2">
-                                        <Button onClick={handleSave}>Save</Button>
+                                        <Button onClick={handleSave}>
+                                            Save
+                                        </Button>
                                         <Button onClick={handleCancel}>
                                             Cancel
                                         </Button>
@@ -307,7 +312,6 @@ const Profile = () => {
             </div>
         </div>
     );
-
 };
 
 export default Profile;
