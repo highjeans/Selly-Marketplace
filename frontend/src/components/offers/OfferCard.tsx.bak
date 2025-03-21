@@ -14,15 +14,6 @@ import { HttpError } from '@/pages/listings/listing';
 import PlaceHolderImage from '../common/PlaceHolderImage';
 import { Link, useNavigate } from 'react-router';
 
-const ZOfferCardDTO = z.object({
-    listingTitle: z.string(),
-    makerName: z.string(),
-    makerRating: z.number(),
-    listingPicture: z.nullable(z.string()),
-});
-
-type OfferCardDTO = z.infer<typeof ZOfferCardDTO>;
-
 // not final, just a bunch of test structs
 export interface Offer {
     product_name: string;

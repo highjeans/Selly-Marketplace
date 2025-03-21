@@ -1,7 +1,7 @@
 package bham.team.team15.controllers;
 
-import bham.team.team15.controllers.helpers.LoginVM;
-import bham.team.team15.controllers.helpers.SignupVM;
+import bham.team.team15.transfer.vms.auth.LoginVM;
+import bham.team.team15.transfer.vms.auth.SignupVM;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.UserService;
@@ -43,6 +43,7 @@ public class UsersRouteController {
         this.userRepository = userRepository;
     }
 
+    @SuppressWarnings("SameReturnValue")
     @GetMapping("/check")
     public String check() {
         return "";
@@ -70,6 +71,7 @@ public class UsersRouteController {
         return new ResponseEntity<>(new JWTToken(jwt), headers, HttpStatus.OK);
     }
 
+    @SuppressWarnings("SameReturnValue")
     @PostMapping("/signup/activate")
     public String activate(@RequestParam String token) {
         if (userService.activateUser(token).isEmpty()) {

@@ -2,15 +2,11 @@ import NewOfferDialogue from '@/components/offers/NewOfferDialogue';
 import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
 import { useParams } from 'react-router';
-import { z } from 'zod';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
-import { ZPublicListing } from '../listings/listing';
-import { Loader2 } from 'lucide-react';
-import { HttpError } from '../listings/listing';
-
-// a lot of the code here is from fred
-type PublicListing = z.infer<typeof ZPublicListing>;
+import { HttpError } from '@/lib/types/misc';
+import { PublicListing } from '@/lib/types/Listing';
+import { Loading } from '@/components/common/Loading';
 
 const OfferCreate: React.FC = () => {
     const { token } = useAuth();
@@ -32,11 +28,7 @@ const OfferCreate: React.FC = () => {
     });
 
     if (isLoading) {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
+        return <Loading />;
     }
 
     if (error) {

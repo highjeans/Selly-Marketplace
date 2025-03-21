@@ -1,51 +1,20 @@
 import Button from '@/components/common/Button';
 import Image from '@/components/common/Image';
 import PlaceHolderImage from '@/components/common/PlaceHolderImage';
+import { Loading } from '@/components/common/Loading';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { Bookmark, Coins, Loader2, Pencil, Send } from 'lucide-react';
+import { HttpError } from '@/lib/types/misc';
+import { PublicListing } from '@/lib/types/Listing';
+import { Bookmark, Coins, Pencil, Send } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
-
-export const ZPublicListing = z.object({
-    publicId: z.string(),
-    title: z.string().min(1),
-    description: z.string(),
-    askingPrice: z.number().gt(0),
-    specifics: z.array(
-        z.object({
-            name: z.string(),
-            value: z.string(),
-        })
-    ),
-    tags: z.array(z.string()),
-    pictures: z.array(
-        z.object({
-            position: z.number(),
-            data: z.string(),
-        })
-    ),
-    paymentMethods: z.array(z.string()),
-    authorId: z.string().or(z.null()),
-    authorName: z.string().or(z.null()),
-});
-
-export type PublicListing = z.infer<typeof ZPublicListing>;
 
 type PublicListingPictures = {
     picture: string;
     position: number;
 }[];
-
-export class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
 
 export function Listing() {
     const navigate = useNavigate();
@@ -84,11 +53,6 @@ export function Listing() {
         queryFn: async () => {
             const res = await fetch(
                 env.VITE_API_URL + '/listing-pictures/listing/' + listingId
-                // {
-                //     headers: {
-                //         Authorization: 'Bearer ' + token,
-                //     },
-                // }
             );
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
@@ -98,11 +62,7 @@ export function Listing() {
     });
 
     if (isLoading || isLoadingPictures) {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
+        return <Loading />;
     }
 
     if (error || errorPictures) {

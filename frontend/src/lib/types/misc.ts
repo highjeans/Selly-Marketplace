@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+export class HttpError extends Error {
+    code: number;
+    constructor(message: string, code: number) {
+        super(message);
+        this.code = code;
+    }
+}
+
 export const Paged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
     const sort = z.object({
         sorted: z.boolean(),
@@ -31,3 +39,18 @@ export const Paged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
         empty: z.boolean(),
     });
 };
+
+export enum PaymentMethod {
+    CASH = 'CASH',
+    PAYPAL = 'PAYPAL',
+}
+export function PMToString(pm: PaymentMethod): string {
+    if (!pm) return pm;
+    return pm[0] + pm.substring(1).toLowerCase();
+}
+
+export enum SearchType {
+    Title = 'title',
+    Description = 'description',
+    Tag = 'tag',
+}

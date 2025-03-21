@@ -25,7 +25,7 @@ public class User implements Serializable {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JsonIgnore
-    @JoinTable(name = "user_authorities_join", joinColumns = { @JoinColumn(name = "userId", referencedColumnName = "id") }, inverseJoinColumns = { @JoinColumn(name = "authorityName", referencedColumnName = "name") })
+    @JoinTable(name = "user_authorities_join", joinColumns = { @JoinColumn(name = "user_id", referencedColumnName = "id") }, inverseJoinColumns = { @JoinColumn(name = "authority_name", referencedColumnName = "name") })
     private Set<Authorities> roles;
     @JsonIgnore
     private String resetCode;

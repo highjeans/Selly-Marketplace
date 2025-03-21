@@ -2,18 +2,14 @@ import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
-import { ZOfferDTO } from '@/types/OfferDTO';
-import { HttpError } from '../listings/listing';
+import { HttpError } from '@/lib/types/misc';
 import { Loader2 } from 'lucide-react';
-import { z } from 'zod';
-import OfferCard from '@/components/offers/OfferCard';
-
-const ZOfferDTOList = z.array(ZOfferDTO);
-type OfferDTOList = z.infer<typeof ZOfferDTOList>;
+import MiniListing from '@/components/common/MiniListing';
+import { OfferCardDTO } from '@/lib/types/OfferDTO';
 
 const ReceivedOffers: React.FC = () => {
     const { token } = useAuth();
-    const { isLoading, data, error } = useQuery<OfferDTOList>({
+    const { isLoading, data, error } = useQuery<OfferCardDTO[]>({
         queryKey: ['offer', 'recieved'],
         queryFn: async () => {
             const res = await fetch(env.VITE_API_URL + '/offer/received', {
@@ -49,7 +45,13 @@ const ReceivedOffers: React.FC = () => {
             <div className="flex flex-col gap-3">
                 {data!.length > 0 ? (
                     data!.map((offerDTO, i) => {
-                        return <OfferCard offer={offerDTO} key={i} />;
+                        return (
+                            <MiniListing
+                                type="offer"
+                                offer={offerDTO}
+                                key={i}
+                            />
+                        );
                     })
                 ) : (
                     <p>No received offers</p>
