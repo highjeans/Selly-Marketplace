@@ -14,7 +14,7 @@ import { twMerge } from 'tailwind-merge';
 import Rating from './Rating';
 import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import PlaceHolderImage from './PlaceHolderImage';
 
 type MiniListingProps =
@@ -101,12 +101,12 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                 <Thumbnail pubid={info.pubID} />
 
                 <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
-                    <a
-                        href={`/listings/${info.pubID}`}
-                        className="text-secondary-1 text-lg font-semibold hover:underline"
+                    <Link
+                        to={`/listings/${info.pubID}`}
+                        className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
                     >
                         {info.title}
-                    </a>
+                    </Link>
                     <PriceInPM
                         price={info.price}
                         paymentMethod={info.paymentMethod}
@@ -168,13 +168,13 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
 const imageClassName = 'relative overflow-y-clip h-48 w-full sm:h-full sm:w-64';
 const NoData = () => <PlaceHolderImage className={imageClassName} />;
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
-    <a href={`/listings/${pubid}/pictures`} className={imageClassName}>
+    <Link to={`/listings/${pubid}/pictures`} className={imageClassName}>
         <Image
             src={`data:image/png;base64,${data}`}
             className="relative h-full w-full object-cover"
             fallback={<NoData />}
         />
-    </a>
+    </Link>
 );
 
 const UserInfo: React.FC<{
@@ -186,7 +186,11 @@ const UserInfo: React.FC<{
 
     const iconsSize = 'h-5 w-5';
     const items = [
-        <div className="flex flex-row items-center justify-center gap-2">
+        <Link
+            className="group decoration-secondary-1 flex flex-row items-center justify-center gap-1 decoration-2"
+            // TODO: Get jamal to fix this routing
+            to={`/profile/${makerId}`}
+        >
             <Image
                 src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
                 // TODO: Fix icon refreshing on focus for some odd reason
@@ -204,10 +208,10 @@ const UserInfo: React.FC<{
                 }
                 className={'rounded-full'}
             />
-            <p className="text-secondary-1 line-clamp-1 font-semibold">
+            <p className="text-secondary-1 line-clamp-1 font-semibold decoration-2 group-hover:underline">
                 {makerName}
             </p>
-        </div>,
+        </Link>,
         <Rating rating={3} starClassName={iconsSize} />,
         '<-- TODO: Fetch rating from server',
     ];
