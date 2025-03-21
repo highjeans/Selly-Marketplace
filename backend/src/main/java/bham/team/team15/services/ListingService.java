@@ -7,10 +7,7 @@ import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
-import bham.team.team15.repositories.ListingSpecificRepository;
-import bham.team.team15.repositories.TagRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,24 +26,15 @@ import java.util.function.BiFunction;
 public class ListingService {
 
     private final ListingRepository listingRepository;
-    private final ListingSpecificRepository listingSpecificRepository;
-    private final ListingPictureRepository listingPictureRepository;
-    private final TagRepository tagRepository;
 
     private final TagService tagService;
     private final Logger logger = LoggerFactory.getLogger(ListingService.class);
 
     public ListingService(
         ListingRepository listingRepository,
-        ListingSpecificRepository listingSpecificRepository,
-        ListingPictureRepository listingPictureRepository,
-        TagRepository tagRepository,
         TagService tagService
     ) {
         this.listingRepository = listingRepository;
-        this.listingSpecificRepository = listingSpecificRepository;
-        this.listingPictureRepository = listingPictureRepository;
-        this.tagRepository = tagRepository;
         this.tagService = tagService;
     }
 
@@ -108,7 +96,10 @@ public class ListingService {
         listing.setDescription(listingDetails.getDescription());
         listing.setAskingPrice(listingDetails.getAskingPrice());
 
-        listingSpecificRepository.deleteAll(listing.getSpecifics());
+        for (ListingSpecific specific : new ArrayList<>(listing.getSpecifics())) {
+            listing.getSpecifics().remove(specific);
+            specific.setListing(null);
+        }
 
         List<ListingSpecific> specifics = new ArrayList<>();
         for (ListingSpecificDTO specificVM : listingDetails.getSpecifics()) {

@@ -8,7 +8,6 @@ import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
-import bham.team.team15.repositories.ListingSpecificRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,8 +37,6 @@ class ListingServiceTest {
     @Mock
     private ListingRepository listingRepository;
     @Mock
-    private ListingSpecificRepository listingSpecificRepository;
-    @Mock
     private ListingPictureRepository listingPictureRepository;
     @Mock
     private TagService tagService;
@@ -49,8 +46,7 @@ class ListingServiceTest {
 
     @BeforeEach
     void setUp() {
-        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository,
-            this.tagService);
+        this.listingService = new ListingService(this.listingRepository, this.tagService);
         this.testListing = new Listing(new User(), "test1", "title", "desc", 9.4);
         final var specific1 = new ListingSpecific(this.testListing, "key", "value");
         final var specific2 = new ListingSpecific(this.testListing, "test2r key", "test2r value");
@@ -66,6 +62,8 @@ class ListingServiceTest {
         tagSet.add(tag1);
         tagSet.add(tag2);
         this.testListing.setTags(tagSet);
+        this.testListing.setListingPictures(new HashSet<>());
+        this.testListing.setPaymentMethods(new HashSet<>());
     }
 
     @Test
