@@ -63,16 +63,18 @@ function Pictures({
 
     return (
         <div className="flex flex-col gap-2">
-            <Button
-                variant="secondary"
-                onClick={() =>
-                    navigate('/listings/' + listingId + '/edit-pictures')
-                }
-                className="ml-auto flex items-center justify-center gap-2 px-4 py-1"
-            >
-                <span>Edit Pictures</span>
-                <ImagePlus size="16" />
-            </Button>
+            {isAuthor && (
+                <Button
+                    variant="secondary"
+                    onClick={() =>
+                        navigate('/listings/' + listingId + '/edit-pictures')
+                    }
+                    className="ml-auto flex items-center justify-center gap-2 px-4 py-1"
+                >
+                    <span>Edit Pictures</span>
+                    <ImagePlus size="16" />
+                </Button>
+            )}
 
             <button
                 className="text-secondary-1 relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-[#999]"
