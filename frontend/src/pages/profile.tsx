@@ -143,9 +143,9 @@ const Profile = () => {
     };
 
     return (
-        <div className="bg-primary-4 flex min-h-screen w-full flex-col items-center py-10 gap-y-2">
+        <div className="bg-primary-4 flex min-h-screen w-full flex-col items-center gap-y-2 py-10">
             <Button
-                className="flex sm:flex-row flex-col items-center justify-between gap-y-2 ml-auto"
+                className="ml-auto flex flex-col items-center justify-between gap-y-2 sm:flex-row"
                 onClick={() => {
                     logout();
                     navigator('/login');
@@ -153,7 +153,7 @@ const Profile = () => {
             >
                 Logout
             </Button>
-            <div className="w-full max-w-4xl rounded-md  p-8 ml-auto">
+            <div className="ml-auto w-full max-w-4xl rounded-md p-8">
                 {/* Avatar section */}
                 <div className="flex flex-col md:flex-row">
                     <div className="relative">
@@ -164,7 +164,7 @@ const Profile = () => {
                                     'data:image/png;base64,' +
                                         userData.profileImage
                                 }
-                                className="border-secondary-2 h-50 w-50 cursor-pointer rounded-full border-4 object-cover shadow-md max-w-none "
+                                className="border-secondary-2 h-50 w-50 max-w-none cursor-pointer rounded-full border-4 object-cover shadow-md"
                                 onClick={
                                     isOwnProfile ? handleImageClick : undefined
                                 }
@@ -172,7 +172,7 @@ const Profile = () => {
                             />
                             {isEditing && isOwnProfile && (
                                 <div
-                                    className="bg-opacity-50 absolute inset-0  cursor-pointer items-center justify-center rounded-full bg-black text-lg font-semibold text-white opacity-0 transition-opacity hover:opacity-100"
+                                    className="bg-opacity-50 absolute inset-0 cursor-pointer items-center justify-center rounded-full bg-black text-lg font-semibold text-white opacity-0 transition-opacity hover:opacity-100"
                                     onClick={handleImageClick}
                                 >
                                     Change Photo
@@ -191,7 +191,7 @@ const Profile = () => {
                     </div>
 
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
-                        <div className="flex sm:flex-row flex-col items-center justify-between gap-y-2">
+                        <div className="flex flex-col items-center justify-between gap-y-2 sm:flex-row">
                             {!isEditing ? (
                                 <h1 className="text-secondary-2 text-3xl font-semibold">
                                     {userData.displayName}
@@ -212,14 +212,16 @@ const Profile = () => {
                             )}
                             {isOwnProfile && !isEditing ? (
                                 <>
-                                    <Button onClick={handleEdit} className="px-0 w-[140px]">
+                                    <Button
+                                        onClick={handleEdit}
+                                        className="w-[140px] px-0"
+                                    >
                                         Edit Profile
                                     </Button>
-
                                 </>
                             ) : (
                                 isOwnProfile && (
-                                    <div className="flex sm:flex-row flex-col items-center justify-between gap-y-2 gap-x-2">
+                                    <div className="flex flex-col items-center justify-between gap-x-2 gap-y-2 sm:flex-row">
                                         <Button onClick={handleSave}>
                                             Save
                                         </Button>
