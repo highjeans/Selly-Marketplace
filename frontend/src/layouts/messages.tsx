@@ -103,15 +103,11 @@ export default function MessagesLayout() {
                     </div>
                 )}
                 {data.map((message) => (
-                    <div
+                    <Link
                         key={message.id}
-                        onClick={() =>
-                            navigator(
-                                `/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`
-                            )
-                        }
+                        to={`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`}
                         className={
-                            'w-full cursor-pointer border-b p-2 ' +
+                            'w-full border-b p-2 ' +
                             (recepientId === message.sender.id ||
                             recepientId === message.receiver.id
                                 ? 'bg-[rgba(0,0,0,0.15)]'
@@ -148,9 +144,10 @@ export default function MessagesLayout() {
                                 ) : null}
                             </div>
                         </div>
-                    </div>
+                    </Link>
                 ))}
                 <Link
+                    aria-label="New Message"
                     to="/messages/new"
                     className="m-2 flex h-16 w-[calc(100%-1rem)] cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[rgba(0,0,0,0.2)] active:bg-[rgba(0,0,0,0.4)]"
                 >
