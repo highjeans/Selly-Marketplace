@@ -32,8 +32,7 @@ public class OfferService {
         Instant yesterday_instant = Instant.now().minus(1, ChronoUnit.DAYS);
         Date yesterday = Date.from(yesterday_instant);
         long offersMadeIn24H = this.offerRepository.countOfferByUserAndMadeAtAfter(user,yesterday);
-        // TODO: this appears to be allowing for 11 offers rather than 10, create mockup tests to ensure this doesn't happen
-        if (offersMadeIn24H>10){
+        if (offersMadeIn24H>=10){
             return Optional.empty();
         }
 
