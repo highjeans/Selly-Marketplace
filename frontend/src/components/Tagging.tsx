@@ -181,6 +181,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             .map((p) => p?.content || [])
             .reduce((l, r) => l.concat(r)) || []
     );
+    const totalElements = recq.data?.pages.at(0)?.totalElements || 0;
     const [window, setWindow] = useState(0);
 
     // Output:
@@ -204,8 +205,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
 
                             if (
                                 e.key === 'ArrowDown' &&
-                                window + 5 <
-                                    (recq.data?.pages.at(0)?.totalElements || 0)
+                                window + 5 < totalElements
                             ) {
                                 if (recq.hasNextPage) recq.fetchNextPage();
                                 setWindow((p) => p + 1);
@@ -217,6 +217,22 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                 e.preventDefault();
                                 return;
                             }
+                        };
+
+                        const handleScroll: React.WheelEventHandler<
+                            HTMLUListElement
+                        > = (e) => {
+                            if (e.deltaY > 0 && window + 5 < totalElements)
+                                setWindow((p) => p + 1);
+                            if (e.deltaY < 0 && window > 0)
+                                setWindow((p) => p - 1);
+
+                            if (
+                                !recq.isFetching &&
+                                e.deltaY > 0 &&
+                                recq.hasNextPage
+                            )
+                                recq.fetchNextPage();
                         };
 
                         return (
@@ -233,6 +249,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                     as="ul"
                                     anchor="bottom start"
                                     className="py-1"
+                                    onWheelCapture={handleScroll}
                                 >
                                     {allCompletions
                                         .slice(window, window + 5)
