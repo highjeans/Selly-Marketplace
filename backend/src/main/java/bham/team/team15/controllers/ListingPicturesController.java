@@ -64,7 +64,7 @@ public class ListingPicturesController {
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);
             }
 
-            if (listing.getListingPictures().size() == 20) {
+            if (listing.getListingPictures().size() >= 20) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Listing already has 20 pictures");
             }
 
