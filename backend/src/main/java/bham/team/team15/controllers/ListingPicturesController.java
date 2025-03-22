@@ -64,6 +64,10 @@ public class ListingPicturesController {
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);
             }
 
+            if (listing.getListingPictures().size() == 20) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Listing already has 20 pictures");
+            }
+
             listingPicture.setListing(listingRepository.findById(listingId).get());
             listingPictureService.createListingPicture(listingPicture);
             return new ResponseEntity<>(listingPicture, HttpStatus.CREATED);
@@ -91,7 +95,7 @@ public class ListingPicturesController {
     public ResponseEntity<ListingPicture> updateListingPicture(Authentication authentication, @PathVariable("id") Long id, @RequestBody ListingPicture newPicture) {
         User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         if (listingPictureService.getById(id).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } else if (!Objects.equals(id, newPicture.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id in url and request body must be the same");
         } else {
