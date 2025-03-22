@@ -7,7 +7,7 @@ import {
     ComboboxOption,
     ComboboxOptions,
 } from '@headlessui/react';
-import { X } from 'lucide-react';
+import { Ellipsis, X } from 'lucide-react';
 import React, { Reducer, ChangeEventHandler, useEffect, useState } from 'react';
 import { useController, UseControllerProps } from 'react-hook-form';
 import { useInfiniteQuery } from 'react-query';
@@ -176,11 +176,13 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
         recq.refetch();
     }, [textDB]);
 
-    const allCompletions = (regex?.full.test(text) ? [text] : []).concat(
+    let allCompletions =
         recq.data?.pages
             .map((p) => p?.content || [])
-            .reduce((l, r) => l.concat(r)) || []
-    );
+            .reduce((l, r) => l.concat(r)) || [];
+    if (regex?.full.test(text) && allCompletions.at(0) != text) {
+        allCompletions = [text].concat(allCompletions);
+    }
     const totalElements = recq.data?.pages.at(0)?.totalElements || 0;
     const [window, setWindow] = useState(0);
 
@@ -188,7 +190,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     return (
         <div className="text-primary-1 flex min-h-fit max-w-full items-center">
             <Label>
-                Add a tag to your listing:
+                Tags:
                 <Combobox
                     onChange={(v: string) => v && addTag(v)}
                     onClose={() => {
@@ -235,14 +237,22 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                 recq.fetchNextPage();
                         };
 
+                        const MoreTags = ({ show }: { show: boolean }) => (
+                            <Ellipsis
+                                className={twMerge(
+                                    'text-primary-1',
+                                    totalElements > 5 && show ? '' : 'hidden'
+                                )}
+                            />
+                        );
+
                         return (
                             <>
                                 <ComboboxInput
                                     as="input"
                                     value={text}
                                     onChange={controlComponent}
-                                    placeholder="...tag your listing!"
-                                    className="ml-1 min-w-fit grow"
+                                    className="mx-1 min-w-fit grow border-b"
                                     onKeyDownCapture={handleKeyPress}
                                 />
                                 <ComboboxOptions
@@ -251,6 +261,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                     className="py-1"
                                     onWheelCapture={handleScroll}
                                 >
+                                    <MoreTags show={window > 0} />
                                     {allCompletions
                                         .slice(window, window + 5)
                                         .map((s, i) => (
@@ -268,6 +279,9 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                                 />
                                             </ComboboxOption>
                                         )) || []}
+                                    <MoreTags
+                                        show={window + 5 < totalElements}
+                                    />
                                 </ComboboxOptions>
                             </>
                         );
