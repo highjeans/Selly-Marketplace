@@ -1,5 +1,5 @@
 import { useAuth } from '@/hooks/useAuth';
-import React, { ReactNode } from 'react';
+import React from 'react';
 import env from '@/lib/env';
 import { useQuery } from 'react-query';
 import { HttpError } from '@/lib/types/misc';
@@ -77,10 +77,12 @@ const ReceivedOffers: React.FC = () => {
             />
             <CollapsibleList
                 title="Accepted"
+                collapsed={true}
                 list={replaceWithText(accepted, 'No accepted offers')}
             />
             <CollapsibleList
                 title="Declined"
+                collapsed={true}
                 list={replaceWithText(declined, 'No declined offers')}
             />
         </div>
