@@ -55,6 +55,7 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 buttons: (
                     <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
                         <OfferButtons
+                            offerId={props.offer.offerId}
                             offerState={props.offer.offerState}
                             makerID={props.offer.makerID}
                             className={buttonCN}
@@ -227,13 +228,31 @@ const UserInfo: React.FC<{
 const OfferButtons: React.FC<{
     offerState: OfferState;
     makerID: string;
+    offerId: string;
     className: string;
-}> = ({ offerState, className, makerID }) => {
+}> = ({ offerState, className, makerID, offerId }) => {
+    // accept and decline buttons
+    const { token } = useAuth();
+    const post = (url: string) => {
+        return async () => {
+            await fetch(env.VITE_API_URL + '/offer/' + url + offerId, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + token,
+                },
+                method: 'POST',
+            });
+        };
+    };
     const redirect = useNavigate();
 
     return offerState === OfferState.PENDING ? (
         <>
-            <Button variant="primary" className={className}>
+            <Button
+                variant="primary"
+                className={className}
+                onClick={post('accept/')}
+            >
                 Accept
             </Button>
             <Button
@@ -243,7 +262,11 @@ const OfferButtons: React.FC<{
             >
                 Message
             </Button>
-            <Button variant="secondary" className={className}>
+            <Button
+                variant="secondary"
+                className={className}
+                onClick={post('decline/')}
+            >
                 Decline
             </Button>
         </>
