@@ -11,7 +11,7 @@ import Collapsible from '@/components/common/Collapsible';
 const ReceivedOffers: React.FC = () => {
     const { token } = useAuth();
     const { isLoading, data, error } = useQuery<OfferCardDTO[]>({
-        queryKey: ['offer', 'recieved'],
+        queryKey: ['offer', 'received'],
         queryFn: async () => {
             const res = await fetch(env.VITE_API_URL + '/offer/received', {
                 headers: {
