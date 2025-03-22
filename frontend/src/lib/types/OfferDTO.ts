@@ -7,6 +7,7 @@ export enum OfferState {
 }
 
 export type OfferCardDTO = {
+    offerId: string;
     price: number;
     paymentMethod: PaymentMethod;
     listingTitle: string;
