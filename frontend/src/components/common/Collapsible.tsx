@@ -2,11 +2,17 @@ import { Button } from '@headlessui/react';
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-const CollapsibleList: React.FC<{
+type Props = {
     title: string;
     collapsed?: boolean;
-    list: JSX.Element[];
-}> = ({ title, collapsed = false, list }) => {
+    children?: React.ReactNode;
+};
+
+export default function Collapsible({
+    title,
+    collapsed = false,
+    children,
+}: Props) {
     // TODO: get fred to review
     const [isCollapsed, setCollapsed] = useState(collapsed);
 
@@ -25,10 +31,8 @@ const CollapsibleList: React.FC<{
                 <p className="text-secondary-1 text-3xl font-bold">{title}</p>
             </Button>
             <div className={'mb-2 sm:mx-8 ' + (isCollapsed ? 'hidden' : '')}>
-                {list}
+                {children}
             </div>
         </div>
     );
-};
-
-export default CollapsibleList;
+}

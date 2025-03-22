@@ -6,7 +6,7 @@ import { HttpError } from '@/lib/types/misc';
 import MiniListing from '@/components/common/MiniListing';
 import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
 import { Loading } from '@/components/common/Loading';
-import CollapsibleList from '@/components/common/CollapsibleList';
+import Collapsible from '@/components/common/Collapsible';
 
 const ReceivedOffers: React.FC = () => {
     const { token } = useAuth();
@@ -71,20 +71,21 @@ const ReceivedOffers: React.FC = () => {
 
     return (
         <div className="flex flex-col gap-1">
-            <CollapsibleList
-                title="Pending"
-                list={replaceWithText(pending, 'No pending offers')}
-            />
-            <CollapsibleList
-                title="Accepted"
-                collapsed={true}
-                list={replaceWithText(accepted, 'No accepted offers')}
-            />
-            <CollapsibleList
-                title="Declined"
-                collapsed={true}
-                list={replaceWithText(declined, 'No declined offers')}
-            />
+            <Collapsible title="Pending">
+                <div className="flex flex-col gap-2">
+                    {replaceWithText(pending, 'No pending offers')}
+                </div>
+            </Collapsible>
+            <Collapsible title="Accepted">
+                <div className="flex flex-col gap-2">
+                    {replaceWithText(accepted, 'No accepted offers')}
+                </div>
+            </Collapsible>
+            <Collapsible title="Declined">
+                <div className="flex flex-col gap-2">
+                    {replaceWithText(declined, 'No declined offers')}
+                </div>
+            </Collapsible>
         </div>
     );
 };
