@@ -17,28 +17,55 @@ function ImageUpload({
     position,
 }: ImageUploadProps) {
     return (
-        <div className="m-1" style={{width: "100%", height: "100%", position: "relative"}}>
+        <div
+            className="m-1"
+            style={{ width: '100%', height: '100%', position: 'relative' }}
+        >
             {imgFile && (
-                <Button style={{position: 'absolute', right: '-1%', top: '-8%' }}
-                        onClick={() => removeImage(position)}
-                        aria-label={position === 0 ? "Delete main picture" : "Delete picture " + position}>
-                <CircleX
-                    className="circle-x"
-                    style={{ top: '0%', right: '0px', position: 'absolute' }} />
+                <Button
+                    style={{ position: 'absolute', right: '-1%', top: '-8%' }}
+                    onClick={() => removeImage(position)}
+                    aria-label={
+                        position === 0
+                            ? 'Delete main picture'
+                            : 'Delete picture ' + position
+                    }
+                >
+                    <CircleX
+                        className="circle-x"
+                        style={{
+                            top: '0%',
+                            right: '0px',
+                            position: 'absolute',
+                        }}
+                    />
                 </Button>
             )}
-            <div className="rectangle static items-center overflow-hidden" style={{textAlign: "center", backgroundColor: imgFile ? '#cbbeac' : 'none'}}>
+            <div
+                className="rectangle static items-center overflow-hidden"
+                style={{
+                    textAlign: 'center',
+                    backgroundColor: '#cbbeac',
+                }}
+            >
                 {!imgFile && (
                     <>
-                        <label className="text-secondary-1 text-xl font-medium" htmlFor={'picture ' + position} style={{position: 'absolute', top: '0%'}}>
-                            {position === 0 ? "Upload main picture" : "Upload picture " + position}
+                        <label
+                            className="text-secondary-1 text-xl font-medium"
+                            htmlFor={'picture ' + position}
+                            style={{ position: 'absolute', top: '0%' }}
+                        >
+                            {position === 0
+                                ? 'Upload main picture'
+                                : 'Upload picture ' + position}
                         </label>
                         <input
-                            id={"picture " + position}
+                            id={'picture ' + position}
                             className="imgInput"
                             type="file"
                             accept="image/*"
                             onChange={addImage}
+                            multiple={true}
                         />
                         <CirclePlus className="circle-plus" />
                     </>
@@ -46,7 +73,7 @@ function ImageUpload({
                 {imgFile && (
                     <>
                         <img
-                            className="object-contain h-full w-full"
+                            className="h-full w-full object-contain"
                             alt={''}
                             src={URL.createObjectURL(imgFile)}
                             style={{

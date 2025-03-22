@@ -13,18 +13,24 @@ function CreateListingPictures() {
     const [numToShow, setNumToShow] = useState<number>(10);
 
     function imageAdder(e: React.FormEvent<HTMLInputElement>) {
-        const file = e.currentTarget.files;
-        if (file && file[0]) {
-            setListingPictures([...listingPictures, file[0]]);
+        const files = e.currentTarget.files;
+        let newListingPics = listingPictures;
+        if (files) {
+            for (let i = 0; i < files.length; i++) {
+                if (files[i] && newListingPics.length < 20) {
+                    newListingPics = [...newListingPics, files[i]];
+                } else {
+                    break;
+                }
+            }
+            setListingPictures(newListingPics);
 
-            if ([...listingPictures, file[0]].length >= 15) {
+            if (newListingPics.length >= 15) {
                 setNumToShow(20);
-            } else if ([...listingPictures, file[0]].length >= 10) {
+            } else if (newListingPics.length >= 10) {
                 setNumToShow(15);
             }
-
         }
-
     }
 
     function imageRemover(index: number) {
@@ -80,7 +86,6 @@ function CreateListingPictures() {
         navigate('/listings/' + listingId);
     }
 
-
     return (
         <div className="flex flex-col gap-2">
             <div className="flex flex-row justify-between gap-2">
@@ -100,16 +105,14 @@ function CreateListingPictures() {
             >
                 {Array.from({ length: 20 }, (_, index) => (
                     <>
-                        { numToShow > index &&
+                        {numToShow > index && (
                             <ImageUpload
                                 addImage={imageAdder}
                                 removeImage={imageRemover}
-                                imgFile={
-                                    listingPictures[index]
-                                }
+                                imgFile={listingPictures[index]}
                                 position={index}
                             />
-                        }
+                        )}
                     </>
                 ))}
             </div>
@@ -125,7 +128,6 @@ function CreateListingPictures() {
                 </Button>
                 <Button onClick={uploadImages}>Submit</Button>
             </div>
-
         </div>
     );
 }
