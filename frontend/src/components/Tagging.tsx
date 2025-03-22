@@ -83,11 +83,6 @@ const Tag: React.FC<TagProps> = ({
     );
 };
 
-// Create a forward ref to an input element to make all props of an input element available
-const extendWithInputProps = React.forwardRef<
-    HTMLInputElement,
-    React.InputHTMLAttributes<HTMLInputElement>
->((props, ref) => <input ref={ref} {...props} />);
 // Tag editor component:
 type TagsEditorProps = UseControllerProps<TNewListingData, 'tags'>;
 export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
@@ -140,14 +135,12 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
 
     // Fetch recommendations when input changes:
     const [textDB] = useDebounce(text, 250);
-    const [currentPage, setPage] = useState(0);
     const recq = useInfiniteQuery({
         queryKey: ['tag', 'completions'],
         queryFn: async ({ pageParam = 0 }) => {
             if (text.length === 0) {
                 return;
             }
-            setPage(pageParam);
             if (!regex) return; // TODO: Handle Error
             const tag = z.string().regex(regex.full);
             const res = await fetch(
@@ -159,19 +152,23 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             return parsed.data;
         },
         getNextPageParam: (page) =>
-            page ? page.number + (page.last ? 0 : 1) : 0,
-        getPreviousPageParam: (page) =>
-            page ? Math.max(0, page.number - 1) : 0,
+            !page || page.last ? undefined : page.number + 1,
     });
     useEffect(() => {
         recq.refetch();
     }, [textDB]);
 
+    const allCompletions =
+        recq.data?.pages
+            .map((p) => p?.content || [])
+            .reduce((l, r) => l.concat(r)) || [];
+    const [window, setWindow] = useState(0);
+
     // Output:
     return (
         <div className="text-primary-1 flex min-h-fit max-w-full items-center">
             {field.value.length === 0 ? undefined : (
-                <div className="w-fit max-w-200">
+                <div className="w-fit max-w-3/4">
                     <TagsViewer tags={field.value} mkFunct={mkRemove} />
                 </div>
             )}
@@ -184,42 +181,47 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                     const handleKeyPress: React.KeyboardEventHandler<
                         HTMLInputElement
                     > = (e) => {
-                        console.log(
-                            activeIndex,
-                            recq.data?.pages.at(currentPage)
-                                ?.numberOfElements || 0
-                        );
+                        if (activeIndex != 2 || recq.isFetching) return;
 
                         if (
-                            activeIndex == null ||
-                            activeIndex + 1 <
-                                (recq.data?.pages.at(currentPage)
-                                    ?.numberOfElements || 0)
-                        )
+                            e.key === 'ArrowDown' &&
+                            window + 5 <
+                                (recq.data?.pages.at(0)?.totalElements || 0)
+                        ) {
+                            if (recq.hasNextPage) recq.fetchNextPage();
+                            setWindow((p) => p + 1);
+                            e.preventDefault();
                             return;
-                        console.log('magic');
-
-                        if (e.key === 'ArrowDown') recq.fetchNextPage();
-                        if (e.key === 'ArrowUp') recq.fetchPreviousPage();
+                        }
+                        if (e.key === 'ArrowUp' && window > 0) {
+                            setWindow((p) => p - 1);
+                            e.preventDefault();
+                            return;
+                        }
                     };
 
                     return (
                         <>
                             <ComboboxInput
-                                as={extendWithInputProps}
+                                as="input"
                                 value={text}
                                 onChange={controlComponent}
                                 placeholder="...tag your listing!"
                                 className="ml-1 min-w-fit grow"
                                 onKeyDownCapture={handleKeyPress}
                             />
-                            <ComboboxOptions anchor="bottom start" className="">
-                                {recq.data?.pages
-                                    .at(currentPage)
-                                    ?.content.map((s, i) => (
+                            <ComboboxOptions
+                                as="ul"
+                                anchor="bottom start"
+                                className="py-1"
+                            >
+                                {allCompletions
+                                    .slice(window, window + 5)
+                                    .map((s, i) => (
                                         <ComboboxOption
                                             key={i}
                                             value={s}
+                                            as="li"
                                             className="data-[focus]:*:bg-primary-5 py-0.5 data-[focus]:*:border-1"
                                         >
                                             <Tag
