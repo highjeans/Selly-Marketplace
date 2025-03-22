@@ -3,7 +3,7 @@ import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
 import env from '@/lib/env';
 import Image from '@/components/common/Image';
 import Button from './Button';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import { Loading } from './Loading';
 import highlight from '@/lib/highlight';
 import { PaymentMethod, SearchType } from '@/lib/types/misc';
@@ -135,6 +135,8 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
     );
 };
 
+const imageClassName =
+    'relative overflow-y-clip min-h-48 h-48 w-full sm:min-h-0 sm:min-w-48 sm:h-full sm:max-w-48';
 const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     const { data, status } = useQuery({
         queryKey: `listing-thumbnail/${pubid}`,
@@ -157,7 +159,7 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
 
     switch (status) {
         case 'loading':
-            return <Loading />;
+            return <Loading className={imageClassName + ' bg-secondary-5'} />;
         case 'error':
             return <NoData />;
         default:
@@ -166,8 +168,9 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
 };
 
 // TODO: get hux review the following 2 functional components in case of any breaking changes
-const imageClassName = 'relative overflow-y-clip h-48 w-full sm:h-full sm:w-64';
-const NoData = () => <PlaceHolderImage className={imageClassName} />;
+const NoData = () => (
+    <PlaceHolderImage className={imageClassName + ' bg-secondary-5'} />
+);
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
     <Link to={`/listings/${pubid}/pictures`} className={imageClassName}>
         <Image
@@ -233,6 +236,8 @@ const OfferButtons: React.FC<{
 }> = ({ offerState, className, makerID, offerId }) => {
     // accept and decline buttons
     const { token } = useAuth();
+
+    const qc = useQueryClient();
     const post = (url: string) => {
         return async () => {
             await fetch(env.VITE_API_URL + '/offer/' + url + offerId, {
@@ -242,6 +247,8 @@ const OfferButtons: React.FC<{
                 },
                 method: 'POST',
             });
+            // invalidate query cache
+            qc.invalidateQueries({ queryKey: ['offer'] });
         };
     };
     const redirect = useNavigate();
