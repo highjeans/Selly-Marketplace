@@ -116,7 +116,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
 
     // Event handler for the main combobox
     const addTag = (tag: string) => {
-        if (tag == null || !regex?.full.test(tag)) return;
+        if (!regex?.full.test(tag)) return;
         setText('');
         updateTags({ key: 'add', toAdd: tag.replace(/-$/, '') });
     };
@@ -158,10 +158,11 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
         recq.refetch();
     }, [textDB]);
 
-    const allCompletions =
+    const allCompletions = (regex?.full.test(text) ? [text] : []).concat(
         recq.data?.pages
             .map((p) => p?.content || [])
-            .reduce((l, r) => l.concat(r)) || [];
+            .reduce((l, r) => l.concat(r)) || []
+    );
     const [window, setWindow] = useState(0);
 
     // Output:
@@ -174,7 +175,10 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             )}
             <Combobox
                 onChange={(v: string) => v && addTag(v)}
-                onClose={() => setText('')}
+                onClose={() => {
+                    setText('');
+                    setWindow(0);
+                }}
                 disabled={field.disabled}
             >
                 {({ activeIndex }) => {
