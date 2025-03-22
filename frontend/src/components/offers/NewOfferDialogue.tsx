@@ -68,7 +68,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     });
 
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
-        const res = await fetch(env.VITE_API_URL + '/offer/create', {
+        await fetch(env.VITE_API_URL + '/offer/create', {
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: 'Bearer ' + token,
@@ -83,8 +83,6 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 paymentMethod: data.paymentMethod,
             }),
         });
-
-        console.log(res);
     };
 
     // https://react-hook-form.com/faqs#Howtosharerefusage
