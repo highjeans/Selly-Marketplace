@@ -8,6 +8,7 @@ type ImageUploadProps = {
     removeImage: (index: number) => void;
     imgFile: File | null;
     position: number;
+    submitting: boolean;
 };
 
 function ImageUpload({
@@ -15,6 +16,7 @@ function ImageUpload({
     removeImage,
     imgFile,
     position,
+    submitting
 }: ImageUploadProps) {
     return (
         <div
@@ -23,6 +25,7 @@ function ImageUpload({
         >
             {imgFile && (
                 <Button
+                    disabled={submitting}
                     style={{ position: 'absolute', right: '-1%', top: '-8%' }}
                     onClick={() => removeImage(position)}
                     aria-label={
@@ -45,7 +48,7 @@ function ImageUpload({
                 className="rectangle static items-center overflow-hidden"
                 style={{
                     textAlign: 'center',
-                    backgroundColor: '#cbbeac',
+                    backgroundColor: '#efdebd',
                 }}
             >
                 {!imgFile && (
@@ -60,6 +63,7 @@ function ImageUpload({
                                 : 'Upload picture ' + position}
                         </label>
                         <input
+                            disabled={submitting}
                             id={'picture ' + position}
                             className="imgInput"
                             type="file"

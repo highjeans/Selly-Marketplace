@@ -11,6 +11,7 @@ function CreateListingPictures() {
     const listingId = params.listingId;
     const [listingPictures, setListingPictures] = useState<File[]>([]);
     const [numToShow, setNumToShow] = useState<number>(10);
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
     function imageAdder(e: React.FormEvent<HTMLInputElement>) {
         const files = e.currentTarget.files;
@@ -75,6 +76,7 @@ function CreateListingPictures() {
     }
 
     async function uploadImages() {
+        setIsSubmitting(true);
         for (let i = 0; i < listingPictures.length; i++) {
             const b64 = (await convertToBase64(listingPictures[i])) as string;
             if (b64 != null) {
@@ -111,6 +113,7 @@ function CreateListingPictures() {
                                 removeImage={imageRemover}
                                 imgFile={listingPictures[index]}
                                 position={index}
+                                submitting={isSubmitting}
                             />
                         )}
                     </>
@@ -119,6 +122,7 @@ function CreateListingPictures() {
 
             <div className="flex flex-row gap-2">
                 <Button
+                    disabled={isSubmitting}
                     variant="secondary"
                     onClick={() =>
                         navigate('/listings/' + listingId + '/pictures')
@@ -126,7 +130,7 @@ function CreateListingPictures() {
                 >
                     Go back
                 </Button>
-                <Button onClick={uploadImages}>Submit</Button>
+                <Button disabled={isSubmitting} onClick={uploadImages}>Submit</Button>
             </div>
         </div>
     );
