@@ -1,12 +1,12 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 
-import RootLayout from './layouts/root.tsx';
+import RootLayout from '@/layouts/root';
 
-import Index from './pages/index';
-import GDPRPolicy from './pages/gdpr-policy';
+import Index from '@/pages/index';
+import GDPRPolicy from '@/pages/gdpr-policy';
 
 import Login from './pages/auth/login';
-import SignUp from './pages/auth/signup';
+import { SignUp } from './pages/auth/signup';
 import SignUpSuccess from './pages/auth/signup-success';
 import SignUpActivate from './pages/auth/signup-activate';
 import ForgotPassword from './pages/auth/forgot-password';
@@ -15,18 +15,20 @@ import Profile from './pages/profile';
 
 import NewListing from './pages/listings/new-listing';
 import EditListing from './pages/listings/edit-listing';
-import Listing from './pages/listings/listing';
-import OffersTest from './pages/offers/OffersTest';
+import { Listing } from './pages/listings/listing';
 import Search from './pages/search';
 
-import NotFound from './pages/not-found';
-import ProtectedRoute from './components/ProtectedRoute';
-import ListingPictures from './pages/listingPictures/listing-pictures.tsx';
-import CreateListingPictures from './pages/listingPictures/create-listing-pictures.tsx';
-import EditListingPictures from './pages/listingPictures/edit-listing-pictures.tsx';
-import MessagesLayout from './layouts/messages';
-import EmptyMessage from './pages/messages/empty.tsx';
-import MessageView from './pages/messages/message.tsx';
+import NotFound from '@/pages/not-found';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import ListingPictures from '@/pages/listingPictures/listing-pictures';
+import CreateListingPictures from '@/pages/listingPictures/create-listing-pictures';
+import EditListingPictures from '@/pages/listingPictures/edit-listing-pictures';
+import MessagesLayout from '@/layouts/messages';
+import EmptyMessage from '@/pages/messages/empty';
+import OfferCreate from '@/pages/offers/OfferCreate';
+
+import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
+import NewMessage from '@/pages/messages/new';
 
 function Router() {
     return (
@@ -52,6 +54,11 @@ function Router() {
                         />
                     </Route>
 
+                    <Route
+                        path="new-offer/:id"
+                        element={<OfferCreate />}
+                    ></Route>
+
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
 
@@ -73,9 +80,19 @@ function Router() {
                         <Route path="new-listing" element={<NewListing />} />
                     </Route>
 
-                    <Route path="offertest" element={<OffersTest />}></Route>
+                    <Route
+                        path="reviews/:revieweeId"
+                        element={<ReviewsPage />}
+                    />
 
                     <Route path="search/:stype?/:sfor?" element={<Search />} />
+                    <Route path="listing-pictures">
+                        <Route index element={<ListingPictures />} />
+                        <Route
+                            path=":productid"
+                            element={<ListingPictures />}
+                        />
+                    </Route>
 
                     <Route path="profile">
                         <Route index element={<Profile />} />
@@ -85,9 +102,10 @@ function Router() {
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
                         <Route path="messages" element={<MessagesLayout />}>
+                            <Route path="new" element={<NewMessage />} />
                             <Route
                                 path=":recepientId"
-                                element={<MessageView />}
+                                element={<MessagesLayout />}
                             />
                             <Route index element={<EmptyMessage />} />
                         </Route>

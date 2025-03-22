@@ -2,24 +2,25 @@ import { Paged } from '@/lib/paged';
 import Input from '@/components/common/Input';
 import {
     Baseline,
-    Coins,
     Loader2,
     Package,
     SearchIcon,
     Tags,
     Text,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient, UseQueryResult } from 'react-query';
+import { useState } from 'react';
+import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
 import { ZPublicListing } from './listings/listing';
 import env from '@/lib/env';
-import { useAuth } from '@/hooks/useAuth';
-import { Select } from '@headlessui/react';
 import { TagsViewer } from '@/components/Tagging';
 import { useParams } from 'react-router';
 import Button from '@/components/common/Button';
 import { useNavigate } from 'react-router';
+import { Select, SelectItem } from '@/components/common/Select';
+import { useAuth } from '@/hooks/useAuth';
+import { useDebounce } from 'use-debounce';
+import Image from '@/components/common/Image';
 
 enum SearchType {
     Title = 'title',
@@ -64,35 +65,106 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
             : listing.description;
     const tagfn =
         searchType === SearchType.Tag
-            ? (name: string) => name.indexOf(searchFor) != -1
+            ? (name: string) =>
+                  searchFor.length == 0 ? false : name.indexOf(searchFor) != -1
             : undefined;
 
     const nav = useNavigate();
 
+    const thumbnail_res = useQuery({
+        queryKey: `search-listing-thumbnail/${listing.publicId}`,
+        queryFn: async () => {
+            const url = `${env.VITE_API_URL}/listing-pictures/listing/${listing.publicId}`;
+            const res = await fetch(url);
+
+            if (!res.ok) return;
+            const json = (await res.json()) as {
+                id: string;
+                picture: string;
+                position: number;
+            }[];
+            if (json.length > 0) {
+                const first = json.sort((a, b) => a.position - b.position)[0];
+                return first.picture;
+            }
+        },
+    });
+
+    const pfp_res = useQuery({
+        queryKey: `search-listing-pfp/${listing.publicId}`,
+        queryFn: async () => {
+            const url =
+                env.VITE_API_URL + '/profiles/avatars/' + listing.authorId;
+            const res = await fetch(url);
+
+            if (!res.ok) return undefined;
+
+            return URL.createObjectURL(await res.blob());
+        },
+    });
+
     return (
         <div
-            className="grid cursor-pointer grid-cols-[max-content_max-content_auto] grid-rows-3 items-center gap-2 border p-1"
+            className="flex cursor-pointer flex-row items-center gap-4"
             onClick={() => nav(`/listings/${listing.publicId}`)}
         >
-            <img
-                src="https://picsum.photos/150/150"
-                height="200"
-                className="row-span-3 rounded-lg"
-            />
-            <p className="col-span-2 text-lg">{title}</p>
-            <div className="flex items-center">
-                <div className="bg-primary-1 text-primary-4 flex h-7 w-7 items-center justify-center rounded-full">
-                    f
+            <p>{pfp_res.isError}</p>
+            <div className="relative flex aspect-[16/9] h-30 overflow-hidden bg-[#999]">
+                {thumbnail_res.data ? (
+                    <>
+                        <div
+                            className="absolute inset-0 bg-cover bg-center"
+                            style={{
+                                backgroundImage: `url('data:image/png;base64,${thumbnail_res.data}')`,
+                                filter: 'blur(20px)',
+                                transform: 'scale(1.1)',
+                            }}
+                        />
+                        <img
+                            src={'data:image/png;base64,' + thumbnail_res.data}
+                            className="relative h-full w-full rounded-lg object-contain"
+                        />
+                    </>
+                ) : (
+                    <div className="row-span-3 flex h-30 w-full items-center justify-center">
+                        No image :(
+                    </div>
+                )}
+            </div>
+            <div className="flex min-h-30 flex-grow flex-row flex-wrap items-center gap-1">
+                <div className="flex h-30 w-[300px] flex-col justify-center">
+                    <p className="text-lg">{title}</p>
+                    <TagsViewer tags={listing.tags} highlight={tagfn} />
+                    <div className="text-secondary-1 mt-2 flex flex-row items-center gap-1">
+                        <p>Listed by</p>
+                        <Image
+                            src={pfp_res.data}
+                            forceFallback={pfp_res.data == undefined}
+                            className="h-5 w-5 rounded-full"
+                            fallback={
+                                <div className="bg-primary-1 text-primary-4 flex h-5 w-5 items-center justify-center rounded-full text-xs">
+                                    {listing.authorName &&
+                                    listing.authorName.length > 0
+                                        ? listing.authorName[0].toUpperCase()
+                                        : 'A'}
+                                </div>
+                            }
+                        />
+                        <p>{listing.authorName || 'Anonymous'}</p>
+                    </div>
+                    <p className="text-secondary-2 text-sm italic">
+                        99% positive reviews
+                    </p>
                 </div>
-                <p className="mx-3 text-lg">{listing.authorName}</p>
-                <em className="text-sm">93% positive</em>
+                <div className="flex w-[250px] flex-col">
+                    <p className="text-3xl font-bold">
+                        £{listing.askingPrice.toFixed(2)}
+                    </p>
+                    <p className="text-secondary-2 text-sm italic">
+                        {description}
+                    </p>
+                </div>
             </div>
-            <p>{description}</p>
-            <div className="flex items-center">
-                <p className="text-2xl">£{listing.askingPrice.toFixed(2)}</p>
-                <Coins className="mx-2" />
-            </div>
-            <TagsViewer tags={listing.tags} highlight={tagfn} />
         </div>
     );
 };
@@ -100,24 +172,23 @@ const DisplayListing: React.FC<DisplayListingProps> = ({
 const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
     switch (type) {
         case SearchType.Title:
-            return <Baseline />;
+            return <Baseline className="text-secondary-2" />;
         case SearchType.Description:
-            return <Text />;
+            return <Text className="text-secondary-2" />;
         case SearchType.Tag:
-            return <Tags />;
+            return <Tags className="text-secondary-2" />;
     }
 };
-const STOption: React.FC<{ st: SearchType }> = ({ st }) => (
-    <option value={st}>{st.charAt(0).toUpperCase() + st.slice(1)}</option>
-);
 
 type SearchParams = {
     stype: SearchType;
     sfor: string;
 };
 const Search: React.FC = () => {
+    const { isLoggedIn, token } = useAuth();
     const navigate = useNavigate();
     const params = useParams<SearchParams>();
+
     const defaultType =
         params.stype != undefined ? params.stype : SearchType.Title;
     const defaultFor = params.sfor != undefined ? params.sfor : '';
@@ -125,27 +196,29 @@ const Search: React.FC = () => {
     const [searchType, setSearchType] = useState<SearchType>(defaultType);
     const [searchFor, setSearchFor] = useState<string>(defaultFor);
 
+    const [searchForDB] = useDebounce(searchFor, 1000);
+
     const extension =
-        searchFor.trim().length === 0 ? 'all' : `${searchType}/${searchFor}`;
+        searchForDB.trim().length === 0
+            ? 'all'
+            : `${searchType}/${searchForDB || 'all'}`;
     const queryData = {
         queryKey: ['search' + extension],
         queryFn: async () => {
-            const url = `${env.VITE_API_URL}/listings/` + extension;
+            const url = `${env.VITE_API_URL}/search/` + extension;
             const res = await fetch(url, {
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    ...(isLoggedIn()
+                        ? { Authorization: 'Bearer ' + token }
+                        : {}),
+                },
             });
             // TODO: Use listing's HttpError (but public)
             if (!res.ok) return Promise.reject('Failed to search!');
             return res.json();
         },
     };
-    // Invalidate queries when search parameters are changed:
-    const qClient = useQueryClient();
-    useEffect(() => {
-        if (searchFor.length > 0) qClient.fetchQuery(queryData);
-    }, [searchType, searchFor]);
 
-    const { token } = useAuth();
     const results = useQuery<SearchResults, string>(queryData);
 
     const DisplayResults: React.FC<UseQueryResult<SearchResults, string>> = (
@@ -176,7 +249,7 @@ const Search: React.FC = () => {
             <DisplayListing
                 key={i}
                 listing={l}
-                searchFor={searchFor}
+                searchFor={searchFor.trim()}
                 searchType={searchType}
             />
         );
@@ -184,7 +257,7 @@ const Search: React.FC = () => {
         // Undefined or empty content
         if (res.data == undefined || res.data.content.length == 0)
             return (
-                <div className="h-full text-center">
+                <div className="h-full flex-grow text-center">
                     <h1 className="text-secondary-1 m-auto w-fit text-2xl">
                         No listings found :(
                     </h1>
@@ -192,46 +265,64 @@ const Search: React.FC = () => {
             );
 
         return (
-            <div className="text-secondary-1 h-full border p-2">
-                {res.data?.content.map(disp)}
+            <div className="text-secondary-1 h-full">
+                {res.data?.content.map((item, index) => (
+                    <div
+                        key={index}
+                        className="mb-2 border-b border-[#00000011] pb-2 last:mb-0 last:border-b-0 last:pb-0"
+                    >
+                        {disp(item, index)}
+                    </div>
+                ))}
             </div>
         );
     };
 
     return (
-        <div className="flex flex-grow flex-col gap-4">
-            <div className="ml-auto">
-                <Button
-                    className="flex flex-row items-center gap-2"
-                    onClick={() => navigate('/new-listing')}
-                >
-                    <Package size={20} />
-                    New Listing
-                </Button>
-            </div>
-            <div className="text-secondary-1 mb-2 flex flex-grow items-center gap-1">
-                <div className="relative w-full">
+        <div className="flex flex-grow flex-col gap-8">
+            {isLoggedIn() && (
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-secondary-1 text-xl leading-6 font-semibold">
+                            Welcome back!
+                        </h1>
+                        <h2 className="text-secondary-2 text-sm">
+                            Find what you're looking for today.
+                        </h2>
+                    </div>
+                    <Button
+                        className="flex flex-row items-center gap-2"
+                        onClick={() => navigate('/new-listing')}
+                    >
+                        <Package size={20} />
+                        New Listing
+                    </Button>
+                </div>
+            )}
+            <div className="text-secondary-1 mb-2 flex items-center gap-2">
+                <div className="relative h-fit w-full">
                     <SearchIcon
-                        size={30}
-                        className="text-secondary-2 absolute top-2 left-1"
+                        size={16}
+                        className="text-secondary-2 absolute top-1/2 left-3 -translate-y-1/2"
                     />
                     <Input
                         value={searchFor}
-                        className="pl-7"
+                        className="w-full pl-8"
                         onChange={(e) => setSearchFor(e.currentTarget.value)}
                     />
                 </div>
                 <Select
-                    className="max-w-fit"
-                    onChange={(e) =>
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                         setSearchType(e.currentTarget.value as SearchType)
                     }
-                    value={searchType}
                 >
-                    <STOption st={SearchType.Title} />
-                    <STOption st={SearchType.Description} />
-                    <STOption st={SearchType.Tag} />
+                    <SelectItem value={SearchType.Title}>Title</SelectItem>
+                    <SelectItem value={SearchType.Description}>
+                        Description
+                    </SelectItem>
+                    <SelectItem value={SearchType.Tag}>Tag</SelectItem>
                 </Select>
+
                 <STIcon type={searchType} />
             </div>
             <DisplayResults {...results} />

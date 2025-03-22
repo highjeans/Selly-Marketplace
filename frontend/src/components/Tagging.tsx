@@ -8,7 +8,6 @@ import React, {
     KeyboardEventHandler,
     useEffect,
     useState,
-    useReducer,
 } from 'react';
 import { useController, UseControllerProps } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -16,10 +15,10 @@ import { twMerge } from 'tailwind-merge';
 import { z } from 'zod';
 
 // The reducer used to add and remove tags:
-type TagReducer = Reducer<
-    string[],
-    { toAdd: string; key: 'add' } | { removeAt: number; key: 'remove' }
->;
+type TagAction =
+    | { toAdd: string; key: 'add' }
+    | { removeAt: number; key: 'remove' };
+type TagReducer = Reducer<string[], TagAction>;
 const tagEditorReducer: TagReducer = (st, action) => {
     if (action.key === 'add') return st.concat(action.toAdd);
 
@@ -60,7 +59,7 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
     return (
         <p
             className={twMerge(
-                'text-primary-1 bg-secondary-5 m-1 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
+                'text-primary-1 bg-secondary-5 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
                 lit,
                 cursor
             )}
@@ -76,19 +75,15 @@ const Tag: React.FC<TagProps> = ({ text, functionality, highlight }) => {
 };
 
 // Tag editor component:
-type TagsEditorProps = UseControllerProps<TNewListingData>;
+type TagsEditorProps = UseControllerProps<TNewListingData, 'tags'>;
 export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     // Allow this element to be used in forms:
     const { field } = useController(props);
 
-    // Wrap the reducer with a function that also sends data up to the form:
-    const reducer: TagReducer = (st, action) => {
-        const latest = tagEditorReducer(st, action);
-        field.onChange(latest);
-        return latest;
-    };
+    const updateTags = (action: TagAction) =>
+        field.onChange(tagEditorReducer(field.value, action));
+
     // Create state that uses this reducer.
-    const [tags, updateTags] = useReducer<TagReducer>(reducer, []);
     // Functionality generator that removes the tag:
     const mkRemove: TagFunctionalityMaker = (_, i) => ({
         key: 'delete',
@@ -122,15 +117,12 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             return;
         }
         if (!regex) return; // TODO: Handle Error
-        const tag = z.object({
-            popularity: z.number().gte(1),
-            tagName: z.string().regex(regex),
-        });
+        const tag = z.string().regex(regex);
         const res = await fetch(env.VITE_API_URL + `/tag/complete/${text}`);
         if (!res.ok) return; // TODO: Handle Error
         const parsed = Paged(tag).safeParse(await res.json());
         if (!parsed.success) return; // TODO: Handle Error
-        setcmpltns(parsed.data.content.map((x) => x.tagName));
+        setcmpltns(parsed.data.content);
     };
     useEffect(() => {
         complete();
@@ -164,8 +156,8 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     return (
         <>
             <div className="text-primary-1 flex min-h-fit max-w-fit items-center">
-                {tags.length === 0 ? undefined : (
-                    <TagsViewer tags={tags} mkFunct={mkRemove} />
+                {field.value.length === 0 ? undefined : (
+                    <TagsViewer tags={field.value} mkFunct={mkRemove} />
                 )}
                 <div className="relative flex flex-col">
                     <input
@@ -213,5 +205,5 @@ export const TagsViewer: React.FC<TagViewerProps> = ({
             highlight={highlight}
         />
     );
-    return <div className="flex min-h-fit">{tags.map(showTag)}</div>;
+    return <div className="flex min-h-fit gap-1">{tags.map(showTag)}</div>;
 };

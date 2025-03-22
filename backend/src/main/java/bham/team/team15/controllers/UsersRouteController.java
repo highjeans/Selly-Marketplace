@@ -7,6 +7,7 @@ import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.hibernate.validator.constraints.UUID;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +35,8 @@ public class UsersRouteController {
     private final JwtEncoder jwtEncoder;
     private final UserRepository userRepository;
 
-    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager, JwtEncoder jwtEncoder, UserRepository userRepository) {
+    public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager,
+            JwtEncoder jwtEncoder, UserRepository userRepository) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
@@ -44,6 +46,16 @@ public class UsersRouteController {
     @GetMapping("/check")
     public String check() {
         return "";
+    }
+
+    @GetMapping("/usersFullName")
+    public String getUsersFullName(@UUID @RequestParam String id) {
+        return userRepository.findById(java.util.UUID.fromString(id)).orElseThrow().getFullName();
+    }
+
+    @GetMapping("/usersEmail")
+    public String getUsersEmail(@UUID @RequestParam String id) {
+        return userRepository.findById(java.util.UUID.fromString(id)).orElseThrow().getEmail();
     }
 
     @PostMapping("/login")
@@ -69,6 +81,10 @@ public class UsersRouteController {
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<String> signup(@Valid @RequestBody SignupVM userDetails) {
+        if (userDetails.getSecret() == null || !userDetails.getSecret().equals("pancakes")) {
+            return new ResponseEntity<>("Invalid secret", HttpStatus.BAD_REQUEST);
+        }
+
         User user = userService.registerUser(userDetails);
         // TODO: Send activation Email
         return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is
