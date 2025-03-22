@@ -204,10 +204,10 @@ const UserInfo: React.FC<{
                             'bg-primary-1 text-primary-4 flex items-center justify-center rounded-full ' +
                             iconsSize
                         }
-                        style={{ fontSize: 12 }}
+                        style={{ fontSize: 11 }}
                     >
                         {/*TODO: Fix avatar being too small to fit text, currently font is set to a very small size which may be hard to read */}
-                        {isLoggedIn() ? makerName[0] : '?'}
+                        {isLoggedIn() ? makerName[0].toUpperCase() : '?'}
                     </div>
                 }
                 className={'rounded-full'}
