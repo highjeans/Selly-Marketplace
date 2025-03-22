@@ -2,9 +2,10 @@ import ImageSlider from '@/components/ListingPicture/ImageSlider.tsx';
 import { useEffect } from 'react';
 import { useState } from 'react';
 import env from '@/lib/env.ts';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 import { CircleArrowLeft, Pencil } from 'lucide-react';
+import { Button } from '@headlessui/react';
 
 function ListingPictures() {
     const [images, setImages] = useState<string[] | null>(null);
@@ -37,12 +38,13 @@ function ListingPictures() {
         getPictures();
     }, []);
 
+    const navigate = useNavigate();
     return (
         <>
             <div className="relative mb-2 flex w-full items-center justify-between px-8">
-                <Link to={'/listings/' + listingId}>
+                <Button onClick={() => navigate(-1)}>
                     <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 cursor-pointer" />
-                </Link>
+                </Button>
                 <Link to={'/listings/' + listingId + '/edit-pictures'}>
                     <Pencil className="pencil fill-light-gray-1 hover:fill-secondary-4" />
                 </Link>
