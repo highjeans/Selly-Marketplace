@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class OfferCardDTO implements Serializable {
+    private UUID offerId;
     private Double price;
     private PaymentMethod paymentMethod;
     private String listingTitle;
@@ -21,6 +22,7 @@ public class OfferCardDTO implements Serializable {
     private OfferState offerState;
 
     public OfferCardDTO(Offer offer) {
+        this.offerId = offer.getOfferId();
         this.price = offer.getPrice();
         this.paymentMethod = offer.getPaymentMethod();
         this.listingTitle = offer.getListing().getTitle();
@@ -105,4 +107,11 @@ public class OfferCardDTO implements Serializable {
         this.offerState = offerState;
     }
 
+    public UUID getOfferId() {
+        return offerId;
+    }
+
+    public void setOfferId(UUID offerId) {
+        this.offerId = offerId;
+    }
 }
