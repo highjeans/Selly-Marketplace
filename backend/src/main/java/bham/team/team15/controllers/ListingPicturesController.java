@@ -29,13 +29,6 @@ public class ListingPicturesController {
         this.listingRepository = listingRepository;
     }
 
-    // Get List of all ListingPictures
-    @GetMapping("/all")
-    public ResponseEntity<List<ListingPicture>> getAll() {
-        List<ListingPicture> users = listingPictureService.getAll();
-        return ResponseEntity.ok(users);
-    }
-
     @GetMapping("/{id}")
     public Optional<ListingPicture> getListingPicture(@PathVariable("id") Long id) {
         Optional<ListingPicture> listingPicture = listingPictureService.getById(id);
