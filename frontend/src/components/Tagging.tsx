@@ -14,6 +14,7 @@ import { useInfiniteQuery } from 'react-query';
 import { useNavigate } from 'react-router';
 import { twMerge } from 'tailwind-merge';
 import { useDebounce } from 'use-debounce';
+import Label from '@/components/common/Label';
 import { z } from 'zod';
 
 // The reducer used to add and remove tags:
@@ -31,7 +32,10 @@ const tagEditorReducer: TagReducer = (st, action) => {
 
 // Tags can either be clicked themselves or have a clickable delete button:
 type TagFunctionality =
-    | { key: 'click'; onclick?: React.MouseEventHandler }
+    | {
+          key: 'click';
+          onclick?: React.MouseEventHandler & React.KeyboardEventHandler;
+      }
     | { key: 'delete'; ondelete: () => void };
 type TagFunctionalityMaker = (t: string, i: number) => TagFunctionality;
 
@@ -55,6 +59,12 @@ const Tag: React.FC<TagProps> = ({
                 height={15}
                 onClick={functionality.ondelete}
                 className="cursor-pointer"
+                aria-label={`Remove tag: ${text}`}
+                role="button"
+                onKeyDown={(e) => {
+                    if (e.key == 'Enter') functionality.ondelete();
+                }}
+                tabIndex={0}
             />
         );
     const lit = !highlight(text)
@@ -63,7 +73,7 @@ const Tag: React.FC<TagProps> = ({
     const cursor =
         functionality.key === 'click' ? 'cursor-pointer' : 'cursor-default';
     return (
-        <p
+        <span
             className={twMerge(
                 'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
                 lit,
@@ -73,13 +83,21 @@ const Tag: React.FC<TagProps> = ({
                 oc &&
                 ((e) => {
                     e.stopPropagation();
-                    oc?.(e);
+                    oc(e);
                 })
             }
+            role={oc ? 'button' : 'listitem'}
+            onKeyDown={
+                oc &&
+                ((e) => {
+                    if (e.key == 'Enter') oc(e);
+                })
+            }
+            tabIndex={oc ? 0 : undefined}
         >
             {text}
             {btn}
-        </p>
+        </span>
     );
 };
 
@@ -168,77 +186,82 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     // Output:
     return (
         <div className="text-primary-1 flex min-h-fit max-w-full items-center">
+            <Label>
+                Add a tag to your listing:
+                <Combobox
+                    onChange={(v: string) => v && addTag(v)}
+                    onClose={() => {
+                        setText('');
+                        setWindow(0);
+                    }}
+                    disabled={field.disabled}
+                >
+                    {({ activeIndex }) => {
+                        const handleKeyPress: React.KeyboardEventHandler<
+                            HTMLInputElement
+                        > = (e) => {
+                            if (activeIndex != 2 || recq.isFetching) return;
+
+                            if (
+                                e.key === 'ArrowDown' &&
+                                window + 5 <
+                                    (recq.data?.pages.at(0)?.totalElements || 0)
+                            ) {
+                                if (recq.hasNextPage) recq.fetchNextPage();
+                                setWindow((p) => p + 1);
+                                e.preventDefault();
+                                return;
+                            }
+                            if (e.key === 'ArrowUp' && window > 0) {
+                                setWindow((p) => p - 1);
+                                e.preventDefault();
+                                return;
+                            }
+                        };
+
+                        return (
+                            <>
+                                <ComboboxInput
+                                    as="input"
+                                    value={text}
+                                    onChange={controlComponent}
+                                    placeholder="...tag your listing!"
+                                    className="ml-1 min-w-fit grow"
+                                    onKeyDownCapture={handleKeyPress}
+                                />
+                                <ComboboxOptions
+                                    as="ul"
+                                    anchor="bottom start"
+                                    className="py-1"
+                                >
+                                    {allCompletions
+                                        .slice(window, window + 5)
+                                        .map((s, i) => (
+                                            <ComboboxOption
+                                                key={i}
+                                                value={s}
+                                                as="li"
+                                                className="data-[focus]:*:bg-primary-5 py-0.5 data-[focus]:*:border-1"
+                                            >
+                                                <Tag
+                                                    text={s}
+                                                    functionality={{
+                                                        key: 'click',
+                                                    }}
+                                                />
+                                            </ComboboxOption>
+                                        )) || []}
+                                </ComboboxOptions>
+                            </>
+                        );
+                    }}
+                </Combobox>
+            </Label>
             {field.value.length === 0 ? undefined : (
                 <div className="w-fit max-w-3/4">
                     <TagsViewer tags={field.value} mkFunct={mkRemove} />
                 </div>
             )}
-            <Combobox
-                onChange={(v: string) => v && addTag(v)}
-                onClose={() => {
-                    setText('');
-                    setWindow(0);
-                }}
-                disabled={field.disabled}
-            >
-                {({ activeIndex }) => {
-                    const handleKeyPress: React.KeyboardEventHandler<
-                        HTMLInputElement
-                    > = (e) => {
-                        if (activeIndex != 2 || recq.isFetching) return;
-
-                        if (
-                            e.key === 'ArrowDown' &&
-                            window + 5 <
-                                (recq.data?.pages.at(0)?.totalElements || 0)
-                        ) {
-                            if (recq.hasNextPage) recq.fetchNextPage();
-                            setWindow((p) => p + 1);
-                            e.preventDefault();
-                            return;
-                        }
-                        if (e.key === 'ArrowUp' && window > 0) {
-                            setWindow((p) => p - 1);
-                            e.preventDefault();
-                            return;
-                        }
-                    };
-
-                    return (
-                        <>
-                            <ComboboxInput
-                                as="input"
-                                value={text}
-                                onChange={controlComponent}
-                                placeholder="...tag your listing!"
-                                className="ml-1 min-w-fit grow"
-                                onKeyDownCapture={handleKeyPress}
-                            />
-                            <ComboboxOptions
-                                as="ul"
-                                anchor="bottom start"
-                                className="py-1"
-                            >
-                                {allCompletions
-                                    .slice(window, window + 5)
-                                    .map((s, i) => (
-                                        <ComboboxOption
-                                            key={i}
-                                            value={s}
-                                            as="li"
-                                            className="data-[focus]:*:bg-primary-5 py-0.5 data-[focus]:*:border-1"
-                                        >
-                                            <Tag
-                                                text={s}
-                                                functionality={{ key: 'click' }}
-                                            />
-                                        </ComboboxOption>
-                                    )) || []}
-                            </ComboboxOptions>
-                        </>
-                    );
-                }}
-            </Combobox>
         </div>
     );
 };
