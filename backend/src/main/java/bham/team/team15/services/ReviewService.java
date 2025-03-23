@@ -61,6 +61,10 @@ public class ReviewService {
         return reviews;
     }
 
+    public long getReviewCountForReviewee(User reviewee) {
+        return reviewRepository.countByReviewee(reviewee);
+    }
+
     public Double getAverageRating(User reviewee) {
         return reviewRepository.findAverageRatingByReviewee(reviewee);
     }

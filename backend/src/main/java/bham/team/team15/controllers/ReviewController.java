@@ -84,6 +84,12 @@ public class ReviewController {
         return new ResponseEntity<>(reviews, HttpStatus.OK);
     }
 
+    @GetMapping("/reviews/count/{revieweeId}")
+    public long getReviewCount(@PathVariable UUID revieweeId) {
+        User reviewee = userService.findbyId(revieweeId);
+        return reviewService.getReviewCountForReviewee(reviewee);
+    }
+
     @GetMapping("/reviewer/{id}")
     public ResponseEntity<List<Review>> getReviewsByReviewer(@PathVariable("id") UUID id) {
         User reviewer = userService.findById(id)

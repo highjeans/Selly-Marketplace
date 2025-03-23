@@ -18,5 +18,7 @@ public interface ReviewRepository extends CrudRepository<Review, UUID> {
 
     @Query("SELECT AVG(r.starRating) FROM Review r WHERE r.reviewee = :reviewee")
     Double findAverageRatingByReviewee(@Param("reviewee") User reviewee);
+
+    long countByReviewee(User reviewee);
 }
 
