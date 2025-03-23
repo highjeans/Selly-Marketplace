@@ -19,7 +19,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             <button
                 ref={ref}
                 className={twMerge(
-                    'relative h-fit w-fit cursor-pointer overflow-hidden rounded-md px-12 py-3 text-sm transition-all duration-200 ease-in-out hover:brightness-90 focus:ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-70',
+                    'relative h-fit w-fit cursor-pointer overflow-hidden rounded-md px-12 py-3 text-sm transition-all duration-200 ease-in-out hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-70',
                     styles[variant],
                     className
                 )}
