@@ -133,7 +133,11 @@ export function ImageSlider({ images }: ImageSliderProps) {
             >
                 <img
                     src={images[listingImageIndex]}
-                    alt={listingImageIndex === 0 ? "Main picture" : "Picture " + listingImageIndex}
+                    alt={
+                        listingImageIndex === 0
+                            ? 'Main picture'
+                            : 'Picture ' + listingImageIndex
+                    }
                     style={{ maxWidth: '80%' }}
                 />
             </div>
@@ -164,21 +168,36 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 >
                     {images.map((image, imageIndex) => (
                         <Button
-                            aria-label={imageIndex === 0 ? "Select main picture" : "Select picture " + imageIndex}
-                            disabled={!(imageIndex >= firstVisibleImageIndex && imageIndex <= firstVisibleImageIndex + maxImagesAcrossBottom)}
+                            aria-label={
+                                imageIndex === 0
+                                    ? 'Select main picture'
+                                    : 'Select picture ' + imageIndex
+                            }
+                            disabled={
+                                !(
+                                    imageIndex >= firstVisibleImageIndex &&
+                                    imageIndex <=
+                                        firstVisibleImageIndex +
+                                            maxImagesAcrossBottom
+                                )
+                            }
                             className="bottom-image-btn"
                             onClick={() => selectImage(imageIndex)}
                             style={{
                                 width: `${bottomImageWidth}rem`,
                                 translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
-                                marginRight: '0.5rem'
+                                marginRight: '0.5rem',
                             }}
                         >
                             <img
                                 className="h-full w-full object-contain"
                                 key={'LImage ' + imageIndex}
                                 src={image}
-                                alt={imageIndex === 0 ? "Main picture" : "Picture " + imageIndex}
+                                alt={
+                                    imageIndex === 0
+                                        ? 'Main picture'
+                                        : 'Picture ' + imageIndex
+                                }
                                 style={{
                                     maxWidth: '100%',
                                     borderRadius: '8px',
