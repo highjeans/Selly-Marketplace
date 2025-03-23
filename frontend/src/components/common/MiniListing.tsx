@@ -248,7 +248,7 @@ const OfferButtons: React.FC<{
     className: string;
 }> = ({ offerState, className, makerID, offerId }) => {
     // accept and decline buttons
-    const { token } = useAuth();
+    const { token, user } = useAuth();
 
     const qc = useQueryClient();
     const post = (url: string) => {
@@ -264,9 +264,16 @@ const OfferButtons: React.FC<{
             qc.invalidateQueries({ queryKey: ['offer'] });
         };
     };
+
     const redirect = useNavigate();
 
-    return offerState === OfferState.PENDING ? (
+    if (!user) {
+        return null;
+    }
+    const userid = user.id;
+
+    // prevent being able to access buttons if makerID and userid are the same or if offer is not pending
+    return offerState === OfferState.PENDING && makerID !== userid ? (
         <>
             <Button
                 variant="primary"
@@ -290,9 +297,7 @@ const OfferButtons: React.FC<{
                 Decline
             </Button>
         </>
-    ) : (
-        <></>
-    );
+    ) : null;
 };
 
 export default MiniListing;
