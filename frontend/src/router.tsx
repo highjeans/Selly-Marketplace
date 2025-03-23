@@ -29,7 +29,6 @@ import OfferCreate from '@/pages/offers/OfferCreate';
 
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
-import ReceivedOffers from './pages/offers/ReceivedOffers';
 import QueryOffers from './pages/offers/QueryOffers';
 
 function Router() {
