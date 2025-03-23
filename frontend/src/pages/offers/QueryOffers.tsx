@@ -102,12 +102,12 @@ const QueryOffers: React.FC<{
                         {replaceWithText(pending, 'No pending offers', 0)}
                     </div>
                 </Collapsible>
-                <Collapsible title="Accepted" collapsed>
+                <Collapsible title="Accepted" collapsed={accepted.length > 0}>
                     <div className="flex flex-col gap-2">
                         {replaceWithText(accepted, 'No accepted offers', 1)}
                     </div>
                 </Collapsible>
-                <Collapsible title="Declined" collapsed>
+                <Collapsible title="Declined" collapsed={declined.length > 0}>
                     <div className="flex flex-col gap-2">
                         {replaceWithText(declined, 'No declined offers', 2)}
                     </div>
