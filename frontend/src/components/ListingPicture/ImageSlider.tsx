@@ -25,7 +25,6 @@ export function ImageSlider({ images }: ImageSliderProps) {
             return;
         }
 
-
         const resizeObserver = new ResizeObserver(() => {
             if (sizesRef.current !== null) {
                 const width = sizesRef.current.clientWidth;
@@ -134,7 +133,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
             >
                 <img
                     src={images[listingImageIndex]}
-                    alt={''}
+                    alt={listingImageIndex === 0 ? "Main picture" : "Picture " + listingImageIndex}
                     style={{ maxWidth: '80%' }}
                 />
             </div>
@@ -143,10 +142,10 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 className="absolute top-0 flex w-full items-center justify-between px-8"
                 style={{ height: mainImgHeight }}
             >
-                <button onClick={goLeft}>
+                <button onClick={goLeft} aria-label="Left Picture">
                     <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                 </button>
-                <button onClick={goRight}>
+                <button onClick={goRight} aria-label="Right Picture">
                     <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                 </button>
             </div>
@@ -165,19 +164,21 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 >
                     {images.map((image, imageIndex) => (
                         <Button
+                            aria-label={imageIndex === 0 ? "Select main picture" : "Select picture " + imageIndex}
+                            disabled={!(imageIndex >= firstVisibleImageIndex && imageIndex <= firstVisibleImageIndex + maxImagesAcrossBottom)}
                             className="bottom-image-btn"
                             onClick={() => selectImage(imageIndex)}
                             style={{
                                 width: `${bottomImageWidth}rem`,
                                 translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
-                                marginRight: '0.5rem',
+                                marginRight: '0.5rem'
                             }}
                         >
                             <img
                                 className="h-full w-full object-contain"
                                 key={'LImage ' + imageIndex}
                                 src={image}
-                                alt={''}
+                                alt={imageIndex === 0 ? "Main picture" : "Picture " + imageIndex}
                                 style={{
                                     maxWidth: '100%',
                                     borderRadius: '8px',
@@ -195,6 +196,9 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 {images.length >= maxImagesAcrossBottom && (
                     <>
                         <button
+                            aria-label="Right"
+                            aria-description="Go right to the next set of pictures"
+                            disabled={firstVisibleImageIndex === 0}
                             onClick={goLeftBottomImages}
                             style={{
                                 position: 'absolute',
@@ -205,6 +209,8 @@ export function ImageSlider({ images }: ImageSliderProps) {
                             <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                         </button>
                         <button
+                            aria-label="Left"
+                            aria-description="Go left to the last set of pictures"
                             onClick={goRightBottomImages}
                             style={{
                                 position: 'absolute',
