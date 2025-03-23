@@ -46,6 +46,24 @@ public class ReviewController {
         }
     }
 
+    @GetMapping("/{revieweeId}/average-rating")
+    public ResponseEntity<Map<String,Object>> getAverageRating(@PathVariable UUID revieweeId) {
+        Optional<User> userOptional = userService.findById(revieweeId);
+        if (!userOptional.isPresent()) {
+            return ResponseEntity.notFound().build();
+        }
+        User reviewee = userOptional.get();
+
+        Double averageRating = reviewService.getAverageRating(reviewee);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("revieweeId", revieweeId);
+        response.put("averageRating", averageRating != null ? averageRating : 0);
+        return ResponseEntity.ok(response);
+    }
+}
+    }
+
     @GetMapping("/{reviewId}")
     public ResponseEntity<Review> getById(@PathVariable UUID reviewId) {
         Optional<Review> review = reviewService.findById(reviewId);
