@@ -19,10 +19,7 @@ function ImageUpload({
     submitting,
 }: ImageUploadProps) {
     return (
-        <div
-            className="m-1"
-            style={{ width: '100%', height: '100%', position: 'relative' }}
-        >
+        <div className="relative m-1 h-full w-full">
             {imgFile && (
                 <Button
                     disabled={submitting}

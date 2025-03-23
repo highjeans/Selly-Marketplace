@@ -7,9 +7,14 @@ import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.t
 type ImageGridProps = {
     listingPictures: ListingPicture[];
     imageRemover: (index: number) => void;
+    submitting: boolean;
 };
 
-function ImageGrid({ listingPictures, imageRemover }: ImageGridProps) {
+function ImageGrid({
+    listingPictures,
+    imageRemover,
+    submitting,
+}: ImageGridProps) {
     return (
         <div
             className="flex"
@@ -19,16 +24,19 @@ function ImageGrid({ listingPictures, imageRemover }: ImageGridProps) {
             }}
         >
             <SortableContext
+                disabled={submitting}
                 items={listingPictures}
                 strategy={rectSortingStrategy}
             >
-                {listingPictures.map((listingPicture) => (
+                {listingPictures.map((listingPicture, imageIndex) => (
                     <div key={listingPicture.id}>
                         <SortableImage
                             id={listingPicture.id}
                             picture={listingPicture.picture}
                             key={listingPicture.id}
                             removeImage={imageRemover}
+                            position={imageIndex}
+                            submitting={submitting}
                         />
                     </div>
                 ))}

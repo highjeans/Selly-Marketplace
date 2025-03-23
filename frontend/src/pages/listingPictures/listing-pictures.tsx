@@ -76,31 +76,31 @@ function ListingPictures() {
 
     return (
         <>
-            <div className="relative mb-2 flex flex-row w-full">
+            <div className="relative mb-2 flex w-full flex-row">
                 <button aria-label="Back" onClick={() => navigate(-1)}>
                     <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 cursor-pointer" />
                 </button>
                 <Button
                     variant="secondary"
-                    onClick={() =>
-                        navigate('/listings/' + listingId)
-                    }
-                    className="flex items-center justify-items-center gap-2 relative top-0 right-0 ml-auto px-5 py-2"
+                    onClick={() => navigate('/listings/' + listingId)}
+                    className="relative top-0 right-0 ml-auto flex items-center justify-items-center gap-2 px-5 py-2"
                 >
                     <span className="text-base">Listing</span>
                     <Package />
                 </Button>
                 {isAuthor && (
-                        <Button
-                            variant="secondary"
-                            onClick={() =>
-                                navigate('/listings/' + listingId + '/edit-pictures')
-                            }
-                            className="flex items-center justify-items-center gap-2 relative ml-2 px-5 py-2"
-                        >
-                            <span className="text-base">Edit Pictures</span>
-                            <Pencil className="pencil" />
-                        </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            navigate(
+                                '/listings/' + listingId + '/edit-pictures'
+                            )
+                        }
+                        className="relative ml-2 flex items-center justify-items-center gap-2 px-5 py-2"
+                    >
+                        <span className="text-base">Edit Pictures</span>
+                        <Pencil className="pencil" />
+                    </Button>
                 )}
             </div>
             {images && <ImageSlider images={images} />}
