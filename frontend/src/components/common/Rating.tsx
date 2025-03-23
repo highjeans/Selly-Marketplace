@@ -26,10 +26,16 @@ const Rating: React.FC<RatingProps> = ({
             fill={'var(--color-' + color + ')'}
             size={size}
             key={k}
+            aria-label="filled star"
         />
     );
     const unfilledStar = (k: number) => (
-        <Star className={sClassName} size={size} key={k} />
+        <Star
+            className={sClassName}
+            size={size}
+            key={k}
+            aria-label="empty star"
+        />
     );
 
     const filledCount = Math.min(Math.floor(rating), 5);
