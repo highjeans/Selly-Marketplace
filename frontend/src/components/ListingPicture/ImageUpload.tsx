@@ -16,7 +16,7 @@ function ImageUpload({
     removeImage,
     imgFile,
     position,
-    submitting
+    submitting,
 }: ImageUploadProps) {
     return (
         <div

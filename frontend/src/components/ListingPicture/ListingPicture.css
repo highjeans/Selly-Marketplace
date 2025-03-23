@@ -1,4 +1,4 @@
-.bottom-image {
+.bottom-image-btn {
     margin-right: 0.6em;
     transition: translate 500ms ease-in-out;
     cursor: pointer;
@@ -13,8 +13,8 @@
 
 .pencil {
     color: #1d1d1d;
-    width: 50px;
-    height: 50px;
+    width: 25px;
+    height: 25px;
     cursor: pointer;
 }
 
@@ -31,7 +31,7 @@
     justify-content: center;
     max-width: 95%;
     height: 10em;
-    outline: 2px solid #1d1d1d;
+    outline: 2px solid #4d4642;
     opacity: 0.99;
 }
 

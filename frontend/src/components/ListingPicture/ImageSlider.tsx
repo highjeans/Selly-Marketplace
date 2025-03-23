@@ -1,22 +1,19 @@
 import { useState } from 'react';
 import { CircleChevronLeft, CircleChevronRight } from 'lucide-react';
 import './ListingPicture.css';
+import { Button } from '@headlessui/react';
 
 type ImageSliderProps = {
     images: string[];
 };
 
 const mainImgHeight = '35rem';
-const bottomImageWidth = 10.5;
-const maxImagesAcrossBottom = 5; // Needs reworking to work on other screen sizes
-// Currently pressing through the bottom images always moves 5 images across - not good for small screens
-// Good idea to get feedback, maybe users would just like a scroll bar and this isn't really worth pursuing
-const pictureMargins = 0.6;
+const bottomImageWidth = 9;
+const maxImagesAcrossBottom = 6;
+const pictureMargins = 0.5; // because we use mr-2
 
 // Some ideas present here were inspired by this video: https://www.youtube.com/watch?v=Kx8XlKRBZx8
 // Code from the video: https://github.com/WebDevSimplified/react-image-slider/blob/main/src/ImageSlider.tsx
-// Most key was it gave the idea of having listingImageIndex as state, and how that could be handled with functions
-// As well as the ability to map the images, and what translate does
 export function ImageSlider({ images }: ImageSliderProps) {
     const [listingImageIndex, setListingImageIndex] = useState(0);
     const [firstVisibleImageIndex, setFirstVisibleImageIndex] = useState(0);
@@ -103,7 +100,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     display: 'flex',
                     justifyContent: 'center',
                     backgroundColor: '#cbbeac',
-                    marginBottom: `${pictureMargins}em`,
+                    marginBottom: `${pictureMargins}rem`,
                     borderRadius: '20px',
                 }}
             >
@@ -126,36 +123,36 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 </button>
             </div>
 
-            <div
-                style={{
-                    width: '100%',
-                    overflow: 'hidden',
-                    position: 'relative',
-                }}
-            >
+            <div className="relative overflow-hidden" style={{width: '100%'}}>
                 <div
+                    className="flex"
                     style={{
-                        display: 'flex',
-                        width: `${bottomImageWidth}em`,
-                        height: '170px',
+                        width: '1000%',
+                        height: '170px'
                     }}
                 >
+
                     {images.map((image, imageIndex) => (
-                        <img
-                            className="bottom-image"
-                            key={'LImage ' + imageIndex}
-                            onClick={() => selectImage(imageIndex)}
-                            src={image}
-                            alt={''}
-                            style={{
-                                translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}em`,
-                                borderRadius: '8px',
-                                border:
-                                    imageIndex === listingImageIndex
-                                        ? '#1d1d1d solid 3px'
-                                        : 'none',
-                            }}
-                        />
+                        <Button className="bottom-image-btn" onClick={() => selectImage(imageIndex)} style={{width: `${bottomImageWidth}rem`,
+                            translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
+                        marginRight: '0.5rem'}}>
+                            <img
+                                className="h-full w-full object-contain"
+                                key={'LImage ' + imageIndex}
+                                src={image}
+                                alt={''}
+                                style={{
+                                    maxWidth: '100%',
+                                    borderRadius: '8px',
+                                    border:
+                                        imageIndex === listingImageIndex
+                                            ? '#1d1d1d solid 3px'
+                                            : 'none',
+                                    backgroundColor: '#cbbeac',
+                                }}
+                            />
+                        </Button>
+
                     ))}
                 </div>
 
@@ -183,6 +180,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                         </button>
                     </>
                 )}
+
             </div>
         </div>
     );

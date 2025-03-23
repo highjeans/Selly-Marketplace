@@ -130,7 +130,9 @@ function CreateListingPictures() {
                 >
                     Go back
                 </Button>
-                <Button disabled={isSubmitting} onClick={uploadImages}>Submit</Button>
+                <Button disabled={isSubmitting} onClick={uploadImages}>
+                    Submit
+                </Button>
             </div>
         </div>
     );
