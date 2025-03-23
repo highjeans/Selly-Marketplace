@@ -225,7 +225,6 @@ public class OfferRouteController {
 
         // finally accept
         return offerService.acceptOffer(userid, offer);
-
     }
 
     @PostMapping("/decline/{offerid}")

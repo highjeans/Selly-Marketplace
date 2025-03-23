@@ -60,6 +60,7 @@ public class OfferService {
                 } else {
                     offer.setState(Offer.OfferState.ACCEPTED);
                     this.offerRepository.save(offer);
+                    this.offerRepository.declineAllOffersByListing(offer.getListing());
                     yield ResponseEntity.ok("success");
                 }
             }
