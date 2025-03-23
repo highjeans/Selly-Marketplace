@@ -27,6 +27,7 @@ export default function Collapsible({
                         'text-secondary-2 transition-transform duration-200 ease-in-out' +
                         (isCollapsed ? ' -rotate-90' : '')
                     }
+                    aria-label={isCollapsed ? 'collapsed icon' : 'open icon'}
                 />
                 <p className="text-secondary-1 text-3xl font-bold">{title}</p>
             </Button>
