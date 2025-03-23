@@ -7,8 +7,6 @@ import Label from '@/components/common/Label';
 import Button from '@/components/common/Button';
 import { PaymentMethod, PMToString } from '@/lib/types/misc';
 import { defClassName as priceClassName } from '@/components/common/Price';
-import { Dropdown } from '@/components/common/Dropdown';
-import { Coins } from 'lucide-react';
 import { FieldError, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useImperativeHandle, useRef } from 'react';
@@ -112,9 +110,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 <Label htmlFor="price">
                     Price
                     <div className="flex flex-row items-center gap-1">
-                        <Label className={priceClassName} htmlFor="price">
-                            £
-                        </Label>
+                        <p className={priceClassName}>£</p>
                         <Input
                             type="text"
                             className={
