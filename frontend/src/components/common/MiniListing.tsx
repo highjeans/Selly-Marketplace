@@ -34,6 +34,7 @@ type MiniListingDetails = {
     pubID: string;
     creatorID: string;
     creatorName: string;
+    creatorRating: number;
     buttons?: JSX.Element;
     descHighlight?: string;
     tags?: JSX.Element;
@@ -52,6 +53,7 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 pubID: props.offer.listingPubID,
                 creatorID: props.offer.makerID,
                 creatorName: props.offer.makerName,
+                creatorRating: props.offer.makerRating,
                 buttons: (
                     <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
                         <OfferButtons
@@ -83,6 +85,9 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 pubID: props.listing.publicId,
                 creatorID: props.listing.authorId || 'Anonymous',
                 creatorName: props.listing.authorName || 'Anonymous',
+                // WARN: this is invalid however it is not being so therefore it should be fine
+                // TODO: Either retrieve it with a query and use it or figure out how to avoid having this field with @droshux
+                creatorRating: 1.0,
                 descHighlight:
                     props.searchType === SearchType.Description
                         ? props.searchFor
@@ -126,6 +131,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                     <UserInfo
                         creatorName={info.creatorName}
                         creatorId={info.creatorID}
+                        rating={info.creatorRating}
                         className="mt-auto"
                     />
                     {info.buttons}
@@ -185,9 +191,17 @@ const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
 const UserInfo: React.FC<{
     creatorId: string;
     creatorName: string;
+    rating: number;
     className?: string;
-}> = ({ creatorId: makerId, creatorName: makerName, className = '' }) => {
+}> = ({
+    creatorId: makerId,
+    creatorName: makerName,
+    className = '',
+    rating,
+}) => {
     const { isLoggedIn } = useAuth();
+    // since rating is sent as an average going from 0 to 1 we need to normalize it to a number between 0-5
+    const rating5 = rating * 5;
 
     const iconsSize = 'h-5 w-5';
     const items = [
@@ -216,8 +230,7 @@ const UserInfo: React.FC<{
                 {makerName}
             </p>
         </Link>,
-        <Rating rating={3} starClassName={iconsSize} />,
-        '<-- TODO: Fetch rating from server',
+        <Rating rating={rating5} starClassName={iconsSize} />,
     ];
     return (
         <SeperatedComponents

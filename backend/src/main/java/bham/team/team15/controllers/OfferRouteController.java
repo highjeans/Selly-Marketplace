@@ -4,6 +4,7 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.repositories.ReviewRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.OfferService;
 import bham.team.team15.transfer.dtos.OfferCardDTO;
@@ -32,12 +33,14 @@ public class OfferRouteController {
     private final UserRepository userRepository;
     private final OfferService offerService;
     private final ListingRepository listingRepository;
+    private final ReviewRepository reviewRepository;
 
     public OfferRouteController(UserRepository userRepository, OfferService offerService,
-                                ListingRepository listingRepository) {
+                                ListingRepository listingRepository, ReviewRepository reviewRepository) {
         this.userRepository = userRepository;
         this.offerService = offerService;
         this.listingRepository = listingRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     private Optional<User> getUser(Authentication authentication) {
@@ -67,7 +70,7 @@ public class OfferRouteController {
 
         // get all offers received by user
         List<Offer> offers = this.offerService.getOffersReceivedBy(user);
-        return ResponseEntity.ok(offers.stream().map(OfferCardDTO::new).collect(Collectors.toList()));
+        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer,reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/card/{offerid}")
@@ -96,7 +99,7 @@ public class OfferRouteController {
         Offer offer = offerOptional.get();
         if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()) {
             // TODO: create offer DTO
-            return ResponseEntity.ok(new OfferCardDTO(offer));
+            return ResponseEntity.ok(new OfferCardDTO(offer, reviewRepository));
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }

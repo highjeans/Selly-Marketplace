@@ -1,10 +1,10 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.repositories.ReviewRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.OfferService;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -19,16 +19,12 @@ public class OfferControllerTest {
     private OfferService offerService;
     private UserRepository userRepository;
     private ListingRepository listingRepository;
+    private ReviewRepository reviewRepository;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders.standaloneSetup(
-                new OfferRouteController(
-                        userRepository,
-                        offerService,
-                        listingRepository))
-                .build();
+        this.mockMvc = MockMvcBuilders.standaloneSetup(new OfferRouteController(userRepository, offerService, listingRepository, reviewRepository)).build();
     }
 
 }
