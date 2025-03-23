@@ -76,10 +76,10 @@ function ListingPictures() {
 
     return (
         <>
-            <div className="relative mb-2 flex w-full items-center justify-between">
-                <Link to={'/listings/' + listingId}>
+            <div className="relative mb-2 flex w-full items-center justify-between px-8">
+                <Button onClick={() => navigate(-1)}>
                     <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 cursor-pointer" />
-                </Link>
+                </Button>
                 {isAuthor && (
                     <Link to={'/listings/' + listingId + '/edit-pictures'}>
                         <Button
