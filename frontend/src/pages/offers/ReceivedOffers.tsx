@@ -41,11 +41,15 @@ const ReceivedOffers: React.FC = () => {
         );
     }
 
-    const toMiniListing = (
-        offerCardDTO: OfferCardDTO,
-        i: number
-    ): JSX.Element => {
-        return <MiniListing type="offer" offer={offerCardDTO} key={i} />;
+    const toMiniListing = (offerCardDTO: OfferCardDTO): JSX.Element => {
+        return (
+            <MiniListing
+                type="offer"
+                offer={offerCardDTO}
+                // this should *always* be unique unless the backend is sending incorrect data
+                key={offerCardDTO.offerId}
+            />
+        );
     };
 
     const filterMapOfferState = (
@@ -53,9 +57,7 @@ const ReceivedOffers: React.FC = () => {
         state: OfferState
     ): JSX.Element[] => {
         return data!
-            .filter(({ offerState }) => {
-                return offerState === state;
-            })
+            .filter(({ offerState }) => offerState === state)
             .map(toMiniListing);
     };
 
@@ -63,29 +65,43 @@ const ReceivedOffers: React.FC = () => {
     const pending = filterMapOfferState(data!, OfferState.PENDING);
     const declined = filterMapOfferState(data!, OfferState.DECLINED);
 
-    const replaceWithText = (list: JSX.Element[], text: string) => {
+    const replaceWithText = (
+        list: JSX.Element[],
+        text: string,
+        key: number
+    ) => {
         return list.length < 1
-            ? [<div className="text-secondary-1">{text}</div>]
+            ? [
+                  // this requires a key
+                  <div className="text-secondary-1" key={key}>
+                      {text}
+                  </div>,
+              ]
             : list;
     };
 
     return (
-        <div className="flex flex-col gap-1">
-            <Collapsible title="Pending">
-                <div className="flex flex-col gap-2">
-                    {replaceWithText(pending, 'No pending offers')}
-                </div>
-            </Collapsible>
-            <Collapsible title="Accepted">
-                <div className="flex flex-col gap-2">
-                    {replaceWithText(accepted, 'No accepted offers')}
-                </div>
-            </Collapsible>
-            <Collapsible title="Declined">
-                <div className="flex flex-col gap-2">
-                    {replaceWithText(declined, 'No declined offers')}
-                </div>
-            </Collapsible>
+        <div>
+            <p className="text-secondary-1 text-3xl font-black">
+                Received Offers
+            </p>
+            <div className="flex flex-col gap-1">
+                <Collapsible title="Pending">
+                    <div className="flex flex-col gap-2">
+                        {replaceWithText(pending, 'No pending offers', 0)}
+                    </div>
+                </Collapsible>
+                <Collapsible title="Accepted" collapsed>
+                    <div className="flex flex-col gap-2">
+                        {replaceWithText(accepted, 'No accepted offers', 1)}
+                    </div>
+                </Collapsible>
+                <Collapsible title="Declined" collapsed>
+                    <div className="flex flex-col gap-2">
+                        {replaceWithText(declined, 'No declined offers', 2)}
+                    </div>
+                </Collapsible>
+            </div>
         </div>
     );
 };
