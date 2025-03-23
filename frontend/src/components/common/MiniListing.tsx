@@ -193,7 +193,6 @@ const UserInfo: React.FC<{
     const items = [
         <Link
             className="group decoration-secondary-1 flex flex-row items-center justify-center gap-1 decoration-2"
-            // TODO: Get jamal to fix this routing
             to={`/profile/${makerId}`}
         >
             <Image
