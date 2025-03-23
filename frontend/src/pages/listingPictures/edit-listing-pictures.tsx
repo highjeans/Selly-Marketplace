@@ -9,8 +9,9 @@ import {
     useSensor,
     useSensors,
     PointerSensor,
+    KeyboardSensor,
 } from '@dnd-kit/core';
-import { arrayMove } from '@dnd-kit/sortable';
+import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import env from '@/lib/env';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth.ts';
@@ -141,6 +142,10 @@ function EditListingPictures() {
             activationConstraint: {
                 distance: 8,
             },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+            activators: [{ keyCode: 'Space' }, { keyCode: 'Enter' }],
         })
     );
 
