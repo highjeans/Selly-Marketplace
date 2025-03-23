@@ -177,6 +177,7 @@ const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
             src={`data:image/png;base64,${data}`}
             className="relative h-full w-full object-cover"
             fallback={<NoData />}
+            alt="listing preview image"
         />
     </Link>
 );
