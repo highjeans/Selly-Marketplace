@@ -1,7 +1,6 @@
 import React from 'react';
 import styles from './ReviewItem.module.css';
 import { z } from 'zod';
-import { AiFillDelete } from 'react-icons/ai';
 
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
@@ -12,32 +11,25 @@ export const ZReviewItemType = z.object({
 });
 
 export type ReviewItemType = z.infer<typeof ZReviewItemType>;
+/* export interface ReviewItemType {
+    reviewId: string;
+    reviewer: string;
+    reviewee: string;
+    starRating: number;
+    reviewText: string;
+} */
 
 interface ReviewItemProps {
     review: ReviewItemType;
-    onDelete: (reviewId: string) => void;
 }
 
-const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete }) => {
-    const handleDelete = () => {
-        onDelete(review.reviewId);
-    };
-
+const ReviewItem: React.FC<ReviewItemProps> = ({ review }) => {
     return (
-        <form className="reviewItemForm">
-            <div className={styles.reviewContainer}>
-                <div className={styles.reviewHeaderIcons}>
-                    <p className={styles.reviewHeader}>{review.reviewer}</p>
-                    <span className={styles.icon} onClick={handleDelete}>
-                        <AiFillDelete />
-                    </span>
-                </div>
-                <p className={styles.reviewText}>
-                    Rating: {review.starRating} / 5
-                </p>
-                <p className={styles.reviewText}>{review.reviewText}</p>
-            </div>
-        </form>
+        <div className={styles.reviewContainer}>
+            <p className={styles.reviewHeader}>{review.reviewer}</p>
+            <p className={styles.reviewText}>Rating: {review.starRating} / 5</p>
+            <p className={styles.reviewText}>{review.reviewText}</p>
+        </div>
     );
 };
 

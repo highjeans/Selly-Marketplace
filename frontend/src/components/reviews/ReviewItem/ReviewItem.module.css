@@ -1,28 +1,16 @@
 .reviewContainer {
     border: 1px solid #634836;
     border-radius: 5px;
+    padding: 1px;
     margin: 2px;
-    background-color: #cfba95;
+    background-color: #d3ba78;
     color: #4d4642;
-    padding: 15px;
-}
-
-.reviewHeaderIcons {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
 }
 
 .reviewHeader {
     margin: 2px 0 0 2px;
     font-family: 'DM Sans', sans-serif;
     color: #1a1a1a;
-}
-
-.icon {
-    display: flex;
-    gap: 10px;
 }
 
 .reviewText {

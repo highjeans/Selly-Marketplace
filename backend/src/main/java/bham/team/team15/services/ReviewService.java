@@ -19,7 +19,6 @@ public class ReviewService {
     private final ReviewRepository reviewRepository;
     private final UserService userService;
 
-
     public ReviewService(ReviewRepository reviewRepository, UserService userService) {
         this.reviewRepository = reviewRepository;
         this.userService = userService;
@@ -59,10 +58,6 @@ public class ReviewService {
         List<Review> reviews = new ArrayList<>();
         iterable.forEach(reviews::add);
         return reviews;
-    }
-
-    public Double getAverageRating(User reviewee) {
-        return reviewRepository.findAverageRatingByReviewee(reviewee);
     }
 
     public List<Review> getReviewsByReviewee(User reviewee) {
