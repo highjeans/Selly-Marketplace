@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleChevronLeft, CircleChevronRight } from 'lucide-react';
 import './ListingPicture.css';
 import { Button } from '@headlessui/react';
@@ -9,14 +9,45 @@ type ImageSliderProps = {
 
 const mainImgHeight = '35rem';
 const bottomImageWidth = 9;
-const maxImagesAcrossBottom = 6;
-const pictureMargins = 0.5; // because we use mr-2
+const pictureMargins = 0.5;
 
 // Some ideas present here were inspired by this video: https://www.youtube.com/watch?v=Kx8XlKRBZx8
 // Code from the video: https://github.com/WebDevSimplified/react-image-slider/blob/main/src/ImageSlider.tsx
 export function ImageSlider({ images }: ImageSliderProps) {
     const [listingImageIndex, setListingImageIndex] = useState(0);
     const [firstVisibleImageIndex, setFirstVisibleImageIndex] = useState(0);
+    const [maxImagesAcrossBottom, setMaxImagesAcrossBottom] = useState(0);
+
+    const sizesRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+            if (!sizesRef.current) {
+                return;
+            }
+
+            console.log("HFSOGHS");
+
+            const resizeObserver = new ResizeObserver(() => {
+                console.log("HFSOGHS2");
+                if (sizesRef.current !== null) {
+                    console.log("we aint null");
+                    const width = sizesRef.current.clientWidth;
+
+                    const imgNum = Math.floor(width * 0.0625 / bottomImageWidth) - 1;
+                    console.log(imgNum);
+                    if (imgNum !== maxImagesAcrossBottom) {
+                        setMaxImagesAcrossBottom(imgNum);
+                    }
+                }
+            });
+
+            resizeObserver.observe(sizesRef.current);
+
+            return (() => {
+                resizeObserver.disconnect();
+            });
+        },
+        [sizesRef.current])
 
     function goLeft() {
         if (listingImageIndex === 0) {
@@ -123,19 +154,24 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 </button>
             </div>
 
-            <div className="relative overflow-hidden" style={{width: '100%'}}>
+            <div ref={sizesRef} className="relative overflow-hidden" style={{ width: '100%' }}>
                 <div
                     className="flex"
                     style={{
                         width: '1000%',
-                        height: '170px'
+                        height: '170px',
                     }}
                 >
-
                     {images.map((image, imageIndex) => (
-                        <Button className="bottom-image-btn" onClick={() => selectImage(imageIndex)} style={{width: `${bottomImageWidth}rem`,
-                            translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
-                        marginRight: '0.5rem'}}>
+                        <Button
+                            className="bottom-image-btn"
+                            onClick={() => selectImage(imageIndex)}
+                            style={{
+                                width: `${bottomImageWidth}rem`,
+                                translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
+                                marginRight: '0.5rem',
+                            }}
+                        >
                             <img
                                 className="h-full w-full object-contain"
                                 key={'LImage ' + imageIndex}
@@ -152,7 +188,6 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 }}
                             />
                         </Button>
-
                     ))}
                 </div>
 
@@ -180,7 +215,6 @@ export function ImageSlider({ images }: ImageSliderProps) {
                         </button>
                     </>
                 )}
-
             </div>
         </div>
     );

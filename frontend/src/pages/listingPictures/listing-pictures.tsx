@@ -85,11 +85,9 @@ function ListingPictures() {
                         <Button
                             variant="secondary"
                             onClick={() =>
-                                navigate(
-                                    '/listings/' + listingId + '/edit'
-                                )
+                                navigate('/listings/' + listingId + '/edit')
                             }
-                            className="justify-items-center items-center flex gap-2"
+                            className="flex items-center justify-items-center gap-2"
                         >
                             <span className="text-xl">Edit Pictures</span>
                             <Pencil className="pencil" />
