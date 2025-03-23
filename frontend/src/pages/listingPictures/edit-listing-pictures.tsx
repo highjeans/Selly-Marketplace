@@ -26,6 +26,7 @@ function EditListingPictures() {
     const [originalPictures, setOriginalPictures] = useState<ListingPicture[]>(
         []
     );
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const params = useParams();
     const listingId = params.listingId;
@@ -87,6 +88,7 @@ function EditListingPictures() {
     };
 
     async function handleSubmit() {
+        setIsSubmitting(true);
         for (let i = 0; i < originalPictures.length; i++) {
             const posVal = findCurrentById(originalPictures[i].id);
             if (posVal === -1) {
@@ -165,7 +167,7 @@ function EditListingPictures() {
                 </Button>
             </div>
             <h2 className="text-secondary-1 font-medium">
-                Drag the images to reorder them
+                Drag the pictures to reorder them
             </h2>
 
             <DndContext
@@ -176,16 +178,23 @@ function EditListingPictures() {
                 <ImageGrid
                     listingPictures={listingPictures}
                     imageRemover={imageRemover}
+                    submitting={isSubmitting}
                 />
             </DndContext>
 
             <Link to={'/listings/' + listingId + '/pictures'}>
-                <Button variant="secondary" style={{ marginRight: '10px' }}>
+                <Button
+                    disabled={isSubmitting}
+                    variant="secondary"
+                    style={{ marginRight: '10px' }}
+                >
                     Cancel
                 </Button>
             </Link>
 
-            <Button onClick={handleSubmit}>Submit</Button>
+            <Button disabled={isSubmitting} onClick={handleSubmit}>
+                Submit
+            </Button>
         </div>
     );
 }
