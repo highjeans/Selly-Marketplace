@@ -1,6 +1,9 @@
+import React from 'react';
+
 function highlight(text: string, toBold: string, hideStart: boolean = false) {
     // If nothing is to be highlighted return unmodified text
-    if (toBold.trim().length == 0) return [<>{text}</>];
+    if (toBold.trim().length == 0)
+        return [<React.Fragment key={0}>{text}</React.Fragment>];
 
     const safe = toBold.replace(/[#-.]|[[-^]|[?|{}]/g, '\\$&');
     const regex = new RegExp(safe, 'i');
