@@ -48,7 +48,7 @@ public class OfferRouteController {
     }
 
     @GetMapping("/made")
-    public ResponseEntity<List<OfferDTO>> madeOffers(Authentication authentication) {
+    public ResponseEntity<List<OfferCardDTO>> madeOffers(Authentication authentication) {
         Optional<User> useropt = getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -57,7 +57,7 @@ public class OfferRouteController {
 
         // get all offers made by a user
         List<Offer> offers = this.offerService.getAllOffersBy(user);
-        return ResponseEntity.ok(offers.stream().map(OfferDTO::new).collect(Collectors.toList()));
+        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer,reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/received")

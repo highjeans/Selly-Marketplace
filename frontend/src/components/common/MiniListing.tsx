@@ -85,8 +85,8 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 pubID: props.listing.publicId,
                 creatorID: props.listing.authorId || 'Anonymous',
                 creatorName: props.listing.authorName || 'Anonymous',
-                // WARN: this is invalid however it is not being so therefore it should be fine
                 // TODO: Either retrieve it with a query and use it or figure out how to avoid having this field with @droshux
+                // Listings will for now display the max amount for the rating of the maker
                 creatorRating: 1.0,
                 descHighlight:
                     props.searchType === SearchType.Description

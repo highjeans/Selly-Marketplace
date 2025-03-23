@@ -8,12 +8,21 @@ import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
 import { Loading } from '@/components/common/Loading';
 import Collapsible from '@/components/common/Collapsible';
 
-const ReceivedOffers: React.FC = () => {
+const QueryOffers: React.FC<{
+    title: string | React.ReactNode;
+    queryKey: string[];
+}> = ({ queryKey, title }) => {
+    const queryUrl = queryKey
+        .flatMap((v) => {
+            return '/' + v;
+        })
+        .join('');
+
     const { token } = useAuth();
     const { isLoading, data, error } = useQuery<OfferCardDTO[]>({
-        queryKey: ['offer', 'received'],
+        queryKey: queryKey,
         queryFn: async () => {
-            const res = await fetch(env.VITE_API_URL + '/offer/received', {
+            const res = await fetch(env.VITE_API_URL + queryUrl, {
                 headers: {
                     Authorization: 'Bearer ' + token,
                 },
@@ -82,9 +91,11 @@ const ReceivedOffers: React.FC = () => {
 
     return (
         <div>
-            <p className="text-secondary-1 text-3xl font-black">
-                Received Offers
-            </p>
+            {typeof title === 'string' ? (
+                <p className="text-secondary-1 text-3xl font-black">{title}</p>
+            ) : (
+                title
+            )}
             <div className="flex flex-col gap-1">
                 <Collapsible title="Pending">
                     <div className="flex flex-col gap-2">
@@ -106,4 +117,4 @@ const ReceivedOffers: React.FC = () => {
     );
 };
 
-export default ReceivedOffers;
+export default QueryOffers;
