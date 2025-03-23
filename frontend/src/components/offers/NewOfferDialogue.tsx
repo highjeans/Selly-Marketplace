@@ -59,7 +59,6 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     const {
         register,
         handleSubmit,
-        control,
         formState: { isSubmitting, isValid, errors, isSubmitted },
         clearErrors,
     } = useForm<TNewOfferData>({
