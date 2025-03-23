@@ -11,16 +11,15 @@ import bham.team.team15.transfer.dtos.OfferCardDTO;
 import bham.team.team15.transfer.dtos.OfferDTO;
 import bham.team.team15.transfer.vms.OfferVM;
 import jakarta.validation.Valid;
-import org.springframework.security.core.Authentication;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -57,7 +56,7 @@ public class OfferRouteController {
 
         // get all offers made by a user
         List<Offer> offers = this.offerService.getAllOffersBy(user);
-        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer,reviewRepository)).collect(Collectors.toList()));
+        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/received")
@@ -70,7 +69,7 @@ public class OfferRouteController {
 
         // get all offers received by user
         List<Offer> offers = this.offerService.getOffersReceivedBy(user);
-        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer,reviewRepository)).collect(Collectors.toList()));
+        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/card/{offerid}")
@@ -145,10 +144,10 @@ public class OfferRouteController {
 
         if (offerService.createOffer(user, offerVM, listingRepository).isEmpty()) {
             /* this will only be found in the following cases:
-            * - user attempted to make an offer on their own listing
-            * - listing given is not present in listing repository
-            * - user attempted to create more than 10 offers in a day
-            */
+             * - user attempted to make an offer on their own listing
+             * - listing given is not present in listing repository
+             * - user attempted to create more than 10 offers in a day
+             */
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         } else {
             return ResponseEntity.status(HttpStatus.ACCEPTED).build();
@@ -269,7 +268,7 @@ public class OfferRouteController {
 
     }
 
-    @DeleteMapping("{offerid}")
+    @DeleteMapping("/{offerid}")
     public ResponseEntity<String> deleteOffer(Authentication authentication,
                                               @PathVariable("offerid") String offerid_string) {
         UUID offerid;

@@ -251,20 +251,20 @@ const OfferButtons: React.FC<{
     const { token, user } = useAuth();
 
     const qc = useQueryClient();
-    const post = (url: string) => {
+    const req = (method: string, url: string) => {
         return async () => {
             await fetch(env.VITE_API_URL + '/offer/' + url + offerId, {
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: 'Bearer ' + token,
                 },
-                method: 'POST',
+                method: method,
             });
             // invalidate query cache
             qc.invalidateQueries({ queryKey: ['offer'] });
         };
     };
-
+    const post = (url: string) => req('POST', url);
     const redirect = useNavigate();
 
     if (!user) {
@@ -272,31 +272,41 @@ const OfferButtons: React.FC<{
     }
     const userid = user.id;
 
-    // prevent being able to access buttons if makerID and userid are the same or if offer is not pending
-    return offerState === OfferState.PENDING && makerID !== userid ? (
-        <>
+    // If offer is pending and makerId and offermaker are the same then display delete button
+    return offerState === OfferState.PENDING ? (
+        makerID === userid ? (
             <Button
                 variant="primary"
                 className={className}
-                onClick={post('accept/')}
+                onClick={req('DELETE', '')}
             >
-                Accept
+                Delete
             </Button>
-            <Button
-                variant="tertiary"
-                onClick={() => redirect(`/messages/${makerID}`)}
-                className={className}
-            >
-                Message
-            </Button>
-            <Button
-                variant="secondary"
-                className={className}
-                onClick={post('decline/')}
-            >
-                Decline
-            </Button>
-        </>
+        ) : (
+            <>
+                <Button
+                    variant="primary"
+                    className={className}
+                    onClick={post('accept/')}
+                >
+                    Accept
+                </Button>
+                <Button
+                    variant="tertiary"
+                    onClick={() => redirect(`/messages/${makerID}`)}
+                    className={className}
+                >
+                    Message
+                </Button>
+                <Button
+                    variant="secondary"
+                    className={className}
+                    onClick={post('decline/')}
+                >
+                    Decline
+                </Button>
+            </>
+        )
     ) : null;
 };
 
