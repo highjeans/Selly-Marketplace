@@ -21,33 +21,30 @@ export function ImageSlider({ images }: ImageSliderProps) {
     const sizesRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-            if (!sizesRef.current) {
-                return;
-            }
+        if (!sizesRef.current) {
+            return;
+        }
 
-            console.log("HFSOGHS");
 
-            const resizeObserver = new ResizeObserver(() => {
-                console.log("HFSOGHS2");
-                if (sizesRef.current !== null) {
-                    console.log("we aint null");
-                    const width = sizesRef.current.clientWidth;
+        const resizeObserver = new ResizeObserver(() => {
+            if (sizesRef.current !== null) {
+                const width = sizesRef.current.clientWidth;
 
-                    const imgNum = Math.floor(width * 0.0625 / bottomImageWidth) - 1;
-                    console.log(imgNum);
-                    if (imgNum !== maxImagesAcrossBottom) {
-                        setMaxImagesAcrossBottom(imgNum);
-                    }
+                const imgNum =
+                    Math.floor((width * 0.0625) / bottomImageWidth) - 1;
+
+                if (imgNum !== maxImagesAcrossBottom) {
+                    setMaxImagesAcrossBottom(imgNum);
                 }
-            });
+            }
+        });
 
-            resizeObserver.observe(sizesRef.current);
+        resizeObserver.observe(sizesRef.current);
 
-            return (() => {
-                resizeObserver.disconnect();
-            });
-        },
-        [sizesRef.current])
+        return () => {
+            resizeObserver.disconnect();
+        };
+    }, [sizesRef.current]);
 
     function goLeft() {
         if (listingImageIndex === 0) {
@@ -154,7 +151,11 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 </button>
             </div>
 
-            <div ref={sizesRef} className="relative overflow-hidden" style={{ width: '100%' }}>
+            <div
+                ref={sizesRef}
+                className="relative overflow-hidden"
+                style={{ width: '100%' }}
+            >
                 <div
                     className="flex"
                     style={{
