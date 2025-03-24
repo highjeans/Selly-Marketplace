@@ -5,7 +5,6 @@ import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
 import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
 import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
-import SearchBar from '../../components/reviews/ReviewSearch/ReviewSearch';
 import { useParams } from 'react-router';
 import { useQuery } from 'react-query';
 import env from '@/lib/env';
@@ -40,6 +39,7 @@ const ReviewsPage: React.FC = () => {
     };
     const results = useQuery<
         {
+            profileId: string;
             displayName: string;
             contact: string;
             paymentType: string;
@@ -75,9 +75,9 @@ const ReviewsPage: React.FC = () => {
         <>
             <div className={styles.pageWrapper}>
                 <h1 className={styles.pageTitle}>
-                    <p>Review Page</p>
+                    <p>Reviews</p>
                 </h1>
-                <SearchBar />
+
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
                         <UserProfile {...results.data} />
@@ -98,7 +98,10 @@ const ReviewsPage: React.FC = () => {
                                 onClose={() => setShowForm(false)}
                             />
                         )}
-                        <ReviewList reviewee={revieweeId} />
+                        <ReviewList
+                            reviewee={revieweeId}
+                            displayName={results.data.displayName}
+                        />
                     </div>
                 </div>
             </div>

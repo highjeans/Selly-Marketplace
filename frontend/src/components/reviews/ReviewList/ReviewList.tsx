@@ -4,9 +4,10 @@ import env from '@/lib/env';
 
 interface ReviewListProps {
     reviewee: string;
+    displayName: string;
 }
 
-const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
+const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +43,6 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
                     `Failed to delete review. Status: ${response.status}`
                 );
             }
-
             setReviews((prevReviews) =>
                 prevReviews.filter((review) => review.reviewId !== reviewId)
             );
@@ -52,8 +52,36 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
         }
     };
 
+    const handleEdit = async (reviewId: string, newText: string) => {
+        try {
+            const response = await fetch(
+                `${env.VITE_API_URL}/reviews/${reviewId}`,
+                {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reviewText: newText }),
+                }
+            );
+            if (!response.ok) {
+                throw new Error(
+                    `Failed to update review. Status: ${response.status}`
+                );
+            }
+            setReviews((prevReviews) =>
+                prevReviews.map((review) =>
+                    review.reviewId === reviewId
+                        ? { ...review, reviewText: newText }
+                        : review
+                )
+            );
+        } catch (err) {
+            console.error('Error updating review:', err);
+            setError('Failed to update review.');
+        }
+    };
+
     if (error || reviews.length === 0) {
-        return <p>No reviews for {reviewee} yet.</p>;
+        return <p>No reviews for {displayName} yet.</p>;
     }
 
     return (
@@ -66,6 +94,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee }) => {
                         key={review.reviewId}
                         review={review}
                         onDelete={handleDelete}
+                        onEdit={handleEdit}
                     />
                 ))}
         </div>

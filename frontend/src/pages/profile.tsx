@@ -329,6 +329,7 @@ const Profile = () => {
                         <h3 className="text-secondary-2 mb-4 text-2xl font-semibold">
                             Reviews
                         </h3>
+
                         {reviews.length > 0 ? (
                             <ul>
                                 {reviews.map((review, index) => (

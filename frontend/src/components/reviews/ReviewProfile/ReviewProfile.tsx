@@ -2,7 +2,6 @@ import React from 'react';
 import styles from './ReviewProfile.module.css';
 import fallbackImage from './fallback-img.jpg';
 
-
 const ReviewProfile: React.FC<{
     profileId: string;
     displayName: string;
@@ -12,7 +11,6 @@ const ReviewProfile: React.FC<{
 }> = ({ displayName, bio, profileImage }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
-
             <img
                 src={'data:image/png;base64,' + profileImage}
                 alt="Profile picture"
