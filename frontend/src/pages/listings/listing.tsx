@@ -12,8 +12,9 @@ import {
     Loader2,
     Pencil,
     Send,
+    Trash2,
 } from 'lucide-react';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { PublicListing } from '@/lib/types/Listing';
 
@@ -69,9 +70,9 @@ function Pictures({
                     onClick={() =>
                         navigate('/listings/' + listingId + '/edit-pictures')
                     }
-                    className="ml-auto flex items-center justify-center gap-2 px-4 py-1"
+                    className="ml-auto flex items-center justify-center gap-2 px-4 py-[0.4rem]"
                 >
-                    <span>Edit Pictures</span>
+                    <span className="leading-none">Edit Pictures</span>
                     <ImagePlus size="16" />
                 </Button>
             )}
@@ -147,6 +148,29 @@ export function Listing() {
 
     const { isLoggedIn, token, user } = useAuth();
 
+    const queryClient = useQueryClient();
+
+    const deleteMutation = useMutation({
+        mutationFn: async () => {
+            const res = await fetch(
+                env.VITE_API_URL + '/listings/' + listingId,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                }
+            );
+
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries('listings');
+            queryClient.invalidateQueries('search');
+            navigate('/');
+        },
+    });
+
     const { status, error, data } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
         queryFn: async () => {
@@ -214,7 +238,7 @@ export function Listing() {
                             {data.title}
                         </h1>
                         {isAuthor && (
-                            <div className="flex flex-row justify-end">
+                            <div className="flex flex-row justify-end gap-1">
                                 <Button
                                     variant="secondary"
                                     onClick={() =>
@@ -222,10 +246,26 @@ export function Listing() {
                                             '/listings/' + listingId + '/edit'
                                         )
                                     }
-                                    className="flex items-center justify-center gap-2 px-4 py-1"
+                                    className="flex items-center justify-center gap-2 px-4 py-[0.4rem]"
                                 >
-                                    <span>Edit Details</span>
+                                    <span className="leading-none">
+                                        Edit Details
+                                    </span>
                                     <Pencil size="16" />
+                                </Button>
+                                <Button
+                                    variant="danger"
+                                    onClick={() => deleteMutation.mutate()}
+                                    className="flex h-full items-center justify-center gap-2 p-[0.4rem]"
+                                >
+                                    {deleteMutation.status == 'loading' ? (
+                                        <Loader2
+                                            size="16"
+                                            className="animate-spin"
+                                        />
+                                    ) : (
+                                        <Trash2 size="16" />
+                                    )}
                                 </Button>
                             </div>
                         )}
