@@ -51,12 +51,14 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
             <div className={styles.reviewContainer}>
                 <div className={styles.reviewHeaderIcons}>
                     <p className={styles.reviewHeader}>{review.reviewer}</p>
-                    <span className={styles.icon} onClick={handleEditClick}>
-                        <AiFillEdit />
-                    </span>
-                    <span className={styles.icon} onClick={handleDelete}>
-                        <AiFillDelete />
-                    </span>
+                    <div className={styles.iconGroup}>
+                      <span className={styles.icon} onClick={handleEditClick}>
+                         <AiFillEdit />
+                      </span>
+                      <span className={styles.icon} onClick={handleDelete}>
+                          <AiFillDelete />
+                      </span>
+                    </div>
                 </div>
                 <p className={styles.stars}>
                     {'★'.repeat(Math.round(review.starRating))}

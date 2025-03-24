@@ -21,7 +21,6 @@ const ReviewProfile: React.FC<{
                 className={styles.profileImage}
             />
             <p className={styles.profileText}>{displayName}</p>
-
         </div>
     );
 };
