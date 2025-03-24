@@ -17,6 +17,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { PublicListing } from '@/lib/types/Listing';
+import { twMerge } from 'tailwind-merge';
 
 type PublicListingPictures = {
     picture: Blob;
@@ -274,7 +275,16 @@ export function Listing() {
                     <TagsViewer tags={data.tags} />
                 </div>
                 <div className="h-px bg-[#00000011]" />
-                <div className="flex flex-row items-center gap-2">
+                <div
+                    className={twMerge(
+                        'flex flex-row items-center gap-2',
+                        data.authorId && 'cursor-pointer'
+                    )}
+                    onClick={() => {
+                        if (data.authorId)
+                            navigate('/profile/' + data.authorId);
+                    }}
+                >
                     <Image
                         src={'data:image/png;base64,' + data.authorAvatar}
                         fallback={
