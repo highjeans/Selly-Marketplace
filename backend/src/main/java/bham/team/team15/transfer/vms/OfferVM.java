@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import org.hibernate.validator.constraints.Length;
 
 public class OfferVM {
+    @Length(max = 512)
     private String message;
 
     @Length(min = 6, max = 6)
