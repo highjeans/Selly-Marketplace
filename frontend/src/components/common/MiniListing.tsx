@@ -45,6 +45,15 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
 
     switch (props.type) {
         case 'offer': {
+            const buttons = (
+                <OfferButtons
+                    offerId={props.offer.offerId}
+                    offerState={props.offer.offerState}
+                    makerID={props.offer.makerID}
+                    className={buttonCN}
+                />
+            );
+
             return {
                 title: props.offer.listingTitle,
                 price: props.offer.price,
@@ -54,16 +63,16 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 creatorID: props.offer.makerID,
                 creatorName: props.offer.makerName,
                 creatorRating: props.offer.makerRating,
-                buttons: (
-                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
-                        <OfferButtons
-                            offerId={props.offer.offerId}
-                            offerState={props.offer.offerState}
-                            makerID={props.offer.makerID}
-                            className={buttonCN}
-                        />
-                    </div>
-                ),
+                //  TODO: possibly better way to remove the top padding than this?
+                //  Could check if react node is null
+                buttons:
+                    props.offer.offerState === OfferState.PENDING ? (
+                        <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                            {buttons}
+                        </div>
+                    ) : (
+                        buttons
+                    ),
             };
         }
         case 'search': {
