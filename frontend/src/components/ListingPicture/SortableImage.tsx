@@ -27,6 +27,7 @@ export function SortableImage({
         transition,
         padding: '0.5rem',
         maxWidth: '15rem',
+        touchAction: 'none'
     };
 
     return (
@@ -40,7 +41,7 @@ export function SortableImage({
             >
                 <Button
                     disabled={submitting}
-                    style={{ position: 'absolute', right: '0%', top: '-5%' }}
+                    style={{ position: 'absolute', right: '0%', top: '-5%', touchAction: 'manipulation' }}
                     onClick={() => removeImage(id)}
                     aria-label={
                         position === 0
@@ -55,6 +56,7 @@ export function SortableImage({
                             top: '0%',
                             right: '0px',
                             position: 'absolute',
+                            touchAction: 'manipulation'
                         }}
                     />
                 </Button>
@@ -63,13 +65,14 @@ export function SortableImage({
                     className="rectangle static items-center overflow-hidden"
                     style={{
                         backgroundColor: '#efdebd',
+                        touchAction: 'manipulation'
                     }}
                 >
                     <img
                         className="h-full w-full object-contain"
                         src={'data:image/jpeg;base64,' + picture}
                         alt=""
-                        style={{ zIndex: -1, cursor: 'move' }}
+                        style={{ zIndex: -1, cursor: 'move', touchAction: 'manipulation' }}
                     />
                 </div>
             </div>

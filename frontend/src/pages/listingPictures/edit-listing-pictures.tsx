@@ -8,6 +8,7 @@ import {
     KeyboardSensor,
     PointerSensor,
     UniqueIdentifier,
+    TouchSensor,
     useSensor,
     useSensors,
 } from '@dnd-kit/core';
@@ -216,7 +217,13 @@ function EditListingPictures() {
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
             activators: [{ keyCode: 'Space' }, { keyCode: 'Enter' }],
-        })
+        }),
+        useSensor(TouchSensor, {
+            activationConstraint: {
+                delay: 250,
+                tolerance: 5,
+            },
+        }),
     );
 
     return (
