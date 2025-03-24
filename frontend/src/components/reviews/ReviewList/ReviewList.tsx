@@ -42,7 +42,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                     method: 'DELETE',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`,
+                        Authorization: `Bearer ${token}`,
                     },
                 }
             );
@@ -60,7 +60,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
         }
     };
 
-    const handleEdit = async (reviewId: string, newText: string) => {
+    const handleEdit = async (reviewId: string, newText: string, newRating: number) => {
         try {
             const response = await fetch(
                 `${env.VITE_API_URL}/reviews/${reviewId}`,
@@ -68,9 +68,9 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`,
+                        Authorization: `Bearer ${token}`,
                     },
-                    body: JSON.stringify({ reviewText: newText }),
+                    body: JSON.stringify({ reviewText: newText, starRating: newRating}),
                 }
             );
             if (!response.ok) {
@@ -81,7 +81,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
             setReviews((prevReviews) =>
                 prevReviews.map((review) =>
                     review.reviewId === reviewId
-                        ? { ...review, reviewText: newText }
+                        ? { ...review, reviewText: newText, starRating: newRating}
                         : review
                 )
             );
@@ -113,4 +113,3 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 };
 
 export default ReviewList;
-

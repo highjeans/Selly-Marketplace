@@ -20,7 +20,6 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     reviewee,
     onClose,
 }) => {
-
     const { token, user } = useAuth();
     const [reviewId, setReviewId] = useState('');
     const [starRating, setStarRating] = useState<number>(0);
@@ -57,7 +56,6 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                 setReviewId('');
                 setStarRating(0);
                 setReviewText('');
-
             } else {
                 console.error(
                     'Failed to submit review. Status:',
@@ -103,8 +101,6 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                 >
                     Return
                 </button>
-
-
             </form>
         </div>
     );
