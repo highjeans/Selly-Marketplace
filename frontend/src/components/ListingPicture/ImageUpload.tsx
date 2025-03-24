@@ -28,7 +28,7 @@ function ImageUpload({
             {imgFile && (
                 <Button
                     disabled={submitting}
-                    style={{ position: 'absolute', right: '-1%', top: '-8%' }}
+                    style={{ position: 'absolute', right: '-1%', top: '-8%', height: '35px', width: '35px' }} // could do with changing this (35px because it matches with the cricle-x below)
                     onClick={() => removeImage(position)}
                     aria-label={
                         position === 0
@@ -38,6 +38,7 @@ function ImageUpload({
                 >
                     <CircleX
                         className="circle-x"
+                        aria-label="Red cross"
                         style={{
                             top: '0%',
                             right: '0px',
@@ -50,7 +51,7 @@ function ImageUpload({
                 className="rectangle static items-center overflow-hidden"
                 style={{
                     textAlign: 'center',
-                    backgroundColor: imgFile ? '#efdebd' : ''
+                    backgroundColor: imgFile ? '#efdebd' : '',
                 }}
             >
                 {!imgFile && (
@@ -83,6 +84,7 @@ function ImageUpload({
                         />
                         <CirclePlus
                             className="circle-plus"
+                            aria-label="Black plus in a circle"
                             style={{ zIndex: 1, pointerEvents: 'none' }}
                         />
                     </>
