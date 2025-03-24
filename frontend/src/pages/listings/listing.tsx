@@ -52,7 +52,11 @@ function Pictures({
     if (status === 'loading' || status == 'idle')
         return (
             <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
+                <Loader2
+                    aria-label="Loading icon"
+                    size="32"
+                    className="text-primary-1 animate-spin"
+                />
             </div>
         );
 
@@ -74,7 +78,7 @@ function Pictures({
                     className="ml-auto flex items-center justify-center gap-2 px-4 py-[0.4rem]"
                 >
                     <span className="leading-none">Edit Pictures</span>
-                    <ImagePlus size="16" />
+                    <ImagePlus aria-label="Edit pictures icon" size="16" />
                 </Button>
             )}
 
@@ -252,7 +256,10 @@ export function Listing() {
                                     <span className="leading-none">
                                         Edit Details
                                     </span>
-                                    <Pencil size="16" />
+                                    <Pencil
+                                        aria-label="Edit details icon"
+                                        size="16"
+                                    />
                                 </Button>
                                 <Button
                                     variant="danger"
@@ -265,7 +272,10 @@ export function Listing() {
                                             className="animate-spin"
                                         />
                                     ) : (
-                                        <Trash2 size="16" />
+                                        <Trash2
+                                            aria-label="Delete listing"
+                                            size="16"
+                                        />
                                     )}
                                 </Button>
                             </div>
@@ -349,7 +359,11 @@ export function Listing() {
                                 navigate('/messages/' + data!.authorId)
                             }
                         >
-                            <Send size="16" className="mr-2" />
+                            <Send
+                                aria-label="Message label"
+                                size="16"
+                                className="mr-2"
+                            />
                             Message
                         </Button>
                         <Button
@@ -357,7 +371,11 @@ export function Listing() {
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             onClick={() => navigate('/offers/new/' + listingId)}
                         >
-                            <Coins size="16" className="mr-2" />
+                            <Coins
+                                aria-label="Send offer icon"
+                                size="16"
+                                className="mr-2"
+                            />
                             Send Offer
                         </Button>
                         <Button
@@ -365,7 +383,11 @@ export function Listing() {
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             disabled
                         >
-                            <Bookmark size="16" className="mr-2" />
+                            <Bookmark
+                                aria-label="Save icon"
+                                size="16"
+                                className="mr-2"
+                            />
                             Save
                         </Button>
                     </div>
