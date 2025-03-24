@@ -32,7 +32,6 @@ public class ListingPicturesController {
     @GetMapping("/{id}")
     public Optional<ListingPicture> getListingPicture(@PathVariable("id") Long id) {
         Optional<ListingPicture> listingPicture = listingPictureService.getById(id);
-        System.out.println(listingPicture.isEmpty());
         return listingPicture;
     }
 
@@ -98,12 +97,13 @@ public class ListingPicturesController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } else if (!Objects.equals(id, newPicture.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id in url and request body must be the same");
+        } else if (newPicture.getPosition() < 0 || newPicture.getPosition() > 19) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid position");
         } else {
             ListingPicture oldPicture = listingPictureService.getById(id).get();
             Listing listing = oldPicture.getListing();
             // Check they own the related listing
-            System.out.println("Listing user id: " + listing.getUser().getId());
-            System.out.println("Current user id: " + currentUser.getId());
+
             if (!listing.getUser().getId().equals(currentUser.getId())) {
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);
             }
