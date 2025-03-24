@@ -2,7 +2,7 @@
     border: 1px solid #634836;
     border-radius: 5px;
     margin: 2px;
-    background-color: #cfba95;
+    background-color: #a17b44;
     color: #4d4642;
     padding: 15px;
 }
@@ -31,4 +31,10 @@
     color: #000;
     margin: 2px;
     font-size: 0.8rem;
+    overflow-wrap: break-word;
+}
+
+.stars {
+    font-size: 1.5rem;
+    color: gold;
 }

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './ReviewItem.module.css';
 import { z } from 'zod';
-import { AiFillDelete } from 'react-icons/ai';
+import { AiFillDelete, AiFillEdit } from 'react-icons/ai';
 
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
@@ -16,26 +16,68 @@ export type ReviewItemType = z.infer<typeof ZReviewItemType>;
 interface ReviewItemProps {
     review: ReviewItemType;
     onDelete: (reviewId: string) => void;
+    onEdit: (reviewId: string, newText: string) => void;
 }
 
-const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete }) => {
+const ReviewItem: React.FC<ReviewItemProps> = ({
+    review,
+    onDelete,
+    onEdit,
+}) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [editedText, setEditedText] = useState(review.reviewText);
+
     const handleDelete = () => {
         onDelete(review.reviewId);
     };
 
+    const handleEditClick = () => {
+        setIsEditing(true);
+    };
+
+    const handleSave = (e: React.FormEvent) => {
+        e.preventDefault();
+        onEdit(review.reviewId, editedText);
+        setIsEditing(false);
+    };
+
+    const handleCancel = () => {
+        setEditedText(review.reviewText);
+        setIsEditing(false);
+    };
+
     return (
-        <form className="reviewItemForm">
+        <form className="reviewItemForm" onSubmit={handleSave}>
             <div className={styles.reviewContainer}>
                 <div className={styles.reviewHeaderIcons}>
                     <p className={styles.reviewHeader}>{review.reviewer}</p>
+                    <span className={styles.icon} onClick={handleEditClick}>
+                        <AiFillEdit />
+                    </span>
                     <span className={styles.icon} onClick={handleDelete}>
                         <AiFillDelete />
                     </span>
                 </div>
-                <p className={styles.reviewText}>
-                    Rating: {review.starRating} / 5
+                <p className={styles.stars}>
+                    {'★'.repeat(Math.round(review.starRating))}
                 </p>
-                <p className={styles.reviewText}>{review.reviewText}</p>
+                {isEditing ? (
+                    <textarea
+                        className={styles.reviewText}
+                        value={editedText}
+                        onChange={(e) => setEditedText(e.target.value)}
+                    />
+                ) : (
+                    <p className={styles.reviewText}>{review.reviewText}</p>
+                )}
+                {isEditing && (
+                    <div>
+                        <button type="submit">Save</button>
+                        <button type="button" onClick={handleCancel}>
+                            Cancel
+                        </button>
+                    </div>
+                )}
             </div>
         </form>
     );
