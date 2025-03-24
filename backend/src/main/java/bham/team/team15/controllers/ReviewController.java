@@ -86,8 +86,11 @@ public class ReviewController {
 
     @GetMapping("/reviews/count/{revieweeId}")
     public long getReviewCount(@PathVariable UUID revieweeId) {
-        User reviewee = userService.findbyId(revieweeId);
-        return reviewService.getReviewCountForReviewee(reviewee);
+        User reviewee = userService.findById(revieweeId)
+            .orElseThrow(() -> new RuntimeException("user not found"));
+
+        long reviewCount = reviewService.getReviewCountForReviewee(reviewee);
+        return reviewCount;
     }
 
     @GetMapping("/reviewer/{id}")
