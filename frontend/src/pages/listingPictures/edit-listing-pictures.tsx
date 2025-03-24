@@ -223,7 +223,7 @@ function EditListingPictures() {
                 delay: 250,
                 tolerance: 5,
             },
-        }),
+        })
     );
 
     return (
@@ -232,14 +232,6 @@ function EditListingPictures() {
                 <h1 className="text-secondary-1 text-2xl font-medium">
                     Edit Listing Pictures
                 </h1>
-                <Button
-                    variant="secondary"
-                    onClick={() =>
-                        navigate('/listings/' + listingId + '/upload-pictures')
-                    }
-                >
-                    Upload Pictures
-                </Button>
             </div>
             <h2 className="text-secondary-1 font-medium">
                 Drag the pictures to reorder them
