@@ -1,7 +1,7 @@
 import MessageView from '@/pages/messages/message';
 import { useAuth } from '../hooks/useAuth';
 import env from '../lib/env';
-import { Circle, CirclePlus, Loader2 } from 'lucide-react';
+import { ChevronLeft, Circle, CirclePlus, Loader2 } from 'lucide-react';
 import { useEffect, useState, useReducer, useMemo } from 'react';
 import { useQuery, useQueryClient, UseQueryOptions } from 'react-query';
 import { Link, Outlet, useNavigate, useParams } from 'react-router';
@@ -85,8 +85,13 @@ export default function MessagesLayout() {
     }
 
     return (
-        <div className="border-secondary-1 **:border-secondary-1 flex h-full max-h-108 w-full gap-2 rounded-xl border p-4">
-            <div className="divide-secondary-1 flex w-120 flex-col justify-start rounded-md border">
+        <>
+            {recepientId && <Link className="p-2 hover:pl-1 mb-2 flex md:hidden text-secondary-1 items-center rounded-md hover:bg-[rgba(0,0,0,0.2)] w-max gap-0 hover:gap-2 group" to='/messages'>
+                <ChevronLeft size="28"/>
+                <span className="font-medium pr-2 group-hover:pr-1">Back</span>
+            </Link>}
+        <div className="border-secondary-1 **:border-secondary-1 flex h-full min-h-108 w-full rounded-xl divide-secondary-1">
+            <div className={`divide-secondary-1 w-full md:w-120 flex-col justify-start rounded-xl md:rounded-r-none border ${recepientId ? "hidden md:flex" : "flex"}`}>
                 {recepientId === undefined ||
                 data
                     .map((message) => message.sender.id)
@@ -94,7 +99,7 @@ export default function MessagesLayout() {
                 data
                     .map((message) => message.receiver.id)
                     .includes(recepientId) ? null : (
-                    <div className="text-secondary-1 w-full cursor-pointer border-b bg-[rgba(0,0,0,0.15)] p-2 text-center">
+                    <div className="text-secondary-1 w-full cursor-pointer border-b bg-[rgba(0,0,0,0.15)] p-2 text-center first:rounded-t-xl">
                         <span className="text-secondary-1 text-xl">
                             New DM With:
                         </span>
@@ -107,7 +112,7 @@ export default function MessagesLayout() {
                         key={message.id}
                         to={`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`}
                         className={
-                            'w-full border-b p-2 ' +
+                            'w-full border-b p-2 first:rounded-t-xl first:md:rounded-tr-none ' +
                             (recepientId === message.sender.id ||
                             recepientId === message.receiver.id
                                 ? 'bg-[rgba(0,0,0,0.15)]'
@@ -154,7 +159,7 @@ export default function MessagesLayout() {
                     <CirclePlus className="text-secondary-1" />
                 </Link>
             </div>
-            <div className="flex h-full w-full flex-col justify-end gap-2 rounded-md border p-4">
+            <div className={`h-full w-full flex-col justify-end gap-2 rounded-xl md:rounded-l-none border md:border-l-0 p-4 ${recepientId ? "flex" : "hidden md:flex"}`}>
                 {recepientId ? (
                     <MessageView
                         reloadVal={reloadVal}
@@ -165,6 +170,6 @@ export default function MessagesLayout() {
                     <Outlet />
                 )}
             </div>
-        </div>
+        </div></>
     );
 }
