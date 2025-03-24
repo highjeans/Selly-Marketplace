@@ -114,6 +114,7 @@ function CreateListingPictures() {
                                 imgFile={listingPictures[index]}
                                 position={index}
                                 submitting={isSubmitting}
+                                forEdit={false}
                             />
                         )}
                     </>

@@ -26,12 +26,13 @@ export function SortableImage({
         transform: CSS.Transform.toString(transform),
         transition,
         padding: '0.5rem',
+        maxWidth: '15rem',
     };
 
     return (
         <div className="mt-1 h-full w-full">
             <div
-                className="relative h-full w-full"
+                className="relative h-full"
                 ref={setNodeRef}
                 style={style}
                 {...attributes}
@@ -48,6 +49,7 @@ export function SortableImage({
                     }
                 >
                     <CircleX
+                        onClick={() => removeImage(id)}
                         className="circle-x"
                         style={{
                             top: '0%',

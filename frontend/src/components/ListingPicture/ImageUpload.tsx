@@ -9,6 +9,7 @@ type ImageUploadProps = {
     imgFile: File | null;
     position: number;
     submitting: boolean;
+    forEdit: boolean;
 };
 
 function ImageUpload({
@@ -17,9 +18,13 @@ function ImageUpload({
     imgFile,
     position,
     submitting,
+    forEdit,
 }: ImageUploadProps) {
     return (
-        <div className="relative m-1 h-full w-full">
+        <div
+            className={`relative ${forEdit ? 'mt-1' : 'm-1'} h-full w-full`}
+            style={{ padding: forEdit ? '0.5rem' : '0', maxWidth: '15rem' }}
+        >
             {imgFile && (
                 <Button
                     disabled={submitting}
@@ -45,7 +50,6 @@ function ImageUpload({
                 className="rectangle static items-center overflow-hidden"
                 style={{
                     textAlign: 'center',
-                    backgroundColor: '#efdebd',
                 }}
             >
                 {!imgFile && (
@@ -53,11 +57,13 @@ function ImageUpload({
                         <label
                             className="text-secondary-1 text-xl font-medium"
                             htmlFor={'picture ' + position}
-                            style={{ position: 'absolute', top: '0%' }}
+                            style={{ position: 'absolute', top: '0%', zIndex: 1, pointerEvents: 'none' }}
                         >
                             {position === 0
                                 ? 'Upload main picture'
-                                : 'Upload picture ' + position}
+                                : forEdit
+                                  ? 'Upload picture'
+                                  : 'Upload picture ' + position}
                         </label>
                         <input
                             disabled={submitting}
@@ -67,15 +73,16 @@ function ImageUpload({
                             accept="image/*"
                             onChange={addImage}
                             multiple={true}
+                            style={{backgroundColor: '#efdebd'}}
                         />
-                        <CirclePlus className="circle-plus" />
+                        <CirclePlus className="circle-plus" style={{zIndex: 1, pointerEvents: 'none'}}/>
                     </>
                 )}
                 {imgFile && (
                     <>
                         <img
                             className="h-full w-full object-contain"
-                            alt={''}
+                            alt={'picture ' + position}
                             src={URL.createObjectURL(imgFile)}
                             style={{
                                 zIndex: '1',

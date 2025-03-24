@@ -5,11 +5,11 @@ import {
     closestCorners,
     DndContext,
     DragEndEvent,
+    KeyboardSensor,
+    PointerSensor,
     UniqueIdentifier,
     useSensor,
     useSensors,
-    PointerSensor,
-    KeyboardSensor,
 } from '@dnd-kit/core';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import env from '@/lib/env';
@@ -27,6 +27,9 @@ function EditListingPictures() {
         []
     );
     const [isSubmitting, setIsSubmitting] = useState(false);
+    // To be used in draggable we need unique id
+    // We can guarantee no images coming in have negative id, so we'll use them
+    const [nextImageId, setNextImageId] = useState(-1);
 
     const params = useParams();
     const listingId = params.listingId;
@@ -87,17 +90,42 @@ function EditListingPictures() {
         if (!res.ok) return; // Should probably do something?
     };
 
+    const createPicture = async (
+        properImg: string,
+        picturePosition: number
+    ) => {
+        const res = await fetch(
+            env.VITE_API_URL + '/listing-pictures/' + listingId,
+            {
+                headers: {
+                    Authorization: 'Bearer ' + auth.token,
+                    'Content-Type': 'application/json',
+                },
+                method: 'POST',
+                body: JSON.stringify({
+                    picture: properImg,
+                    position: picturePosition,
+                }),
+            }
+        );
+        if (!res.ok) return; // Should probably do something?
+    };
+
     async function handleSubmit() {
         setIsSubmitting(true);
         for (let i = 0; i < originalPictures.length; i++) {
             const posVal = findCurrentById(originalPictures[i].id);
             if (posVal === -1) {
                 await deletePicture(originalPictures[i]);
-                console.log('You have deleted: ' + originalPictures[i].id);
             } else if (i != posVal) {
                 originalPictures[i].position = posVal;
                 await updatePicture(originalPictures[i]);
-                console.log('You have updated: ' + originalPictures[i].id);
+            }
+        }
+
+        for (let i = 0; i < listingPictures.length; i++) {
+            if (listingPictures[i].id < 0) {
+                await createPicture(listingPictures[i].picture.toString(), i);
             }
         }
 
@@ -108,13 +136,53 @@ function EditListingPictures() {
         return listingPictures.findIndex((x) => x.id === idVal);
     }
 
-    /*function imageAdder(e: React.FormEvent<HTMLInputElement>, pos :number) {
-        const file = e.currentTarget.files;
-        if (file && file[0]) {
-            const listingPic = {id: null, img: URL.createObjectURL(file[0]), position: pos}
-            setListingPictures([...listingPictures, listingPic]);
+    function convertToBase64(picFile: File) {
+        const reader = new FileReader();
+
+        return new Promise((resolve) => {
+            reader.readAsDataURL(picFile);
+
+            reader.onload = () => {
+                console.log('called: ', reader);
+                resolve(reader.result);
+            };
+        });
+    }
+
+    async function getImgString(pictureFile: File) {
+        const b64 = (await convertToBase64(pictureFile)) as string;
+        if (b64 != null) {
+            return [b64.toString().split(',')[1]];
         }
-    }*/
+        return null;
+    }
+
+    async function imageAdder(e: React.FormEvent<HTMLInputElement>) {
+        const files = e.currentTarget.files;
+        let newListingPics = listingPictures;
+        let currImageId = nextImageId;
+        if (files) {
+            for (let i = 0; i < files.length; i++) {
+                if (files[i] && newListingPics.length < 20) {
+                    const newPicture = await getImgString(files[i]);
+                    console.log(newPicture);
+                    if (newPicture !== null) {
+                        const listingPic = {
+                            id: currImageId,
+                            picture: newPicture,
+                            position: -1,
+                        };
+                        currImageId--;
+                        newListingPics = [...newListingPics, listingPic];
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+        setListingPictures(newListingPics);
+        setNextImageId(currImageId);
+    }
 
     function imageRemover(id: UniqueIdentifier) {
         const pos = getListingPicPos(id);
@@ -178,6 +246,7 @@ function EditListingPictures() {
                 <ImageGrid
                     listingPictures={listingPictures}
                     imageRemover={imageRemover}
+                    imageAdder={imageAdder}
                     submitting={isSubmitting}
                 />
             </DndContext>
