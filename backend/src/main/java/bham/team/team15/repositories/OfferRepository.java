@@ -45,7 +45,7 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
     @Query("""
                     UPDATE Offer o
                     SET o.state = 'DECLINED'
-                    WHERE o.listing = :listing
+                    WHERE o.listing = :listing AND o.state = 'PENDING'
             """)
     void declineAllOffersByListing(Listing listing);
 }
