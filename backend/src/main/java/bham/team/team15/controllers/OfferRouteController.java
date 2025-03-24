@@ -7,6 +7,7 @@ import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.ReviewRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.OfferService;
+import bham.team.team15.services.UserService;
 import bham.team.team15.transfer.dtos.OfferCardDTO;
 import bham.team.team15.transfer.dtos.OfferDTO;
 import bham.team.team15.transfer.vms.OfferVM;
@@ -29,26 +30,22 @@ import java.util.stream.Stream;
 @RequestMapping("/offer")
 public class OfferRouteController {
     private static final Logger logger = LoggerFactory.getLogger(OfferRouteController.class);
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final OfferService offerService;
     private final ListingRepository listingRepository;
     private final ReviewRepository reviewRepository;
 
-    public OfferRouteController(UserRepository userRepository, OfferService offerService,
-                                ListingRepository listingRepository, ReviewRepository reviewRepository) {
-        this.userRepository = userRepository;
+    public OfferRouteController(UserService userService, OfferService offerService,
+            ListingRepository listingRepository, ReviewRepository reviewRepository) {
+        this.userService = userService;
         this.offerService = offerService;
         this.listingRepository = listingRepository;
         this.reviewRepository = reviewRepository;
     }
 
-    private Optional<User> getUser(Authentication authentication) {
-        return userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
-    }
-
     @GetMapping("/made")
     public ResponseEntity<List<OfferCardDTO>> madeOffers(Authentication authentication) {
-        Optional<User> useropt = getUser(authentication);
+        Optional<User> useropt = this.userService.getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -56,12 +53,13 @@ public class OfferRouteController {
 
         // get all offers made by a user
         List<Offer> offers = this.offerService.getAllOffersBy(user);
-        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
+        return ResponseEntity.ok(
+                offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/received")
     public ResponseEntity<List<OfferCardDTO>> receivedOffers(Authentication authentication) {
-        Optional<User> useropt = getUser(authentication);
+        Optional<User> useropt = this.userService.getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -69,12 +67,13 @@ public class OfferRouteController {
 
         // get all offers received by user
         List<Offer> offers = this.offerService.getOffersReceivedBy(user);
-        return ResponseEntity.ok(offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
+        return ResponseEntity.ok(
+                offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/card/{offerid}")
     public ResponseEntity<OfferCardDTO> getOfferCard(Authentication authentication,
-                                                     @PathVariable("offerid") String offerid_string) {
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -83,7 +82,7 @@ public class OfferRouteController {
         }
 
         // required to check access rights
-        Optional<User> user = getUser(authentication);
+        Optional<User> user = this.userService.getUser(authentication);
 
         if (user.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -107,8 +106,8 @@ public class OfferRouteController {
 
     @GetMapping("/for/{listingpubid}")
     public ResponseEntity<List<OfferDTO>> offersForListing(Authentication authentication,
-                                                           @PathVariable("listingpubid") String listingPubID) {
-        Optional<User> useropt = getUser(authentication);
+            @PathVariable("listingpubid") String listingPubID) {
+        Optional<User> useropt = this.userService.getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -136,14 +135,15 @@ public class OfferRouteController {
 
     @PostMapping("/create")
     public ResponseEntity<String> createOffer(Authentication authentication, @Valid @RequestBody OfferVM offerVM) {
-        Optional<User> useropt = getUser(authentication);
+        Optional<User> useropt = this.userService.getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         User user = useropt.get();
 
         if (offerService.createOffer(user, offerVM, listingRepository).isEmpty()) {
-            /* this will only be found in the following cases:
+            /*
+             * this will only be found in the following cases:
              * - user attempted to make an offer on their own listing
              * - listing given is not present in listing repository
              * - user attempted to create more than 10 offers in a day
@@ -157,7 +157,7 @@ public class OfferRouteController {
 
     @GetMapping("/{offerid}")
     public ResponseEntity<OfferDTO> getOffer(Authentication authentication,
-                                             @PathVariable("offerid") String offerid_string) {
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -166,7 +166,7 @@ public class OfferRouteController {
         }
 
         // required to check access rights
-        Optional<User> user = getUser(authentication);
+        Optional<User> user = this.userService.getUser(authentication);
 
         if (user.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -190,7 +190,7 @@ public class OfferRouteController {
 
     @PostMapping("/accept/{offerid}")
     public ResponseEntity<String> acceptOffer(Authentication authentication,
-                                              @PathVariable("offerid") String offerid_string) {
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -199,7 +199,7 @@ public class OfferRouteController {
         }
 
         // required to check access rights
-        Optional<User> user = getUser(authentication);
+        Optional<User> user = this.userService.getUser(authentication);
 
         if (user.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -229,7 +229,7 @@ public class OfferRouteController {
 
     @PostMapping("/decline/{offerid}")
     public ResponseEntity<String> declineOffer(Authentication authentication,
-                                               @PathVariable("offerid") String offerid_string) {
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -238,7 +238,7 @@ public class OfferRouteController {
         }
 
         // required to check access rights
-        Optional<User> user = getUser(authentication);
+        Optional<User> user = this.userService.getUser(authentication);
 
         if (user.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -269,7 +269,7 @@ public class OfferRouteController {
 
     @DeleteMapping("/{offerid}")
     public ResponseEntity<String> deleteOffer(Authentication authentication,
-                                              @PathVariable("offerid") String offerid_string) {
+            @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -278,7 +278,7 @@ public class OfferRouteController {
         }
 
         // required to check access rights
-        Optional<User> user = getUser(authentication);
+        Optional<User> user = this.userService.getUser(authentication);
 
         if (user.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
