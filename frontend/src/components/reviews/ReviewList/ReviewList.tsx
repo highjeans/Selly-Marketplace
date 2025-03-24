@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ReviewItem, { ReviewItemType } from '../ReviewItem/ReviewItem';
 import env from '@/lib/env';
+import { useAuth } from '@/hooks/useAuth.ts';
 
 interface ReviewListProps {
     reviewee: string;
@@ -8,6 +9,7 @@ interface ReviewListProps {
 }
 
 const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
+    const { token } = useAuth();
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +38,13 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
         try {
             const response = await fetch(
                 `${env.VITE_API_URL}/reviews/${reviewId}`,
-                { method: 'DELETE' }
+                {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
+                }
             );
             if (!response.ok) {
                 throw new Error(
@@ -58,7 +66,10 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 `${env.VITE_API_URL}/reviews/${reviewId}`,
                 {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                    },
                     body: JSON.stringify({ reviewText: newText }),
                 }
             );
@@ -102,3 +113,4 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 };
 
 export default ReviewList;
+

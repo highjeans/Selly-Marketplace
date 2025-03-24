@@ -20,7 +20,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     reviewee,
     onClose,
 }) => {
-    const [showMessage, setShowMessage] = useState(false);
+
     const { token, user } = useAuth();
     const [reviewId, setReviewId] = useState('');
     const [starRating, setStarRating] = useState<number>(0);
@@ -58,11 +58,6 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                 setStarRating(0);
                 setReviewText('');
 
-                setShowMessage(true);
-
-                setTimeout(() => {
-                    setShowMessage(false);
-                }, 5000);
             } else {
                 console.error(
                     'Failed to submit review. Status:',
@@ -109,11 +104,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                     Return
                 </button>
 
-                {showMessage && (
-                    <div style={{ color: 'green', marginTop: '1rem' }}>
-                        Form submitted successfully!
-                    </div>
-                )}
+
             </form>
         </div>
     );

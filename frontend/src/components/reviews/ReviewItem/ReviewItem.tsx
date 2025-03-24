@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import styles from './ReviewItem.module.css';
 import { z } from 'zod';
-import { AiFillDelete, AiFillEdit } from 'react-icons/ai';
+
 
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
@@ -20,10 +20,10 @@ interface ReviewItemProps {
 }
 
 const ReviewItem: React.FC<ReviewItemProps> = ({
-    review,
-    onDelete,
-    onEdit,
-}) => {
+                                                   review,
+                                                   onDelete,
+                                                   onEdit,
+                                               }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editedText, setEditedText] = useState(review.reviewText);
 
@@ -53,10 +53,10 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                     <p className={styles.reviewHeader}>{review.reviewer}</p>
                     <div className={styles.iconGroup}>
                       <span className={styles.icon} onClick={handleEditClick}>
-                         <AiFillEdit />
+                         Edit
                       </span>
-                      <span className={styles.icon} onClick={handleDelete}>
-                          <AiFillDelete />
+                        <span className={styles.icon} onClick={handleDelete}>
+                          Delete
                       </span>
                     </div>
                 </div>
