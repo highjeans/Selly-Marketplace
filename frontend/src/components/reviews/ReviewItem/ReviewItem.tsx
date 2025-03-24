@@ -53,12 +53,12 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                 <div className={styles.reviewHeaderIcons}>
                     <p className={styles.reviewHeader}>{review.reviewer}</p>
                     <div className={styles.iconGroup}>
-                <span className={styles.icon} onClick={handleEditClick}>
-                    Edit
-                </span>
+                        <span className={styles.icon} onClick={handleEditClick}>
+                            Edit
+                        </span>
                         <span className={styles.icon} onClick={handleDelete}>
-                    Delete
-                </span>
+                            Delete
+                        </span>
                     </div>
                 </div>
                 <p className={styles.stars}>
@@ -70,7 +70,9 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             type="number"
                             className={styles.reviewText}
                             value={editedRating}
-                            onChange={(e) => setEditedRating(Number(e.target.value))}
+                            onChange={(e) =>
+                                setEditedRating(Number(e.target.value))
+                            }
                             min={1}
                             max={5}
                             required
@@ -87,8 +89,14 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                 )}
                 {isEditing && (
                     <div>
-                        <button type="submit">Save</button>
-                        <button type="button" onClick={handleCancel}>
+                        <button className={styles.edit} type="submit">
+                            Save
+                        </button>
+                        <button
+                            className={styles.edit}
+                            type="button"
+                            onClick={handleCancel}
+                        >
                             Cancel
                         </button>
                     </div>
