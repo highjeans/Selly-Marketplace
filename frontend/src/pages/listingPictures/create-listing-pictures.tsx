@@ -92,7 +92,7 @@ function CreateListingPictures() {
         <div className="flex flex-col gap-2">
             <div className="flex flex-row justify-between gap-2">
                 <h1 className="text-secondary-1 text-2xl font-bold">
-                    Create Listing Pictures
+                    Upload Listing Pictures
                 </h1>
             </div>
             <h2 className="text-secondary-1 text-xl font-bold">
@@ -122,15 +122,6 @@ function CreateListingPictures() {
             </div>
 
             <div className="flex flex-row gap-2">
-                <Button
-                    disabled={isSubmitting}
-                    variant="secondary"
-                    onClick={() =>
-                        navigate('/listings/' + listingId + '/pictures')
-                    }
-                >
-                    Go back
-                </Button>
                 <Button disabled={isSubmitting} onClick={uploadImages}>
                     Submit
                 </Button>

@@ -50,6 +50,7 @@ function ImageUpload({
                 className="rectangle static items-center overflow-hidden"
                 style={{
                     textAlign: 'center',
+                    backgroundColor: imgFile ? '#efdebd' : ''
                 }}
             >
                 {!imgFile && (
@@ -57,7 +58,12 @@ function ImageUpload({
                         <label
                             className="text-secondary-1 text-xl font-medium"
                             htmlFor={'picture ' + position}
-                            style={{ position: 'absolute', top: '0%', zIndex: 1, pointerEvents: 'none' }}
+                            style={{
+                                position: 'absolute',
+                                top: '0%',
+                                zIndex: 1,
+                                pointerEvents: 'none',
+                            }}
                         >
                             {position === 0
                                 ? 'Upload main picture'
@@ -73,9 +79,12 @@ function ImageUpload({
                             accept="image/*"
                             onChange={addImage}
                             multiple={true}
-                            style={{backgroundColor: '#efdebd'}}
+                            style={{ backgroundColor: '#efdebd' }}
                         />
-                        <CirclePlus className="circle-plus" style={{zIndex: 1, pointerEvents: 'none'}}/>
+                        <CirclePlus
+                            className="circle-plus"
+                            style={{ zIndex: 1, pointerEvents: 'none' }}
+                        />
                     </>
                 )}
                 {imgFile && (
