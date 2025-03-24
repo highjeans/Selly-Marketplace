@@ -8,7 +8,7 @@ const ReviewProfile: React.FC<{
     paymentType: string;
     bio: string;
     profileImage: string;
-}> = ({ displayName, bio, profileImage }) => {
+}> = ({ displayName, profileImage }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
             <img
@@ -21,7 +21,7 @@ const ReviewProfile: React.FC<{
                 className={styles.profileImage}
             />
             <p className={styles.profileText}>{displayName}</p>
-            <p className={styles.profileText}>Bio: {bio}</p>
+
         </div>
     );
 };
