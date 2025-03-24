@@ -60,7 +60,7 @@ public class ListingPicturesController {
 
             // Check they own the related listing
             if (!listing.getUser().getId().equals(currentUser.getId())) {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
             if (listing.getListingPictures().size() >= 20) {
@@ -79,7 +79,7 @@ public class ListingPicturesController {
         ListingPicture picture = listingPictureService.getById(id).get();
 
         if (!picture.getListing().getUser().getId().equals(currentUser.getId())) {
-            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
         boolean deleted = listingPictureService.delete(id);
@@ -105,7 +105,7 @@ public class ListingPicturesController {
             // Check they own the related listing
 
             if (!listing.getUser().getId().equals(currentUser.getId())) {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
             // If they do then update the position
