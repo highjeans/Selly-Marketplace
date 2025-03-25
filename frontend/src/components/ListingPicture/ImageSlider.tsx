@@ -127,33 +127,31 @@ export function ImageSlider({ images }: ImageSliderProps) {
 
     return (
         <div style={{ position: 'relative' }}>
+            <div
+                style={{
+                    width: '100%',
+                    height: mainImgHeight,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    backgroundColor: '#cbbeac',
+                    marginBottom: `${pictureMargins}rem`,
+                    borderRadius: '20px',
+                }}
+            >
+                <img
+                    className="h-full w-full object-contain"
+                    src={images[listingImageIndex]}
+                    alt={
+                        listingImageIndex === 0
+                            ? 'Main picture'
+                            : 'Picture ' + listingImageIndex
+                    }
+                    style={{ maxWidth: onPhoneScreen ? '100%' : '80%' }}
+                />
+            </div>
 
-                <div
-                    style={{
-                        width: '100%',
-                        height: mainImgHeight,
-                        display: 'flex',
-                        justifyContent: 'center',
-                        backgroundColor: '#cbbeac',
-                        marginBottom: `${pictureMargins}rem`,
-                        borderRadius: '20px',
-                    }}
-                >
-                    <img
-                        className="h-full w-full object-contain"
-                        src={images[listingImageIndex]}
-                        alt={
-                            listingImageIndex === 0
-                                ? 'Main picture'
-                                : 'Picture ' + listingImageIndex
-                        }
-                        style={{ maxWidth: onPhoneScreen ? '100%' : '80%' }}
-                    />
-                </div>
-
-
-            {/*!onPhoneScreen*/ (
-                <div
+            {
+                /*!onPhoneScreen*/ <div
                     className="absolute top-0 flex w-full items-center justify-between px-8"
                     style={{ height: mainImgHeight }}
                 >
@@ -164,7 +162,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                         <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                     </button>
                 </div>
-            )}
+            }
 
             <div
                 ref={sizesRef}

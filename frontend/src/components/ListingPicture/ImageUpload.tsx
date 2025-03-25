@@ -28,7 +28,13 @@ function ImageUpload({
             {imgFile && (
                 <Button
                     disabled={submitting}
-                    style={{ position: 'absolute', right: '-1%', top: '-8%', height: '35px', width: '35px' }} // could do with changing this (35px because it matches with the cricle-x below)
+                    style={{
+                        position: 'absolute',
+                        right: '-1%',
+                        top: '-8%',
+                        height: '35px',
+                        width: '35px',
+                    }} // could do with changing this (35px because it matches with the cricle-x below)
                     onClick={() => removeImage(position)}
                     aria-label={
                         position === 0
