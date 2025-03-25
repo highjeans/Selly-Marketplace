@@ -41,6 +41,10 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     setOnPhoneScreen(true);
                 } else {
                     setOnPhoneScreen(false);
+                    const myDiv = document.getElementById('scrollable-div');
+                    if (myDiv) {
+                        myDiv.scrollLeft = 0;
+                    }
                 }
             }
         });
@@ -136,7 +140,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     backgroundColor: '#cbbeac',
                     marginBottom: `${pictureMargins}rem`,
                     borderRadius: '20px',
-                    overflow: 'hidden'
+                    overflow: 'hidden',
                 }}
             >
                 <img
@@ -166,6 +170,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
             }
 
             <div
+                id="scrollable-div"
                 ref={sizesRef}
                 className="relative"
                 style={{
@@ -176,7 +181,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 <div
                     className="flex overflow-hidden"
                     style={{
-                        width: `${images.length * bottomImageWidth}rem`,
+                        width: `${(images.length + pictureMargins) * bottomImageWidth}rem`,
                         height: '170px',
                     }}
                 >
@@ -190,17 +195,19 @@ export function ImageSlider({ images }: ImageSliderProps) {
                             disabled={
                                 !(
                                     onPhoneScreen ||
-                                    imageIndex >= firstVisibleImageIndex &&
-                                    imageIndex <=
-                                        firstVisibleImageIndex +
-                                            maxImagesAcrossBottom
+                                    (imageIndex >= firstVisibleImageIndex &&
+                                        imageIndex <=
+                                            firstVisibleImageIndex +
+                                                maxImagesAcrossBottom)
                                 )
                             }
                             className="bottom-image-btn"
                             onClick={() => selectImage(imageIndex)}
                             style={{
                                 width: `${bottomImageWidth}rem`,
-                                translate: onPhoneScreen ? '' : `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
+                                translate: onPhoneScreen
+                                    ? ''
+                                    : `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
                                 marginRight: '0.5rem',
                             }}
                         >
