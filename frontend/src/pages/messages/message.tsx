@@ -98,7 +98,7 @@ export default function MessageView({
                     <div
                         key={index}
                         className={
-                            'flex w-full ' +
+                            'flex w-full text-wrap break-words ' +
                             (message.sender === user?.email
                                 ? '*:bg-primary-2 *:text-primary-4 justify-end'
                                 : '*:bg-secondary-5 *:text-secondary-1 justify-start')
