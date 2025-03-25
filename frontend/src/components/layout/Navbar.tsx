@@ -93,7 +93,7 @@ function Nav() {
 
     const { token, user, isLoggedIn } = useAuth();
     const [me, setMe] = useState<{
-        user: { fullName: string }; // i think this is what the api returns that we need?
+        displayName: string;
         profileImage: Blob;
     } | null>(null);
 
@@ -130,7 +130,7 @@ function Nav() {
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
                                         data={me?.profileImage || null}
-                                        name={me?.user?.fullName || '?'}
+                                        name={me?.displayName || '?'}
                                     />
                                 </Link>
                             </>

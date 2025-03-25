@@ -21,6 +21,7 @@ export const ZPublicListing = z.object({
     paymentMethods: z.array(z.string()),
     authorId: z.string().or(z.null()),
     authorName: z.string().or(z.null()),
+    authorAvatar: z.string().or(z.null()),
 });
 
 export type PublicListing = z.infer<typeof ZPublicListing>;

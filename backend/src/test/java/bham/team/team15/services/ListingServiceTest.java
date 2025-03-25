@@ -1,14 +1,13 @@
 package bham.team.team15.services;
 
-import bham.team.team15.transfer.vms.listing.ListingSpecificVM;
-import bham.team.team15.transfer.vms.listing.ListingVM;
+import bham.team.team15.transfer.dtos.listing.ListingDTO;
+import bham.team.team15.transfer.dtos.listing.ListingSpecificDTO;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
-import bham.team.team15.repositories.ListingSpecificRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,8 +37,6 @@ class ListingServiceTest {
     @Mock
     private ListingRepository listingRepository;
     @Mock
-    private ListingSpecificRepository listingSpecificRepository;
-    @Mock
     private ListingPictureRepository listingPictureRepository;
     @Mock
     private TagService tagService;
@@ -49,8 +46,7 @@ class ListingServiceTest {
 
     @BeforeEach
     void setUp() {
-        this.listingService = new ListingService(this.listingRepository, this.listingSpecificRepository,
-            this.tagService, this.listingPictureRepository);
+        this.listingService = new ListingService(this.listingRepository, this.tagService);
         this.testListing = new Listing(new User(), "test1", "title", "desc", 9.4);
         final var specific1 = new ListingSpecific(this.testListing, "key", "value");
         final var specific2 = new ListingSpecific(this.testListing, "test2r key", "test2r value");
@@ -66,6 +62,8 @@ class ListingServiceTest {
         tagSet.add(tag1);
         tagSet.add(tag2);
         this.testListing.setTags(tagSet);
+        this.testListing.setListingPictures(new HashSet<>());
+        this.testListing.setPaymentMethods(new HashSet<>());
     }
 
     @Test
@@ -95,20 +93,20 @@ class ListingServiceTest {
 
     @Test
     void createListing() {
-        final var vm = new ListingVM();
+        final var vm = new ListingDTO();
         vm.setTitle("title");
         vm.setDescription("desc");
         vm.setAskingPrice(9.4);
-        vm.setSpecifics(new ListingSpecificVM[]{});
+        vm.setSpecifics(new ArrayList<>());
         vm.setTags(new ArrayList<>());
         vm.setPaymentMethods(new ArrayList<>());
 
-        final var vm2 = new ListingVM();
+        final var vm2 = new ListingDTO();
         vm2.setTitle("title2");
         vm2.setDescription("desc2");
         vm2.setAskingPrice(0.3);
-        final var specificsVM = new ListingSpecificVM[1];
-        specificsVM[0] = new ListingSpecificVM("key", "value");
+        final var specificsVM = new ArrayList<ListingSpecificDTO>();
+        specificsVM.add(new ListingSpecificDTO("key", "value"));
         vm2.setSpecifics(specificsVM);
         vm2.setTags(Arrays.asList("tag1", "tag2"));
         vm2.setPaymentMethods(new ArrayList<>());
@@ -136,8 +134,8 @@ class ListingServiceTest {
         assertEquals(0.3, created2.getAskingPrice());
         assertEquals(1, created2.getSpecifics().size());
         assertTrue(created2.getSpecifics().stream().anyMatch(spec -> spec.getListing() == created2
-            && spec.getName().equals("key")
-            && spec.getValue().equals("value")));
+                && spec.getName().equals("key")
+                && spec.getValue().equals("value")));
         assertEquals(2, created2.getTags().size());
         assertTrue(created2.hasTagName("tag1"));
         assertTrue(created2.hasTagName("tag2"));
@@ -155,15 +153,15 @@ class ListingServiceTest {
         when(this.tagService.getTag("tag1")).thenReturn(Optional.of(tag1));
         when(this.tagService.getTag("tag3")).thenReturn(Optional.of(new Tag("tag3")));
 
-        final var vm = new ListingVM();
+        final var vm = new ListingDTO();
         vm.setTitle("new title");
         vm.setDescription("new desc");
         vm.setAskingPrice(94.0);
-        vm.setSpecifics(new ListingSpecificVM[]{});
+        vm.setSpecifics(new ArrayList<>());
         vm.setTags(Arrays.asList("tag1", "tag3"));
         vm.setPaymentMethods(new ArrayList<>());
 
-        assertThrows(RuntimeException.class, () -> this.listingService.updateListing("test2", new ListingVM()));
+        assertThrows(RuntimeException.class, () -> this.listingService.updateListing("test2", new ListingDTO()));
         this.listingService.updateListing("test1", vm);
 
         verify(this.listingRepository, times(1)).findByPublicId("test1");
@@ -205,29 +203,29 @@ class ListingServiceTest {
         assertEquals(ListingService.SearchType.TAG, ListingService.searchTypeConverter.convert("tAg"));
 
         when(this.listingRepository.findByTitleContainingIgnoreCase(anyString(), any(Pageable.class)))
-            .thenReturn(Page.empty());
+                .thenReturn(Page.empty());
         when(this.listingRepository.findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class)))
-            .thenReturn(Page.empty());
+                .thenReturn(Page.empty());
         when(this.listingRepository.findByTags_NameContains(anyString(), any(Pageable.class)))
-            .thenReturn(Page.empty());
+                .thenReturn(Page.empty());
 
         this.listingService.search("", ListingService.SearchType.TITLE, Pageable.unpaged());
         this.listingService.search("", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
         this.listingService.search("", ListingService.SearchType.TAG, Pageable.unpaged());
 
         verify(listingRepository, times(1))
-            .findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
+                .findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
         verify(listingRepository, times(1))
-            .findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
+                .findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
         verify(listingRepository, times(1))
-            .findByTags_NameContains(anyString(), any(Pageable.class));
+                .findByTags_NameContains(anyString(), any(Pageable.class));
     }
 
     @Test
     void findAll() {
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         when(this.listingRepository.findAll(Pageable.unpaged()))
-            .thenReturn(new PageImpl<>(List.of(this.testListing), Pageable.unpaged(), 1));
+                .thenReturn(new PageImpl<>(List.of(this.testListing), Pageable.unpaged(), 1));
         final var results = this.listingService.findAll(Pageable.unpaged());
         assertEquals(List.of(this.testListing), results.getContent());
 
@@ -240,28 +238,29 @@ class ListingServiceTest {
         final Listing xbox = new Listing(null, "test1", "Xbox 360", "Xbox 360 games console", 75);
         final Listing ps3 = new Listing(null, "test2", "Playstation 3", "Games console ps3", 85.5);
 
-        final BiPredicate<Listing, Page<Listing>> containsListing = (listing, page) ->
-            page.getContent().stream().map(Listing::getPublicId).anyMatch(id -> id.equals(listing.getPublicId()));
+        final BiPredicate<Listing, Page<Listing>> containsListing = (listing, page) -> page.getContent().stream()
+                .map(Listing::getPublicId).anyMatch(id -> id.equals(listing.getPublicId()));
 
         // All this just so I can have nice varargs on toPage
         @FunctionalInterface
-        interface ToPage extends Function<Listing[],Page<Listing>> {
+        interface ToPage extends Function<Listing[], Page<Listing>> {
             @Override
-            Page<Listing> apply(Listing...args);
+            Page<Listing> apply(Listing... args);
         }
-        final ToPage toPage = (Listing ...listings) ->
-            new PageImpl<>(Arrays.stream(listings).toList(), Pageable.unpaged(), listings.length);
+        final ToPage toPage = (Listing... listings) -> new PageImpl<>(Arrays.stream(listings).toList(),
+                Pageable.unpaged(), listings.length);
 
         // Title tests
         when(this.listingRepository.findByTitleContainingIgnoreCase("xbox", PageRequest.of(0, 3)))
-            .thenReturn(toPage.apply(xbox));
+                .thenReturn(toPage.apply(xbox));
         when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 3)))
-            .thenReturn(toPage.apply(ps3, xbox));
+                .thenReturn(toPage.apply(ps3, xbox));
         when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 1)))
-            .thenReturn(toPage.apply(ps3));
+                .thenReturn(toPage.apply(ps3));
         when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(1, 10)))
-            .thenReturn(toPage.apply(xbox));
-        when(this.listingRepository.findByTitleContainingIgnoreCase("fort", Pageable.unpaged())).thenReturn(Page.empty());
+                .thenReturn(toPage.apply(xbox));
+        when(this.listingRepository.findByTitleContainingIgnoreCase("fort", Pageable.unpaged()))
+                .thenReturn(Page.empty());
 
         var results = this.listingService.search("xbox", ListingService.SearchType.TITLE, PageRequest.of(0, 3));
         assertTrue(containsListing.test(xbox, results));
@@ -283,17 +282,17 @@ class ListingServiceTest {
 
         // Description tests
         when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", Pageable.unpaged()))
-            .thenReturn(toPage.apply(xbox,ps3));
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(0,1)))
-            .thenReturn(toPage.apply(ps3));
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(1,1)))
-            .thenReturn(toPage.apply(xbox));
+                .thenReturn(toPage.apply(xbox, ps3));
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(0, 1)))
+                .thenReturn(toPage.apply(ps3));
+        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(1, 1)))
+                .thenReturn(toPage.apply(xbox));
         when(this.listingRepository.findByDescriptionContainingIgnoreCase("p", Pageable.unpaged()))
-            .thenReturn(toPage.apply(ps3));
+                .thenReturn(toPage.apply(ps3));
         when(this.listingRepository.findByDescriptionContainingIgnoreCase("60", Pageable.unpaged()))
-            .thenReturn(toPage.apply(xbox));
+                .thenReturn(toPage.apply(xbox));
         when(this.listingRepository.findByDescriptionContainingIgnoreCase("fort", Pageable.unpaged()))
-            .thenReturn(Page.empty());
+                .thenReturn(Page.empty());
 
         results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
         assertTrue(containsListing.test(xbox, results));
@@ -307,24 +306,25 @@ class ListingServiceTest {
         results = this.listingService.search("fort", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
         assertFalse(containsListing.test(xbox, results));
         assertFalse(containsListing.test(ps3, results));
-        results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, PageRequest.of(0,1));
+        results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, PageRequest.of(0, 1));
         assertFalse(containsListing.test(xbox, results));
         assertTrue(containsListing.test(ps3, results));
-        results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, PageRequest.of(1,1));
+        results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, PageRequest.of(1, 1));
         assertTrue(containsListing.test(xbox, results));
         assertFalse(containsListing.test(ps3, results));
 
-        verify(this.listingRepository, times(6)).findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
+        verify(this.listingRepository, times(6)).findByDescriptionContainingIgnoreCase(anyString(),
+                any(Pageable.class));
 
         // Tag tests
         when(this.listingRepository.findByTags_NameContains("gaming", Pageable.unpaged()))
-            .thenReturn(toPage.apply(xbox, ps3));
+                .thenReturn(toPage.apply(xbox, ps3));
         when(this.listingRepository.findByTags_NameContains("xbox", Pageable.unpaged()))
-            .thenReturn(toPage.apply(xbox));
+                .thenReturn(toPage.apply(xbox));
         when(this.listingRepository.findByTags_NameContains("ps3", Pageable.unpaged()))
-            .thenReturn(toPage.apply(ps3));
+                .thenReturn(toPage.apply(ps3));
         when(this.listingRepository.findByTags_NameContains("fort", Pageable.unpaged()))
-            .thenReturn(toPage.apply());
+                .thenReturn(toPage.apply());
 
         results = this.listingService.search("gaming", ListingService.SearchType.TAG, Pageable.unpaged());
         assertTrue(containsListing.test(xbox, results));

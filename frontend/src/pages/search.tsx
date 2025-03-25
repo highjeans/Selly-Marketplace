@@ -46,7 +46,7 @@ const Search: React.FC = () => {
     const [searchType, setSearchType] = useState<SearchType>(defaultType);
     const [searchFor, setSearchFor] = useState<string>(defaultFor);
 
-    const [searchForDB] = useDebounce(searchFor, 1000);
+    const [searchForDB] = useDebounce(searchFor, 250);
 
     const extension =
         searchForDB.trim().length === 0
@@ -110,10 +110,7 @@ const Search: React.FC = () => {
         return (
             <div className="text-secondary-1 h-full">
                 {res.data?.content.map((item, index) => (
-                    <div
-                        key={index}
-                        className="mb-2 border-b border-[#00000011] pb-2 last:mb-0 last:border-b-0 last:pb-0"
-                    >
+                    <div key={index} className="mb-2 last:mb-0">
                         {disp(item, index)}
                     </div>
                 ))}
