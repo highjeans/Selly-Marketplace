@@ -9,7 +9,7 @@ const PlaceHolderImage: React.FC<{
     return (
         <div className={twMerge('bg-secondary-4', className)} {...props}>
             <div className="text-secondary-2 relative top-1/2 left-1/2 m-0 flex -translate-x-1/2 -translate-y-1/2 transform flex-col items-center">
-                <ImageOffIcon />
+                <ImageOffIcon aria-label="No image icon" />
                 <p>No image :(</p>
                 {children}
             </div>

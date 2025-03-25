@@ -244,8 +244,9 @@ export function Listing() {
                                     : '?'}
                             </div>
                         }
+                        className="h-10 w-10 cursor-pointer rounded-full"
+                        onClick={() => navigate(`/profile/${data!.authorId}`)}
                         alt="Author's profile picture"
-                        className="h-10 w-10 rounded-full"
                     />
                     <div className="flex flex-col">
                         <span className="text-secondary-1 text-sm font-semibold">

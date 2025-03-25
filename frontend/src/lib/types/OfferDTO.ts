@@ -7,14 +7,14 @@ export enum OfferState {
 }
 
 export type OfferCardDTO = {
+    offerId: string;
     price: number;
     paymentMethod: PaymentMethod;
     listingTitle: string;
-    makerid: string;
+    makerID: string;
     makerName: string;
     makerRating: number;
     message: string;
     listingPubID: string;
-    listingPicture: string | null;
-    state: OfferState;
+    offerState: OfferState;
 };

@@ -3,7 +3,7 @@ import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
 import env from '@/lib/env';
 import Image from '@/components/common/Image';
 import Button from './Button';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import { Loading } from './Loading';
 import highlight from '@/lib/highlight';
 import { PaymentMethod, SearchType } from '@/lib/types/misc';
@@ -14,6 +14,8 @@ import { twMerge } from 'tailwind-merge';
 import Rating from './Rating';
 import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
+import { Link, useNavigate } from 'react-router';
+import PlaceHolderImage from './PlaceHolderImage';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -32,6 +34,7 @@ type MiniListingDetails = {
     pubID: string;
     creatorID: string;
     creatorName: string;
+    creatorRating: number;
     buttons?: JSX.Element;
     descHighlight?: string;
     tags?: JSX.Element;
@@ -42,23 +45,34 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
 
     switch (props.type) {
         case 'offer': {
+            const buttons = (
+                <OfferButtons
+                    offerId={props.offer.offerId}
+                    offerState={props.offer.offerState}
+                    makerID={props.offer.makerID}
+                    className={buttonCN}
+                />
+            );
+
             return {
-                title: 'TODO: Get title for offers!',
+                title: props.offer.listingTitle,
                 price: props.offer.price,
                 paymentMethod: props.offer.paymentMethod,
                 text: props.offer.message,
                 pubID: props.offer.listingPubID,
-                creatorID: props.offer.makerid,
+                creatorID: props.offer.makerID,
                 creatorName: props.offer.makerName,
-                buttons: (
-                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
-                        <OfferButtons
-                            offerState={props.offer.state}
-                            makerId={props.offer.makerid}
-                            className={buttonCN}
-                        />
-                    </div>
-                ),
+                creatorRating: props.offer.makerRating,
+                //  TODO: possibly better way to remove the top padding than this?
+                //  Could check if react node is null
+                buttons:
+                    props.offer.offerState === OfferState.PENDING ? (
+                        <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                            {buttons}
+                        </div>
+                    ) : (
+                        buttons
+                    ),
             };
         }
         case 'search': {
@@ -80,6 +94,9 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 pubID: props.listing.publicId,
                 creatorID: props.listing.authorId || 'Anonymous',
                 creatorName: props.listing.authorName || 'Anonymous',
+                // TODO: Either retrieve it with a query and use it or figure out how to avoid having this field with @droshux
+                // Listings will for now display the max amount for the rating of the maker
+                creatorRating: 1.0,
                 descHighlight:
                     props.searchType === SearchType.Description
                         ? props.searchFor
@@ -97,25 +114,34 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
         <div className="bg-primary-5 flex overflow-hidden rounded-xl">
             <div className="flex w-full flex-col items-center sm:flex-row">
                 <Thumbnail pubid={info.pubID} />
-                <div className="w-full content-center p-3 *:m-1">
-                    <a
-                        href={`/listings/${info.pubID}`}
-                        className="text-secondary-1 text-lg font-semibold hover:underline"
+
+                <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
+                    <Link
+                        to={`/listings/${info.pubID}`}
+                        className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
                     >
                         {info.title}
-                    </a>
+                    </Link>
                     <PriceInPM
                         price={info.price}
                         paymentMethod={info.paymentMethod}
                     />
-                    <ExpandingText
-                        text={info.text}
-                        bolding={info.descHighlight}
-                    />
+                    {
+                        // expanding text can take up space causing weird layouts if text is not set
+
+                        info.text && (
+                            <ExpandingText
+                                text={info.text}
+                                bolding={info.descHighlight}
+                            />
+                        )
+                    }
                     {info.tags}
                     <UserInfo
                         creatorName={info.creatorName}
                         creatorId={info.creatorID}
+                        rating={info.creatorRating}
+                        className="mt-auto"
                     />
                     {info.buttons}
                 </div>
@@ -124,6 +150,8 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
     );
 };
 
+const imageClassName =
+    'relative overflow-y-clip min-h-48 h-48 w-full sm:min-h-0 sm:min-w-48 sm:h-full sm:max-w-48';
 const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     const { data, status } = useQuery({
         queryKey: `listing-thumbnail/${pubid}`,
@@ -146,7 +174,7 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
 
     switch (status) {
         case 'loading':
-            return <Loading />;
+            return <Loading className={imageClassName + ' bg-secondary-5'} />;
         case 'error':
             return <NoData />;
         default:
@@ -154,77 +182,141 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     }
 };
 
+// TODO: get hux review the following 2 functional components in case of any breaking changes
 const NoData = () => (
-    <div className="flex w-full items-center justify-center sm:w-42">
-        {' '}
-        No image :({' '}
-    </div>
+    <PlaceHolderImage className={imageClassName + ' bg-secondary-5'} />
 );
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
-    <a
-        href={`/listings/${pubid}/pictures`}
-        className="relative max-h-55 overflow-y-clip sm:h-full sm:w-42"
-    >
+    <Link to={`/listings/${pubid}/pictures`} className={imageClassName}>
         <Image
             src={`data:image/png;base64,${data}`}
-            className="relative h-full w-full rounded-lg object-cover"
+            className="relative h-full w-full object-cover"
             fallback={<NoData />}
+            alt="listing preview image"
         />
-    </a>
+    </Link>
 );
 
-const UserInfo: React.FC<{ creatorId: string; creatorName: string }> = ({
+const UserInfo: React.FC<{
+    creatorId: string;
+    creatorName: string;
+    rating: number;
+    className?: string;
+}> = ({
     creatorId: makerId,
     creatorName: makerName,
+    className = '',
+    rating,
 }) => {
     const { isLoggedIn } = useAuth();
+    // since rating is sent as an average going from 0 to 1 we need to normalize it to a number between 0-5
+    const rating5 = rating * 5;
 
     const iconsSize = 'h-5 w-5';
     const items = [
-        <Image
-            src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
-            fallback={
-                <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                    {isLoggedIn() ? makerName[0] : '?'}
-                </div>
-            }
-            className={twMerge('rounded-full', iconsSize)}
-        />,
-        <p className="text-secondary-1 line-clamp-1 font-semibold">
-            {makerName}
-        </p>,
-        <Rating rating={3} starClassName={iconsSize} />,
-        '<-- TODO: Fetch rating from server',
+        <Link
+            className="group decoration-secondary-1 flex flex-row items-center justify-center gap-1 decoration-2"
+            to={`/profile/${makerId}`}
+        >
+            <Image
+                src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
+                // TODO: Fix icon refreshing on focus for some odd reason
+                fallback={
+                    <div
+                        className={
+                            'bg-primary-1 text-primary-4 flex items-center justify-center rounded-full ' +
+                            iconsSize
+                        }
+                        style={{ fontSize: 11 }}
+                    >
+                        {/*TODO: Fix avatar being too small to fit text, currently font is set to a very small size which may be hard to read */}
+                        {isLoggedIn() ? makerName[0].toUpperCase() : '?'}
+                    </div>
+                }
+                className={'rounded-full'}
+            />
+            <p className="text-secondary-1 line-clamp-1 font-semibold decoration-2 group-hover:underline">
+                {makerName}
+            </p>
+        </Link>,
+        <Rating rating={rating5} starClassName={iconsSize} />,
     ];
     return (
         <SeperatedComponents
             components={items}
             separator={<p className="text-secondary-1">|</p>}
-            className="items-center py-1"
+            className={twMerge('items-center py-1', className)}
         />
     );
 };
 
 const OfferButtons: React.FC<{
     offerState: OfferState;
-    makerId: string;
+    makerID: string;
+    offerId: string;
     className: string;
-}> = ({ offerState, className, makerId }) => {
-    return (
-        <>
-            <Button variant="primary" className={className}>
-                Accept {offerState} {makerId}
+}> = ({ offerState, className, makerID, offerId }) => {
+    // accept and decline buttons
+    const { token, user } = useAuth();
+
+    const qc = useQueryClient();
+    const req = (method: string, url: string) => {
+        return async () => {
+            await fetch(env.VITE_API_URL + '/offer/' + url + offerId, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + token,
+                },
+                method: method,
+            });
+            // invalidate query cache
+            qc.invalidateQueries({ queryKey: ['offer'] });
+        };
+    };
+    const post = (url: string) => req('POST', url);
+    const redirect = useNavigate();
+
+    if (!user) {
+        return null;
+    }
+    const userid = user.id;
+
+    // If offer is pending and makerId and offermaker are the same then display delete button
+    return offerState === OfferState.PENDING ? (
+        makerID === userid ? (
+            <Button
+                variant="primary"
+                className={className}
+                onClick={req('DELETE', '')}
+            >
+                Delete
             </Button>
-            <Button variant="tertiary" className={className}>
-                {/* TODO: 
-                                Link to /messages/new?recepient=<id of the recepient>*/}
-                Message
-            </Button>
-            <Button variant="secondary" className={className}>
-                Decline
-            </Button>
-        </>
-    );
+        ) : (
+            <>
+                <Button
+                    variant="primary"
+                    className={className}
+                    onClick={post('accept/')}
+                >
+                    Accept
+                </Button>
+                <Button
+                    variant="tertiary"
+                    onClick={() => redirect(`/messages/${makerID}`)}
+                    className={className}
+                >
+                    Message
+                </Button>
+                <Button
+                    variant="secondary"
+                    className={className}
+                    onClick={post('decline/')}
+                >
+                    Decline
+                </Button>
+            </>
+        )
+    ) : null;
 };
 
 export default MiniListing;

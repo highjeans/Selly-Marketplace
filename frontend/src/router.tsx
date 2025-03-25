@@ -29,7 +29,7 @@ import OfferCreate from '@/pages/offers/OfferCreate';
 
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
-import ReceivedOffers from './pages/offers/ReceivedOffers';
+import QueryOffers from './pages/offers/QueryOffers';
 
 function Router() {
     return (
@@ -62,7 +62,21 @@ function Router() {
 
                     <Route
                         path="offers/received"
-                        element={<ReceivedOffers />}
+                        element={
+                            <QueryOffers
+                                title="Received offers"
+                                queryKey={['offer', 'received']}
+                            />
+                        }
+                    />
+                    <Route
+                        path="offers/made"
+                        element={
+                            <QueryOffers
+                                title="Made offers"
+                                queryKey={['offer', 'made']}
+                            />
+                        }
                     />
 
                     <Route path="listings/:listingId">
@@ -102,7 +116,7 @@ function Router() {
 
                     <Route path="profile">
                         <Route index element={<Profile />} />
-                        <Route path=":profileid" element={<Profile />} />
+                        <Route path=":profileId" element={<Profile />} />
                     </Route>
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>

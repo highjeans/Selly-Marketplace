@@ -3,6 +3,7 @@ package bham.team.team15.transfer.dtos;
 import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.Offer.OfferState;
+import bham.team.team15.repositories.ReviewRepository;
 import bham.team.team15.utils.PaymentMethod;
 
 import java.io.Serializable;
@@ -10,6 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class OfferCardDTO implements Serializable {
+    private UUID offerId;
     private Double price;
     private PaymentMethod paymentMethod;
     private String listingTitle;
@@ -18,24 +20,18 @@ public class OfferCardDTO implements Serializable {
     private Double makerRating;
     private String message;
     private String listingPubID;
-    private Optional<byte[]> listingPicture;
     private OfferState offerState;
 
-    public OfferCardDTO(Offer offer) {
+    public OfferCardDTO(Offer offer, ReviewRepository reviewRepository) {
+        this.offerId = offer.getOfferId();
         this.price = offer.getPrice();
         this.paymentMethod = offer.getPaymentMethod();
         this.listingTitle = offer.getListing().getTitle();
         this.makerID = offer.getUser().getId();
         this.makerName = offer.getUser().getFullName();
-        this.makerRating = 1.0; // TODO: Get from Sam
+        this.makerRating = reviewRepository.findAverageRatingByReviewee(offer.getUser());
         this.message = offer.getMessage();
         this.listingPubID = offer.getListing().getPublicId();
-        this.listingPicture = offer
-                .getListing()
-                .getListingPictures()
-                .stream()
-                .filter(pic -> pic.getPosition() == 0)
-                .findFirst().map(ListingPicture::getPicture);
         this.offerState = offer.getState();
     }
 
@@ -103,13 +99,6 @@ public class OfferCardDTO implements Serializable {
         this.listingPubID = listingPubID;
     }
 
-    public Optional<byte[]> getListingPicture() {
-        return listingPicture;
-    }
-
-    public void setListingPicture(Optional<byte[]> listingPicture) {
-        listingPicture = listingPicture;
-    }
 
     public OfferState getOfferState() {
         return offerState;
@@ -119,4 +108,11 @@ public class OfferCardDTO implements Serializable {
         this.offerState = offerState;
     }
 
+    public UUID getOfferId() {
+        return offerId;
+    }
+
+    public void setOfferId(UUID offerId) {
+        this.offerId = offerId;
+    }
 }
