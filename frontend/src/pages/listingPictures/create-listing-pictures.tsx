@@ -121,11 +121,9 @@ function CreateListingPictures() {
                 ))}
             </div>
 
-            <div className="flex flex-row gap-2">
-                <Button disabled={isSubmitting} onClick={uploadImages}>
-                    Submit
-                </Button>
-            </div>
+            <Button disabled={isSubmitting} onClick={uploadImages}>
+                Submit
+            </Button>
         </div>
     );
 }

@@ -54,7 +54,7 @@ function ImageUpload({
                 </Button>
             )}
             <div
-                className="rectangle static items-center overflow-hidden"
+                className="rectangle static items-center"
                 style={{
                     textAlign: 'center',
                     backgroundColor: imgFile ? '#efdebd' : '',
@@ -86,7 +86,10 @@ function ImageUpload({
                             accept="image/*"
                             onChange={addImage}
                             multiple={true}
-                            style={{ backgroundColor: '#efdebd' }}
+                            style={{
+                                backgroundColor: '#efdebd',
+                                outlineOffset: '5px',
+                            }}
                         />
                         <CirclePlus
                             className="circle-plus"
