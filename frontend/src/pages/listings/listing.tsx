@@ -244,7 +244,6 @@ export function Listing() {
                                     : '?'}
                             </div>
                         }
-                      
                         className="h-10 w-10 cursor-pointer rounded-full"
                         onClick={() => navigate(`/profile/${data!.authorId}`)}
                         alt="Author's profile picture"
