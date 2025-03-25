@@ -1,15 +1,13 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.listing.ListingVM;
-import bham.team.team15.controllers.helpers.listing.ListingSpecificVM;
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
-import bham.team.team15.repositories.ListingSpecificRepository;
-import bham.team.team15.utils.PaymentMethod;
+import bham.team.team15.transfer.dtos.listing.ListingDTO;
+import bham.team.team15.transfer.dtos.listing.ListingSpecificDTO;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,17 +26,16 @@ import java.util.function.BiFunction;
 public class ListingService {
 
     private final ListingRepository listingRepository;
-    private final ListingSpecificRepository listingSpecificRepository;
-    private final ListingPictureRepository listingPictureRepository;
 
     private final TagService tagService;
     private final Logger logger = LoggerFactory.getLogger(ListingService.class);
 
-    public ListingService(ListingRepository listingRepository, ListingSpecificRepository listingSpecificRepository, TagService tagService, ListingPictureRepository listingPictureRepository) {
+    public ListingService(
+        ListingRepository listingRepository,
+        TagService tagService
+    ) {
         this.listingRepository = listingRepository;
-        this.listingSpecificRepository = listingSpecificRepository;
         this.tagService = tagService;
-        this.listingPictureRepository = listingPictureRepository;
     }
 
     private String generatePublicId() {
@@ -51,7 +48,7 @@ public class ListingService {
     }
 
     @Transactional
-    public Listing createListing(User user, ListingVM listingDetails) {
+    public Listing createListing(User user, ListingDTO listingDetails) {
         Listing listing = new Listing(
                 user,
                 generatePublicId(),
@@ -61,7 +58,7 @@ public class ListingService {
         );
 
         List<ListingSpecific> specifics = new ArrayList<>();
-        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
+        for (ListingSpecificDTO specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),
@@ -91,7 +88,7 @@ public class ListingService {
     }
 
     @Transactional
-    public void updateListing(String publicId, ListingVM listingDetails) {
+    public void updateListing(String publicId, ListingDTO listingDetails) {
         Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
 
@@ -99,10 +96,13 @@ public class ListingService {
         listing.setDescription(listingDetails.getDescription());
         listing.setAskingPrice(listingDetails.getAskingPrice());
 
-        listingSpecificRepository.deleteAll(listing.getSpecifics());
+        for (ListingSpecific specific : new ArrayList<>(listing.getSpecifics())) {
+            listing.getSpecifics().remove(specific);
+            specific.setListing(null);
+        }
 
         List<ListingSpecific> specifics = new ArrayList<>();
-        for (ListingSpecificVM specificVM : listingDetails.getSpecifics()) {
+        for (ListingSpecificDTO specificVM : listingDetails.getSpecifics()) {
             specifics.add(new ListingSpecific(
                     listing,
                     specificVM.getName(),
@@ -127,6 +127,7 @@ public class ListingService {
         listingRepository.save(listing);
     }
 
+    @Transactional
     public void deleteListing(String publicId) {
         Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
@@ -135,12 +136,27 @@ public class ListingService {
         for (var tag : listing.getTags())
             this.tagService.unRegisterTag(tag.getTagName());
 
-        listingRepository.delete(listing);
+        for (ListingSpecific specific : new ArrayList<>(listing.getSpecifics())) {
+            listing.getSpecifics().remove(specific);
+            specific.setListing(null);
+        }
+
+        for (ListingPicture picture : new ArrayList<>(listing.getListingPictures())) {
+            listing.getListingPictures().remove(picture);
+            picture.setListing(null);
+        }
+
+        for (Tag tag : new ArrayList<>(listing.getTags())) {
+            listing.getTags().remove(tag);
+        }
+
+        listingRepository.save(listing);
+        listingRepository.deleteByIdForReal(listing.getId());
     }
 
     public enum SearchType {TITLE, DESCRIPTION, TAG}
     @SuppressWarnings("Convert2Lambda")
-    public static Converter<String,SearchType> searchTypeConverter = new Converter<>() {
+    public static final Converter<String,SearchType> searchTypeConverter = new Converter<>() {
         @Override
         public SearchType convert(String source) {
             try {

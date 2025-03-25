@@ -1,7 +1,7 @@
 package bham.team.team15.controllers;
 
-import bham.team.team15.controllers.helpers.ReviewVM;
-import bham.team.team15.dtos.ReviewDTO;
+import bham.team.team15.transfer.vms.ReviewVM;
+import bham.team.team15.transfer.dtos.ReviewDTO;
 import bham.team.team15.entities.Review;
 import bham.team.team15.entities.User;
 import bham.team.team15.services.ReviewService;

@@ -1,9 +1,9 @@
 package bham.team.team15.controllers;
 
-import bham.team.team15.controllers.helpers.ConversationVM;
-import bham.team.team15.controllers.helpers.EditMessageVM;
-import bham.team.team15.controllers.helpers.MessageVM;
-import bham.team.team15.dtos.MessageDTO;
+import bham.team.team15.transfer.vms.message.ConversationVM;
+import bham.team.team15.transfer.vms.message.EditMessageVM;
+import bham.team.team15.transfer.vms.message.MessageVM;
+import bham.team.team15.transfer.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;

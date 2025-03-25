@@ -29,6 +29,7 @@ import OfferCreate from '@/pages/offers/OfferCreate';
 
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
+import ReceivedOffers from './pages/offers/ReceivedOffers';
 
 function Router() {
     return (
@@ -55,9 +56,14 @@ function Router() {
                     </Route>
 
                     <Route
-                        path="new-offer/:id"
+                        path="offers/new/:id"
                         element={<OfferCreate />}
                     ></Route>
+
+                    <Route
+                        path="offers/received"
+                        element={<ReceivedOffers />}
+                    />
 
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />

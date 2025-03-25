@@ -1,21 +1,21 @@
 import env from '@/lib/env';
-import { Paged } from '@/lib/paged';
-import { TNewListingData } from '@/pages/listings/new-listing';
+import { HttpError, Paged } from '@/lib/types/misc';
+import { NewListingData } from '@/lib/types/Listing';
+import { Ellipsis, X } from 'lucide-react';
+import React, { Reducer, ChangeEventHandler, useState, useEffect } from 'react';
+import { useController, UseControllerProps } from 'react-hook-form';
+import { useInfiniteQuery, useQuery } from 'react-query';
+import { useNavigate } from 'react-router';
+import { twMerge } from 'tailwind-merge';
+import { useDebounce } from 'use-debounce';
+import { z } from 'zod';
+import Label from './common/Label';
 import {
     Combobox,
     ComboboxInput,
     ComboboxOption,
     ComboboxOptions,
 } from '@headlessui/react';
-import { Ellipsis, X } from 'lucide-react';
-import React, { Reducer, ChangeEventHandler, useEffect, useState } from 'react';
-import { useController, UseControllerProps } from 'react-hook-form';
-import { useInfiniteQuery } from 'react-query';
-import { useNavigate } from 'react-router';
-import { twMerge } from 'tailwind-merge';
-import { useDebounce } from 'use-debounce';
-import Label from '@/components/common/Label';
-import { z } from 'zod';
 
 // The reducer used to add and remove tags:
 type TagAction =
@@ -69,13 +69,13 @@ const Tag: React.FC<TagProps> = ({
         );
     const lit = !highlight(text)
         ? ''
-        : 'text-secondary-5 bg-primary-1 font-bold border border-secondary-5 border-5';
+        : 'text-primary-3 bg-primary-1 font-bold underline';
     const cursor =
         functionality.key === 'click' ? 'cursor-pointer' : 'cursor-default';
     return (
         <span
             className={twMerge(
-                'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-full px-2 py-1 text-xs',
+                'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-lg px-2 py-1 text-xs font-medium',
                 lit,
                 cursor
             )}
@@ -102,35 +102,24 @@ const Tag: React.FC<TagProps> = ({
 };
 
 // Tag editor component:
-type TagsEditorProps = UseControllerProps<TNewListingData, 'tags'>;
+type TagsEditorProps = UseControllerProps<NewListingData, 'tags'>;
 export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     // Allow this element to be used in forms:
     const { field } = useController(props);
 
-    const updateTags = (action: TagAction) =>
-        field.onChange(tagEditorReducer(field.value, action));
-    // Functionality generator that removes the tag:
-    const mkRemove: TagFunctionalityMaker = (_, i) => ({
-        key: 'delete',
-        ondelete: () => updateTags({ key: 'remove', removeAt: i }),
-    });
-
     // Get the regex used to validate tags from the backend:
-    const [regex, setRegex] = useState<
-        { char: RegExp; full: RegExp } | undefined
-    >(undefined);
-    const getRegex = async () => {
-        const res = await fetch(env.VITE_API_URL + '/tag/regex');
-        if (!res.ok) return; // TODO: Handle Error
-        const regexTxt = await res.text();
-        const char = regexTxt
-            .replace(/(?<=\[).*(?=\])/, (m) => '^' + m)
-            .replace(/.*(?=\[)|(?<=\]).*/g, '');
-        setRegex({ char: new RegExp(char), full: new RegExp(regexTxt) });
-    };
-    useEffect(() => {
-        getRegex();
-    }, []);
+    const { data: regex } = useQuery<{ full: RegExp; char: RegExp }>({
+        queryKey: ['tag', 'regex'],
+        queryFn: async () => {
+            const res = await fetch(env.VITE_API_URL + '/tag/regex');
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+            const regexTxt = await res.text();
+            const char = regexTxt
+                .replace(/(?<=\[).*(?=\])/, (m) => '^' + m)
+                .replace(/.*(?=\[)|(?<=\]).*/g, '');
+            return { full: new RegExp(regexTxt), char: new RegExp(char) };
+        },
+    });
 
     // Event handler for the main combobox
     const addTag = (tag: string) => {
@@ -150,6 +139,14 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
             .replace(/--$/, '-');
         setText(newText);
     };
+
+    // Functionality generator that removes the tag:
+    const updateTags = (action: TagAction) =>
+        field.onChange(tagEditorReducer(field.value, action));
+    const mkRemove: TagFunctionalityMaker = (_, i) => ({
+        key: 'delete',
+        ondelete: () => updateTags({ key: 'remove', removeAt: i }),
+    });
 
     // Fetch recommendations when input changes:
     const [textDB] = useDebounce(text, 250);

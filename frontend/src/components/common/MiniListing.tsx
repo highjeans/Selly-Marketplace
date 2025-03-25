@@ -1,0 +1,230 @@
+import { PublicListing } from '@/lib/types/Listing';
+import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
+import env from '@/lib/env';
+import Image from '@/components/common/Image';
+import Button from './Button';
+import { useQuery } from 'react-query';
+import { Loading } from './Loading';
+import highlight from '@/lib/highlight';
+import { PaymentMethod, SearchType } from '@/lib/types/misc';
+import PriceInPM from './PriceInPM';
+import ExpandingText from './ExpandingText';
+import { useAuth } from '@/hooks/useAuth';
+import { twMerge } from 'tailwind-merge';
+import Rating from './Rating';
+import SeperatedComponents from './SeperatedComponents';
+import { TagsViewer } from '../Tagging';
+
+type MiniListingProps =
+    | { type: 'offer'; offer: OfferCardDTO }
+    | {
+          type: 'search';
+          listing: PublicListing;
+          searchType: SearchType;
+          searchFor: string;
+      };
+
+type MiniListingDetails = {
+    title: string | JSX.Element;
+    price: number;
+    paymentMethod?: PaymentMethod;
+    text: string;
+    pubID: string;
+    creatorID: string;
+    creatorName: string;
+    buttons?: JSX.Element;
+    descHighlight?: string;
+    tags?: JSX.Element;
+};
+
+function handleCases(props: MiniListingProps): MiniListingDetails {
+    const buttonCN = 'px-5 py-3 font-bold w-full';
+
+    switch (props.type) {
+        case 'offer': {
+            return {
+                title: 'TODO: Get title for offers!',
+                price: props.offer.price,
+                paymentMethod: props.offer.paymentMethod,
+                text: props.offer.message,
+                pubID: props.offer.listingPubID,
+                creatorID: props.offer.makerid,
+                creatorName: props.offer.makerName,
+                buttons: (
+                    <div className="mt-3 flex min-w-40 flex-row justify-between gap-1">
+                        <OfferButtons
+                            offerState={props.offer.state}
+                            makerId={props.offer.makerid}
+                            className={buttonCN}
+                        />
+                    </div>
+                ),
+            };
+        }
+        case 'search': {
+            const title =
+                props.searchType != SearchType.Title ? (
+                    props.listing.title
+                ) : (
+                    <>{highlight(props.listing.title, props.searchFor)}</>
+                );
+            const fn =
+                props.searchType != SearchType.Tag ||
+                props.searchFor.trim().length === 0
+                    ? undefined
+                    : (name: string) => name.indexOf(props.searchFor) != -1;
+            return {
+                title: title,
+                price: props.listing.askingPrice,
+                text: props.listing.description,
+                pubID: props.listing.publicId,
+                creatorID: props.listing.authorId || 'Anonymous',
+                creatorName: props.listing.authorName || 'Anonymous',
+                descHighlight:
+                    props.searchType === SearchType.Description
+                        ? props.searchFor
+                        : undefined,
+                tags: <TagsViewer tags={props.listing.tags} highlight={fn} />,
+            };
+        }
+    }
+}
+
+const MiniListing: React.FC<MiniListingProps> = (props) => {
+    const info = handleCases(props);
+
+    return (
+        <div className="bg-primary-5 flex overflow-hidden rounded-xl">
+            <div className="flex w-full flex-col items-center sm:flex-row">
+                <Thumbnail pubid={info.pubID} />
+                <div className="w-full content-center p-3 *:m-1">
+                    <a
+                        href={`/listings/${info.pubID}`}
+                        className="text-secondary-1 text-lg font-semibold hover:underline"
+                    >
+                        {info.title}
+                    </a>
+                    <PriceInPM
+                        price={info.price}
+                        paymentMethod={info.paymentMethod}
+                    />
+                    <ExpandingText
+                        text={info.text}
+                        bolding={info.descHighlight}
+                    />
+                    {info.tags}
+                    <UserInfo
+                        creatorName={info.creatorName}
+                        creatorId={info.creatorID}
+                    />
+                    {info.buttons}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
+    const { data, status } = useQuery({
+        queryKey: `listing-thumbnail/${pubid}`,
+        queryFn: async () => {
+            const url = `${env.VITE_API_URL}/listing-pictures/listing/${pubid}`;
+            const res = await fetch(url);
+
+            if (!res.ok) return;
+            const json = (await res.json()) as {
+                id: string;
+                picture: string;
+                position: number;
+            }[];
+            if (json.length > 0) {
+                const first = json.sort((a, b) => a.position - b.position)[0];
+                return first.picture;
+            }
+        },
+    });
+
+    switch (status) {
+        case 'loading':
+            return <Loading />;
+        case 'error':
+            return <NoData />;
+        default:
+            return data ? <ImageBG data={data} pubid={pubid} /> : <NoData />;
+    }
+};
+
+const NoData = () => (
+    <div className="flex w-full items-center justify-center sm:w-42">
+        {' '}
+        No image :({' '}
+    </div>
+);
+const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
+    <a
+        href={`/listings/${pubid}/pictures`}
+        className="relative max-h-55 overflow-y-clip sm:h-full sm:w-42"
+    >
+        <Image
+            src={`data:image/png;base64,${data}`}
+            className="relative h-full w-full rounded-lg object-cover"
+            fallback={<NoData />}
+        />
+    </a>
+);
+
+const UserInfo: React.FC<{ creatorId: string; creatorName: string }> = ({
+    creatorId: makerId,
+    creatorName: makerName,
+}) => {
+    const { isLoggedIn } = useAuth();
+
+    const iconsSize = 'h-5 w-5';
+    const items = [
+        <Image
+            src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
+            fallback={
+                <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                    {isLoggedIn() ? makerName[0] : '?'}
+                </div>
+            }
+            className={twMerge('rounded-full', iconsSize)}
+        />,
+        <p className="text-secondary-1 line-clamp-1 font-semibold">
+            {makerName}
+        </p>,
+        <Rating rating={3} starClassName={iconsSize} />,
+        '<-- TODO: Fetch rating from server',
+    ];
+    return (
+        <SeperatedComponents
+            components={items}
+            separator={<p className="text-secondary-1">|</p>}
+            className="items-center py-1"
+        />
+    );
+};
+
+const OfferButtons: React.FC<{
+    offerState: OfferState;
+    makerId: string;
+    className: string;
+}> = ({ offerState, className, makerId }) => {
+    return (
+        <>
+            <Button variant="primary" className={className}>
+                Accept {offerState} {makerId}
+            </Button>
+            <Button variant="tertiary" className={className}>
+                {/* TODO: 
+                                Link to /messages/new?recepient=<id of the recepient>*/}
+                Message
+            </Button>
+            <Button variant="secondary" className={className}>
+                Decline
+            </Button>
+        </>
+    );
+};
+
+export default MiniListing;

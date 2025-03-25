@@ -3,12 +3,9 @@ package bham.team.team15.entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import java.time.LocalDateTime;
+
 import java.util.UUID;
 import java.io.Serializable;
-import org.hibernate.annotations.CreationTimestamp;
-
-import bham.team.team15.controllers.helpers.ReviewVM;
 
 @Entity
 @Table(name = "reviews")

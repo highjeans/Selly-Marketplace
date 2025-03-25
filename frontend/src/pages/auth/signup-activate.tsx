@@ -1,5 +1,5 @@
+import { Loading } from '@/components/common/Loading';
 import { useAuth } from '@/hooks/useAuth';
-import { Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 
@@ -32,12 +32,7 @@ function SignUpActivate() {
         })();
     }, [token]);
 
-    if (isLoading)
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 className="text-secondary-1 animate-spin" />
-            </div>
-        );
+    if (isLoading) return <Loading />;
 
     if (isSuccess) return <Navigate to="/login" />;
 

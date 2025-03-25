@@ -3,6 +3,8 @@ package bham.team.team15.repositories;
 import bham.team.team15.entities.Listing;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
@@ -15,6 +17,11 @@ import java.util.UUID;
 @Transactional
 public interface ListingRepository extends CrudRepository<Listing, UUID> {
     Optional<Listing> findByPublicId(String publicId);
+
+    @Modifying
+    @Query("DELETE FROM Listing l WHERE l.id = :id")
+    void deleteByIdForReal(UUID id);
+
 
     // Search for listings:
     Page<Listing> findByTitleContainingIgnoreCase(@NonNull String title, Pageable pageable);
