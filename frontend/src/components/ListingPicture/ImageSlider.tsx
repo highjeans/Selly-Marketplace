@@ -136,6 +136,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     backgroundColor: '#cbbeac',
                     marginBottom: `${pictureMargins}rem`,
                     borderRadius: '20px',
+                    overflow: 'hidden'
                 }}
             >
                 <img
@@ -173,7 +174,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 }}
             >
                 <div
-                    className="flex"
+                    className="flex overflow-hidden"
                     style={{
                         width: `${images.length * bottomImageWidth}rem`,
                         height: '170px',
@@ -188,6 +189,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                             }
                             disabled={
                                 !(
+                                    onPhoneScreen ||
                                     imageIndex >= firstVisibleImageIndex &&
                                     imageIndex <=
                                         firstVisibleImageIndex +
@@ -198,7 +200,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                             onClick={() => selectImage(imageIndex)}
                             style={{
                                 width: `${bottomImageWidth}rem`,
-                                translate: `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
+                                translate: onPhoneScreen ? '' : `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
                                 marginRight: '0.5rem',
                             }}
                         >
