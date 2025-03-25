@@ -17,6 +17,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
     const [listingImageIndex, setListingImageIndex] = useState(0);
     const [firstVisibleImageIndex, setFirstVisibleImageIndex] = useState(0);
     const [maxImagesAcrossBottom, setMaxImagesAcrossBottom] = useState(0);
+    const [onPhoneScreen, setOnPhoneScreen] = useState(false);
 
     const sizesRef = useRef<HTMLDivElement>(null);
 
@@ -34,6 +35,12 @@ export function ImageSlider({ images }: ImageSliderProps) {
 
                 if (imgNum !== maxImagesAcrossBottom) {
                     setMaxImagesAcrossBottom(imgNum);
+                }
+
+                if (width < 700) {
+                    setOnPhoneScreen(true);
+                } else {
+                    setOnPhoneScreen(false);
                 }
             }
         });
@@ -120,49 +127,57 @@ export function ImageSlider({ images }: ImageSliderProps) {
 
     return (
         <div style={{ position: 'relative' }}>
-            <div
-                style={{
-                    width: '100%',
-                    height: mainImgHeight,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    backgroundColor: '#cbbeac',
-                    marginBottom: `${pictureMargins}rem`,
-                    borderRadius: '20px',
-                }}
-            >
-                <img
-                    src={images[listingImageIndex]}
-                    alt={
-                        listingImageIndex === 0
-                            ? 'Main picture'
-                            : 'Picture ' + listingImageIndex
-                    }
-                    style={{ maxWidth: '80%' }}
-                />
-            </div>
 
-            <div
-                className="absolute top-0 flex w-full items-center justify-between px-8"
-                style={{ height: mainImgHeight }}
-            >
-                <button onClick={goLeft} aria-label="Left Picture">
-                    <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
-                </button>
-                <button onClick={goRight} aria-label="Right Picture">
-                    <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
-                </button>
-            </div>
+                <div
+                    style={{
+                        width: '100%',
+                        height: mainImgHeight,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        backgroundColor: '#cbbeac',
+                        marginBottom: `${pictureMargins}rem`,
+                        borderRadius: '20px',
+                    }}
+                >
+                    <img
+                        className="h-full w-full object-contain"
+                        src={images[listingImageIndex]}
+                        alt={
+                            listingImageIndex === 0
+                                ? 'Main picture'
+                                : 'Picture ' + listingImageIndex
+                        }
+                        style={{ maxWidth: onPhoneScreen ? '100%' : '80%' }}
+                    />
+                </div>
+
+
+            {/*!onPhoneScreen*/ (
+                <div
+                    className="absolute top-0 flex w-full items-center justify-between px-8"
+                    style={{ height: mainImgHeight }}
+                >
+                    <button onClick={goLeft} aria-label="Left Picture">
+                        <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                    </button>
+                    <button onClick={goRight} aria-label="Right Picture">
+                        <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                    </button>
+                </div>
+            )}
 
             <div
                 ref={sizesRef}
-                className="relative overflow-hidden"
-                style={{ width: '100%' }}
+                className="relative"
+                style={{
+                    width: '100%',
+                    overflow: onPhoneScreen ? 'auto' : 'hidden',
+                }}
             >
                 <div
                     className="flex"
                     style={{
-                        width: '1000%',
+                        width: `${images.length * bottomImageWidth}rem`,
                         height: '170px',
                     }}
                 >
@@ -212,7 +227,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     ))}
                 </div>
 
-                {images.length >= maxImagesAcrossBottom && (
+                {images.length >= maxImagesAcrossBottom && !onPhoneScreen && (
                     <>
                         <button
                             aria-label="Right"
