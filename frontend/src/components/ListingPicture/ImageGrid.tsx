@@ -23,7 +23,7 @@ function ImageGrid({
             className="flex"
             style={{
                 display: 'grid',
-                gridTemplateColumns: `repeat(auto-fill, minmax(200px, 1fr))`,
+                gridTemplateColumns: `repeat(auto-fill, minmax(190px, 1fr))`,
             }}
         >
             <SortableContext
@@ -45,15 +45,16 @@ function ImageGrid({
                 ))}
             </SortableContext>
 
-            { listingPictures.length < 20 &&
+            {listingPictures.length < 20 && (
                 <ImageUpload
-                addImage={imageAdder}
-                removeImage={imageRemover}
-                imgFile={null}
-                position={-1}
-                submitting={submitting}
-                forEdit={true}
-            /> }
+                    addImage={imageAdder}
+                    removeImage={imageRemover}
+                    imgFile={null}
+                    position={-1}
+                    submitting={submitting}
+                    forEdit={true}
+                />
+            )}
         </div>
     );
 }

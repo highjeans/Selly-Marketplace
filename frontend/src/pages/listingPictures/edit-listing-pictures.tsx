@@ -8,7 +8,6 @@ import {
     KeyboardSensor,
     PointerSensor,
     UniqueIdentifier,
-    TouchSensor,
     useSensor,
     useSensors,
 } from '@dnd-kit/core';
@@ -144,7 +143,6 @@ function EditListingPictures() {
             reader.readAsDataURL(picFile);
 
             reader.onload = () => {
-                console.log('called: ', reader);
                 resolve(reader.result);
             };
         });
@@ -211,19 +209,20 @@ function EditListingPictures() {
     const sensors = useSensors(
         useSensor(PointerSensor, {
             activationConstraint: {
-                distance: 8,
+                delay: 250,
+                tolerance: 5,
             },
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
             activators: [{ keyCode: 'Space' }, { keyCode: 'Enter' }],
-        }),
-        useSensor(TouchSensor, {
+        })
+        /*useSensor(TouchSensor, {
             activationConstraint: {
                 delay: 250,
                 tolerance: 5,
             },
-        })
+        })*/
     );
 
     return (
@@ -233,7 +232,7 @@ function EditListingPictures() {
                     Edit Listing Pictures
                 </h1>
             </div>
-            <h2 className="text-secondary-1 font-medium">
+            <h2 className="text-secondary-1 mb-2 font-medium">
                 Drag the pictures to reorder them
             </h2>
 

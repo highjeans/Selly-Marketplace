@@ -27,7 +27,6 @@ export function SortableImage({
         transition,
         padding: '0.5rem',
         maxWidth: '15rem',
-        touchAction: 'none',
     };
 
     return (
@@ -45,8 +44,9 @@ export function SortableImage({
                         position: 'absolute',
                         right: '0%',
                         top: '-5%',
-                        touchAction: 'manipulation',
-                    }}
+                        height: '35px',
+                        width: '35px',
+                    }} // Similar to button in upload component, 35px should probably be changed, even if it just uses a variable in css file. It works for now.
                     onClick={() => removeImage(id)}
                     aria-label={
                         position === 0
@@ -55,7 +55,11 @@ export function SortableImage({
                     }
                 >
                     <CircleX
-                        onClick={() => removeImage(id)}
+                        aria-label={
+                            position === 0
+                                ? 'Delete main picture'
+                                : 'Delete picture ' + position
+                        }
                         className="circle-x"
                         style={{
                             top: '0%',
@@ -70,7 +74,7 @@ export function SortableImage({
                     className="rectangle static items-center overflow-hidden"
                     style={{
                         backgroundColor: '#efdebd',
-                        touchAction: 'manipulation',
+                        touchAction: 'none',
                     }}
                 >
                     <img
