@@ -73,13 +73,15 @@ public class ListingsController {
         @Valid @RequestBody ListingDTO listingDetails
     ) {
         User user = JwtUtils.getUser(userRepository, authentication).orElseThrow();
-        Optional<Listing> listing = this.listingService.getListing(listingId);
-        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        Optional<Listing> listingOrNone = this.listingService.getListing(listingId);
+        if (listingOrNone.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
-        this.listingService.updateListing(listing.get().getPublicId(), listingDetails);
+        Listing listing = listingOrNone.get();
+        if (listing.getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
-        ListingDetailsDTO body = new ListingDetailsDTO(listing.get(), listing.get().getUser());
+        this.listingService.updateListing(listing.getPublicId(), listingDetails);
+
+        ListingDetailsDTO body = new ListingDetailsDTO(listing, listing.getUser());
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
 
@@ -89,9 +91,11 @@ public class ListingsController {
         @PathVariable("listingId") String listingId
     ) {
         User user = JwtUtils.getUser(userRepository, authentication).orElseThrow();
-        Optional<Listing> listing = this.listingService.getListing(listingId);
-        if (listing.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        if (listing.get().getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        Optional<Listing> listingOrNone = this.listingService.getListing(listingId);
+        if (listingOrNone.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        Listing listing = listingOrNone.get();
+        if (listing.getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         this.listingService.deleteListing(listingId);
         return ResponseEntity.status(HttpStatus.OK).build();

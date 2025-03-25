@@ -101,15 +101,13 @@ public class ListingService {
             specific.setListing(null);
         }
 
-        List<ListingSpecific> specifics = new ArrayList<>();
         for (ListingSpecificDTO specificVM : listingDetails.getSpecifics()) {
-            specifics.add(new ListingSpecific(
+            listing.getSpecifics().add(new ListingSpecific(
                     listing,
                     specificVM.getName(),
                     specificVM.getValue()
             ));
         }
-        listing.setSpecifics(specifics);
 
         // Unregister all tags that are on the original but not the update VM:
         for (var tag : listing.getTags())

@@ -12,10 +12,12 @@ import {
     Loader2,
     Pencil,
     Send,
+    Trash2,
 } from 'lucide-react';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { PublicListing } from '@/lib/types/Listing';
+import { twMerge } from 'tailwind-merge';
 
 type PublicListingPictures = {
     picture: Blob;
@@ -50,7 +52,11 @@ function Pictures({
     if (status === 'loading' || status == 'idle')
         return (
             <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
+                <Loader2
+                    aria-label="Loading icon"
+                    size="32"
+                    className="text-primary-1 animate-spin"
+                />
             </div>
         );
 
@@ -69,10 +75,10 @@ function Pictures({
                     onClick={() =>
                         navigate('/listings/' + listingId + '/edit-pictures')
                     }
-                    className="ml-auto flex items-center justify-center gap-2 px-4 py-1"
+                    className="ml-auto flex items-center justify-center gap-2 px-4 py-[0.4rem]"
                 >
-                    <span>Edit Pictures</span>
-                    <ImagePlus size="16" />
+                    <span className="leading-none">Edit Pictures</span>
+                    <ImagePlus aria-label="Edit pictures icon" size="16" />
                 </Button>
             )}
 
@@ -147,6 +153,29 @@ export function Listing() {
 
     const { isLoggedIn, token, user } = useAuth();
 
+    const queryClient = useQueryClient();
+
+    const deleteMutation = useMutation({
+        mutationFn: async () => {
+            const res = await fetch(
+                env.VITE_API_URL + '/listings/' + listingId,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                }
+            );
+
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries('listings');
+            queryClient.invalidateQueries('search');
+            navigate('/');
+        },
+    });
+
     const { status, error, data } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
         queryFn: async () => {
@@ -214,7 +243,7 @@ export function Listing() {
                             {data.title}
                         </h1>
                         {isAuthor && (
-                            <div className="flex flex-row justify-end">
+                            <div className="flex flex-row justify-end gap-1">
                                 <Button
                                     variant="secondary"
                                     onClick={() =>
@@ -222,10 +251,32 @@ export function Listing() {
                                             '/listings/' + listingId + '/edit'
                                         )
                                     }
-                                    className="flex items-center justify-center gap-2 px-4 py-1"
+                                    className="flex items-center justify-center gap-2 px-4 py-[0.4rem]"
                                 >
-                                    <span>Edit Details</span>
-                                    <Pencil size="16" />
+                                    <span className="leading-none">
+                                        Edit Details
+                                    </span>
+                                    <Pencil
+                                        aria-label="Edit details icon"
+                                        size="16"
+                                    />
+                                </Button>
+                                <Button
+                                    variant="danger"
+                                    onClick={() => deleteMutation.mutate()}
+                                    className="flex h-full items-center justify-center gap-2 p-[0.4rem]"
+                                >
+                                    {deleteMutation.status == 'loading' ? (
+                                        <Loader2
+                                            size="16"
+                                            className="animate-spin"
+                                        />
+                                    ) : (
+                                        <Trash2
+                                            aria-label="Delete listing"
+                                            size="16"
+                                        />
+                                    )}
                                 </Button>
                             </div>
                         )}
@@ -234,7 +285,16 @@ export function Listing() {
                     <TagsViewer tags={data.tags} />
                 </div>
                 <div className="h-px bg-[#00000011]" />
-                <div className="flex flex-row items-center gap-2">
+                <div
+                    className={twMerge(
+                        'flex flex-row items-center gap-2',
+                        data.authorId && 'cursor-pointer'
+                    )}
+                    onClick={() => {
+                        if (data.authorId)
+                            navigate('/profile/' + data.authorId);
+                    }}
+                >
                     <Image
                         src={'data:image/png;base64,' + data.authorAvatar}
                         fallback={
@@ -300,7 +360,11 @@ export function Listing() {
                                 navigate('/messages/' + data!.authorId)
                             }
                         >
-                            <Send size="16" className="mr-2" />
+                            <Send
+                                aria-label="Message label"
+                                size="16"
+                                className="mr-2"
+                            />
                             Message
                         </Button>
                         <Button
@@ -308,7 +372,11 @@ export function Listing() {
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             onClick={() => navigate('/offers/new/' + listingId)}
                         >
-                            <Coins size="16" className="mr-2" />
+                            <Coins
+                                aria-label="Send offer icon"
+                                size="16"
+                                className="mr-2"
+                            />
                             Send Offer
                         </Button>
                         <Button
@@ -316,7 +384,11 @@ export function Listing() {
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             disabled
                         >
-                            <Bookmark size="16" className="mr-2" />
+                            <Bookmark
+                                aria-label="Save icon"
+                                size="16"
+                                className="mr-2"
+                            />
                             Save
                         </Button>
                     </div>

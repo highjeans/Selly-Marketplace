@@ -122,6 +122,7 @@ function EditListing() {
                             <div className="flex flex-col gap-1">
                                 <Label htmlFor="title">Title</Label>
                                 <Input
+                                    id="title"
                                     type="string"
                                     placeholder="Title"
                                     disabled={isSubmitting}
@@ -136,6 +137,7 @@ function EditListing() {
                             <div className="flex flex-col gap-1">
                                 <Label htmlFor="description">Description</Label>
                                 <TextArea
+                                    id="description"
                                     placeholder="Description"
                                     disabled={isSubmitting}
                                     className="min-h-40 resize-none"
@@ -152,6 +154,7 @@ function EditListing() {
                                     Asking Price
                                 </Label>
                                 <Input
+                                    id="askingPrice"
                                     type="number"
                                     step="0.01"
                                     placeholder="Asking Price"
