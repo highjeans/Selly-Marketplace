@@ -19,6 +19,8 @@ import { PublicListing, ZPublicListing } from '@/lib/types/Listing';
 import { Loading } from '@/components/common/Loading';
 import React from 'react';
 import MiniListing from '@/components/common/MiniListing';
+import 'react-bottom-scroll-listener';
+import { useBottomScrollListener } from 'react-bottom-scroll-listener';
 
 const _ZSearchResults = Paged(ZPublicListing);
 type SearchResults = z.infer<typeof _ZSearchResults>;
@@ -144,6 +146,19 @@ const Search: React.FC = () => {
 const DisplayResults: React.FC<
     SearchParams & UseInfiniteQueryResult<SearchResults, HttpError>
 > = (res) => {
+
+    useBottomScrollListener(() => {
+        const busy =
+            res.isFetching ||
+            res.isRefetching ||
+            res.isFetchingNextPage ||
+            !res.isSuccess ||
+            !res.hasNextPage;
+        if (busy) return;
+
+        res.fetchNextPage();
+    });
+
     // Handle errors and loading;
     if (res.status === 'error')
         return (
@@ -179,28 +194,11 @@ const DisplayResults: React.FC<
     const all = res.data.pages
         .map((p) => p.content)
         .reduce((p, q) => p.concat(q));
-    const busy =
-        res.isFetching ||
-        res.isRefetching ||
-        res.isFetchingNextPage ||
-        !res.isSuccess ||
-        !res.hasNextPage;
     return (
         <div className="text-secondary-1 h-full *:mb-2 *:last:mb-0">
-            {/* {res.data?.content.map((item, index) => (
-                <div key={index} className="mb-2 last:mb-0">
-                    {disp(item, index)}
-                </div>
-            ))} */}
             {all.map(disp)}
-            <Button
-                variant="secondary"
-                onClick={(_) => res.fetchNextPage()}
-                disabled={busy}
-            >
-                See More
-            </Button>
         </div>
     );
 };
+
 export default Search;
