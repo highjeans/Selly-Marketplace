@@ -2,7 +2,11 @@ import { HttpError, Paged, SearchType } from '@/lib/types/misc';
 import Input from '@/components/common/Input';
 import { Baseline, Package, SearchIcon, Tags, Text } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useQuery, UseQueryResult } from 'react-query';
+import {
+    useInfiniteQuery,
+    UseInfiniteQueryOptions,
+    UseInfiniteQueryResult,
+} from 'react-query';
 import { z } from 'zod';
 import env from '@/lib/env';
 import { useParams } from 'react-router';
@@ -62,10 +66,10 @@ const Search: React.FC = () => {
         searchForDB.trim().length === 0
             ? 'all'
             : `${searchType}/${searchForDB || 'all'}`;
-    const queryData = {
+    const queryData: UseInfiniteQueryOptions<SearchResults, HttpError> = {
         queryKey: ['search' + extension],
-        queryFn: async () => {
-            const url = `${env.VITE_API_URL}/search/` + extension;
+        queryFn: async ({ pageParam = 0 }) => {
+            const url = `${env.VITE_API_URL}/search/${extension}?page=${pageParam}`;
             const res = await fetch(url, {
                 headers: {
                     ...(isLoggedIn()
@@ -73,60 +77,17 @@ const Search: React.FC = () => {
                         : {}),
                 },
             });
-            if (!res.ok) return new HttpError(res.statusText, res.status);
+            if (!res.ok) {
+                const ejson = await res.json();
+                throw new HttpError(ejson.error, res.status);
+            }
+
             return res.json();
         },
+        getNextPageParam: (x) => (x.last ? undefined : x.number + 1),
     };
 
-    const results = useQuery<SearchResults, string>(queryData);
-
-    const DisplayResults: React.FC<UseQueryResult<SearchResults, string>> = (
-        res
-    ) => {
-        // Handle errors and loading;
-        if (res.status === 'error')
-            return (
-                <p>
-                    {typeof res.error == 'string'
-                        ? res.error
-                        : 'An error occurred!'}
-                </p>
-            );
-        // TODO: refactor this so it is shared with listing
-        if (res.status === 'loading') {
-            return <Loading />;
-        }
-
-        const disp = (l: PublicListing, i: number) => (
-            <MiniListing
-                key={i}
-                type="search"
-                searchFor={searchFor}
-                searchType={searchType}
-                listing={l}
-            />
-        );
-
-        // Undefined or empty content
-        if (res.data == undefined || res.data.content.length == 0)
-            return (
-                <div className="h-full flex-grow text-center">
-                    <h1 className="text-secondary-1 m-auto w-fit text-2xl">
-                        No listings found :(
-                    </h1>
-                </div>
-            );
-
-        return (
-            <div className="text-secondary-1 h-full">
-                {res.data?.content.map((item, index) => (
-                    <div key={index} className="mb-2 last:mb-0">
-                        {disp(item, index)}
-                    </div>
-                ))}
-            </div>
-        );
-    };
+    const results = useInfiniteQuery<SearchResults, HttpError>(queryData);
 
     return (
         <div className="flex flex-grow flex-col gap-8">
@@ -175,9 +136,71 @@ const Search: React.FC = () => {
 
                 <STIcon type={searchType} />
             </div>
-            <DisplayResults {...results} />
+            <DisplayResults stype={searchType} sfor={searchFor} {...results} />
         </div>
     );
 };
 
+const DisplayResults: React.FC<
+    SearchParams & UseInfiniteQueryResult<SearchResults, HttpError>
+> = (res) => {
+    // Handle errors and loading;
+    if (res.status === 'error')
+        return (
+            <p>
+                Uh oh! {res.error.name}: {res.error.message} ({res.error.code})
+            </p>
+        );
+
+    if (res.status === 'loading') {
+        return <Loading />;
+    }
+
+    const disp = (l: PublicListing, i: number) => (
+        <MiniListing
+            key={i}
+            type="search"
+            searchFor={res.sfor}
+            searchType={res.stype}
+            listing={l}
+        />
+    );
+
+    // Undefined or empty content
+    if (res.data == undefined)
+        return (
+            <div className="h-full flex-grow text-center">
+                <h1 className="text-secondary-1 m-auto w-fit text-2xl">
+                    Failed to fetch listings.
+                </h1>
+            </div>
+        );
+
+    const all = res.data.pages
+        .map((p) => p.content)
+        .reduce((p, q) => p.concat(q));
+    const busy =
+        res.isFetching ||
+        res.isRefetching ||
+        res.isFetchingNextPage ||
+        !res.isSuccess ||
+        !res.hasNextPage;
+    return (
+        <div className="text-secondary-1 h-full *:mb-2 *:last:mb-0">
+            {/* {res.data?.content.map((item, index) => (
+                <div key={index} className="mb-2 last:mb-0">
+                    {disp(item, index)}
+                </div>
+            ))} */}
+            {all.map(disp)}
+            <Button
+                variant="secondary"
+                onClick={(_) => res.fetchNextPage()}
+                disabled={busy}
+            >
+                See More
+            </Button>
+        </div>
+    );
+};
 export default Search;
