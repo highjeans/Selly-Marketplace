@@ -1,7 +1,7 @@
 import { HttpError, Paged, SearchType } from '@/lib/types/misc';
 import Input from '@/components/common/Input';
 import { Baseline, Package, SearchIcon, Tags, Text } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, UseQueryResult } from 'react-query';
 import { z } from 'zod';
 import env from '@/lib/env';
@@ -39,12 +39,22 @@ const Search: React.FC = () => {
     const navigate = useNavigate();
     const params = useParams<SearchParams>();
 
-    const defaultType =
-        params.stype != undefined ? params.stype : SearchType.Title;
-    const defaultFor = params.sfor != undefined ? params.sfor : '';
+    // Provide defaults if there are no params
+    const defaultType = (p: Partial<SearchParams>) =>
+        p.stype != undefined ? p.stype : SearchType.Title;
+    const defaultFor = (p: Partial<SearchParams>) =>
+        p.sfor != undefined ? p.sfor : '';
 
-    const [searchType, setSearchType] = useState<SearchType>(defaultType);
-    const [searchFor, setSearchFor] = useState<string>(defaultFor);
+    const [searchType, setSearchType] = useState<SearchType>(
+        defaultType(params)
+    );
+    const [searchFor, setSearchFor] = useState<string>(defaultFor(params));
+
+    // When path changes: update state to match
+    useEffect(() => {
+        setSearchType(defaultType(params));
+        setSearchFor(defaultFor(params));
+    }, [params]);
 
     const [searchForDB] = useDebounce(searchFor, 250);
 
