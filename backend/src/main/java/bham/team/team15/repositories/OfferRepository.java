@@ -4,11 +4,15 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 
 import bham.team.team15.entities.User;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,4 +30,22 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
     List<Offer> getAllByListing_User(User listingUser);
 
     List<Offer> getAllByListing_PublicId(String listingPublicId);
+
+    List<Offer> getAllByListing_UserOrderByMadeAtDesc(User user);
+
+    List<Offer> getOfferByUserAndMadeAtAfter(User user, Date madeAtAfter);
+
+    long countOfferByUserAndMadeAtAfter(User user, Date madeAtAfter);
+
+    List<Offer> listing(Listing listing);
+
+
+    @Modifying
+    @Transactional
+    @Query("""
+                    UPDATE Offer o
+                    SET o.state = 'DECLINED'
+                    WHERE o.listing = :listing AND o.state = 'PENDING'
+            """)
+    void declineAllOffersByListing(Listing listing);
 }

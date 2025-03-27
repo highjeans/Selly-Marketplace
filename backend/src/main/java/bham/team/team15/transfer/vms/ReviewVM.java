@@ -1,18 +1,14 @@
-package bham.team.team15.controllers.helpers;
+package bham.team.team15.transfer.vms;
 
 import org.hibernate.validator.constraints.UUID;
 
-import bham.team.team15.entities.Review;
-import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
 public class ReviewVM {
-    @Nonnull
     @UUID
     private String reviewee;
 
-    @Nonnull
     @UUID
     private String reviewer;
 
