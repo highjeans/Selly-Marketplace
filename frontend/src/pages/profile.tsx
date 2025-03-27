@@ -23,7 +23,7 @@ const Profile = () => {
         bio: '',
         profileImage: '',
     });
-    const [initialUserData, setInitialUserData] = useState(userData);
+    //const [setInitialUserData] = useState(userData);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigator = useNavigate();
@@ -122,7 +122,7 @@ const Profile = () => {
             setIsEditing(false);
             setAvatarPreview(null);
             setAvatarFile(null);
-            setInitialUserData(data); // save updated user data as initial data
+             // save updated user data as initial data
         } catch (error) {
             console.error('Error updating profile:', error);
             alert('Failed to update profile. Please try again.');
