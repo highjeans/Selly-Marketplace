@@ -68,7 +68,7 @@ const Profile = () => {
 
     const handleSave = async () => {
         if (!userData.displayName.trim()) {
-            alert("Display name cannot be empty! Please enter a name.");
+            alert('Display name cannot be empty! Please enter a name.');
             return;
         }
         try {
@@ -148,7 +148,7 @@ const Profile = () => {
     };
 
     return (
-        <div className="bg-primary-3 rounded-2xl p-4 flex min-h-screen w-full flex-col items-center gap-y-2 py-10">
+        <div className="bg-primary-3 flex min-h-screen w-full flex-col items-center gap-y-2 rounded-2xl p-4 py-10">
             {isOwnProfile && (
                 <Button
                     className="ml-auto flex flex-col items-center justify-between gap-y-2 sm:flex-row"
@@ -161,30 +161,36 @@ const Profile = () => {
                 </Button>
             )}
 
-            <div className=" w-full max-w-4xl rounded-md p-8 " >
+            <div className="w-full max-w-4xl rounded-md p-8">
                 {/* Avatar section */}
                 <div className="flex flex-col md:flex-row">
                     <div className="relative">
                         <div className="relative flex justify-center">
-
                             {userData.profileImage ? (
                                 <img
                                     src={
                                         avatarPreview ||
-                                        'data:image/png;base64,' + userData.profileImage
+                                        'data:image/png;base64,' +
+                                            userData.profileImage
                                     }
                                     alt="User profile picture"
                                     className="h-50 w-50 rounded-full object-cover shadow-lg"
-                                    onClick={isOwnProfile ? handleImageClick : undefined}
+                                    onClick={
+                                        isOwnProfile
+                                            ? handleImageClick
+                                            : undefined
+                                    }
                                 />
                             ) : (
-                                <div className="h-50 w-50 flex items-center justify-center rounded-full bg-gray-600 text-primary-4 text-7xl shadow-lg bg-primary-1">
-                                    {userData.displayName?.charAt(0).toUpperCase() || "U"}
+                                <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
+                                    {userData.displayName
+                                        ?.charAt(0)
+                                        .toUpperCase() || 'U'}
                                 </div>
                             )}
                             {isEditing && isOwnProfile && (
                                 <div
-                                    className="absolute inset-0 flex items-center justify-center rounded-full bg-black bg-opacity-50 text-lg font-semibold text-secondary-1 opacity-0 transition-all hover:opacity-100 hover:bg-opacity-70"
+                                    className="bg-opacity-50 text-secondary-1 hover:bg-opacity-70 absolute inset-0 flex items-center justify-center rounded-full bg-black text-lg font-semibold opacity-0 transition-all hover:opacity-100"
                                     onClick={handleImageClick}
                                 >
                                     Change Photo
@@ -205,7 +211,10 @@ const Profile = () => {
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
                         <div className="flex flex-col items-center justify-between gap-y-2 sm:flex-row">
                             {!isEditing ? (
-                                <label htmlFor="name" className="text-secondary-1 text-4xl font-bold">
+                                <label
+                                    htmlFor="name"
+                                    className="text-secondary-1 text-4xl font-bold"
+                                >
                                     {userData.displayName}
                                 </label>
                             ) : (
@@ -229,7 +238,7 @@ const Profile = () => {
                                     <Button
                                         variant="secondary"
                                         onClick={handleEdit}
-                                        className="flex items-center justify-center gap-2 px-4 w-[140px]"
+                                        className="flex w-[140px] items-center justify-center gap-2 px-4"
                                     >
                                         <span>Edit Profile</span>
                                         <Pencil size="16" />
@@ -251,7 +260,9 @@ const Profile = () => {
 
                         <div className="text-secondary-1 mt-4 flex flex-wrap gap-4 text-sm">
                             <div>
-                                <label htmlFor="contact" className="font-bold">Contact:</label>{' '}
+                                <label htmlFor="contact" className="font-bold">
+                                    Contact:
+                                </label>{' '}
                                 {!isEditing ? (
                                     userData.contact
                                 ) : (
@@ -271,7 +282,12 @@ const Profile = () => {
                                 )}
                             </div>
                             <div>
-                                <label htmlFor="paymentType" className="font-bold">Payment Type:</label>{' '}
+                                <label
+                                    htmlFor="paymentType"
+                                    className="font-bold"
+                                >
+                                    Payment Type:
+                                </label>{' '}
                                 {!isEditing ? (
                                     userData.paymentType
                                 ) : (
