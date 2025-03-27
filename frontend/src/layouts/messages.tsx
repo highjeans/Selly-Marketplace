@@ -97,9 +97,9 @@ export default function MessagesLayout() {
                     </span>
                 </Link>
             )}
-            <div className="border-secondary-1 **:border-secondary-1 divide-secondary-1 flex h-full min-h-108 w-full rounded-xl">
+            <div className="border-secondary-1 **:border-secondary-1 divide-secondary-1 flex h-full min-h-108 max-h-[50vh] w-full rounded-xl">
                 <div
-                    className={`divide-secondary-1 w-full flex-col justify-start rounded-xl border md:w-120 md:rounded-r-none ${recepientId ? 'hidden md:flex' : 'flex'}`}
+                    className={`divide-secondary-1 w-full flex-col justify-start rounded-xl border md:w-120 md:rounded-r-none overflow-y-scroll ${recepientId ? 'hidden md:flex' : 'flex'}`}
                 >
                     {recepientId === undefined ||
                     data
