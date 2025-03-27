@@ -146,7 +146,6 @@ const Search: React.FC = () => {
 const DisplayResults: React.FC<
     SearchParams & UseInfiniteQueryResult<SearchResults, HttpError>
 > = (res) => {
-
     useBottomScrollListener(() => {
         const busy =
             res.isFetching ||
