@@ -181,7 +181,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 <div
                     className="flex overflow-x-hidden"
                     style={{
-                        width: `${(images.length) * (bottomImageWidth + pictureMargins)}rem`,
+                        width: `${images.length * (bottomImageWidth + pictureMargins)}rem`,
                         height: '170px',
                     }}
                 >

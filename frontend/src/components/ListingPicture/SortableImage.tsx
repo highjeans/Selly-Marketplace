@@ -68,7 +68,6 @@ export function SortableImage({
                         }
                         className="circle-x"
                         style={{
-
                             top: '0%',
                             right: '0px',
                             position: 'absolute',
