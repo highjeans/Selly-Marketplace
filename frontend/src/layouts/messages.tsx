@@ -4,7 +4,7 @@ import env from '../lib/env';
 import { ChevronLeft, Circle, CirclePlus, Loader2 } from 'lucide-react';
 import { useEffect, useState, useReducer, useMemo } from 'react';
 import { useQuery, useQueryClient, UseQueryOptions } from 'react-query';
-import { Link, Outlet, useNavigate, useParams } from 'react-router';
+import { Link, Outlet, useParams } from 'react-router';
 
 interface Message {
     id: string;
@@ -25,7 +25,6 @@ interface Message {
 }
 
 export default function MessagesLayout() {
-    const navigator = useNavigate();
     const { token, user } = useAuth();
     const { recepientId } = useParams();
     const [newUsersName, setNewUsersName] = useState<string | null>(null);
