@@ -1,5 +1,4 @@
 .bottom-image-btn {
-    margin-right: 0.6em;
     transition: translate 500ms ease-in-out;
     cursor: pointer;
 }
