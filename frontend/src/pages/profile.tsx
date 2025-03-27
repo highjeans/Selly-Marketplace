@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import env from '@/lib/env';
+import { Pencil } from 'lucide-react';
 
 const Profile = () => {
     const { token, logout, user } = useAuth();
@@ -66,6 +67,10 @@ const Profile = () => {
     };
 
     const handleSave = async () => {
+        if (!userData.displayName.trim()) {
+            alert("Display name cannot be empty! Please enter a name.");
+            return;
+        }
         try {
             if (!token) {
                 throw new Error('Authentication token is missing');
@@ -143,36 +148,43 @@ const Profile = () => {
     };
 
     return (
-        <div className="bg-primary-4 flex min-h-screen w-full flex-col items-center gap-y-2 py-10">
-            <Button
-                className="ml-auto flex flex-col items-center justify-between gap-y-2 sm:flex-row"
-                onClick={() => {
-                    logout();
-                    navigator('/login');
-                }}
-            >
-                Logout
-            </Button>
-            <div className="ml-auto w-full max-w-4xl rounded-md p-8">
+        <div className="bg-primary-3 rounded-2xl p-4 flex min-h-screen w-full flex-col items-center gap-y-2 py-10">
+            {isOwnProfile && (
+                <Button
+                    className="ml-auto flex flex-col items-center justify-between gap-y-2 sm:flex-row"
+                    onClick={() => {
+                        logout();
+                        navigator('/login');
+                    }}
+                >
+                    Logout
+                </Button>
+            )}
+
+            <div className=" w-full max-w-4xl rounded-md p-8 " >
                 {/* Avatar section */}
                 <div className="flex flex-col md:flex-row">
                     <div className="relative">
                         <div className="relative flex justify-center">
-                            <img
-                                src={
-                                    avatarPreview ||
-                                    'data:image/png;base64,' +
-                                        userData.profileImage
-                                }
-                                className="border-secondary-2 h-50 w-50 max-w-none cursor-pointer rounded-full border-4 object-cover shadow-md"
-                                onClick={
-                                    isOwnProfile ? handleImageClick : undefined
-                                }
-                                alt={'Profile Avatar'}
-                            />
+
+                            {userData.profileImage ? (
+                                <img
+                                    src={
+                                        avatarPreview ||
+                                        'data:image/png;base64,' + userData.profileImage
+                                    }
+                                    alt="User profile picture"
+                                    className="h-50 w-50 rounded-full object-cover shadow-lg"
+                                    onClick={isOwnProfile ? handleImageClick : undefined}
+                                />
+                            ) : (
+                                <div className="h-50 w-50 flex items-center justify-center rounded-full bg-gray-600 text-primary-4 text-7xl shadow-lg bg-primary-1">
+                                    {userData.displayName?.charAt(0).toUpperCase() || "U"}
+                                </div>
+                            )}
                             {isEditing && isOwnProfile && (
                                 <div
-                                    className="bg-opacity-50 absolute inset-0 cursor-pointer items-center justify-center rounded-full bg-black text-lg font-semibold text-white opacity-0 transition-opacity hover:opacity-100"
+                                    className="absolute inset-0 flex items-center justify-center rounded-full bg-black bg-opacity-50 text-lg font-semibold text-secondary-1 opacity-0 transition-all hover:opacity-100 hover:bg-opacity-70"
                                     onClick={handleImageClick}
                                 >
                                     Change Photo
@@ -193,12 +205,13 @@ const Profile = () => {
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
                         <div className="flex flex-col items-center justify-between gap-y-2 sm:flex-row">
                             {!isEditing ? (
-                                <h1 className="text-secondary-2 text-3xl font-semibold">
+                                <label htmlFor="name" className="text-secondary-1 text-4xl font-bold">
                                     {userData.displayName}
-                                </h1>
+                                </label>
                             ) : (
                                 <input
                                     type="text"
+                                    id="name"
                                     name="name"
                                     value={userData.displayName}
                                     onChange={(e) =>
@@ -207,16 +220,19 @@ const Profile = () => {
                                             displayName: e.target.value,
                                         })
                                     }
-                                    className="focus:border-primary-2 text-secondary-2 border-b-2 border-gray-400 text-3xl font-semibold outline-none"
+                                    className="focus:border-primary-2 text-secondary-1 border-b-2 border-gray-400 text-3xl font-semibold outline-none"
+                                    maxLength={20}
                                 />
                             )}
                             {isOwnProfile && !isEditing ? (
                                 <>
                                     <Button
+                                        variant="secondary"
                                         onClick={handleEdit}
-                                        className="w-[140px] px-0"
+                                        className="flex items-center justify-center gap-2 px-4 w-[140px]"
                                     >
-                                        Edit Profile
+                                        <span>Edit Profile</span>
+                                        <Pencil size="16" />
                                     </Button>
                                 </>
                             ) : (
@@ -233,14 +249,15 @@ const Profile = () => {
                             )}
                         </div>
 
-                        <div className="text-secondary-3 mt-4 flex flex-wrap gap-4 text-sm">
+                        <div className="text-secondary-1 mt-4 flex flex-wrap gap-4 text-sm">
                             <div>
-                                <strong>Contact:</strong>{' '}
+                                <label htmlFor="contact" className="font-bold">Contact:</label>{' '}
                                 {!isEditing ? (
                                     userData.contact
                                 ) : (
                                     <input
                                         type="text"
+                                        id="contact"
                                         name="contact"
                                         value={userData.contact}
                                         onChange={(e) =>
@@ -254,11 +271,12 @@ const Profile = () => {
                                 )}
                             </div>
                             <div>
-                                <strong>Payment Type:</strong>{' '}
+                                <label htmlFor="paymentType" className="font-bold">Payment Type:</label>{' '}
                                 {!isEditing ? (
                                     userData.paymentType
                                 ) : (
                                     <select
+                                        id="paymentType"
                                         name="paymentType"
                                         value={userData.paymentType}
                                         onChange={(e) =>
@@ -281,7 +299,7 @@ const Profile = () => {
                             </div>
                         </div>
 
-                        <div className="text-secondary-2 mt-4">
+                        <div className="text-secondary-1 mt-4">
                             <label htmlFor="bio" className="font-bold">
                                 About:
                             </label>
