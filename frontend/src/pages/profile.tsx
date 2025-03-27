@@ -122,7 +122,7 @@ const Profile = () => {
             setIsEditing(false);
             setAvatarPreview(null);
             setAvatarFile(null);
-             // save updated user data as initial data
+            // save updated user data as initial data
         } catch (error) {
             console.error('Error updating profile:', error);
             alert('Failed to update profile. Please try again.');
