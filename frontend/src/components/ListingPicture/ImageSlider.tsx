@@ -175,13 +175,13 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 className="relative"
                 style={{
                     width: '100%',
-                    overflow: onPhoneScreen ? 'auto' : 'hidden',
+                    overflowX: onPhoneScreen ? 'auto' : 'hidden',
                 }}
             >
                 <div
-                    className="flex overflow-hidden"
+                    className="flex overflow-x-hidden"
                     style={{
-                        width: `${(images.length + pictureMargins) * bottomImageWidth}rem`,
+                        width: `${(images.length) * (bottomImageWidth + pictureMargins)}rem`,
                         height: '170px',
                     }}
                 >
@@ -208,7 +208,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 translate: onPhoneScreen
                                     ? ''
                                     : `${-(bottomImageWidth + pictureMargins) * firstVisibleImageIndex}rem`,
-                                marginRight: '0.5rem',
+                                marginRight: `${pictureMargins}rem`,
                             }}
                         >
                             <img

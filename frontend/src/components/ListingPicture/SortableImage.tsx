@@ -39,6 +39,12 @@ export function SortableImage({
                 {...listeners}
             >
                 <Button
+                    data-no-dnd="true"
+                    onKeyDown={(e) => {
+                        if (e.key === 'x') {
+                            removeImage(id);
+                        }
+                    }}
                     disabled={submitting}
                     style={{
                         position: 'absolute',
@@ -62,6 +68,7 @@ export function SortableImage({
                         }
                         className="circle-x"
                         style={{
+
                             top: '0%',
                             right: '0px',
                             position: 'absolute',
