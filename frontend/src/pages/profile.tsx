@@ -66,7 +66,7 @@ const Profile = () => {
         setIsEditing(false);
         setAvatarPreview(null);
         setAvatarFile(null);
-        setUserData(initialUserData);
+
     };
 
     const handleSave = async () => {
