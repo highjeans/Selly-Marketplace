@@ -1,13 +1,11 @@
 package bham.team.team15.transfer.dtos;
 
-import bham.team.team15.entities.ListingPicture;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.Offer.OfferState;
 import bham.team.team15.repositories.ReviewRepository;
 import bham.team.team15.utils.PaymentMethod;
 
 import java.io.Serializable;
-import java.util.Optional;
 import java.util.UUID;
 
 public class OfferCardDTO implements Serializable {
@@ -98,7 +96,6 @@ public class OfferCardDTO implements Serializable {
     public void setListingPubID(String listingPubID) {
         this.listingPubID = listingPubID;
     }
-
 
     public OfferState getOfferState() {
         return offerState;
