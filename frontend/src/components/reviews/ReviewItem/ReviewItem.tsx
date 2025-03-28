@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
     reviewer: z.string(),
-    reviewerId: z.string(),
+    reviewerId: z.string().optional(),
     reviewee: z.string(),
     starRating: z.number().int().min(1).max(5),
     reviewText: z.string(),
@@ -20,17 +20,17 @@ interface ReviewItemProps {
     onEdit: (reviewId: string, newText: string, newRating: number) => void;
 }
 
-const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => {
+const ReviewItem: React.FC<ReviewItemProps> = ({
+    review,
+    onDelete,
+    onEdit,
+}) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editedText, setEditedText] = useState(review.reviewText);
     const [editedRating, setEditedRating] = useState(review.starRating);
     const { user } = useAuth();
 
-    // Debug logs to inspect user and reviewerId values
-    console.log("DEBUG: Logged-in user:", user);
-    console.log("DEBUG: user.id:", user?.id);
-    console.log("DEBUG: review.reviewerId:", review.reviewerId);
-    console.log("DEBUG: review.reviewerId:", review.reviewerId);
+
 
     const handleDelete = () => {
         onDelete(review.reviewId);
@@ -59,10 +59,16 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => 
                     <p className={styles.reviewHeader}>{review.reviewer}</p>
                     {user?.id === review.reviewerId && !isEditing && (
                         <div className={styles.iconGroup}>
-                            <span className={styles.icon} onClick={handleEditClick}>
+                            <span
+                                className={styles.icon}
+                                onClick={handleEditClick}
+                            >
                                 Edit
                             </span>
-                            <span className={styles.icon} onClick={handleDelete}>
+                            <span
+                                className={styles.icon}
+                                onClick={handleDelete}
+                            >
                                 Delete
                             </span>
                         </div>
@@ -77,7 +83,9 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => 
                             type="number"
                             className={styles.reviewText}
                             value={editedRating}
-                            onChange={(e) => setEditedRating(Number(e.target.value))}
+                            onChange={(e) =>
+                                setEditedRating(Number(e.target.value))
+                            }
                             min={1}
                             max={5}
                             required
@@ -112,5 +120,3 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => 
 };
 
 export default ReviewItem;
-
-

@@ -22,10 +22,12 @@ const ReviewProfile: React.FC<{
             />
             <p className={styles.profileText}>{displayName}</p>
             <div>
-                <span className={styles.profileText}>Total Reviews: 4</span>
+                <span className={styles.profileText}>Total Reviews: </span>
             </div>
         </div>
     );
 };
 
 export default ReviewProfile;
+
+
