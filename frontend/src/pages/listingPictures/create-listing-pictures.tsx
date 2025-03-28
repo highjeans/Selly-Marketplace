@@ -19,7 +19,12 @@ function CreateListingPictures() {
         if (files) {
             for (let i = 0; i < files.length; i++) {
                 if (files[i] && newListingPics.length < 20) {
-                    newListingPics = [...newListingPics, files[i]];
+                    if (files[i].size > 8 * 1000 * 1024) {
+                        alert('Maximum picture size allowed is 8MB');
+                        break;
+                    } else {
+                        newListingPics = [...newListingPics, files[i]];
+                    }
                 } else {
                     break;
                 }

@@ -166,16 +166,20 @@ function EditListingPictures() {
         if (files) {
             for (let i = 0; i < files.length; i++) {
                 if (files[i] && newListingPics.length < 20) {
-                    const newPicture = await getImgString(files[i]);
-                    console.log(newPicture);
-                    if (newPicture !== null) {
-                        const listingPic = {
-                            id: currImageId,
-                            picture: newPicture,
-                            position: -1,
-                        };
-                        currImageId--;
-                        newListingPics = [...newListingPics, listingPic];
+                    if (files[i].size > 8 * 1000 * 1024) {
+                        alert('Maximum picture size allowed is 8MB');
+                        break;
+                    } else {
+                        const newPicture = await getImgString(files[i]);
+                        if (newPicture !== null) {
+                            const listingPic = {
+                                id: currImageId,
+                                picture: newPicture,
+                                position: -1,
+                            };
+                            currImageId--;
+                            newListingPics = [...newListingPics, listingPic];
+                        }
                     }
                 } else {
                     break;
