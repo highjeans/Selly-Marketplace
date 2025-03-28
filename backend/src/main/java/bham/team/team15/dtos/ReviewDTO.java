@@ -10,6 +10,7 @@ public class ReviewDTO implements Serializable {
     private String reviewText;
     private String reviewer;
     private UUID reviewId;
+    private UUID reviewerId;
 
     public ReviewDTO() {
     }
@@ -18,6 +19,7 @@ public class ReviewDTO implements Serializable {
         this.starRating = review.getStarRating();
         this.reviewText = review.getReviewText();
         this.reviewId = review.getReviewId();
+        this.reviewerId = review.getReviewer().getId();
         this.reviewer = review.getReviewer().getFullName().toString();
     }
 
@@ -52,4 +54,8 @@ public class ReviewDTO implements Serializable {
     public void setReviewId(UUID reviewId) {
         this.reviewId = reviewId;
     }
+
+    public UUID getReviewerId() { return reviewerId; }
+
+    public void setReviewerId(UUID reviewerId) { this.reviewerId = reviewerId; }
 }

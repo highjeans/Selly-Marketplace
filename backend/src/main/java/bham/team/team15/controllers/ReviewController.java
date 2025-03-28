@@ -29,18 +29,20 @@ public class ReviewController {
     }
 
     @PostMapping
-    public ResponseEntity<Review> createReview(@RequestBody ReviewVM review) {
-        Review createdReview = reviewService.saveReview(review);
-        return new ResponseEntity<>(createdReview, HttpStatus.CREATED);
+    public ResponseEntity<ReviewDTO> createReview(@RequestBody ReviewVM reviewVM) {
+        Review createdReview = reviewService.saveReview(reviewVM);
+        ReviewDTO reviewDTO = new ReviewDTO(createdReview);
+        return new ResponseEntity<>(reviewDTO, HttpStatus.CREATED);
     }
 
     @PutMapping("/{reviewId}")
-    public ResponseEntity<Review> updateReview(@PathVariable("reviewId") UUID reviewId,
-                                               @RequestBody Review reviewUpdates) {
+    public ResponseEntity<ReviewDTO> updateReview(@PathVariable("reviewId") UUID reviewId,
+                                                  @RequestBody Review reviewUpdates) {
         try {
             reviewUpdates.setReviewId(reviewId);
             Review updatedReview = reviewService.updateReview(reviewUpdates);
-            return new ResponseEntity<>(updatedReview, HttpStatus.OK);
+            ReviewDTO reviewDTO = new ReviewDTO(updatedReview);
+            return new ResponseEntity<>(reviewDTO, HttpStatus.OK);
         } catch (RuntimeException e) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
@@ -61,9 +63,10 @@ public class ReviewController {
     }
 
     @GetMapping("/{reviewId}")
-    public ResponseEntity<Review> getById(@PathVariable UUID reviewId) {
+    public ResponseEntity<ReviewDTO> getById(@PathVariable UUID reviewId) {
         Optional<Review> review = reviewService.findById(reviewId);
-        return review.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
+        return review
+            .map(value -> new ResponseEntity<>(new ReviewDTO(value), HttpStatus.OK))
             .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
@@ -87,23 +90,29 @@ public class ReviewController {
     @GetMapping("/reviews/count/{revieweeId}")
     public long getReviewCount(@PathVariable UUID revieweeId) {
         User reviewee = userService.findById(revieweeId)
-            .orElseThrow(() -> new RuntimeException("user not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
         long reviewCount = reviewService.getReviewCountForReviewee(reviewee);
         return reviewCount;
     }
 
     @GetMapping("/reviewer/{id}")
-    public ResponseEntity<List<Review>> getReviewsByReviewer(@PathVariable("id") UUID id) {
+    public ResponseEntity<List<ReviewDTO>> getReviewsByReviewer(@PathVariable("id") UUID id) {
         User reviewer = userService.findById(id)
             .orElseThrow(() -> new RuntimeException("User not found"));
-        List<Review> reviews = reviewService.getReviewsByReviewer(reviewer);
+        List<ReviewDTO> reviews = reviewService.getReviewsByReviewer(reviewer)
+            .stream()
+            .map(ReviewDTO::new)
+            .toList();
         return new ResponseEntity<>(reviews, HttpStatus.OK);
     }
 
     @GetMapping
-    public ResponseEntity<List<Review>> getAllReviews() {
+    public ResponseEntity<List<ReviewDTO>> getAllReviews() {
         List<Review> reviews = reviewService.findAllReviews();
-        return new ResponseEntity<>(reviews, HttpStatus.OK);
+        List<ReviewDTO> reviewDTOs = reviews.stream()
+            .map(ReviewDTO::new)
+            .toList();
+        return new ResponseEntity<>(reviewDTOs, HttpStatus.OK);
     }
 }

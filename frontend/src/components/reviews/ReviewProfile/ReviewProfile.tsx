@@ -2,7 +2,6 @@ import React from 'react';
 import styles from './ReviewProfile.module.css';
 import fallbackImage from './fallback-img.jpg';
 
-
 const ReviewProfile: React.FC<{
     profileId: string;
     displayName: string;
@@ -24,7 +23,6 @@ const ReviewProfile: React.FC<{
             <p className={styles.profileText}>{displayName}</p>
             <div>
                 <span className={styles.profileText}>Total Reviews: 4</span>
-
             </div>
         </div>
     );

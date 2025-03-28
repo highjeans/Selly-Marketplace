@@ -6,10 +6,10 @@ import { useAuth } from '@/hooks/useAuth';
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
     reviewer: z.string(),
+    reviewerId: z.string(),
     reviewee: z.string(),
     starRating: z.number().int().min(1).max(5),
     reviewText: z.string(),
-    reviewerId: z.string(),
 });
 
 export type ReviewItemType = z.infer<typeof ZReviewItemType>;
@@ -25,6 +25,12 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => 
     const [editedText, setEditedText] = useState(review.reviewText);
     const [editedRating, setEditedRating] = useState(review.starRating);
     const { user } = useAuth();
+
+    // Debug logs to inspect user and reviewerId values
+    console.log("DEBUG: Logged-in user:", user);
+    console.log("DEBUG: user.id:", user?.id);
+    console.log("DEBUG: review.reviewerId:", review.reviewerId);
+    console.log("DEBUG: review.reviewerId:", review.reviewerId);
 
     const handleDelete = () => {
         onDelete(review.reviewId);
@@ -51,7 +57,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => 
             <div className={styles.reviewContainer}>
                 <div className={styles.reviewHeaderIcons}>
                     <p className={styles.reviewHeader}>{review.reviewer}</p>
-
+                    {user?.id === review.reviewerId && !isEditing && (
                         <div className={styles.iconGroup}>
                             <span className={styles.icon} onClick={handleEditClick}>
                                 Edit
@@ -60,7 +66,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => 
                                 Delete
                             </span>
                         </div>
-
+                    )}
                 </div>
                 <p className={styles.stars}>
                     {'★'.repeat(Math.round(review.starRating))}
@@ -106,4 +112,5 @@ const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => 
 };
 
 export default ReviewItem;
+
 

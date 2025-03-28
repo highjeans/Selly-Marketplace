@@ -14,7 +14,7 @@ const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
     const [_reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [showForm, setShowForm] = useState(false);
-    const {user: currentUser} = useContext(AuthContext);
+    const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
     const canLeaveReview = currentUser?.id !== revieweeId;
@@ -87,8 +87,6 @@ const ReviewsPage: React.FC = () => {
                 <h1 className={styles.pageTitle}>
                     <p>Reviews</p>
                 </h1>
-
-
 
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
