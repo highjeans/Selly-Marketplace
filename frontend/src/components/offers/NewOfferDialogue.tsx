@@ -5,19 +5,23 @@ import Input from '@/components/common/Input';
 import TextArea from '@/components/common/TextArea';
 import Label from '@/components/common/Label';
 import Button from '@/components/common/Button';
-import { PaymentMethod, PMToString } from '@/types/PaymentMethod';
+import { PaymentMethod, PMToString } from '@/lib/types/misc';
 import { defClassName as priceClassName } from '@/components/common/Price';
-import { Dropdown } from '@/components/common/Dropdown';
-import { Coins } from 'lucide-react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { FieldError, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useImperativeHandle, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { Loading } from '../common/Loading';
+import { useNavigate } from 'react-router';
+import { Select, SelectItem } from '../common/Select';
 
-const zprice = z.number().gt(0).multipleOf(0.01);
+const zprice = z
+    .number({ message: 'Please enter a valid number' })
+    .gt(0)
+    .multipleOf(0.01, 'Offer price must be a whole number of pence.');
 
 const NewOfferData = z.object({
-    message: z.string().max(512),
+    message: z.string().max(512, 'Message too long!'),
     price: zprice,
     paymentMethod: z.nativeEnum(PaymentMethod),
 });
@@ -30,12 +34,20 @@ export interface NewOfferDialogueProps {
     listingID: string;
 }
 
+const errorMessage = (field: FieldError | undefined): JSX.Element => {
+    if (field) {
+        return <p className="text-red-1 text-sm">{field.message}</p>;
+    }
+    return <></>;
+};
+
 const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     listingName,
     askingPrice,
     listingID,
 }) => {
     const { token } = useAuth();
+    const navigate = useNavigate();
     const askingPriceString = askingPrice.toLocaleString(undefined, {
         maximumFractionDigits: 2,
         minimumFractionDigits: 2,
@@ -44,11 +56,24 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     const [paymentMethod, setPaymentMethod] = useState(PaymentMethod.CASH);
     const isValid = zprice.safeParse(price).success; */
 
-    const { register, handleSubmit, control, formState, clearErrors } =
-        useForm<TNewOfferData>({ resolver: zodResolver(NewOfferData) });
+    const {
+        register,
+        handleSubmit,
+        formState: { isSubmitting, isValid, errors, isSubmitted },
+        clearErrors,
+    } = useForm<TNewOfferData>({
+        resolver: zodResolver(NewOfferData),
+        mode: 'onChange',
+        reValidateMode: 'onChange',
+    });
+
+    // post submit go back to previous page
+    if (isSubmitted) {
+        navigate(-1);
+    }
 
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
-        const res = await fetch(env.VITE_API_URL + '/offer/create', {
+        await fetch(env.VITE_API_URL + '/offer/create', {
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: 'Bearer ' + token,
@@ -59,11 +84,9 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 message: data.message.trim(),
                 listingPubID: listingID,
                 price: data.price,
-                paymentMethod: PMToString(data.paymentMethod),
+                paymentMethod: data.paymentMethod,
             }),
         });
-
-        console.log(res);
     };
 
     // https://react-hook-form.com/faqs#Howtosharerefusage
@@ -72,7 +95,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     useImperativeHandle(ref, () => messageRef.current);
 
     return (
-        <div className="bg-primary-4 flex flex-col items-center rounded-lg border px-4 py-4">
+        <div className="bg-primary-4 outline-secondary-5 flex flex-col items-center rounded-lg px-4 py-4 outline-2">
             <p className="text-secondary-1 text-lg font-semibold">
                 Offer for "{listingName}"
             </p>
@@ -83,66 +106,89 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 onSubmit={handleSubmit(submit)}
                 onChange={() => clearErrors('root')}
             >
-                {/* this is the editable price */}
-                <div className="flex flex-row items-center gap-1">
-                    <Label className={priceClassName} htmlFor="price">
-                        £
-                    </Label>
-                    <Input
-                        type="text"
-                        className={
-                            priceClassName +
-                            ' rounded-none border-0 bg-transparent px-0 py-0 focus:ring-0'
-                        }
-                        {...register('price', { valueAsNumber: true })}
-                        placeholder={askingPriceString}
-                        onKeyDown={(e) => {
-                            if (e.key == 'Enter') {
-                                e.preventDefault();
-                                messageRef.current?.focus();
+                <Label htmlFor="price">
+                    Price
+                    <div className="flex flex-row items-center gap-1">
+                        <p className={priceClassName}>£</p>
+                        <Input
+                            type="text"
+                            className={
+                                priceClassName +
+                                ' rounded-none border-0 bg-transparent px-0 py-0 focus:ring-0'
                             }
-                        }}
-                    />
-                </div>
+                            {...register('price', { valueAsNumber: true })}
+                            defaultValue={askingPrice}
+                            placeholder={askingPriceString}
+                            id="price"
+                            onKeyDown={(e) => {
+                                if (e.key == 'Enter') {
+                                    e.preventDefault();
+                                    messageRef.current?.focus();
+                                }
+                            }}
+                        />
+                    </div>
+                </Label>
+                {/* this is the editable price */}
+                {errorMessage(errors.price)}
 
-                <Dropdown
+                <Label>
+                    Payment Method
+                    <Select {...register('paymentMethod')} id={'paymentMethod'}>
+                        {Object.values(PaymentMethod).map((v, k) => {
+                            return (
+                                <SelectItem value={v} key={k}>
+                                    {PMToString(v)}
+                                </SelectItem>
+                            );
+                        })}
+                    </Select>
+                </Label>
+                {/*<Dropdown
                     options={PaymentMethod}
                     icons={(m) => {
                         switch (m) {
                             case 'CASH':
                                 return <Coins />;
                             case 'PAYPAL':
-                                return ''; /* <img src='https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg' /> */
+                                return ''; 
                             default:
-                                return <></>; /* No icon */
+                                return <></>; 
                         }
                     }}
                     name="paymentMethod"
                     control={control}
                     defaultValue={PaymentMethod.CASH}
-                />
+                />*/}
 
                 {/* error messages */}
                 {/* message*/}
-                <TextArea
-                    className="h-50 border-none"
-                    placeholder="Message..."
-                    onKeyDown={(e) => {
-                        if (e.key == 'Enter' && e.ctrlKey == true) {
-                            e.preventDefault();
-                            // TODO: make sure this is the right way to do it
-                            handleSubmit(submit)();
-                        }
-                    }}
-                    {...rest}
-                    ref={messageRef}
-                />
+                <Label htmlFor="message">
+                    Message
+                    <TextArea
+                        className="h-50 border-none"
+                        placeholder="Message..."
+                        id="message"
+                        onKeyDown={(e) => {
+                            if (e.key == 'Enter' && e.ctrlKey == true) {
+                                e.preventDefault();
+                                // TODO: make sure this is the right way to do it
+                                handleSubmit(submit)();
+                            }
+                        }}
+                        {...rest}
+                        ref={messageRef}
+                    />
+                </Label>
+
+                {errorMessage(errors.message)}
+
                 <Button
                     variant="primary"
                     className="ml-auto"
-                    disabled={!formState.isValid}
+                    disabled={!isValid || isSubmitting}
                 >
-                    Make Offer
+                    {!isSubmitting ? 'Make Offer' : <Loading />}
                 </Button>
             </form>
         </div>

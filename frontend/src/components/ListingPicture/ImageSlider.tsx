@@ -8,7 +8,7 @@ type ImageSliderProps = {
 };
 
 const mainImgHeight = '35rem';
-const bottomImageWidth = 9;
+const bottomImageWidth = 10.5;
 const pictureMargins = 0.5;
 
 // Some ideas present here were inspired by this video: https://www.youtube.com/watch?v=Kx8XlKRBZx8

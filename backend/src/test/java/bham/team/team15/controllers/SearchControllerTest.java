@@ -60,6 +60,8 @@ class SearchControllerTest {
         this.mockMvc = MockMvcBuilders.standaloneSetup(new SearchController(listingService)).build();
 
         final var usr = new User();
+        final var profile = new Profile();
+        usr.setProfile(profile);
         listing1 = new Listing(usr, "test1", "Title one", "A description", 3.2);
         listing2 = new Listing(usr, "test2", "Title two", "Another description", 3.2);
         listing3 = new Listing(usr, "test3", "Title three", "Yet another description", 3.2);

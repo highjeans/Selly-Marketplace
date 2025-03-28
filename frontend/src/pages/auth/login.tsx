@@ -4,11 +4,11 @@ import Label from '@/components/common/Label';
 
 import { useAuth } from '@/hooks/useAuth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, redirect } from 'react-router';
 import { z } from 'zod';
 import { zPassword } from '@/pages/auth/signup';
+import { Loading } from '@/components/common/Loading';
 
 const LoginFormData = z.object({
     email: z.string().email('Invalid email.'),
@@ -103,15 +103,7 @@ function Login() {
                             type="submit"
                             disabled={!isDirty || !isValid || isSubmitting}
                         >
-                            {isSubmitting ? (
-                                <Loader2
-                                    width={20}
-                                    height={20}
-                                    className="animate-spin"
-                                />
-                            ) : (
-                                'Login'
-                            )}
+                            {isSubmitting ? <Loading /> : 'Login'}
                         </Button>
                         {errors.root && (
                             <p className="text-red-1 text-sm">

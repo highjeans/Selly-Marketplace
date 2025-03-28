@@ -39,9 +39,8 @@ public class ListingPicturesController {
     public ResponseEntity<List<ListingPicture>> getListingPicturesByListingId(@PathVariable("id") String id) {
         Optional<Listing> listing = listingRepository.findByPublicId(id);
         if (listing.isPresent()) {
-            List<ListingPicture> listingPictures = new ArrayList<>();
             Set<ListingPicture> listingPicturesSet = listing.get().getListingPictures();
-            listingPictures.addAll(listingPicturesSet);
+            List<ListingPicture> listingPictures = new ArrayList<>(listingPicturesSet);
             return new ResponseEntity<>(listingPictures, HttpStatus.OK);
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found");
@@ -50,13 +49,13 @@ public class ListingPicturesController {
     @PostMapping("/{id}")
     public ResponseEntity<ListingPicture> createListingPicture(Authentication authentication, @PathVariable("id") String pubListingId, @RequestBody ListingPicture listingPicture) {
         User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        if (listingRepository.findByPublicId(pubListingId).isEmpty()) {
+        final var maybeListing = listingRepository.findByPublicId(pubListingId);
+        if (maybeListing.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Listing not found");
         } else if (listingPicture.getPosition() < 0 || listingPicture.getPosition() > 19) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid position");
         } else {
-            UUID listingId = listingRepository.findByPublicId(pubListingId).get().getId();
-            Listing listing = listingRepository.findById(listingId).get();
+            Listing listing = maybeListing.get();
 
             // Check they own the related listing
             if (!listing.getUser().getId().equals(currentUser.getId())) {
@@ -67,7 +66,7 @@ public class ListingPicturesController {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Listing already has 20 pictures");
             }
 
-            listingPicture.setListing(listingRepository.findById(listingId).get());
+            listingPicture.setListing(listing);
             listingPictureService.createListingPicture(listingPicture);
             return new ResponseEntity<>(listingPicture, HttpStatus.CREATED);
         }
@@ -76,7 +75,9 @@ public class ListingPicturesController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Long> deleteListingPicture(Authentication authentication, @PathVariable("id") Long id) {
         User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        ListingPicture picture = listingPictureService.getById(id).get();
+        ListingPicture picture = listingPictureService
+            .getById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing picture not found"));
 
         if (!picture.getListing().getUser().getId().equals(currentUser.getId())) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);

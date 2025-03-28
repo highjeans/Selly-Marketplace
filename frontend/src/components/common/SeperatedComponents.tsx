@@ -31,10 +31,10 @@ const SeperatedComponents: React.FC<SeperatedComponentsProps> = ({
         );
         for (let i = 1; i < components.length; i++) {
             newComponents.push(
-                <React.Fragment key={i / 2}>{seperator}</React.Fragment>
+                <React.Fragment key={i}>{seperator}</React.Fragment>
             );
             newComponents.push(
-                <React.Fragment key={i}>{components[i]}</React.Fragment>
+                <React.Fragment key={i + 0.5}>{components[i]}</React.Fragment>
             );
         }
         return newComponents;

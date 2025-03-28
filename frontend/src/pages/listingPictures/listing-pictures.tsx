@@ -1,58 +1,46 @@
 import ImageSlider from '@/components/ListingPicture/ImageSlider.tsx';
-import { useEffect } from 'react';
-import { useState } from 'react';
 import env from '@/lib/env.ts';
 import { useParams, useNavigate } from 'react-router';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 import { CircleArrowLeft, Package, Pencil } from 'lucide-react';
 import { useQuery } from 'react-query';
-import { PublicListing } from '../listings/listing';
 import { useAuth } from '@/hooks/useAuth';
 import Button from '@/components/common/Button';
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
+import { HttpError } from '@/lib/types/misc';
+import { PublicListing } from '@/lib/types/Listing';
+import { Loading } from '@/components/common/Loading';
 
 function ListingPictures() {
-    const [images, setImages] = useState<string[] | null>(null);
-
     const params = useParams();
     const listingId = params.listingId;
     const navigate = useNavigate();
 
     const auth = useAuth();
 
-    const getPictures = async () => {
-        const res = await fetch(
-            env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
-            {
-                method: 'GET',
-            }
-        );
-        if (!res.ok) return;
-        const listingPictures: ListingPicture[] = await res.json();
+    const { data: images, isLoading: loadingImgs } = useQuery<string[]>({
+        queryKey: ['listing-pictures', listingId],
+        queryFn: async () => {
+            const res = await fetch(
+                env.VITE_API_URL + '/listing-pictures/listing/' + listingId,
+                {
+                    method: 'GET',
+                }
+            );
+            if (!res.ok) return [];
+            const listingPictures: ListingPicture[] = await res.json();
 
-        // sort them by position value
-        listingPictures.sort((a, b) => {
-            return a.position - b.position;
-        });
+            // sort them by position value
+            listingPictures.sort((a, b) => {
+                return a.position - b.position;
+            });
 
-        const imageBlobs = listingPictures.map((x) => x.picture);
-        const usableImages = imageBlobs.map(
-            (x) => 'data:image/jpeg;base64,' + x
-        );
-        setImages(usableImages);
-    };
-    useEffect(() => {
-        getPictures();
-    }, []);
+            return listingPictures.map(
+                (x) => 'data:image/jpeg;base64,' + x.picture
+            );
+        },
+    });
 
-    const { isLoading, data } = useQuery<PublicListing>({
+    const { isLoading: loadingListing, data } = useQuery<PublicListing>({
         queryKey: ['listings', listingId],
         queryFn: async () => {
             const res = await fetch(
@@ -70,7 +58,7 @@ function ListingPictures() {
         retry: false,
     });
 
-    if (isLoading) return <div>Loading...</div>;
+    if (loadingImgs || loadingListing) return <Loading />;
 
     const isAuthor = auth.isLoggedIn() && data!.authorId == auth.user?.id;
 

@@ -1,5 +1,6 @@
 package bham.team.team15.controllers;
 
+import bham.team.team15.transfer.dtos.listing.ListingDetailsDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,7 @@ public class SearchController {
     }
 
     @GetMapping("/{searchType}/{searchFor}")
-    public ResponseEntity<Page<ListingsRouteController.PublicListing>> search(
+    public ResponseEntity<Page<ListingDetailsDTO>> search(
             Authentication auth,
             @PathVariable("searchType") @NonNull String searchTypeStr,
             @PathVariable("searchFor") @NonNull String searchFor,
@@ -45,20 +46,19 @@ public class SearchController {
     }
 
     @GetMapping("/all")
-    public Page<ListingsRouteController.PublicListing> all(
+    public Page<ListingDetailsDTO> all(
             Authentication auth,
             @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
             @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
         return anonymiseListings(auth == null, this.listingService.findAll(PageRequest.of(offset, count)));
     }
 
-    private Page<ListingsRouteController.PublicListing> anonymiseListings(boolean hide,
-            Page<Listing> data) {
+    private Page<ListingDetailsDTO> anonymiseListings(boolean hide, Page<Listing> data) {
         return data.map(listing -> {
-            final var pub = new ListingsRouteController.PublicListing(listing);
+            final var pub = new ListingDetailsDTO(listing, listing.getUser());
             if (hide) {
-                pub.setAuthorId(null);
                 pub.setAuthorName(null);
+                pub.setAuthorAvatar(null);
             }
             return pub;
         });
