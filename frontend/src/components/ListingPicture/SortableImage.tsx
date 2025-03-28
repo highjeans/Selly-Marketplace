@@ -41,7 +41,7 @@ export function SortableImage({
                 <Button
                     data-no-dnd="true"
                     onKeyDown={(e) => {
-                        if (e.key === 'x') {
+                        if (e.key === 'Backspace') {
                             removeImage(id);
                         }
                     }}
