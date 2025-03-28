@@ -91,9 +91,9 @@ function ListingPictures() {
                     </Button>
                 )}
             </div>
-            {images && <ImageSlider images={images} />}
-            {!images && (
-                <div>
+            {images && images.length !== 0 && <ImageSlider images={images} />}
+            {(!images || images.length === 0) && (
+                <div className="items-center">
                     <h1
                         style={{
                             textAlign: 'center',
@@ -103,6 +103,17 @@ function ListingPictures() {
                     >
                         No Pictures to display
                     </h1>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            navigate(
+                                '/listings/' + listingId + '/edit-pictures'
+                            )
+                        }
+                        className="relative ml-auto mr-auto flex items-center justify-items-center"
+                    >
+                        <span className="text-base">Upload Pictures</span>
+                    </Button>
                 </div>
             )}
         </>
