@@ -1,6 +1,6 @@
 import ImageGrid from '@/components/ListingPicture/ImageGrid.tsx';
 import Button from '@/components/common/Button.tsx';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     closestCorners,
     DndContext,
@@ -16,6 +16,7 @@ import env from '@/lib/env';
 import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
+import { Loading } from '@/components/common/Loading.tsx';
 
 function EditListingPictures() {
     const navigate = useNavigate();
@@ -30,6 +31,7 @@ function EditListingPictures() {
     // To be used in draggable we need unique id
     // We can guarantee no images coming in have negative id, so we'll use them
     const [nextImageId, setNextImageId] = useState(-1);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
 
     const params = useParams();
     const listingId = params.listingId;
@@ -53,6 +55,7 @@ function EditListingPictures() {
 
         setOriginalPictures(gotListingPictures);
         setListingPictures(gotListingPictures);
+        setIsLoading(false);
     };
     useEffect(() => {
         getPictures();
@@ -223,6 +226,8 @@ function EditListingPictures() {
             },
         })*/
     );
+
+    if (isLoading) return <Loading />;
 
     return (
         <div className="relative h-full w-full">
