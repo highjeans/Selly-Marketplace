@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './ReviewProfile.module.css';
 import fallbackImage from './fallback-img.jpg';
-import ReviewCount from '../ReviewCount';
+
 
 const ReviewProfile: React.FC<{
     profileId: string;
@@ -9,7 +9,7 @@ const ReviewProfile: React.FC<{
     paymentType: string;
     bio: string;
     profileImage: string;
-}> = ({ displayName, profileImage, profileId }) => {
+}> = ({ displayName, profileImage }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
             <img
@@ -23,8 +23,8 @@ const ReviewProfile: React.FC<{
             />
             <p className={styles.profileText}>{displayName}</p>
             <div>
-                <span className={styles.profileText}>Total Reviews:</span>{' '}
-                <ReviewCount reviewee={profileId} />
+                <span className={styles.profileText}>Total Reviews: 4</span>
+
             </div>
         </div>
     );

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import styles from './ReviewItem.module.css';
 import { z } from 'zod';
+import { useAuth } from '@/hooks/useAuth';
 
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
@@ -8,6 +9,7 @@ export const ZReviewItemType = z.object({
     reviewee: z.string(),
     starRating: z.number().int().min(1).max(5),
     reviewText: z.string(),
+    reviewerId: z.string(),
 });
 
 export type ReviewItemType = z.infer<typeof ZReviewItemType>;
@@ -18,14 +20,11 @@ interface ReviewItemProps {
     onEdit: (reviewId: string, newText: string, newRating: number) => void;
 }
 
-const ReviewItem: React.FC<ReviewItemProps> = ({
-    review,
-    onDelete,
-    onEdit,
-}) => {
+const ReviewItem: React.FC<ReviewItemProps> = ({ review, onDelete, onEdit }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editedText, setEditedText] = useState(review.reviewText);
     const [editedRating, setEditedRating] = useState(review.starRating);
+    const { user } = useAuth();
 
     const handleDelete = () => {
         onDelete(review.reviewId);
@@ -52,14 +51,16 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
             <div className={styles.reviewContainer}>
                 <div className={styles.reviewHeaderIcons}>
                     <p className={styles.reviewHeader}>{review.reviewer}</p>
-                    <div className={styles.iconGroup}>
-                        <span className={styles.icon} onClick={handleEditClick}>
-                            Edit
-                        </span>
-                        <span className={styles.icon} onClick={handleDelete}>
-                            Delete
-                        </span>
-                    </div>
+
+                        <div className={styles.iconGroup}>
+                            <span className={styles.icon} onClick={handleEditClick}>
+                                Edit
+                            </span>
+                            <span className={styles.icon} onClick={handleDelete}>
+                                Delete
+                            </span>
+                        </div>
+
                 </div>
                 <p className={styles.stars}>
                     {'★'.repeat(Math.round(review.starRating))}
@@ -70,9 +71,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             type="number"
                             className={styles.reviewText}
                             value={editedRating}
-                            onChange={(e) =>
-                                setEditedRating(Number(e.target.value))
-                            }
+                            onChange={(e) => setEditedRating(Number(e.target.value))}
                             min={1}
                             max={5}
                             required
@@ -107,3 +106,4 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
 };
 
 export default ReviewItem;
+

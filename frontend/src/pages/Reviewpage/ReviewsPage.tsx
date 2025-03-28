@@ -1,5 +1,5 @@
 //ReviewPage
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import styles from './ReviewPage.module.css';
 import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
@@ -8,11 +8,16 @@ import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
 import { useParams } from 'react-router';
 import { useQuery } from 'react-query';
 import env from '@/lib/env';
+import { AuthContext } from '../../providers/AuthProvider';
 
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
     const [_reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [showForm, setShowForm] = useState(false);
+    const {user: currentUser} = useContext(AuthContext);
+    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+
+    const canLeaveReview = currentUser?.id !== revieweeId;
 
     // TODO: Better response here!
     const queryProps = {
@@ -69,6 +74,11 @@ const ReviewsPage: React.FC = () => {
 
         setReviews((prev) => [...prev, newReview]);
         setShowForm(false);
+        setShowSuccessMessage(true);
+
+        setTimeout(() => {
+            setShowSuccessMessage(false);
+        }, 7000);
     };
 
     return (
@@ -78,12 +88,14 @@ const ReviewsPage: React.FC = () => {
                     <p>Reviews</p>
                 </h1>
 
+
+
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
                         <UserProfile {...results.data} />
                     </div>
                     <div className={styles.rightColumn}>
-                        {!showForm && (
+                        {canLeaveReview && !showForm && (
                             <button
                                 className={styles.buttons}
                                 onClick={() => setShowForm(true)}
@@ -97,6 +109,12 @@ const ReviewsPage: React.FC = () => {
                                 reviewee={revieweeId}
                                 onClose={() => setShowForm(false)}
                             />
+                        )}
+
+                        {showSuccessMessage && (
+                            <p className={styles.successMessage}>
+                                Your review was submitted successfully!
+                            </p>
                         )}
                         <ReviewList
                             reviewee={revieweeId}
