@@ -92,7 +92,7 @@ function ListingPictures() {
                 )}
             </div>
             {images && images.length !== 0 && <ImageSlider images={images} />}
-            {(!images || images.length === 0) && (
+            {(!images || images.length === 0) && !loadingImgs && (
                 <div className="items-center">
                     <h1
                         style={{
@@ -103,17 +103,21 @@ function ListingPictures() {
                     >
                         No Pictures to display
                     </h1>
-                    <Button
-                        variant="secondary"
-                        onClick={() =>
-                            navigate(
-                                '/listings/' + listingId + '/edit-pictures'
-                            )
-                        }
-                        className="relative mr-auto ml-auto flex items-center justify-items-center"
-                    >
-                        <span className="text-base">Upload Pictures</span>
-                    </Button>
+                    {isAuthor && (
+                        <Button
+                            variant="secondary"
+                            onClick={() =>
+                                navigate(
+                                    '/listings/' +
+                                        listingId +
+                                        '/upload-pictures'
+                                )
+                            }
+                            className="relative mr-auto ml-auto flex items-center justify-items-center"
+                        >
+                            <span className="text-base">Upload Pictures</span>
+                        </Button>
+                    )}
                 </div>
             )}
         </>
