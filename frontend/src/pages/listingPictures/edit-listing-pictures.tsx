@@ -13,7 +13,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import env from '@/lib/env';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
 
@@ -248,15 +248,19 @@ function EditListingPictures() {
                 />
             </DndContext>
 
-            <Link to={'/listings/' + listingId + '/pictures'}>
+
                 <Button
+                    onClick={() =>
+                        navigate(
+                            '/listings/' + listingId + '/pictures'
+                        )
+                    }
                     disabled={isSubmitting}
                     variant="secondary"
                     style={{ marginRight: '10px' }}
                 >
                     Cancel
                 </Button>
-            </Link>
 
             <Button disabled={isSubmitting} onClick={handleSubmit}>
                 Submit
