@@ -201,13 +201,7 @@ const UserInfo: React.FC<{
     // since rating is sent as an average going from 0 to 1 we need to normalize it to a number between 0-5
     const rating5 = rating * 5;
 
-    const {
-        data = {
-            displayName: 'Anonymous',
-            profileImage: '',
-            imageType: 'image/png',
-        },
-    } = useQuery<
+    const { data } = useQuery<
         | { displayName: string; profileImage: string; imageType: string }
         | undefined,
         HttpError
@@ -232,7 +226,9 @@ const UserInfo: React.FC<{
             to={`/profile/${makerId}`}
         >
             <Image
-                src={`data:${data.imageType};base64,${data.profileImage}`}
+                src={
+                    data && `data:${data.imageType};base64,${data.profileImage}`
+                }
                 // TODO: Fix icon refreshing on focus for some odd reason
                 fallback={
                     <div
@@ -242,13 +238,16 @@ const UserInfo: React.FC<{
                         }
                         style={{ fontSize: 11 }}
                     >
-                        {isLoggedIn() ? data.displayName.toUpperCase()[0] : '?'}
+                        {isLoggedIn()
+                            ? data?.displayName.toUpperCase()[0] || '?'
+                            : '?'}
                     </div>
                 }
                 className={'rounded-full'}
+                key={makerId}
             />
             <p className="text-secondary-1 line-clamp-1 font-semibold decoration-2 group-hover:underline">
-                {data.displayName}
+                {data?.displayName || 'Anonymous'}
             </p>
         </Link>,
         <Rating rating={rating5} starClassName={iconsSize} />,
