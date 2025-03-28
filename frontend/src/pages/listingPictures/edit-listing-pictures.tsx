@@ -248,19 +248,14 @@ function EditListingPictures() {
                 />
             </DndContext>
 
-
-                <Button
-                    onClick={() =>
-                        navigate(
-                            '/listings/' + listingId + '/pictures'
-                        )
-                    }
-                    disabled={isSubmitting}
-                    variant="secondary"
-                    style={{ marginRight: '10px' }}
-                >
-                    Cancel
-                </Button>
+            <Button
+                onClick={() => navigate('/listings/' + listingId + '/pictures')}
+                disabled={isSubmitting}
+                variant="secondary"
+                style={{ marginRight: '10px' }}
+            >
+                Cancel
+            </Button>
 
             <Button disabled={isSubmitting} onClick={handleSubmit}>
                 Submit
