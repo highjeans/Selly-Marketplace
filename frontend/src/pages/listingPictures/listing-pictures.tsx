@@ -110,7 +110,7 @@ function ListingPictures() {
                                 '/listings/' + listingId + '/edit-pictures'
                             )
                         }
-                        className="relative ml-auto mr-auto flex items-center justify-items-center"
+                        className="relative mr-auto ml-auto flex items-center justify-items-center"
                     >
                         <span className="text-base">Upload Pictures</span>
                     </Button>
