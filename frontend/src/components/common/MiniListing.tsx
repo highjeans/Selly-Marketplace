@@ -16,6 +16,7 @@ import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
 import { Link, useNavigate } from 'react-router';
 import PlaceHolderImage from './PlaceHolderImage';
+import toast from 'react-hot-toast';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -261,19 +262,25 @@ const OfferButtons: React.FC<{
 
     const qc = useQueryClient();
     const req = (method: string, url: string) => {
-        return async () => {
-            await fetch(env.VITE_API_URL + '/offer/' + url + offerId, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: 'Bearer ' + token,
-                },
-                method: method,
-            });
+        return async (): Promise<Response> => {
+            const res: Response = await fetch(
+                env.VITE_API_URL + '/offer/' + url + offerId,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + token,
+                    },
+                    method: method,
+                }
+            );
+            if (!res.ok) {
+                throw new Error((await res.text()) || 'Unknown error');
+            }
             // invalidate query cache
             qc.invalidateQueries({ queryKey: ['offer'] });
+            return res;
         };
     };
-    const post = (url: string) => req('POST', url);
     const redirect = useNavigate();
 
     if (!user) {
@@ -296,7 +303,16 @@ const OfferButtons: React.FC<{
                 <Button
                     variant="primary"
                     className={className}
-                    onClick={post('accept/')}
+                    onClick={() => {
+                        toast.promise(req('POST', 'accept/'), {
+                            // possibly make these messages more unique?
+                            loading: 'Accepting offer...',
+                            success: 'Accepted offer!',
+                            error: (e: Error) => {
+                                return e.message;
+                            },
+                        });
+                    }}
                 >
                     Accept
                 </Button>
@@ -310,7 +326,16 @@ const OfferButtons: React.FC<{
                 <Button
                     variant="secondary"
                     className={className}
-                    onClick={post('decline/')}
+                    onClick={() => {
+                        toast.promise(req('POST', 'decline/'), {
+                            // possibly make these messages more unique?
+                            loading: 'Declining offer...',
+                            success: 'Declined offer!',
+                            error: (e: Error) => {
+                                return e.message;
+                            },
+                        });
+                    }}
                 >
                     Decline
                 </Button>
