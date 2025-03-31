@@ -1,29 +1,34 @@
 import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
+import { useParams } from 'react-router';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import env from '@/lib/env';
 
+import { Pencil } from 'lucide-react';
+
+import { Loading } from '@/components/common/Loading';
+
 const Profile = () => {
-    const { token, logout } = useAuth();
+    const { token, logout, user } = useAuth();
+    const { profileId } = useParams();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [userData, setUserData] = useState({
-        displayName: 'My Name',
-        contact: '+44 7111022333',
-        paymentType: 'PayPal',
-        bio: 'Hi, I sell pretty much anything you want! I am a first-year Business student and love dogs!',
-        profileImage: 'https://via.placeholder.com/150',
+        displayName: '',
+        contact: '',
+        paymentType: '',
+        bio: '',
+        profileImage: '',
     });
-    const [initialUserData, setInitialUserData] = useState(userData);
-    const [reviews, setReviews] = useState<
-        { reviewer: string; rating: number; comment: string }[]
-    >([]);
+    //const [setInitialUserData] = useState(userData);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigator = useNavigate();
+
+    const isOwnProfile = !profileId || user?.id === profileId;
 
     useEffect(() => {
         const doFetch = async () => {
@@ -34,65 +39,40 @@ const Profile = () => {
             }
 
             try {
-                const userDataResponse = await fetch(
-                    env.VITE_API_URL + '/profiles/me',
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                    }
-                );
+                const profileUrl = profileId
+                    ? `${env.VITE_API_URL}/profiles/${profileId}` // view another user's profile
+                    : `${env.VITE_API_URL}/profiles/me`; // view own profile
 
-                console.log('User data response:', userDataResponse);
+                const response = await fetch(profileUrl, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
 
-                if (!userDataResponse.ok) {
-                    throw new Error('Error fetching profile');
-                }
+                if (!response.ok) throw new Error('Error fetching profile');
 
-                const userData = await userDataResponse.json();
-
-                console.log('Fetched user data:', userData);
-
-                setUserData(userData);
-                setInitialUserData(userData);
-
-                const reviewsResponse = await fetch(
-                    env.VITE_API_URL + '/profiles/me/reviews',
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                    }
-                );
-
-                if (!reviewsResponse.ok) {
-                    throw new Error('Error fetching reviews');
-                }
-
-                const reviewsData = await reviewsResponse.json();
-                setReviews(reviewsData);
-            } catch (err: unknown) {
-                if (err instanceof Error) {
-                    setError(err.message);
-                    console.error(err);
-                }
+                const data = await response.json();
+                setUserData(data);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'Unknown error');
             } finally {
                 setLoading(false);
             }
         };
 
-        doFetch().catch((err) => console.error(err));
-    }, [token]);
+        doFetch();
+    }, [token, profileId]);
 
     const handleEdit = () => setIsEditing(true);
     const handleCancel = () => {
         setIsEditing(false);
         setAvatarPreview(null);
         setAvatarFile(null);
-        setUserData(initialUserData);
     };
 
     const handleSave = async () => {
+        if (!userData.displayName.trim()) {
+            alert('Display name cannot be empty! Please enter a name.');
+            return;
+        }
         try {
             if (!token) {
                 throw new Error('Authentication token is missing');
@@ -142,7 +122,7 @@ const Profile = () => {
             setIsEditing(false);
             setAvatarPreview(null);
             setAvatarFile(null);
-            setInitialUserData(data); // save updated user data as initial data
+            // save updated user data as initial data
         } catch (error) {
             console.error('Error updating profile:', error);
             alert('Failed to update profile. Please try again.');
@@ -170,48 +150,79 @@ const Profile = () => {
     };
 
     return (
-        <div className="bg-primary-4 flex min-h-screen w-full flex-col items-center py-10">
-            <div className="w-full max-w-4xl rounded-md bg-white p-8 shadow-lg">
+        <div className="bg-primary-3 flex min-h-screen w-full flex-col items-center gap-y-2 rounded-2xl p-4 py-10">
+            {isOwnProfile && (
+                <Button
+                    className="ml-auto flex flex-col items-center justify-between gap-y-2 sm:flex-row"
+                    onClick={() => {
+                        logout();
+                        navigator('/login');
+                    }}
+                >
+                    Logout
+                </Button>
+            )}
+
+            <div className="w-full max-w-4xl rounded-md p-8">
                 {/* Avatar section */}
                 <div className="flex flex-col md:flex-row">
                     <div className="relative">
-                        <div className="relative">
-                            <img
-                                src={
-                                    avatarPreview ||
-                                    'data:image/png;base64,' +
-                                        userData.profileImage
-                                }
-                                className="border-secondary-2 h-40 w-40 cursor-pointer rounded-full border-4 object-cover shadow-md"
-                                onClick={handleImageClick}
-                            />
-                            {isEditing && (
+                        <div className="relative flex justify-center">
+                            {userData.profileImage ? (
+                                <img
+                                    src={
+                                        avatarPreview ||
+                                        'data:image/png;base64,' +
+                                            userData.profileImage
+                                    }
+                                    alt="User profile picture"
+                                    className="h-50 w-50 rounded-full object-cover shadow-lg"
+                                    onClick={
+                                        isOwnProfile
+                                            ? handleImageClick
+                                            : undefined
+                                    }
+                                />
+                            ) : (
+                                <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
+                                    {userData.displayName
+                                        ?.charAt(0)
+                                        .toUpperCase() || 'U'}
+                                </div>
+                            )}
+                            {isEditing && isOwnProfile && (
                                 <div
-                                    className="bg-opacity-50 absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black text-lg font-semibold text-white opacity-0 transition-opacity hover:opacity-100"
+                                    className="bg-opacity-50 text-secondary-1 hover:bg-opacity-70 absolute inset-0 flex items-center justify-center rounded-full bg-black text-lg font-semibold opacity-0 transition-all hover:opacity-100"
                                     onClick={handleImageClick}
                                 >
                                     Change Photo
                                 </div>
                             )}
                         </div>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            accept="image/*"
-                            onChange={handleAvatarChange}
-                            className="hidden"
-                        />
+                        {isOwnProfile && (
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                accept="image/*"
+                                onChange={handleAvatarChange}
+                                className="hidden"
+                            />
+                        )}
                     </div>
 
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-col items-center justify-between gap-y-2 sm:flex-row">
                             {!isEditing ? (
-                                <h1 className="text-secondary-2 text-3xl font-semibold">
+                                <label
+                                    htmlFor="name"
+                                    className="text-secondary-1 text-4xl font-bold"
+                                >
                                     {userData.displayName}
-                                </h1>
+                                </label>
                             ) : (
                                 <input
                                     type="text"
+                                    id="name"
                                     name="name"
                                     value={userData.displayName}
                                     onChange={(e) =>
@@ -220,43 +231,46 @@ const Profile = () => {
                                             displayName: e.target.value,
                                         })
                                     }
-                                    className="focus:border-primary-2 text-secondary-2 border-b-2 border-gray-400 text-3xl font-semibold outline-none"
+                                    className="focus:border-primary-2 text-secondary-1 border-b-2 border-gray-400 text-3xl font-semibold outline-none"
+                                    maxLength={20}
                                 />
                             )}
-                            {!isEditing ? (
+                            {isOwnProfile && !isEditing ? (
                                 <>
-                                    <Button onClick={handleEdit}>
-                                        Edit Profile
-                                    </Button>
-
                                     <Button
-                                        onClick={() => {
-                                            logout();
-                                            navigator('/login');
-                                        }}
+                                        variant="secondary"
+                                        onClick={handleEdit}
+                                        className="flex w-[140px] items-center justify-center gap-2 px-4"
                                     >
-                                        {' '}
-                                        Logout
+                                        <span>Edit Profile</span>
+                                        <Pencil size="16" />
                                     </Button>
                                 </>
                             ) : (
-                                <div className="space-x-2">
-                                    <Button onClick={handleSave}>Save</Button>
-                                    <Button onClick={handleCancel}>
-                                        Cancel
-                                    </Button>
-                                </div>
+                                isOwnProfile && (
+                                    <div className="flex flex-col items-center justify-between gap-x-2 gap-y-2 sm:flex-row">
+                                        <Button onClick={handleSave}>
+                                            Save
+                                        </Button>
+                                        <Button onClick={handleCancel}>
+                                            Cancel
+                                        </Button>
+                                    </div>
+                                )
                             )}
                         </div>
 
-                        <div className="text-secondary-3 mt-4 flex flex-wrap gap-4 text-sm">
+                        <div className="text-secondary-1 mt-4 flex flex-wrap gap-4 text-sm">
                             <div>
-                                <strong>Contact:</strong>{' '}
+                                <label htmlFor="contact" className="font-bold">
+                                    Contact:
+                                </label>{' '}
                                 {!isEditing ? (
                                     userData.contact
                                 ) : (
                                     <input
                                         type="text"
+                                        id="contact"
                                         name="contact"
                                         value={userData.contact}
                                         onChange={(e) =>
@@ -270,11 +284,17 @@ const Profile = () => {
                                 )}
                             </div>
                             <div>
-                                <strong>Payment Type:</strong>{' '}
+                                <label
+                                    htmlFor="paymentType"
+                                    className="font-bold"
+                                >
+                                    Payment Type:
+                                </label>{' '}
                                 {!isEditing ? (
                                     userData.paymentType
                                 ) : (
                                     <select
+                                        id="paymentType"
                                         name="paymentType"
                                         value={userData.paymentType}
                                         onChange={(e) =>
@@ -297,12 +317,16 @@ const Profile = () => {
                             </div>
                         </div>
 
-                        <div className="text-secondary-2 mt-4">
-                            <strong>Bio:</strong>
+                        <div className="text-secondary-1 mt-4">
+                            <label htmlFor="bio" className="font-bold">
+                                About:
+                            </label>
+
                             {!isEditing ? (
                                 <p className="mt-1">{userData.bio}</p>
                             ) : (
                                 <textarea
+                                    id="bio"
                                     name="bio"
                                     value={userData.bio}
                                     onChange={(e) =>
@@ -321,40 +345,10 @@ const Profile = () => {
 
                 {/* Loading/Error handling */}
                 {loading ? (
-                    <p>Loading...</p>
+                    <Loading />
                 ) : error ? (
                     <p className="text-red-500">{error}</p>
-                ) : (
-                    <div className="mt-8">
-                        <h3 className="text-secondary-2 mb-4 text-2xl font-semibold">
-                            Reviews
-                        </h3>
-                        {reviews.length > 0 ? (
-                            <ul>
-                                {reviews.map((review, index) => (
-                                    <li
-                                        key={index}
-                                        className="bg-secondary-5 my-2 rounded-md p-4"
-                                    >
-                                        <p className="text-secondary-1 font-semibold">
-                                            {review.reviewer}
-                                        </p>
-                                        <p className="text-yellow-500">
-                                            {'★'.repeat(
-                                                Math.round(review.rating)
-                                            )}
-                                        </p>
-                                        <p className="text-secondary-2">
-                                            {review.comment}
-                                        </p>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="text-secondary-3">No reviews yet.</p>
-                        )}
-                    </div>
-                )}
+                ) : null}
             </div>
         </div>
     );

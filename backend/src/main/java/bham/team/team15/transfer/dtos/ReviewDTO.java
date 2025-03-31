@@ -1,4 +1,4 @@
-package bham.team.team15.dtos;
+package bham.team.team15.transfer.dtos;
 
 import bham.team.team15.entities.Review;
 
@@ -18,7 +18,7 @@ public class ReviewDTO implements Serializable {
         this.starRating = review.getStarRating();
         this.reviewText = review.getReviewText();
         this.reviewId = review.getReviewId();
-        this.reviewer = review.getReviewer().getFullName().toString();
+        this.reviewer = review.getReviewer().getFullName();
     }
 
     public String getReviewer() {

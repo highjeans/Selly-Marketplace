@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
 import env from '@/lib/env';
-import Image from '../common/Image';
+import Avatar from '../common/Avatar';
 
 function Notifications({ count }: { count: number }) {
     return (
@@ -20,21 +20,6 @@ function Notifications({ count }: { count: number }) {
                 <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm"></div>
             )}
         </div>
-    );
-}
-
-function Avatar({ data, name }: { data: Blob | null; name: string }) {
-    return (
-        <Image
-            src={'data:image/png;base64,' + data}
-            forceFallback={data == null}
-            fallback={
-                <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
-                    {name.length > 0 ? name[0] : '?'}
-                </div>
-            }
-            className="h-10 w-10 rounded-full"
-        />
     );
 }
 
@@ -108,7 +93,7 @@ function Nav() {
 
     const { token, user, isLoggedIn } = useAuth();
     const [me, setMe] = useState<{
-        user: { fullName: string }; // i think this is what the api returns that we need?
+        displayName: string;
         profileImage: Blob;
     } | null>(null);
 
@@ -145,7 +130,7 @@ function Nav() {
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
                                         data={me?.profileImage || null}
-                                        name={me?.user?.fullName || '?'}
+                                        name={me?.displayName || '?'}
                                     />
                                 </Link>
                             </>

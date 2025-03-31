@@ -7,9 +7,9 @@
         "dev": "vite",
         "preview": "vite preview",
         "build": "tsc -b && vite build",
-        "lint": "eslint .",
+        "lint": "eslint . --cache",
         "format": "prettier --cache --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --cache --check ."
     },
     "dependencies": {
         "@dnd-kit/sortable": "^10.0.0",
