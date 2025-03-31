@@ -185,7 +185,10 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     }
     const totalElements = recq.data?.pages.at(0)?.totalElements || 0;
     const windowState = useState(0);
-    const prevYState = useState(0);
+
+    // Used for touch scrolling
+    const prevYState = useState<number | undefined>(undefined);
+    const yBar = useState(0);
 
     // Output:
     return (
@@ -231,6 +234,11 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                     anchor="bottom start"
                                     className="py-1"
                                     onWheelCapture={handleScroll(details)}
+                                    onTouchMove={handleSwipe({
+                                        prev: prevYState,
+                                        bar: yBar,
+                                        ...details,
+                                    })}
                                 >
                                     <MoreTags show={windowState[0] > 0} />
                                     {allCompletions
@@ -243,10 +251,6 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                                 key={i}
                                                 value={s}
                                                 as="li"
-                                                onTouchMove={handleSwipe({
-                                                    prev: prevYState,
-                                                    ...details,
-                                                })}
                                                 className="data-[focus]:*:bg-primary-5 py-0.5 data-[focus]:*:border-1"
                                             >
                                                 <Tag
@@ -317,26 +321,40 @@ const handleScroll: (
         details.recq.fetchNextPage();
 };
 
+const YBarSize = 70;
+
 const handleSwipe: (
     details: PaginationDetails & {
-        prev: [number, React.Dispatch<React.SetStateAction<number>>];
+        prev: [
+            number | undefined,
+            React.Dispatch<React.SetStateAction<number | undefined>>,
+        ];
+        bar: [number, React.Dispatch<React.SetStateAction<number>>];
     }
-) => React.TouchEventHandler<HTMLLIElement> = (details) => (e) => {
+) => React.TouchEventHandler<HTMLUListElement> = (details) => (e) => {
     const y = e.touches[0].clientY;
+    const dy = details.prev[0] ? y - details.prev[0] : 0;
+    details.bar[1]((b) => b + dy);
+
     if (
-        y > details.prev[0] &&
+        details.bar[0] > YBarSize &&
         details.windowState[0] + 5 < details.totalElements
     )
         details.windowState[1]((p) => p + 1);
-    if (y < details.prev[0] && details.windowState[0] > 0)
+
+    if (details.bar[0] < -YBarSize && details.windowState[0] > 0) {
         details.windowState[1]((p) => p - 1);
+        details.bar[1](0);
+    }
 
     if (
         !details.recq.isFetching &&
-        y > details.prev[0] &&
+        details.bar[0] > YBarSize &&
         details.recq.hasNextPage
-    )
+    ) {
         details.recq.fetchNextPage();
+        details.bar[1](0);
+    }
 
     details.prev[1](y);
 };
