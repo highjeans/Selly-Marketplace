@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useRef, useState} from 'react';
 import styles from './ReviewItem.module.css';
 import { z } from 'zod';
 import { useAuth } from '@/hooks/useAuth';
@@ -18,6 +18,7 @@ interface ReviewItemProps {
     review: ReviewItemType;
     onDelete: (reviewId: string) => void;
     onEdit: (reviewId: string, newText: string, newRating: number) => void;
+    isSelected?: boolean;
 }
 
 const ReviewItem: React.FC<ReviewItemProps> = ({
@@ -29,6 +30,11 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
     const [editedText, setEditedText] = useState(review.reviewText);
     const [editedRating, setEditedRating] = useState(review.starRating);
     const { user } = useAuth();
+
+    const commentRef = useRef<HTMLTextAreaElement>(null);
+    const starRatingRef = useRef<HTMLInputElement>(null);
+    const saveRef = useRef<HTMLButtonElement>(null);
+    const cancelRef = useRef<HTMLButtonElement>(null);
 
     const handleDelete = () => {
         onDelete(review.reviewId);
@@ -79,6 +85,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                     <>
                         <input
                             type="number"
+                            ref={starRatingRef}
                             className={styles.reviewText}
                             value={editedRating}
                             onChange={(e) =>
@@ -86,13 +93,31 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             }
                             min={1}
                             max={5}
+                            autoFocus
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                    e.preventDefault();
+                                    commentRef.current?.focus();
+                                }
+                            }}
                             required
                         />
                         <textarea
                             className={styles.reviewText}
+                            ref={commentRef}
                             value={editedText}
                             onChange={(e) => setEditedText(e.target.value)}
                             required
+                            onKeyDown={(e) => {
+                                if (e.key === 'ArrowUp') {
+                                    e.preventDefault();
+                                    starRatingRef.current?.focus();
+                                }
+                                if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                    e.preventDefault();
+                                    saveRef.current?.focus();
+                                }
+                            }}
                         />
                     </>
                 ) : (
@@ -100,13 +125,37 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                 )}
                 {isEditing && (
                     <div>
-                        <button className={styles.edit} type="submit">
+                        <button className={styles.edit}
+                                type="submit"
+                                ref={saveRef}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'ArrowUp') {
+                                        e.preventDefault();
+                                        commentRef.current?.focus();
+                                    }
+                                    if (e.key === 'ArrowRight') {
+                                        e.preventDefault();
+                                        cancelRef.current?.focus();
+                                    }
+                                }}
+                        >
                             Save
                         </button>
                         <button
                             className={styles.edit}
                             type="button"
                             onClick={handleCancel}
+                            ref={cancelRef}
+                            onKeyDown={(e) => {
+                                if (e.key === 'ArrowLeft') {
+                                    e.preventDefault();
+                                    saveRef.current?.focus();
+                                }
+                                if (e.key === 'ArrowUp') {
+                                    e.preventDefault();
+                                    commentRef.current?.focus();
+                                }
+                            }}
                         >
                             Cancel
                         </button>

@@ -1,5 +1,5 @@
 //ReviewPage
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useRef} from 'react';
 import styles from './ReviewPage.module.css';
 import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
@@ -16,6 +16,10 @@ const ReviewsPage: React.FC = () => {
     const [showForm, setShowForm] = useState(false);
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+
+    const reviewRef = useRef<HTMLButtonElement>(null);
+    const profileRef = useRef<HTMLButtonElement>(null);
+
 
     const canLeaveReview = currentUser?.id !== revieweeId;
 
@@ -84,10 +88,25 @@ const ReviewsPage: React.FC = () => {
     return (
         <>
             <div className={styles.pageWrapper}>
+                <div className={styles.pageHeader}>
                 <h1 className={styles.pageTitle}>
                     <p>Reviews</p>
                 </h1>
+                <button
+                    type="button"
+                    className={styles.buttons}
+                    ref={profileRef}
+                    onKeyDown={(e) => {
+                        if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            reviewRef.current?.focus();
+                        }
+                    }}
 
+                >
+                    Return To Profile
+                </button>
+                </div>
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
                         <UserProfile {...results.data} />
@@ -99,9 +118,13 @@ const ReviewsPage: React.FC = () => {
                                 className={styles.buttons}
                                 onClick={() => setShowForm(true)}
                                 autoFocus
+                                ref={reviewRef}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' || e.key === ' ') {
                                         setShowForm(true);
+                                    }if ( e.key === 'ArrowUp') {
+                                        e.preventDefault();
+                                        profileRef.current?.focus();
                                     }
                                 }}
                             >

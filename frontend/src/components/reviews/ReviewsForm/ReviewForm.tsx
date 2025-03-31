@@ -14,19 +14,23 @@ interface ReviewFormProps {
     onClose: () => void;
 }
 
-const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit, reviewee, onClose }) => {
+const ReviewForm: React.FC<ReviewFormProps> = ({
+    onSubmit,
+    reviewee,
+    onClose,
+}) => {
     const { token, user } = useAuth();
     const [reviewId, setReviewId] = useState('');
     const [starRating, setStarRating] = useState<number>(0);
     const [reviewText, setReviewText] = useState('');
 
-    // Declare all refs unconditionally
+
     const commentRef = useRef<HTMLTextAreaElement>(null);
     const starRatingRef = useRef<HTMLInputElement>(null);
     const submitRef = useRef<HTMLButtonElement>(null);
     const returnRef = useRef<HTMLButtonElement>(null);
 
-    // Conditional return happens after hooks have been declared
+
     if (token == null || user == null) {
         return <p>You must be logged in to leave a review.</p>;
     }
@@ -60,7 +64,10 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit, reviewee, onClose }) 
                 setStarRating(0);
                 setReviewText('');
             } else {
-                console.error('Failed to submit review. Status:', response.status);
+                console.error(
+                    'Failed to submit review. Status:',
+                    response.status
+                );
             }
         } catch (error) {
             console.error('Error submitting review:', error);
@@ -147,4 +154,3 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit, reviewee, onClose }) 
 };
 
 export default ReviewForm;
-

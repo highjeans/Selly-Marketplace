@@ -24,6 +24,9 @@ const ReviewProfile: React.FC<{
             <div>
                 <span className={styles.profileText}>Total Reviews: </span>
             </div>
+
+
+
         </div>
     );
 };
