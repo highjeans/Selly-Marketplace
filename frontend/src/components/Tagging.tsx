@@ -188,7 +188,6 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
 
     // Used for touch scrolling
     const prevYState = useState<number | undefined>(undefined);
-    const yBar = useState(0);
 
     // Output:
     return (
