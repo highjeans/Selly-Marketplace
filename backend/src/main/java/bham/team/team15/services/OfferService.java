@@ -1,12 +1,13 @@
 package bham.team.team15.services;
 
-import bham.team.team15.transfer.vms.OfferVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.OfferRepository;
+import bham.team.team15.transfer.vms.OfferVM;
 import jakarta.transaction.Transactional;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -14,9 +15,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
 
 @Service
 public class OfferService {
@@ -27,23 +25,10 @@ public class OfferService {
     }
 
     @Transactional
-    public Optional<Offer> createOffer(User user, OfferVM offerVM, ListingRepository listingRepository) {
-        // check that user has not created more than 10 offers in the last 24 hours
-        Instant yesterday_instant = Instant.now().minus(1, ChronoUnit.DAYS);
-        Date yesterday = Date.from(yesterday_instant);
-        long offersMadeIn24H = this.offerRepository.countOfferByUserAndMadeAtAfter(user,yesterday);
-        if (offersMadeIn24H>=10){
-            return Optional.empty();
-        }
+    public Offer createOffer(User user, OfferVM offerVM, Listing listing) {
 
-        Optional<Listing> listing = listingRepository.findByPublicId(offerVM.getListingPubID());
-        if (listing.isPresent() && listing.get().getUser().getId() != user.getId()) {
-            Offer offer = new Offer(user, listing.orElseThrow(), offerVM.getMessage().trim(), new Date(), offerVM.getPrice(), offerVM.getPaymentMethod());
-            this.offerRepository.save(offer);
-            return Optional.of(offer);
-        } else {
-            return Optional.empty();
-        }
+            Offer offer = new Offer(user, listing, offerVM.getMessage().trim(), new Date(), offerVM.getPrice(), offerVM.getPaymentMethod());
+            return this.offerRepository.save(offer);
     }
 
     public Optional<Offer> getOffer(UUID id) {

@@ -57,7 +57,7 @@ public class OfferControllerTest {
         this.offerService = new OfferService(this.offerRepository);
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(
-                        new OfferRouteController(userService, offerService, listingRepository, reviewRepository))
+                        new OfferRouteController(userService, offerService,offerRepository, listingRepository, reviewRepository))
                 .build();
 
         this.user = new User();

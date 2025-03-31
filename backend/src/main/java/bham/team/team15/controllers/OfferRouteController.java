@@ -4,8 +4,8 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
+import bham.team.team15.repositories.OfferRepository;
 import bham.team.team15.repositories.ReviewRepository;
-import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.OfferService;
 import bham.team.team15.services.UserService;
 import bham.team.team15.transfer.dtos.OfferCardDTO;
@@ -17,9 +17,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,13 +34,15 @@ public class OfferRouteController {
     private static final Logger logger = LoggerFactory.getLogger(OfferRouteController.class);
     private final UserService userService;
     private final OfferService offerService;
+    private final OfferRepository offerRepository;
     private final ListingRepository listingRepository;
     private final ReviewRepository reviewRepository;
 
-    public OfferRouteController(UserService userService, OfferService offerService,
-            ListingRepository listingRepository, ReviewRepository reviewRepository) {
+    public OfferRouteController(UserService userService, OfferService offerService, OfferRepository offerRepository,
+                                ListingRepository listingRepository, ReviewRepository reviewRepository) {
         this.userService = userService;
         this.offerService = offerService;
+        this.offerRepository = offerRepository;
         this.listingRepository = listingRepository;
         this.reviewRepository = reviewRepository;
     }
@@ -54,7 +58,7 @@ public class OfferRouteController {
         // get all offers made by a user
         List<Offer> offers = this.offerService.getAllOffersBy(user);
         return ResponseEntity.ok(
-                offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
+            offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/received")
@@ -68,12 +72,12 @@ public class OfferRouteController {
         // get all offers received by user
         List<Offer> offers = this.offerService.getOffersReceivedBy(user);
         return ResponseEntity.ok(
-                offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
+            offers.stream().map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()));
     }
 
     @GetMapping("/card/{offerid}")
     public ResponseEntity<OfferCardDTO> getOfferCard(Authentication authentication,
-            @PathVariable("offerid") String offerid_string) {
+                                                     @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -106,7 +110,7 @@ public class OfferRouteController {
 
     @GetMapping("/for/{listingpubid}")
     public ResponseEntity<List<OfferDTO>> offersForListing(Authentication authentication,
-            @PathVariable("listingpubid") String listingPubID) {
+                                                           @PathVariable("listingpubid") String listingPubID) {
         Optional<User> useropt = this.userService.getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -141,23 +145,38 @@ public class OfferRouteController {
         }
         User user = useropt.get();
 
-        if (offerService.createOffer(user, offerVM, listingRepository).isEmpty()) {
-            /*
-             * this will only be found in the following cases:
-             * - user attempted to make an offer on their own listing
-             * - listing given is not present in listing repository
-             * - user attempted to create more than 10 offers in a day
-             */
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        } else {
-            return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+
+        Listing listing;
+        {
+            // ensure offer exists
+            Optional<Listing> listingOptional = listingRepository.findByPublicId(offerVM.getListingPubID());
+            if (listingOptional.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed to find listing");
+            }
+            listing = listingOptional.get();
         }
+
+        // check that user has not created more than 10 offers in the last 24 hours
+        Instant yesterday_instant = Instant.now().minus(1, ChronoUnit.DAYS);
+        Date yesterday = Date.from(yesterday_instant);
+        long offersMadeIn24H = this.offerRepository.countOfferByUserAndMadeAtAfter(user, yesterday);
+        if (offersMadeIn24H >= 10) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body("You can only make a maximum of 10 offers per day!");
+        }
+
+        // check that the user isn't making an offer to themselves
+        if (listing.getUser() == user) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't make an offer on your own listing!");
+        }
+
+        offerService.createOffer(user, offerVM, listing);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
 
     }
 
     @GetMapping("/{offerid}")
     public ResponseEntity<OfferDTO> getOffer(Authentication authentication,
-            @PathVariable("offerid") String offerid_string) {
+                                             @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -190,7 +209,7 @@ public class OfferRouteController {
 
     @PostMapping("/accept/{offerid}")
     public ResponseEntity<String> acceptOffer(Authentication authentication,
-            @PathVariable("offerid") String offerid_string) {
+                                              @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -229,7 +248,7 @@ public class OfferRouteController {
 
     @PostMapping("/decline/{offerid}")
     public ResponseEntity<String> declineOffer(Authentication authentication,
-            @PathVariable("offerid") String offerid_string) {
+                                               @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
@@ -269,7 +288,7 @@ public class OfferRouteController {
 
     @DeleteMapping("/{offerid}")
     public ResponseEntity<String> deleteOffer(Authentication authentication,
-            @PathVariable("offerid") String offerid_string) {
+                                              @PathVariable("offerid") String offerid_string) {
         UUID offerid;
         try {
             offerid = UUID.fromString(offerid_string);
