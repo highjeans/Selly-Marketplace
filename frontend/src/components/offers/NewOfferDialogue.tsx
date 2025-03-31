@@ -59,7 +59,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     const {
         register,
         handleSubmit,
-        formState: { isSubmitting, isValid, errors, isSubmitted },
+        formState: { isSubmitting, isValid, errors },
         clearErrors,
     } = useForm<TNewOfferData>({
         resolver: zodResolver(NewOfferData),
@@ -67,35 +67,42 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
         reValidateMode: 'onChange',
     });
 
-    // post submit go back to previous page
-    if (isSubmitted) {
-        navigate(-1);
-    }
-
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
         toast.promise(
             // send offer
-            fetch(env.VITE_API_URL + '/offer/create', {
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: 'Bearer ' + token,
-                },
-                method: 'POST',
-                body: JSON.stringify({
-                    // prevent additional whitespaces from appearing inside the message
-                    message: data.message.trim(),
-                    listingPubID: listingID,
-                    price: data.price,
-                    paymentMethod: data.paymentMethod,
-                }),
-            }),
+            async (): Promise<Response> => {
+                const res = await fetch(env.VITE_API_URL + '/offer/create', {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + token,
+                    },
+                    method: 'POST',
+                    body: JSON.stringify({
+                        // prevent additional whitespaces from appearing inside the message
+                        message: data.message.trim(),
+                        listingPubID: listingID,
+                        price: data.price,
+                        paymentMethod: data.paymentMethod,
+                    }),
+                });
+                if (!res.ok) {
+                    throw new Error(
+                        (await res.text()) ||
+                            'Failed to send offer, unkown error'
+                    );
+                }
+                return res;
+            },
             {
                 loading: 'Sending offer...',
                 success: 'Offer sent!',
                 // TODO: proper error message
-                error: 'Failed to send offer',
+                error: (e: Error) => {
+                    return e.message;
+                },
             }
         );
+        navigate(-1);
     };
 
     // https://react-hook-form.com/faqs#Howtosharerefusage
