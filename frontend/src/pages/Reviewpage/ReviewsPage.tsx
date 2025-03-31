@@ -95,8 +95,15 @@ const ReviewsPage: React.FC = () => {
                     <div className={styles.rightColumn}>
                         {canLeaveReview && !showForm && (
                             <button
+                                type="button"
                                 className={styles.buttons}
                                 onClick={() => setShowForm(true)}
+                                autoFocus
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        setShowForm(true);
+                                    }
+                                }}
                             >
                                 Leave a Review
                             </button>

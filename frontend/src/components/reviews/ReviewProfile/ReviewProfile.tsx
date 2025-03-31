@@ -29,5 +29,3 @@ const ReviewProfile: React.FC<{
 };
 
 export default ReviewProfile;
-
-

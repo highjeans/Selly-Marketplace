@@ -10,10 +10,10 @@ const ReviewCount: React.FC<ReviewCountprops> = ({ reviewee }) => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        console.log("ReviewCount component received reviewee:", reviewee);
+        console.log('ReviewCount component received reviewee:', reviewee);
 
         if (!reviewee) {
-            console.warn("Reviewee is undefined. Aborting fetch.");
+            console.warn('Reviewee is undefined. Aborting fetch.');
             return;
         }
 

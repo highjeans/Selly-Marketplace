@@ -30,8 +30,6 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
     const [editedRating, setEditedRating] = useState(review.starRating);
     const { user } = useAuth();
 
-
-
     const handleDelete = () => {
         onDelete(review.reviewId);
     };
