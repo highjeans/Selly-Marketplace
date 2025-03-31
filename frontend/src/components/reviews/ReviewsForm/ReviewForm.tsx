@@ -24,12 +24,10 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     const [starRating, setStarRating] = useState<number>(0);
     const [reviewText, setReviewText] = useState('');
 
-
     const commentRef = useRef<HTMLTextAreaElement>(null);
     const starRatingRef = useRef<HTMLInputElement>(null);
     const submitRef = useRef<HTMLButtonElement>(null);
     const returnRef = useRef<HTMLButtonElement>(null);
-
 
     if (token == null || user == null) {
         return <p>You must be logged in to leave a review.</p>;

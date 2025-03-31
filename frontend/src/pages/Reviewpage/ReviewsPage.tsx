@@ -1,5 +1,5 @@
 //ReviewPage
-import React, { useState, useContext, useRef} from 'react';
+import React, { useState, useContext, useRef } from 'react';
 import styles from './ReviewPage.module.css';
 import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
@@ -9,6 +9,7 @@ import { useParams } from 'react-router';
 import { useQuery } from 'react-query';
 import env from '@/lib/env';
 import { AuthContext } from '../../providers/AuthProvider';
+//import { useNavigate } from 'react-router-dom';
 
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
@@ -17,9 +18,10 @@ const ReviewsPage: React.FC = () => {
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
+    //const navigate = useNavigate();
+
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLButtonElement>(null);
-
 
     const canLeaveReview = currentUser?.id !== revieweeId;
 
@@ -89,23 +91,23 @@ const ReviewsPage: React.FC = () => {
         <>
             <div className={styles.pageWrapper}>
                 <div className={styles.pageHeader}>
-                <h1 className={styles.pageTitle}>
-                    <p>Reviews</p>
-                </h1>
-                <button
-                    type="button"
-                    className={styles.buttons}
-                    ref={profileRef}
-                    onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown') {
-                            e.preventDefault();
-                            reviewRef.current?.focus();
-                        }
-                    }}
-
-                >
-                    Return To Profile
-                </button>
+                    <h1 className={styles.pageTitle}>
+                        <p>Reviews</p>
+                    </h1>
+                    <button
+                        type="button"
+                        className={styles.buttons}
+                        ref={profileRef}
+                        //onClick={() => navigate('/profile')}
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                reviewRef.current?.focus();
+                            }
+                        }}
+                    >
+                        Return To Profile
+                    </button>
                 </div>
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
@@ -122,7 +124,8 @@ const ReviewsPage: React.FC = () => {
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' || e.key === ' ') {
                                         setShowForm(true);
-                                    }if ( e.key === 'ArrowUp') {
+                                    }
+                                    if (e.key === 'ArrowUp') {
                                         e.preventDefault();
                                         profileRef.current?.focus();
                                     }

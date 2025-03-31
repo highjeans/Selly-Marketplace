@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, { useRef, useState } from 'react';
 import styles from './ReviewItem.module.css';
 import { z } from 'zod';
 import { useAuth } from '@/hooks/useAuth';
@@ -95,7 +95,10 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             max={5}
                             autoFocus
                             onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                if (
+                                    e.key === 'Enter' ||
+                                    e.key === 'ArrowDown'
+                                ) {
                                     e.preventDefault();
                                     commentRef.current?.focus();
                                 }
@@ -113,7 +116,10 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                                     e.preventDefault();
                                     starRatingRef.current?.focus();
                                 }
-                                if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                if (
+                                    e.key === 'Enter' ||
+                                    e.key === 'ArrowDown'
+                                ) {
                                     e.preventDefault();
                                     saveRef.current?.focus();
                                 }
@@ -125,19 +131,20 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                 )}
                 {isEditing && (
                     <div>
-                        <button className={styles.edit}
-                                type="submit"
-                                ref={saveRef}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'ArrowUp') {
-                                        e.preventDefault();
-                                        commentRef.current?.focus();
-                                    }
-                                    if (e.key === 'ArrowRight') {
-                                        e.preventDefault();
-                                        cancelRef.current?.focus();
-                                    }
-                                }}
+                        <button
+                            className={styles.edit}
+                            type="submit"
+                            ref={saveRef}
+                            onKeyDown={(e) => {
+                                if (e.key === 'ArrowUp') {
+                                    e.preventDefault();
+                                    commentRef.current?.focus();
+                                }
+                                if (e.key === 'ArrowRight') {
+                                    e.preventDefault();
+                                    cancelRef.current?.focus();
+                                }
+                            }}
                         >
                             Save
                         </button>

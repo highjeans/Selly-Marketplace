@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ReviewItem, { ReviewItemType } from '../ReviewItem/ReviewItem';
 import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth.ts';
+import styles from './ReviewList.module.css';
 
 interface ReviewListProps {
     reviewee: string;
@@ -89,10 +90,10 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 prevReviews.map((review) =>
                     review.reviewId === reviewId
                         ? {
-                            ...review,
-                            reviewText: newText,
-                            starRating: newRating,
-                        }
+                              ...review,
+                              reviewText: newText,
+                              starRating: newRating,
+                          }
                         : review
                 )
             );
@@ -107,7 +108,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
     }
 
     return (
-        <div>
+        <div className={styles.reviewListContainer}>
             {reviews
                 .slice()
                 .reverse()
@@ -124,4 +125,3 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 };
 
 export default ReviewList;
-
