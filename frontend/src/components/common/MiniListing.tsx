@@ -6,7 +6,7 @@ import Button from './Button';
 import { useQuery, useQueryClient } from 'react-query';
 import { Loading } from './Loading';
 import highlight from '@/lib/highlight';
-import { PaymentMethod, SearchType } from '@/lib/types/misc';
+import { HttpError, PaymentMethod, SearchType } from '@/lib/types/misc';
 import PriceInPM from './PriceInPM';
 import ExpandingText from './ExpandingText';
 import { useAuth } from '@/hooks/useAuth';
@@ -33,7 +33,6 @@ type MiniListingDetails = {
     text: string;
     pubID: string;
     creatorID: string;
-    creatorName: string;
     creatorRating: number;
     buttons?: JSX.Element;
     descHighlight?: string;
@@ -61,7 +60,6 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 text: props.offer.message,
                 pubID: props.offer.listingPubID,
                 creatorID: props.offer.makerID,
-                creatorName: props.offer.makerName,
                 creatorRating: props.offer.makerRating,
                 //  TODO: possibly better way to remove the top padding than this?
                 //  Could check if react node is null
@@ -92,8 +90,7 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 price: props.listing.askingPrice,
                 text: props.listing.description,
                 pubID: props.listing.publicId,
-                creatorID: props.listing.authorId || 'Anonymous',
-                creatorName: props.listing.authorName || 'Anonymous',
+                creatorID: props.listing.authorId || 'N/A',
                 // TODO: Either retrieve it with a query and use it or figure out how to avoid having this field with @droshux
                 // Listings will for now display the max amount for the rating of the maker
                 creatorRating: 1.0,
@@ -112,7 +109,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 
     return (
         <div className="bg-primary-5 flex overflow-hidden rounded-xl">
-            <div className="flex w-full flex-col items-center sm:flex-row">
+            <div className="flex w-full flex-col sm:max-h-48 sm:flex-row">
                 <Thumbnail pubid={info.pubID} />
 
                 <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
@@ -138,7 +135,6 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                     }
                     {info.tags}
                     <UserInfo
-                        creatorName={info.creatorName}
                         creatorId={info.creatorID}
                         rating={info.creatorRating}
                         className="mt-auto"
@@ -151,7 +147,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 };
 
 const imageClassName =
-    'relative overflow-y-clip min-h-48 h-48 w-full sm:min-h-0 sm:min-w-48 sm:h-full sm:max-w-48';
+    'overflow-y-clip min-h-48 h-48 w-full sm:w-96 sm:h-full sm:overflow-y-clip sm:object-cover';
 const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     const { data, status } = useQuery({
         queryKey: `listing-thumbnail/${pubid}`,
@@ -182,7 +178,6 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     }
 };
 
-// TODO: get hux review the following 2 functional components in case of any breaking changes
 const NoData = () => (
     <PlaceHolderImage className={imageClassName + ' bg-secondary-5'} />
 );
@@ -199,18 +194,30 @@ const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
 
 const UserInfo: React.FC<{
     creatorId: string;
-    creatorName: string;
     rating: number;
     className?: string;
-}> = ({
-    creatorId: makerId,
-    creatorName: makerName,
-    className = '',
-    rating,
-}) => {
+}> = ({ creatorId: makerId, className = '', rating }) => {
     const { isLoggedIn } = useAuth();
     // since rating is sent as an average going from 0 to 1 we need to normalize it to a number between 0-5
     const rating5 = rating * 5;
+
+    const { data } = useQuery<
+        | { displayName: string; profileImage: string; imageType: string }
+        | undefined,
+        HttpError
+    >({
+        queryKey: ['minilisting', 'profile', makerId],
+        queryFn: async () => {
+            // Do not fetch data of users if not logged in.
+            if (!isLoggedIn()) return;
+            const res = await fetch(`${env.VITE_API_URL}/profiles/${makerId}`);
+
+            if (!res.ok)
+                throw new HttpError((await res.json()).error, res.status);
+
+            return res.json();
+        },
+    });
 
     const iconsSize = 'h-5 w-5';
     const items = [
@@ -219,7 +226,9 @@ const UserInfo: React.FC<{
             to={`/profile/${makerId}`}
         >
             <Image
-                src={`${env.VITE_API_URL}/profiles/avatars/${makerId}`}
+                src={
+                    data && `data:${data.imageType};base64,${data.profileImage}`
+                }
                 // TODO: Fix icon refreshing on focus for some odd reason
                 fallback={
                     <div
@@ -229,14 +238,16 @@ const UserInfo: React.FC<{
                         }
                         style={{ fontSize: 11 }}
                     >
-                        {/*TODO: Fix avatar being too small to fit text, currently font is set to a very small size which may be hard to read */}
-                        {isLoggedIn() ? makerName[0].toUpperCase() : '?'}
+                        {isLoggedIn()
+                            ? data?.displayName.toUpperCase()[0] || '?'
+                            : '?'}
                     </div>
                 }
-                className={'rounded-full'}
+                className={twMerge(iconsSize, 'rounded-full')}
+                key={makerId}
             />
             <p className="text-secondary-1 line-clamp-1 font-semibold decoration-2 group-hover:underline">
-                {makerName}
+                {data?.displayName || 'Anonymous'}
             </p>
         </Link>,
         <Rating rating={rating5} starClassName={iconsSize} />,
