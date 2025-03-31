@@ -227,16 +227,22 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                     value={text}
                                     onChange={controlComponent}
                                     className="mx-1 min-w-fit grow border-b"
-                                    onKeyDownCapture={handleKeyPress(details)}
+                                    onKeyDownCapture={(e) => {
+                                        if (
+                                            e.key === 'Enter' &&
+                                            text.length == 0
+                                        )
+                                            e.stopPropagation();
+                                        handleKeyPress(details);
+                                    }}
                                 />
                                 <ComboboxOptions
                                     as="ul"
                                     anchor="bottom start"
-                                    className="py-1"
+                                    className="touch-none py-1"
                                     onWheelCapture={handleScroll(details)}
                                     onTouchMove={handleSwipe({
                                         prev: prevYState,
-                                        bar: yBar,
                                         ...details,
                                     })}
                                 >
@@ -321,7 +327,7 @@ const handleScroll: (
         details.recq.fetchNextPage();
 };
 
-const YBarSize = 70;
+const VelThreshold = 3;
 
 const handleSwipe: (
     details: PaginationDetails & {
@@ -329,31 +335,28 @@ const handleSwipe: (
             number | undefined,
             React.Dispatch<React.SetStateAction<number | undefined>>,
         ];
-        bar: [number, React.Dispatch<React.SetStateAction<number>>];
     }
 ) => React.TouchEventHandler<HTMLUListElement> = (details) => (e) => {
     const y = e.touches[0].clientY;
-    const dy = details.prev[0] ? y - details.prev[0] : 0;
-    details.bar[1]((b) => b + dy);
+    const dy = details.prev[0] ? details.prev[0] - y : 0;
+    if (dy != 0) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 
-    if (
-        details.bar[0] > YBarSize &&
-        details.windowState[0] + 5 < details.totalElements
-    )
+    if (dy > VelThreshold && details.windowState[0] + 5 < details.totalElements)
         details.windowState[1]((p) => p + 1);
 
-    if (details.bar[0] < -YBarSize && details.windowState[0] > 0) {
+    if (dy < -VelThreshold && details.windowState[0] > 0) {
         details.windowState[1]((p) => p - 1);
-        details.bar[1](0);
     }
 
     if (
         !details.recq.isFetching &&
-        details.bar[0] > YBarSize &&
+        dy > VelThreshold &&
         details.recq.hasNextPage
     ) {
         details.recq.fetchNextPage();
-        details.bar[1](0);
     }
 
     details.prev[1](y);
