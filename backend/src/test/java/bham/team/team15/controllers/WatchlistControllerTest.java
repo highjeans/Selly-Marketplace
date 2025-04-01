@@ -15,15 +15,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 import static org.mockito.Mockito.*;
@@ -46,18 +43,30 @@ class WatchlistControllerTest {
 
     @BeforeEach
     void setup() {
-        this.testUser.setProfile(new Profile(this.testUser, "Test User","","","", new byte[]{65,65} ,""));
+        this.testUser.setProfile(new Profile(this.testUser, "Test User", "", "", "", new byte[]{65, 65}, ""));
+
+        when(this.userRepository.findByEmail(anyString())).thenReturn(Optional.of(testUser));
+    }
+
+    private Listing mkTestListing(int n) {
+        final var lst = new Listing(this.testUser, "test" + n, "Title " + n, "Description " + n, n);
+        lst.setSpecifics(List.of());
+        lst.setPaymentMethods(Set.of());
+        return lst;
+    }
+
+    private Page<Listing> testPage(Pageable p) {
+        final var start = p.getPageNumber() * p.getPageSize();
+        return new PageImpl<>(IntStream.range(start, start + p.getPageSize()).mapToObj(this::mkTestListing).toList(), p, p.getPageSize());
     }
 
     @Test
-    @WithMockUser
     void watchlist() throws Exception {
-        when(this.userRepository.findByEmail(anyString())).thenReturn(Optional.of(testUser));
-        final var testPage = getTestPageFunction();
-
         // Unlimited watchlist of test data
         when(this.listingRepository.findByWatchedBy(any(User.class), any(Pageable.class)))
-            .then(invocation -> testPage.apply(invocation.getArgument(1)));
+            .then(invocation -> testPage(invocation.getArgument(1)));
+
+        this.mvc.perform(get("/watchlist")).andExpect(status().isUnauthorized());
 
         this.mvc.perform(
                 get("/watchlist")
@@ -79,24 +88,33 @@ class WatchlistControllerTest {
             .andExpect(jsonPath("$.first").value(false))
             .andExpect(jsonPath("$.content[0].publicId").value("test60"));
 
+        verify(this.listingRepository, times(2))
+            .findByWatchedBy(any(User.class), any(Pageable.class));
+        verifyNoMoreInteractions(this.listingRepository);
     }
 
     @Test
-    void watchlistUnauthorized() throws Exception {
-        this.mvc.perform(get("/watchlist")).andExpect(status().isUnauthorized());
-    }
+    void watch() throws Exception {
 
-    private Function<Pageable, Page<Listing>> getTestPageFunction() {
-        final IntFunction<Listing> mkTestListing = n -> {
-            final var lst = new Listing(this.testUser, "test" + n, "Title " + n, "Description " + n, n);
-            lst.setSpecifics(List.of());
-            lst.setPaymentMethods(Set.of());
-            return lst;
-        };
-        return p -> {
-            final var start = p.getPageNumber() * p.getPageSize();
-            return new PageImpl<>(IntStream.range(start, start + p.getPageSize()).mapToObj(mkTestListing).toList(), p, p.getPageSize());
-        };
+        when(this.listingRepository.findByPublicId(anyString())).thenAnswer(invocation -> {
+            final String pubId = invocation.getArgument(0);
+            if (pubId.equals("error")) return Optional.empty();
+            if (pubId.equals("mine"))
+                return Optional.of(new Listing(new User(), pubId, "Test Title", "Description", 0));
+            return Optional.of(new Listing(this.testUser, pubId, "Test Title", "Description", 0));
+        });
+
+        this.mvc.perform(post("/watchlist/test")).andExpect(status().isForbidden());
+        this.mvc.perform(post("/watchlist/test").with(SecurityMockMvcRequestPostProcessors.jwt()))
+            .andExpect(status().isOk());
+        this.mvc.perform(post("/watchlist/error").with(SecurityMockMvcRequestPostProcessors.jwt()))
+            .andExpect(status().isNotFound());
+        this.mvc.perform(post("/watchlist/mine").with(SecurityMockMvcRequestPostProcessors.jwt()))
+            .andExpect(status().isForbidden());
+
+        verify(this.userRepository, times(1)).save(any(User.class));
+        verify(this.userRepository,times(3)).findByEmail(anyString());
+        verifyNoMoreInteractions(this.userRepository);
     }
 }
 
