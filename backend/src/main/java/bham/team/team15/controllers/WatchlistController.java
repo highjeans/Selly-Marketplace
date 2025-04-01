@@ -1,8 +1,8 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.UserRepository;
-import bham.team.team15.services.WatchlistService;
 import bham.team.team15.transfer.dtos.listing.ListingDetailsDTO;
 import bham.team.team15.utils.JwtUtils;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -20,10 +20,10 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/watchlist")
 public class WatchlistController {
-    private final WatchlistService watchlistService;
+    private final ListingRepository listingRepository;
     private final UserRepository userRepository;
-    public WatchlistController(WatchlistService watchlistService,  UserRepository userRepository) {
-        this.watchlistService = watchlistService;
+    public WatchlistController(ListingRepository listingRepository,  UserRepository userRepository) {
+        this.listingRepository = listingRepository;
         this.userRepository = userRepository;
     }
 
@@ -35,7 +35,7 @@ public class WatchlistController {
         final User user = JwtUtils.getUser(userRepository, authentication)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 
-        final var watched = this.watchlistService.watchedBy(user, PageRequest.of(offset,count));
+        final var watched = this.listingRepository.findByWatchedBy(user, PageRequest.of(offset,count));
         final var out = watched.map(listing -> new ListingDetailsDTO(listing, listing.getUser()));
         return ResponseEntity.status(HttpStatus.OK).body(out);
     }

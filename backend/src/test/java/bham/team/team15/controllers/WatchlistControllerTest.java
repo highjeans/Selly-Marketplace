@@ -3,8 +3,8 @@ package bham.team.team15.controllers;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.UserRepository;
-import bham.team.team15.services.WatchlistService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +38,7 @@ class WatchlistControllerTest {
     private MockMvc mvc;
 
     @Autowired
-    private WatchlistService watchlistService;
+    private ListingRepository listingRepository;
     @Autowired
     private UserRepository userRepository;
 
@@ -56,7 +56,7 @@ class WatchlistControllerTest {
         final var testPage = getTestPageFunction();
 
         // Unlimited watchlist of test data
-        when(this.watchlistService.watchedBy(any(User.class), any(Pageable.class)))
+        when(this.listingRepository.findByWatchedBy(any(User.class), any(Pageable.class)))
             .then(invocation -> testPage.apply(invocation.getArgument(1)));
 
         this.mvc.perform(
@@ -103,8 +103,8 @@ class WatchlistControllerTest {
 @Configuration
 class WatchlistMockProvider {
     @Bean
-    public WatchlistService watchlistService() {
-        return mock(WatchlistService.class);
+    public ListingRepository listingRepository() {
+        return mock(ListingRepository.class);
     }
 
     @Bean
