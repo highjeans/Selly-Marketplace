@@ -16,14 +16,17 @@ import { Loading } from '../common/Loading';
 import { Select, SelectItem } from '../common/Select';
 import toast from 'react-hot-toast';
 import { XIcon } from 'lucide-react';
+import { buildStyles, CircularProgressbar } from 'react-circular-progressbar';
+import 'react-circular-progressbar/dist/styles.css';
 
 const zprice = z
     .number({ message: 'Please enter a valid number' })
     .gt(0)
     .multipleOf(0.01, 'Offer price must be a whole number of pence.');
 
+const MAX_CHAR_COUNT = 512;
 const NewOfferData = z.object({
-    message: z.string().max(512, 'Message too long!'),
+    message: z.string().max(MAX_CHAR_COUNT, 'Message too long!'),
     price: zprice,
     paymentMethod: z.nativeEnum(PaymentMethod),
 });
@@ -74,7 +77,6 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
         setIsClosing(true);
         setTimeout(onClose, 150);
     };
-
     const [isClosing, setIsClosing] = useState(false);
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
         toast.promise(
@@ -118,6 +120,11 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     const { ref, ...rest } = register('message');
     const messageRef = useRef<HTMLTextAreaElement | null>(null);
     useImperativeHandle(ref, () => messageRef.current);
+
+    const completed_percentage = Math.min(
+        (messageRef.current?.value.length || 0) / MAX_CHAR_COUNT,
+        1.0
+    );
 
     return (
         <>
@@ -219,7 +226,6 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                             onKeyDown={(e) => {
                                 if (e.key == 'Enter' && e.ctrlKey == true) {
                                     e.preventDefault();
-                                    // TODO: make sure this is the right way to do it
                                     handleSubmit(submit)();
                                 }
                             }}
@@ -230,6 +236,19 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
 
                     {errorMessage(errors.message)}
 
+                    <CircularProgressbar
+                        styles={buildStyles({
+                            pathColor:
+                                completed_percentage < 1.0
+                                    ? 'var(--color-primary-2)'
+                                    : 'var(--color-red-1)',
+                            trailColor: 'var(--color-primary-3)',
+                        })}
+                        className="!h-5 !w-5"
+                        value={completed_percentage}
+                        maxValue={1.0}
+                        strokeWidth={20}
+                    />
                     <Button
                         variant="primary"
                         className="ml-auto"
