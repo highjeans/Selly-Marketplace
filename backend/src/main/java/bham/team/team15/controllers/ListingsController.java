@@ -99,16 +99,4 @@ public class ListingsController {
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
-    @GetMapping("/watchlist")
-    public ResponseEntity<Page<ListingDetailsDTO>> watchlist(
-        Authentication authentication,
-        @PositiveOrZero @RequestParam(value = "pageLen", required = false, defaultValue = "5") int count,
-        @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
-        final User user = JwtUtils.getUser(userRepository, authentication)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-
-        final var watched = this.listingService.watchedBy(user, PageRequest.of(offset,count));
-        final var out = watched.map(listing -> new ListingDetailsDTO(listing, listing.getUser()));
-        return ResponseEntity.status(HttpStatus.OK).body(out);
-    }
 }
