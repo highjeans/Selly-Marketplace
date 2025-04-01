@@ -134,7 +134,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                     'bg-primary-4 fixed left-1/2 z-1000 flex h-full w-full -translate-x-1/2 transform flex-col items-center rounded-lg px-4 py-4 sm:top-1/8 sm:h-auto sm:w-auto'
                 )}
             >
-                <div className="flex w-full flex-row">
+                <div className="flex w-full flex-row items-center">
                     <h2 className="text-secondary-1 w-full text-lg font-semibold">
                         Offer for "{listingName}"
                     </h2>
