@@ -177,4 +177,8 @@ public class ListingService {
     public Page<Listing> findAll(Pageable paging) {
         return this.listingRepository.findAll(paging);
     }
+
+    public Page<Listing> watchedBy(@NonNull User watchedBy, Pageable paging) {
+        return this.listingRepository.findByWatchedBy(watchedBy,paging);
+    }
 }

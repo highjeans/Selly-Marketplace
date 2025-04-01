@@ -1,6 +1,7 @@
 package bham.team.team15.repositories;
 
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -30,4 +31,6 @@ public interface ListingRepository extends CrudRepository<Listing, UUID> {
 
     // Find all listings
     Page<Listing> findAll(Pageable pageable);
+
+    Page<Listing> findByWatchedBy(@NonNull User watchedBy, Pageable pageable);
 }
