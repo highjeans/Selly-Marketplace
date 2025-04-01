@@ -162,7 +162,7 @@ export default function MessagesLayout() {
                     <Link
                         aria-label="New Message"
                         to="/messages/new"
-                        className="m-2 flex h-16 w-[calc(100%-1rem)] cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-[rgba(0,0,0,0.2)] active:bg-[rgba(0,0,0,0.4)] py-4"
+                        className="m-2 flex h-16 w-[calc(100%-1rem)] cursor-pointer items-center justify-center rounded-md py-4 transition-colors hover:bg-[rgba(0,0,0,0.2)] active:bg-[rgba(0,0,0,0.4)]"
                     >
                         <CirclePlus className="text-secondary-1" />
                     </Link>

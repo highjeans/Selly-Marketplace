@@ -97,7 +97,15 @@ export default function MessageView({
         <>
             <div className="hide-scrollbar flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll">
                 {data.map((message, index) => (
-                    <SingleMessage key={index} message={message.message} mine={message.sender == user?.email} modified={message.modified} id={message.id} token={token!} reload={reload} />
+                    <SingleMessage
+                        key={index}
+                        message={message.message}
+                        mine={message.sender == user?.email}
+                        modified={message.modified}
+                        id={message.id}
+                        token={token!}
+                        reload={reload}
+                    />
                 ))}
             </div>
             <div className="mt-4 flex w-full items-center justify-center gap-4 pr-2">
