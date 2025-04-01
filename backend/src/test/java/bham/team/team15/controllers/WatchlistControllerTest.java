@@ -5,6 +5,7 @@ import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,12 @@ class WatchlistControllerTest {
         this.testUser.setProfile(new Profile(this.testUser, "Test User", "", "", "", new byte[]{65, 65}, ""));
 
         when(this.userRepository.findByEmail(anyString())).thenReturn(Optional.of(testUser));
+    }
+
+    @AfterEach
+    void teardown() {
+        reset(this.listingRepository);
+        reset(this.userRepository);
     }
 
     private Listing mkTestListing(int n) {
