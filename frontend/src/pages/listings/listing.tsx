@@ -170,8 +170,9 @@ export function Listing() {
             if (!res.ok) throw new HttpError(res.statusText, res.status);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries('listings');
+            queryClient.invalidateQueries('watchlist');
             queryClient.invalidateQueries('search');
+            queryClient.invalidateQueries('listings');
             navigate('/');
         },
     });

@@ -3,7 +3,7 @@ import { OfferCardDTO, OfferState } from '@/lib/types/OfferDTO';
 import env from '@/lib/env';
 import Image from '@/components/common/Image';
 import Button from './Button';
-import { useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { Loading } from './Loading';
 import highlight from '@/lib/highlight';
 import { HttpError, PaymentMethod, SearchType } from '@/lib/types/misc';
@@ -19,6 +19,7 @@ import PlaceHolderImage from './PlaceHolderImage';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
+    | { type: 'watchlist'; listing: PublicListing }
     | {
           type: 'search';
           listing: PublicListing;
@@ -73,6 +74,17 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                     ),
             };
         }
+        case 'watchlist':
+            return {
+                title: props.listing.title,
+                price: props.listing.askingPrice,
+                text: props.listing.description,
+                pubID: props.listing.publicId,
+                creatorID: props.listing.authorId || 'N/A',
+                creatorRating: 1.0, // TODO: Pass rating or something
+                tags: <TagsViewer tags={props.listing.tags} />,
+                buttons: <WatchlistButton pubID={props.listing.publicId} />,
+            };
         case 'search': {
             const title =
                 props.searchType != SearchType.Title ? (
@@ -86,7 +98,7 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                     ? undefined
                     : (name: string) => name.indexOf(props.searchFor) != -1;
             return {
-                title: title,
+                title,
                 price: props.listing.askingPrice,
                 text: props.listing.description,
                 pubID: props.listing.publicId,
@@ -328,6 +340,25 @@ const OfferButtons: React.FC<{
             </>
         )
     ) : null;
+};
+
+const WatchlistButton: React.FC<{ pubID: string }> = ({ pubID }) => {
+    const { token } = useAuth();
+    const queryClient = useQueryClient();
+    const unwatchMutation = useMutation({
+        mutationFn: async () => {
+            const res = await fetch(`${env.VITE_API_URL}/watchlist/${pubID}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                },
+            });
+
+            if (!res.ok) throw new HttpError(res.statusText, res.status);
+        },
+        onSuccess: () => queryClient.invalidateQueries('watchlist'),
+    });
+    return <Button onClick={() => unwatchMutation.mutate()}>Unwatch</Button>;
 };
 
 export default MiniListing;

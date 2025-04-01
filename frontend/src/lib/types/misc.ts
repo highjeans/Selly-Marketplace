@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ZPublicListing } from '@/lib/types/Listing';
 
 export class HttpError extends Error {
     code: number;
@@ -54,3 +55,6 @@ export enum SearchType {
     Description = 'description',
     Tag = 'tag',
 }
+
+const _ZSearchResults = Paged(ZPublicListing);
+export type SearchResults = z.infer<typeof _ZSearchResults>;
