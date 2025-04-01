@@ -4,8 +4,10 @@ import { useParams } from 'react-router';
 import { DispatchWithoutAction, useEffect, useMemo, useState } from 'react';
 import env from '@/lib/env';
 import { QueryClient, UseQueryOptions, useQuery } from 'react-query';
+import SingleMessage from './single-message';
 
 interface Message {
+    id: string;
     sender: string;
     receiver: string;
     message: string;
@@ -95,24 +97,7 @@ export default function MessageView({
         <>
             <div className="hide-scrollbar flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll">
                 {data.map((message, index) => (
-                    <div
-                        key={index}
-                        className={
-                            'flex w-full text-wrap break-words ' +
-                            (message.sender === user?.email
-                                ? '*:bg-primary-2 *:text-primary-4 justify-end'
-                                : '*:bg-secondary-5 *:text-secondary-1 justify-start')
-                        }
-                    >
-                        <span className="max-w-80 rounded-md px-2 py-1">
-                            {message.message + ' '}
-                            {message.modified ? (
-                                <span className="text-[0.5rem]">
-                                    (modified)
-                                </span>
-                            ) : null}
-                        </span>
-                    </div>
+                    <SingleMessage key={index} message={message.message} mine={message.sender == user?.email} modified={message.modified} id={message.id} token={token!} reload={reload} />
                 ))}
             </div>
             <div className="mt-4 flex w-full items-center justify-center gap-4 pr-2">

@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.time.Instant;
 
 public class MessageDTO implements Serializable {
+    private String id;
     private String message;
     private String sender;
     private String receiver;
@@ -13,6 +14,7 @@ public class MessageDTO implements Serializable {
     private boolean modified;
 
     public MessageDTO(Message message) {
+        this.id = message.getId().toString();
         this.message = message.getMessage();
         this.sender = message.getSender().getEmail();
         this.receiver = message.getReceiver().getEmail();
@@ -20,7 +22,8 @@ public class MessageDTO implements Serializable {
         this.modified = message.isModified();
     }
 
-    public MessageDTO(String message, String sender, String receiver, Instant timestamp, boolean modified) {
+    public MessageDTO(String id, String message, String sender, String receiver, Instant timestamp, boolean modified) {
+        this.id = id;
         this.message = message;
         this.sender = sender;
         this.receiver = receiver;
@@ -66,5 +69,13 @@ public class MessageDTO implements Serializable {
 
     public void setModified(boolean modified) {
         this.modified = modified;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 }
