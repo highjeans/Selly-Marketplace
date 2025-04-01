@@ -116,6 +116,26 @@ class WatchlistControllerTest {
         verify(this.userRepository,times(3)).findByEmail(anyString());
         verifyNoMoreInteractions(this.userRepository);
     }
+
+    @Test
+    void unwatch() throws Exception {
+
+        when(this.listingRepository.findByPublicId(anyString())).thenAnswer(invocation ->
+            invocation.getArgument(0).equals("error")
+                ? Optional.empty()
+                : Optional.of(new Listing(this.testUser,"","","",0))
+        );
+
+        this.mvc.perform(delete("/watchlist/test")).andExpect(status().isForbidden());
+        this.mvc.perform(delete("/watchlist/error").with(SecurityMockMvcRequestPostProcessors.jwt()))
+            .andExpect(status().isNotFound());
+        this.mvc.perform(delete("/watchlist/test").with(SecurityMockMvcRequestPostProcessors.jwt()))
+            .andExpect(status().isOk());
+
+        verify(this.userRepository, times(1)).save(any(User.class));
+        verify(this.userRepository,times(2)).findByEmail(anyString());
+        verifyNoMoreInteractions(this.userRepository);
+    }
 }
 
 @Configuration

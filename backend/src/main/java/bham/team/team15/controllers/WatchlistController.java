@@ -49,6 +49,16 @@ public class WatchlistController {
         this.userRepository.save(user);
     }
 
+    @DeleteMapping("/{listingPubId}")
+    public void unwatch(Authentication authentication, @PathVariable String listingPubId) {
+        final var user = getUser(authentication);
+        final var listing = this.listingRepository.findByPublicId(listingPubId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        user.getWatchlist().remove(listing);
+        this.userRepository.save(user);
+    }
+
     private User getUser(Authentication authentication) {
         return JwtUtils.getUser(userRepository,authentication)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
