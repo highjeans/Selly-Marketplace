@@ -1,4 +1,5 @@
 // import { zodResolver } from "@hookform/resolvers/zod";
+import clsx from 'clsx';
 import env from '@/lib/env';
 import { z } from 'zod';
 import Input from '@/components/common/Input';
@@ -9,12 +10,13 @@ import { PaymentMethod, PMToString } from '@/lib/types/misc';
 import { defClassName as priceClassName } from '@/components/common/Price';
 import { FieldError, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useImperativeHandle, useRef } from 'react';
+import { useImperativeHandle, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Loading } from '../common/Loading';
-import { useNavigate } from 'react-router';
 import { Select, SelectItem } from '../common/Select';
 import toast from 'react-hot-toast';
+import { XIcon } from 'lucide-react';
+
 const zprice = z
     .number({ message: 'Please enter a valid number' })
     .gt(0)
@@ -32,6 +34,7 @@ export interface NewOfferDialogueProps {
     listingName: string;
     askingPrice: number;
     listingID: string;
+    onClose: () => void;
 }
 
 const errorMessage = (field: FieldError | undefined): JSX.Element => {
@@ -45,16 +48,13 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     listingName,
     askingPrice,
     listingID,
+    onClose,
 }) => {
     const { token } = useAuth();
-    const navigate = useNavigate();
     const askingPriceString = askingPrice.toLocaleString(undefined, {
         maximumFractionDigits: 2,
         minimumFractionDigits: 2,
     });
-    /* const [price, setPrice] = useState(askingPrice);
-    const [paymentMethod, setPaymentMethod] = useState(PaymentMethod.CASH);
-    const isValid = zprice.safeParse(price).success; */
 
     const {
         register,
@@ -67,6 +67,15 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
         reValidateMode: 'onChange',
     });
 
+    const close = () => {
+        if (isClosing) {
+            return;
+        }
+        setIsClosing(true);
+        setTimeout(onClose, 150);
+    };
+
+    const [isClosing, setIsClosing] = useState(false);
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
         toast.promise(
             // send offer
@@ -102,7 +111,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 },
             }
         );
-        navigate(-1);
+        close();
     };
 
     // https://react-hook-form.com/faqs#Howtosharerefusage
@@ -111,56 +120,78 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     useImperativeHandle(ref, () => messageRef.current);
 
     return (
-        <div className="bg-primary-4 outline-secondary-5 flex flex-col items-center rounded-lg px-4 py-4 outline-2">
-            <p className="text-secondary-1 text-lg font-semibold">
-                Offer for "{listingName}"
-            </p>
-
-            {/* this is the div for the actual content */}
-            <form
-                className="flex w-full flex-col gap-1"
-                onSubmit={handleSubmit(submit)}
-                onChange={() => clearErrors('root')}
+        <>
+            <div
+                className={clsx(
+                    isClosing ? 'animate-fadeOut' : 'animate-fadeIn',
+                    'fixed top-0 right-0 bottom-0 left-0 z-999 h-full w-full bg-[#00000066]'
+                )}
+                onClick={close}
+            />
+            <div
+                className={clsx(
+                    isClosing ? 'animate-leave' : 'animate-enter',
+                    'bg-primary-4 fixed left-1/2 z-1000 flex h-full w-full -translate-x-1/2 transform flex-col items-center rounded-lg px-4 py-4 sm:top-1/8 sm:h-auto sm:w-auto'
+                )}
             >
-                <Label htmlFor="price">
-                    Price
-                    <div className="flex flex-row items-center gap-1">
-                        <p className={priceClassName}>£</p>
-                        <Input
-                            type="text"
-                            className={
-                                priceClassName +
-                                ' rounded-none border-0 bg-transparent px-0 py-0 focus:ring-0'
-                            }
-                            {...register('price', { valueAsNumber: true })}
-                            defaultValue={askingPrice}
-                            placeholder={askingPriceString}
-                            id="price"
-                            onKeyDown={(e) => {
-                                if (e.key == 'Enter') {
-                                    e.preventDefault();
-                                    messageRef.current?.focus();
-                                }
-                            }}
-                        />
-                    </div>
-                </Label>
-                {/* this is the editable price */}
-                {errorMessage(errors.price)}
+                <div className="flex w-full flex-row">
+                    <h2 className="text-secondary-1 w-full text-lg font-semibold">
+                        Offer for "{listingName}"
+                    </h2>
+                    <XIcon
+                        className="text-secondary-1 cursor-pointer"
+                        onClick={close}
+                    />
+                </div>
 
-                <Label>
-                    Payment Method
-                    <Select {...register('paymentMethod')} id={'paymentMethod'}>
-                        {Object.values(PaymentMethod).map((v, k) => {
-                            return (
-                                <SelectItem value={v} key={k}>
-                                    {PMToString(v)}
-                                </SelectItem>
-                            );
-                        })}
-                    </Select>
-                </Label>
-                {/*<Dropdown
+                {/* this is the div for the actual content */}
+                <form
+                    className="flex w-full flex-col gap-1"
+                    onSubmit={handleSubmit(submit)}
+                    onChange={() => clearErrors('root')}
+                >
+                    <Label htmlFor="price">
+                        Price
+                        <div className="flex flex-row items-center gap-1">
+                            <p className={priceClassName}>£</p>
+                            <Input
+                                type="text"
+                                className={
+                                    priceClassName +
+                                    ' rounded-none border-0 bg-transparent px-0 py-0 focus:ring-0'
+                                }
+                                {...register('price', { valueAsNumber: true })}
+                                defaultValue={askingPrice}
+                                placeholder={askingPriceString}
+                                id="price"
+                                onKeyDown={(e) => {
+                                    if (e.key == 'Enter') {
+                                        e.preventDefault();
+                                        messageRef.current?.focus();
+                                    }
+                                }}
+                            />
+                        </div>
+                    </Label>
+                    {/* this is the editable price */}
+                    {errorMessage(errors.price)}
+
+                    <Label>
+                        Payment Method
+                        <Select
+                            {...register('paymentMethod')}
+                            id={'paymentMethod'}
+                        >
+                            {Object.values(PaymentMethod).map((v, k) => {
+                                return (
+                                    <SelectItem value={v} key={k}>
+                                        {PMToString(v)}
+                                    </SelectItem>
+                                );
+                            })}
+                        </Select>
+                    </Label>
+                    {/*<Dropdown
                     options={PaymentMethod}
                     icons={(m) => {
                         switch (m) {
@@ -177,37 +208,38 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                     defaultValue={PaymentMethod.CASH}
                 />*/}
 
-                {/* error messages */}
-                {/* message*/}
-                <Label htmlFor="message">
-                    Message
-                    <TextArea
-                        className="h-50 border-none"
-                        placeholder="Message..."
-                        id="message"
-                        onKeyDown={(e) => {
-                            if (e.key == 'Enter' && e.ctrlKey == true) {
-                                e.preventDefault();
-                                // TODO: make sure this is the right way to do it
-                                handleSubmit(submit)();
-                            }
-                        }}
-                        {...rest}
-                        ref={messageRef}
-                    />
-                </Label>
+                    {/* error messages */}
+                    {/* message*/}
+                    <Label htmlFor="message">
+                        Message
+                        <TextArea
+                            className="h-50 border-none"
+                            placeholder="Message..."
+                            id="message"
+                            onKeyDown={(e) => {
+                                if (e.key == 'Enter' && e.ctrlKey == true) {
+                                    e.preventDefault();
+                                    // TODO: make sure this is the right way to do it
+                                    handleSubmit(submit)();
+                                }
+                            }}
+                            {...rest}
+                            ref={messageRef}
+                        />
+                    </Label>
 
-                {errorMessage(errors.message)}
+                    {errorMessage(errors.message)}
 
-                <Button
-                    variant="primary"
-                    className="ml-auto"
-                    disabled={!isValid || isSubmitting}
-                >
-                    {!isSubmitting ? 'Make Offer' : <Loading />}
-                </Button>
-            </form>
-        </div>
+                    <Button
+                        variant="primary"
+                        className="ml-auto"
+                        disabled={!isValid || isSubmitting}
+                    >
+                        {!isSubmitting ? 'Make Offer' : <Loading />}
+                    </Button>
+                </form>
+            </div>
+        </>
     );
 };
 
