@@ -1,5 +1,6 @@
 package bham.team.team15.controllers;
 
+import java.util.List;
 import java.util.Optional;
 
 import bham.team.team15.transfer.dtos.listing.ListingDTO;
@@ -99,5 +100,16 @@ public class ListingsController {
 
         this.listingService.deleteListing(listingId);
         return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+    @GetMapping("/watchlist")
+    public ResponseEntity<List<ListingDetailsDTO>> watchlist(Authentication authentication) {
+        final User user = JwtUtils.getUser(userRepository, authentication).orElseThrow();
+        final var listings = user
+            .getWatchlist()
+            .stream()
+            .map(listing -> new ListingDetailsDTO(listing, listing.getUser()))
+            .toList();
+        return ResponseEntity.status(HttpStatus.OK).body(listings);
     }
 }
