@@ -46,39 +46,39 @@
 /* taken from https://react-hot-toast.com */
 @keyframes enter {
     0% {
-        transform: scale(.9);
-        opacity: 0
+        transform: scale(0.9);
+        opacity: 0;
     }
 
     to {
         transform: scale(1);
-        opacity: 1
+        opacity: 1;
     }
 }
 
 .animate-enter {
-    animation: enter .2s ease-out
+    animation: enter 0.2s ease-out;
 }
 
 @keyframes leave {
     0% {
         transform: scale(1);
-        opacity: 1
+        opacity: 1;
     }
 
     to {
-        transform: scale(.9);
-        opacity: 0
+        transform: scale(0.9);
+        opacity: 0;
     }
 }
 
 .animate-leave {
-    animation: leave .15s ease-in forwards
+    animation: leave 0.15s ease-in forwards;
 }
 
 @keyframes fadeIn {
     0% {
-        opacity: 0
+        opacity: 0;
     }
 
     to {
@@ -87,12 +87,12 @@
 }
 
 .animate-fadeIn {
-    animation: fadeIn .2s ease-out
+    animation: fadeIn 0.2s ease-out;
 }
 
 @keyframes fadeOut {
     0% {
-        opacity: 1
+        opacity: 1;
     }
 
     to {
@@ -101,5 +101,5 @@
 }
 
 .animate-fadeOut {
-    animation: fadeOut .2s ease-in forwards
+    animation: fadeOut 0.2s ease-in forwards;
 }
