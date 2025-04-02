@@ -8,6 +8,8 @@ import bham.team.team15.repositories.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.ThrowingSupplier;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Bean;
@@ -18,12 +20,16 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -67,6 +73,10 @@ class WatchlistControllerTest {
         return new PageImpl<>(IntStream.range(start, start + p.getPageSize()).mapToObj(this::mkTestListing).toList(), p, p.getPageSize());
     }
 
+    private MockHttpServletRequestBuilder withJWT(MockHttpServletRequestBuilder builder) {
+        return builder.with(SecurityMockMvcRequestPostProcessors.jwt());
+    }
+
     @Test
     void watchlist() throws Exception {
         // Unlimited watchlist of test data
@@ -75,9 +85,7 @@ class WatchlistControllerTest {
 
         this.mvc.perform(get("/watchlist")).andExpect(status().isUnauthorized());
 
-        this.mvc.perform(
-                get("/watchlist")
-                    .with(SecurityMockMvcRequestPostProcessors.jwt()))
+        this.mvc.perform(withJWT(get("/watchlist")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content").isArray())
             .andExpect(jsonPath("$.content").isNotEmpty())
@@ -86,7 +94,7 @@ class WatchlistControllerTest {
             .andExpect(jsonPath("$.first").value(true))
             .andExpect(jsonPath("$.content[3].publicId").value("test3"));
 
-        this.mvc.perform(get("/watchlist?page=20&pageLen=3").with(SecurityMockMvcRequestPostProcessors.jwt()))
+        this.mvc.perform(withJWT(get("/watchlist?page=20&pageLen=3")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content").isArray())
             .andExpect(jsonPath("$.content").isNotEmpty())
@@ -112,15 +120,15 @@ class WatchlistControllerTest {
         });
 
         this.mvc.perform(post("/watchlist/test")).andExpect(status().isForbidden());
-        this.mvc.perform(post("/watchlist/test").with(SecurityMockMvcRequestPostProcessors.jwt()))
+        this.mvc.perform(withJWT(post("/watchlist/test")))
             .andExpect(status().isOk());
-        this.mvc.perform(post("/watchlist/error").with(SecurityMockMvcRequestPostProcessors.jwt()))
+        this.mvc.perform(withJWT(post("/watchlist/error")))
             .andExpect(status().isNotFound());
-        this.mvc.perform(post("/watchlist/mine").with(SecurityMockMvcRequestPostProcessors.jwt()))
+        this.mvc.perform(withJWT(post("/watchlist/mine")))
             .andExpect(status().isForbidden());
 
         verify(this.userRepository, times(1)).save(any(User.class));
-        verify(this.userRepository,times(3)).findByEmail(anyString());
+        verify(this.userRepository, times(3)).findByEmail(anyString());
         verifyNoMoreInteractions(this.userRepository);
     }
 
@@ -130,18 +138,49 @@ class WatchlistControllerTest {
         when(this.listingRepository.findByPublicId(anyString())).thenAnswer(invocation ->
             invocation.getArgument(0).equals("error")
                 ? Optional.empty()
-                : Optional.of(new Listing(this.testUser,"","","",0))
+                : Optional.of(new Listing(this.testUser, "", "", "", 0))
         );
 
         this.mvc.perform(delete("/watchlist/test")).andExpect(status().isForbidden());
-        this.mvc.perform(delete("/watchlist/error").with(SecurityMockMvcRequestPostProcessors.jwt()))
+        this.mvc.perform(withJWT(delete("/watchlist/error")))
             .andExpect(status().isNotFound());
-        this.mvc.perform(delete("/watchlist/test").with(SecurityMockMvcRequestPostProcessors.jwt()))
+        this.mvc.perform(withJWT(delete("/watchlist/test")))
             .andExpect(status().isOk());
 
         verify(this.userRepository, times(1)).save(any(User.class));
-        verify(this.userRepository,times(2)).findByEmail(anyString());
+        verify(this.userRepository, times(2)).findByEmail(anyString());
         verifyNoMoreInteractions(this.userRepository);
+    }
+
+    @Test
+    void toggle() throws Exception {
+        final var testUser = new User();
+        final var testListing = new Listing(null, "test", "", "", 0);
+        testUser.getWatchlist().add(testListing);
+
+        final var userCaptor = ArgumentCaptor.forClass(User.class);
+        when(this.userRepository.findByEmail(anyString())).thenReturn(Optional.of(testUser));
+        when(this.listingRepository.findByPublicId("test")).thenReturn(Optional.of(testListing));
+
+        this.mvc.perform(put("/watchlist/test")).andExpect(status().isForbidden());
+        this.mvc.perform(withJWT(put("/watchlist/error"))).andExpect(status().isNotFound());
+
+        final Supplier<Boolean> toggle = () -> {
+            try {
+                this.mvc.perform(withJWT(put("/watchlist/test"))).andExpect(status().isOk());
+            } catch (Exception e) {
+                return null;
+            }
+            verify(this.userRepository, times(1)).save(userCaptor.capture());
+            clearInvocations(this.userRepository);
+            return userCaptor.getValue().getWatchlist().contains(testListing);
+        };
+
+        assertNotEquals(Boolean.TRUE, toggle.get());
+        assertNotEquals(Boolean.FALSE, toggle.get());
+        assertNotEquals(Boolean.TRUE, toggle.get());
+        assertNotEquals(Boolean.FALSE, toggle.get());
+
     }
 }
 
