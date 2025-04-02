@@ -4,7 +4,7 @@ import env from '../lib/env';
 import { ChevronLeft, Circle, CirclePlus, Loader2 } from 'lucide-react';
 import { useEffect, useState, useReducer, useMemo } from 'react';
 import { useQuery, useQueryClient, UseQueryOptions } from 'react-query';
-import { Link, Outlet, useParams } from 'react-router';
+import { Link, Outlet, useLocation, useParams } from 'react-router';
 
 interface Message {
     id: string;
@@ -27,6 +27,7 @@ interface Message {
 export default function MessagesLayout() {
     const { token, user } = useAuth();
     const { recepientId } = useParams();
+    const location = useLocation();
     const [newUsersName, setNewUsersName] = useState<string | null>(null);
     const [recipientError, setRecipientError] = useState<string | null>(null);
     const [reloadVal, reload] = useReducer((x) => !x, false);
@@ -98,7 +99,7 @@ export default function MessagesLayout() {
             )}
             <div className="border-secondary-1 **:border-secondary-1 divide-secondary-1 flex h-full max-h-[50vh] min-h-108 w-full rounded-xl">
                 <div
-                    className={`divide-secondary-1 w-full flex-col justify-start overflow-y-scroll rounded-xl border md:w-120 md:rounded-r-none ${recepientId ? 'hidden md:flex' : 'flex'}`}
+                    className={`divide-secondary-1 w-full flex-col justify-start overflow-y-scroll rounded-xl border md:w-120 md:rounded-r-none ${recepientId || location.pathname.endsWith("new") ? 'hidden md:flex' : 'flex'}`}
                 >
                     {recepientId === undefined ||
                     data
@@ -168,7 +169,7 @@ export default function MessagesLayout() {
                     </Link>
                 </div>
                 <div
-                    className={`relative h-full w-full flex-col justify-end rounded-xl border md:rounded-l-none md:border-l-0 ${recepientId ? 'flex' : 'hidden md:flex'}`}
+                    className={`relative h-full w-full flex-col justify-end rounded-xl border md:rounded-l-none md:border-l-0 ${recepientId || location.pathname.endsWith("new") ? 'flex' : 'hidden md:flex'}`}
                 >
                     {recepientId ? (
                         <MessageView
