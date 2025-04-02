@@ -2,7 +2,7 @@ import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useParams } from 'react-router';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
-//import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import env from '@/lib/env';
 
 import { Pencil, Trash2 } from 'lucide-react';
@@ -25,7 +25,7 @@ const Profile = () => {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    //const navigator = useNavigate();
+    const navigator = useNavigate();
 
     const isOwnProfile = !profileId || user?.id === profileId;
 
@@ -61,6 +61,7 @@ const Profile = () => {
     }, [token, profileId]);
 
     const handleEdit = () => setIsEditing(true);
+
     const handleCancel = () => {
         setIsEditing(false);
         setAvatarPreview(null);
@@ -180,6 +181,10 @@ const Profile = () => {
         }
     };
 
+    const handleViewReview = () => {
+        navigator(`/reviews/${profileId || user?.id}`);
+    }
+
     return (
         <div className="bg-primary-3 flex min-h-screen w-full flex-col items-center gap-y-2 rounded-2xl p-4 py-10">
             {isOwnProfile &&
@@ -204,6 +209,7 @@ const Profile = () => {
                             Cancel
                         </Button>
                     </div>
+
                 ))}
 
             <div className="w-full max-w-4xl rounded-md p-8">
@@ -388,6 +394,11 @@ const Profile = () => {
                         </div>
                     </div>
                 </div>
+                {!isEditing && (
+                    <Button variant="tertiary" onClick={handleViewReview} className="mt-3">
+                        View Reviews
+                    </Button>
+                )}
 
                 {/* Loading/Error handling */}
                 {loading ? (
