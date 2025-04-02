@@ -16,7 +16,8 @@ import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
 import { Link, useNavigate } from 'react-router';
 import PlaceHolderImage from './PlaceHolderImage';
-import { BookmarkX } from 'lucide-react';
+import { BookmarkMinus, Coins } from 'lucide-react';
+import React from 'react';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -29,16 +30,16 @@ type MiniListingProps =
       };
 
 type MiniListingDetails = {
-    title: string | JSX.Element;
+    title: string | React.ReactNode;
     price: number;
     paymentMethod?: PaymentMethod;
     text: string;
     pubID: string;
     creatorID: string;
     creatorRating: number;
-    buttons?: JSX.Element;
+    buttons?: React.ReactNode;
     descHighlight?: string;
-    tags?: JSX.Element;
+    tags?: React.ReactNode;
 };
 
 function handleCases(props: MiniListingProps): MiniListingDetails {
@@ -84,7 +85,7 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 creatorID: props.listing.authorId || 'N/A',
                 creatorRating: 1.0, // TODO: Pass rating or something
                 tags: <TagsViewer tags={props.listing.tags} />,
-                buttons: <WatchlistButton pubID={props.listing.publicId} />,
+                buttons: <WatchlistButtons pubID={props.listing.publicId} />,
             };
         case 'search': {
             const title =
@@ -123,7 +124,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
     return (
         <div className="bg-primary-5 relative flex overflow-hidden rounded-xl">
             <div className="flex w-full flex-col sm:max-h-48 sm:flex-row">
-                <Thumbnail pubid={info.pubID} />
+                <Thumbnail pubId={info.pubID} />
 
                 <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
                     <Link
@@ -161,11 +162,11 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 
 const imageClassName =
     'overflow-y-clip min-h-48 h-48 w-full sm:w-96 sm:h-full sm:overflow-y-clip sm:object-cover';
-const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
+const Thumbnail: React.FC<{ pubId: string }> = ({ pubId }) => {
     const { data, status } = useQuery({
-        queryKey: `listing-thumbnail/${pubid}`,
+        queryKey: `listing-thumbnail/${pubId}`,
         queryFn: async () => {
-            const url = `${env.VITE_API_URL}/listing-pictures/listing/${pubid}`;
+            const url = `${env.VITE_API_URL}/listing-pictures/listing/${pubId}`;
             const res = await fetch(url);
 
             if (!res.ok) return;
@@ -187,7 +188,7 @@ const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
         case 'error':
             return <NoData />;
         default:
-            return data ? <ImageBG data={data} pubid={pubid} /> : <NoData />;
+            return data ? <ImageBG data={data} pubid={pubId} /> : <NoData />;
     }
 };
 
@@ -294,7 +295,7 @@ const OfferButtons: React.FC<{
                 method: method,
             });
             // invalidate query cache
-            qc.invalidateQueries({ queryKey: ['offer'] });
+            await qc.invalidateQueries({ queryKey: ['offer'] });
         };
     };
     const post = (url: string) => req('POST', url);
@@ -343,9 +344,11 @@ const OfferButtons: React.FC<{
     ) : null;
 };
 
-const WatchlistButton: React.FC<{ pubID: string }> = ({ pubID }) => {
+const WatchlistButtons: React.FC<{ pubID: string }> = ({ pubID }) => {
     const { token } = useAuth();
+    const navigate = useNavigate();
     const queryClient = useQueryClient();
+
     const unwatchMutation = useMutation({
         mutationFn: async () => {
             const res = await fetch(`${env.VITE_API_URL}/watchlist/${pubID}`, {
@@ -357,16 +360,36 @@ const WatchlistButton: React.FC<{ pubID: string }> = ({ pubID }) => {
 
             if (!res.ok) throw new HttpError(res.statusText, res.status);
         },
-        onSuccess: () => queryClient.invalidateQueries('watchlist'),
+        onSuccess: () => {
+            queryClient.invalidateQueries('watchlist');
+            queryClient.invalidateQueries({
+                queryKey: ['listings', pubID, 'watched'],
+            });
+        },
     });
     return (
-        <Button
-            className="sm:absolute sm:right-3 sm:bottom-2"
-            onClick={() => unwatchMutation.mutate()}
-        >
-            <BookmarkX className="mr-2 inline" />
-            Unwatch
-        </Button>
+        <div className="flex gap-2 sm:absolute sm:right-3 sm:bottom-2">
+            <Button
+                onClick={() => unwatchMutation.mutate()}
+                variant="tertiary"
+                className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+            >
+                <BookmarkMinus size={16} className="mr-2" />
+                Unwatch
+            </Button>
+            <Button
+                variant="secondary"
+                className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                onClick={() => navigate('/offers/new/' + pubID)}
+            >
+                <Coins
+                    aria-label="Send offer icon"
+                    size="16"
+                    className="mr-2"
+                />
+                Send Offer
+            </Button>
+        </div>
     );
 };
 
