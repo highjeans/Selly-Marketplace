@@ -1,20 +1,16 @@
-package bham.team.team15.controllers.helpers;
+package bham.team.team15.transfer.vms.message;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.validator.constraints.UUID;
 
-public class ConversationVM {
+public class ConversationVM extends EditMessageVM {
     @NotNull
     @UUID
     private String id;
 
-    @NotNull
-    private String message;
-
     public ConversationVM(String id, String message) {
+        super(message);
         this.id = id;
-        this.message = message;
     }
 
     public String getId() {
@@ -25,11 +21,4 @@ public class ConversationVM {
         this.id = id;
     }
 
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
 }

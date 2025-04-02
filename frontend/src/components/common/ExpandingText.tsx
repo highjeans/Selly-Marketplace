@@ -1,3 +1,4 @@
+import highlight from '@/lib/highlight';
 import { Button } from '@headlessui/react';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
@@ -5,8 +6,13 @@ import { twMerge } from 'tailwind-merge';
 export interface ExpandingTextProps {
     text: string;
     className?: string;
+    bolding?: string;
 }
-const ExpandingText: React.FC<ExpandingTextProps> = ({ text, className }) => {
+const ExpandingText: React.FC<ExpandingTextProps> = ({
+    text,
+    className,
+    bolding,
+}) => {
     // const line_number = 2;
     const [shouldClamp, setShouldClamp] = useState(false);
     // Check if text is clamped
@@ -22,10 +28,14 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({ text, className }) => {
         }
     }, [textRef]);
 
+    const inner = !bolding
+        ? text
+        : highlight(text, bolding, shouldClamp && isClamped);
+
     return (
         <Button
             className={twMerge(
-                'text-secondary-4 relative h-fit w-fit cursor-pointer overflow-hidden rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-80 focus:outline-none disabled:cursor-not-allowed ' +
+                'text-secondary-4 relative h-fit w-fit cursor-pointer overflow-hidden rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-90 disabled:cursor-not-allowed ' +
                     (shouldClamp ? '' : 'pointer-events-none'),
                 className
             )}
@@ -38,7 +48,7 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({ text, className }) => {
                     (isClamped ? 'line-clamp-2' : '')
                 }
             >
-                {text}
+                {inner}
             </p>
         </Button>
     );

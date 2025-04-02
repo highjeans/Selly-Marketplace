@@ -1,106 +1,109 @@
 //ReviewForm
-import React, { useState } from 'react';
+import Button from '@/components/common/Button';
+import Input from '@/components/common/Input';
+import Label from '@/components/common/Label';
+import TextArea from '@/components/common/TextArea';
 import env from '@/lib/env';
 import styles from './ReviewForm.module.css';
 import { useAuth } from '@/hooks/useAuth';
+import { z } from 'zod';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 interface ReviewFormProps {
-    onSubmit: (review: {
-        reviewer: string;
-        reviewee: string;
-        starRating: number;
-        reviewText: string;
-    }) => void;
     reviewee: string;
     onClose: () => void;
 }
 
-const ReviewForm: React.FC<ReviewFormProps> = ({
-    onSubmit,
-    reviewee,
-    onClose,
-}) => {
+const ZReviewFormData = z.object({
+    starRating: z
+        .number()
+        .int('Rating must be a whole number.')
+        .gte(1, 'Rating must be at least 1.')
+        .lte(5, 'Rating must be at most 5.'),
+    message: z.string(),
+});
+
+type ReviewFormData = z.infer<typeof ZReviewFormData>;
+
+const ReviewForm: React.FC<ReviewFormProps> = ({ reviewee, onClose }) => {
     const { token, user } = useAuth();
-    const [reviewId, setReviewId] = useState('');
-    const [starRating, setStarRating] = useState<number>(0);
-    const [reviewText, setReviewText] = useState('');
+
+    const { register, handleSubmit, clearErrors, formState } =
+        useForm<ReviewFormData>({
+            resolver: zodResolver(ZReviewFormData),
+            defaultValues: { starRating: 1 },
+            mode: 'onChange',
+            reValidateMode: 'onChange',
+        });
 
     if (token == null || user == null)
         return <p>You must be logged in to leave a review:</p>;
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-        const reviewer = user.id;
-        const payload = {
-            reviewId,
-            reviewer,
-            reviewee,
-            starRating,
-            reviewText,
+    const submit: SubmitHandler<ReviewFormData> = async (data) => {
+        const payload: {
+            reviewee: string;
+            reviewer: string;
+            starRating: number;
+            reviewText: string;
+        } = {
+            reviewee: reviewee,
+            reviewer: user.id,
+            starRating: data.starRating,
+            reviewText: data.message,
         };
 
-        try {
-            const response = await fetch(`${env.VITE_API_URL}/reviews`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(payload),
-            });
+        const res = await fetch(`${env.VITE_API_URL}/reviews`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(payload),
+        });
 
-            if (response.ok) {
-                console.log('Review submitted successfully');
-                onSubmit(payload);
-                setReviewId('');
-                setStarRating(0);
-                setReviewText('');
-            } else {
-                console.error(
-                    'Failed to submit review. Status:',
-                    response.status
-                );
-            }
-        } catch (error) {
-            console.error('Error submitting review:', error);
+        if (!res.ok) {
+            return alert('An error occurred');
         }
     };
 
     return (
         <div className={styles.ReviewFormContainer}>
-            <form onSubmit={handleSubmit}>
+            <form
+                onSubmit={handleSubmit(submit)}
+                onChange={() => clearErrors('root')}
+            >
                 <div className={styles.inputGroup}>
-                    <label>Rating (1 - 5): </label>
-                    <input
+                    <Label>Rating (1 - 5): </Label>
+                    <Input
                         type="number"
-                        value={starRating || ''}
-                        onChange={(e) => setStarRating(Number(e.target.value))}
                         min={1}
                         max={5}
-                        required
+                        {...register('starRating', { valueAsNumber: true })}
                     />
+                    <p>{formState.errors.starRating?.message}</p>
                 </div>
 
                 <div className={styles.inputGroup}>
-                    <label>Comment: </label>
-                    <textarea
-                        value={reviewText}
-                        onChange={(e) => setReviewText(e.target.value)}
-                        required
-                    />
+                    <Label>Comment: </Label>
+                    <TextArea {...register('message')} />
+                    <p>{formState.errors.message?.message}</p>
                 </div>
 
-                <button className={styles.buttons} type="submit">
+                <Button
+                    className={styles.buttons}
+                    type="submit"
+                    disabled={!formState.isValid || formState.isSubmitting}
+                >
                     Submit Review
-                </button>
-                <button
+                </Button>
+                <Button
                     className={styles.button2}
                     type="button"
                     onClick={onClose}
                 >
                     Return
-                </button>
+                </Button>
             </form>
         </div>
     );

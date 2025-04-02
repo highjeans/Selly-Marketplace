@@ -1,10 +1,11 @@
 import MessageView from '@/pages/messages/message';
 import { useAuth } from '../hooks/useAuth';
 import env from '../lib/env';
-import { ChevronLeft, Circle, CirclePlus, Loader2 } from 'lucide-react';
+import { ChevronLeft, Circle, CirclePlus } from 'lucide-react';
 import { useEffect, useState, useReducer, useMemo } from 'react';
 import { useQuery, useQueryClient, UseQueryOptions } from 'react-query';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
+import { Loading } from '@/components/common/Loading';
 
 interface Message {
     id: string;
@@ -73,11 +74,7 @@ export default function MessagesLayout() {
     }
 
     if (isLoading) {
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2 size="32" className="text-primary-1 animate-spin" />
-            </div>
-        );
+        return <Loading />;
     }
 
     if (error || !data) {

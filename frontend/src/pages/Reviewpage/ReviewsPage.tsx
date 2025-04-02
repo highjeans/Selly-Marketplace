@@ -1,18 +1,16 @@
 //ReviewPage
 import React, { useState } from 'react';
 import styles from './ReviewPage.module.css';
-import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
-import ReviewList from '../../components/reviews/ReviewList/ReviewList';
-import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
-import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
-import SearchBar from '../../components/reviews/ReviewSearch/ReviewSearch';
+import UserProfile from '@/components/reviews/ReviewProfile/ReviewProfile';
+import ReviewList from '@/components/reviews/ReviewList/ReviewList';
+import ReviewForm from '@/components/reviews/ReviewsForm/ReviewForm';
+import SearchBar from '@/components/reviews/ReviewSearch/ReviewSearch';
 import { useParams } from 'react-router';
 import { useQuery } from 'react-query';
 import env from '@/lib/env';
 
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
-    const [_reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [showForm, setShowForm] = useState(false);
 
     // TODO: Better response here!
@@ -56,21 +54,6 @@ const ReviewsPage: React.FC = () => {
         return <p>Error fetching user details: {results.error.toString()}</p>;
     if (results.data == undefined) return <p>Failed to fetch user details.</p>;
 
-    const handleNewReview = (data: {
-        reviewer: string;
-        reviewee: string;
-        starRating: number;
-        reviewText: string;
-    }) => {
-        const newReview: ReviewItemType = {
-            reviewId: Date.now().toString(),
-            ...data,
-        };
-
-        setReviews((prev) => [...prev, newReview]);
-        setShowForm(false);
-    };
-
     return (
         <>
             <div className={styles.pageWrapper}>
@@ -93,7 +76,6 @@ const ReviewsPage: React.FC = () => {
                         )}
                         {showForm && (
                             <ReviewForm
-                                onSubmit={handleNewReview}
                                 reviewee={revieweeId}
                                 onClose={() => setShowForm(false)}
                             />

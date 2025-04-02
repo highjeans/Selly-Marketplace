@@ -28,6 +28,10 @@ public class ListingSpecific implements Serializable {
         return name;
     }
 
+    public void setListing(Listing listing) {
+        this.listing = listing;
+    }
+
     public Listing getListing() {
         return listing;
     }

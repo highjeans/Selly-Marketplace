@@ -1,6 +1,6 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.ReviewVM;
+import bham.team.team15.transfer.vms.ReviewVM;
 import bham.team.team15.entities.Review;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ReviewRepository;

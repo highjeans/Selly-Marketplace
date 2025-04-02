@@ -5,52 +5,16 @@ import TextArea from '@/components/common/TextArea';
 import { TagsEditor } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
+import { HttpError } from '@/lib/types/misc';
+import {
+    EditListingData,
+    ZEditListingData,
+    PublicListing,
+} from '@/lib/types/Listing';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm, useFieldArray } from 'react-hook-form';
 import { useQuery } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
-import { PublicListing } from './listing';
-
-const EditListingData = z.object({
-    title: z
-        .string()
-        .min(1, 'Title must be provided.')
-        .max(32, 'Title too long.'),
-    description: z.string().max(1000, 'Description too long.'),
-    askingPrice: z
-        .number()
-        .multipleOf(0.01, 'Asking price must be a whole number of pence.')
-        .min(1, 'Asking price must be at least £1.00'),
-    specifics: z.preprocess(
-        (val) => {
-            if (!Array.isArray(val)) {
-                return [];
-            }
-            return val.filter((v) => v.name && v.value);
-        },
-        z
-            .array(
-                z.object({
-                    name: z.string().min(1).max(16),
-                    value: z.string().min(1).max(32),
-                })
-            )
-            .max(20)
-    ),
-    tags: z.array(z.string()).min(0),
-    paymentMethods: z.array(z.string()).min(0),
-});
-
-export type TEditListingData = z.infer<typeof EditListingData>;
-
-class HttpError extends Error {
-    code: number;
-    constructor(message: string, code: number) {
-        super(message);
-        this.code = code;
-    }
-}
 
 function EditListing() {
     const params = useParams();
@@ -65,9 +29,9 @@ function EditListing() {
         handleSubmit,
         control,
         clearErrors,
-        formState: { isSubmitting, isDirty, isValid, errors },
-    } = useForm<TEditListingData>({
-        resolver: zodResolver(EditListingData),
+        formState: { isSubmitting, isDirty, isValid, errors, dirtyFields },
+    } = useForm<EditListingData>({
+        resolver: zodResolver(ZEditListingData),
         defaultValues: {
             specifics: [{ name: '', value: '' }],
             tags: [],
@@ -93,12 +57,25 @@ function EditListing() {
             return res.json();
         },
         onSuccess: (data) => {
-            setValue('title', data.title);
-            setValue('description', data.description);
-            setValue('askingPrice', data.askingPrice);
-            setValue('tags', data.tags);
-            setValue('paymentMethods', data.paymentMethods);
-            setValue('specifics', data.specifics);
+            const any = (arr?: boolean | boolean[]) =>
+                typeof arr == 'boolean' ? arr : arr?.reduce((l, r) => l || r);
+
+            if (!dirtyFields.title) setValue('title', data.title);
+            if (!dirtyFields.description)
+                setValue('description', data.description);
+            if (!dirtyFields.askingPrice)
+                setValue('askingPrice', data.askingPrice);
+            if (!any(dirtyFields.tags)) setValue('tags', data.tags);
+            if (!any(dirtyFields.paymentMethods))
+                setValue('paymentMethods', data.paymentMethods);
+            if (
+                !any(
+                    dirtyFields.specifics?.map(
+                        (s) => s.name || s.value || false
+                    )
+                )
+            )
+                setValue('specifics', data.specifics);
         },
         retry: false,
     });
@@ -108,7 +85,7 @@ function EditListing() {
         name: 'specifics',
     });
 
-    const onSubmit: SubmitHandler<TEditListingData> = async (data) => {
+    const onSubmit: SubmitHandler<EditListingData> = async (data) => {
         const res = await fetch(env.VITE_API_URL + '/listings/' + listingId, {
             method: 'PUT',
             headers: {
@@ -145,6 +122,7 @@ function EditListing() {
                             <div className="flex flex-col gap-1">
                                 <Label htmlFor="title">Title</Label>
                                 <Input
+                                    id="title"
                                     type="string"
                                     placeholder="Title"
                                     disabled={isSubmitting}
@@ -159,6 +137,7 @@ function EditListing() {
                             <div className="flex flex-col gap-1">
                                 <Label htmlFor="description">Description</Label>
                                 <TextArea
+                                    id="description"
                                     placeholder="Description"
                                     disabled={isSubmitting}
                                     className="min-h-40 resize-none"
@@ -175,7 +154,9 @@ function EditListing() {
                                     Asking Price
                                 </Label>
                                 <Input
+                                    id="askingPrice"
                                     type="number"
+                                    step="0.01"
                                     placeholder="Asking Price"
                                     disabled={isSubmitting}
                                     {...register('askingPrice', {
@@ -274,7 +255,8 @@ function EditListing() {
                     <div className="ml-auto flex flex-row gap-2">
                         <Button
                             variant="secondary"
-                            disabled={!isDirty || !isValid || isSubmitting}
+                            type="button"
+                            disabled={isSubmitting}
                             onClick={() => navigate('/listings/' + listingId)}
                         >
                             Cancel

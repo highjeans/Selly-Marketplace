@@ -1,4 +1,4 @@
-package bham.team.team15.dtos;
+package bham.team.team15.transfer.dtos;
 
 import bham.team.team15.entities.Message;
 
