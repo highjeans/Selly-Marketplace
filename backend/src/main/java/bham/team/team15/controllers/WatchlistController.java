@@ -37,6 +37,15 @@ public class WatchlistController {
         return ResponseEntity.status(HttpStatus.OK).body(out);
     }
 
+    @GetMapping("/{listingPubId}")
+    public void isWatched(Authentication authentication, @PathVariable String listingPubId) {
+        final var user = getUser(authentication);
+        // If the user's watchlist doesn't contain this listing then 404.
+        // 404 represents "the listing isn't watched by the given user".
+        if (user.getWatchlist().stream().noneMatch(listing -> listing.getPublicId().equals(listingPubId)))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+
     @PostMapping("/{listingPubId}")
     public void watch(Authentication authentication, @PathVariable String listingPubId) {
         final var user = getUser(authentication);

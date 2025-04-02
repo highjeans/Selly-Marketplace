@@ -180,7 +180,19 @@ class WatchlistControllerTest {
         assertNotEquals(Boolean.FALSE, toggle.get());
         assertNotEquals(Boolean.TRUE, toggle.get());
         assertNotEquals(Boolean.FALSE, toggle.get());
+    }
 
+    @Test
+    void isWatched() throws Exception {
+        final var testUser = new User();
+        final var testListing = new Listing(null, "test", "", "", 0);
+        testUser.getWatchlist().add(testListing);
+
+        when(this.userRepository.findByEmail(anyString())).thenReturn(Optional.of(testUser));
+
+        this.mvc.perform(get("/watchlist/test")).andExpect(status().isUnauthorized());
+        this.mvc.perform(withJWT(get("/watchlist/test"))).andExpect(status().isOk());
+        this.mvc.perform(withJWT(get("/watchlist/nope"))).andExpect(status().isNotFound());
     }
 }
 
