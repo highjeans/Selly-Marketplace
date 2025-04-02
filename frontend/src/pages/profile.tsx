@@ -168,7 +168,6 @@ const Profile = () => {
                 throw new Error('Failed to delete avatar');
             }
 
-
             setUserData((prevData) => ({
                 ...prevData,
                 profileImage: null,
@@ -183,26 +182,33 @@ const Profile = () => {
 
     return (
         <div className="bg-primary-3 flex min-h-screen w-full flex-col items-center gap-y-2 rounded-2xl p-4 py-10">
-            {isOwnProfile && (
-                !isEditing ? (
+            {isOwnProfile &&
+                (!isEditing ? (
                     <Button className="ml-auto" onClick={logout}>
                         Logout
                     </Button>
                 ) : (
-                    <div className="flex gap-2 ml-auto">
-                        <Button variant="secondary" className="px-4 py-2 text-sm" onClick={handleSave}>
+                    <div className="ml-auto flex gap-2">
+                        <Button
+                            variant="secondary"
+                            className="px-4 py-2 text-sm"
+                            onClick={handleSave}
+                        >
                             Save
                         </Button>
-                        <Button variant="secondary" className="px-4 py-2 text-sm" onClick={handleCancel}>
+                        <Button
+                            variant="secondary"
+                            className="px-4 py-2 text-sm"
+                            onClick={handleCancel}
+                        >
                             Cancel
                         </Button>
                     </div>
-                )
-            )}
+                ))}
 
             <div className="w-full max-w-4xl rounded-md p-8">
                 {/* Avatar section */}
-                <div className="flex flex-col md:flex-row md:items-center w-full gap-6">
+                <div className="flex w-full flex-col gap-6 md:flex-row md:items-center">
                     <div className="relative">
                         <div className="flex justify-center md:justify-start">
                             {userData.profileImage ? (
@@ -210,10 +216,10 @@ const Profile = () => {
                                     src={
                                         avatarPreview ||
                                         'data:image/png;base64,' +
-                                        userData.profileImage
+                                            userData.profileImage
                                     }
                                     alt="User profile picture"
-                                    className="w-50 h-50 sm:w-50 sm:h-50 rounded-full object-cover shadow-lg"
+                                    className="h-50 w-50 rounded-full object-cover shadow-lg sm:h-50 sm:w-50"
                                     onClick={
                                         isOwnProfile
                                             ? handleImageClick
@@ -239,9 +245,8 @@ const Profile = () => {
                         {isOwnProfile && isEditing && userData.profileImage && (
                             <Button
                                 variant="secondary"
-                                className="flex w-[200px] items-center justify-center gap-2 px-4 mt-2 "
+                                className="mt-2 flex w-[200px] items-center justify-center gap-2 px-4"
                                 onClick={handleDeleteAvatar}
-
                             >
                                 <span>Delete Profile Picture</span>
                                 <Trash2
@@ -263,7 +268,7 @@ const Profile = () => {
                     </div>
 
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
-                        <div className="flex flex-wrap items-center justify-between w-full">
+                        <div className="flex w-full flex-wrap items-center justify-between">
                             {!isEditing ? (
                                 <label
                                     htmlFor="name"
@@ -301,7 +306,7 @@ const Profile = () => {
                             ) : null}
                         </div>
 
-                        <div className="text-secondary-1 mt-4 flex flex-col sm:flex-row sm:justify-between gap-2">
+                        <div className="text-secondary-1 mt-4 flex flex-col gap-2 sm:flex-row sm:justify-between">
                             <div>
                                 <label htmlFor="contact" className="font-bold">
                                     Contact:
