@@ -168,7 +168,7 @@ export default function MessagesLayout() {
                     </Link>
                 </div>
                 <div
-                    className={`h-full w-full flex-col justify-end rounded-xl border md:rounded-l-none md:border-l-0 relative ${recepientId ? 'flex' : 'hidden md:flex'}`}
+                    className={`relative h-full w-full flex-col justify-end rounded-xl border md:rounded-l-none md:border-l-0 ${recepientId ? 'flex' : 'hidden md:flex'}`}
                 >
                     {recepientId ? (
                         <MessageView
