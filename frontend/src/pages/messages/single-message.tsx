@@ -23,7 +23,7 @@ export default function SingleMessage({
     return (
         <div
             className={
-                'flex text-wrap break-words ' +
+                'flex text-wrap break-words group ' +
                 (mine
                     ? '*:bg-primary-2 *:text-primary-4 justify-end'
                     : '*:bg-secondary-5 *:text-secondary-1 justify-start')
@@ -40,10 +40,12 @@ export default function SingleMessage({
                     <span className="text-[0.5rem]">(modified)</span>
                 ) : null}
                 {opened && (
-                    <div className="bg-primary-2 absolute top-0 -left-20 z-100 flex flex-col rounded-md">
+                    <div className="bg-primary-2 absolute top-0 -left-35 z-100 flex flex-col rounded-md border border-y-secondary-1 group-first:-top-15 group-nth-2:-top-5">
                         <button
                             onClick={() => {
                                 navigator.clipboard.writeText(message);
+                                toggleOpened();
+                                // TODO: toast
                             }}
                             className="cursor-pointer rounded-t-md px-2 py-0.5 hover:bg-[rgba(0,0,0,0.3)]"
                         >
