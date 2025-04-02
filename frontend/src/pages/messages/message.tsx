@@ -19,12 +19,14 @@ interface MessageViewProps {
     reloadVal: boolean;
     reload: DispatchWithoutAction;
     queryClient: QueryClient;
+    name: string;
 }
 
 export default function MessageView({
     reloadVal,
     reload,
     queryClient,
+    name,
 }: MessageViewProps) {
     const { user, token } = useAuth();
     const [newMessage, setNewMessage] = useState('');
@@ -95,7 +97,8 @@ export default function MessageView({
 
     return (
         <>
-            <div className="hide-scrollbar flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll">
+            <div className="px-2 py-1 text-secondary-1 border-b absolute top-0 left-0 right-0 z-20 bg-primary-4 rounded-t-xl md:rounded-l-none">You're chatting with {name}</div>
+            <div className="hide-scrollbar flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll px-4 pt-15">
                 {data.map((message, index) => (
                     <SingleMessage
                         key={index}
@@ -108,7 +111,7 @@ export default function MessageView({
                     />
                 ))}
             </div>
-            <div className="mt-4 flex w-full items-center justify-center gap-4 pr-2">
+            <div className="mt-4 p-4 flex w-full items-center justify-center gap-4 pr-6">
                 <input
                     value={newMessage}
                     onChange={(e) => {

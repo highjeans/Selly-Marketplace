@@ -40,7 +40,7 @@ export default function SingleMessage({
                     <span className="text-[0.5rem]">(modified)</span>
                 ) : null}
                 {opened && (
-                    <div className="bg-primary-2 border-y-secondary-1 absolute top-0 -left-35 z-100 flex flex-col rounded-md border group-first:-top-15 group-nth-2:-top-5">
+                    <div className="bg-primary-2 border-y-secondary-1 absolute top-0 -left-35 z-10 flex flex-col rounded-md border group-first:-top-15 group-nth-2:-top-5">
                         <button
                             onClick={() => {
                                 navigator.clipboard.writeText(message);
