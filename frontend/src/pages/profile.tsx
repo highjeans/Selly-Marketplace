@@ -183,7 +183,7 @@ const Profile = () => {
 
     const handleViewReview = () => {
         navigator(`/reviews/${profileId || user?.id}`);
-    }
+    };
 
     return (
         <div className="bg-primary-3 flex min-h-screen w-full flex-col items-center gap-y-2 rounded-2xl p-4 py-10">
@@ -209,7 +209,6 @@ const Profile = () => {
                             Cancel
                         </Button>
                     </div>
-
                 ))}
 
             <div className="w-full max-w-4xl rounded-md p-8">
@@ -395,7 +394,11 @@ const Profile = () => {
                     </div>
                 </div>
                 {!isEditing && (
-                    <Button variant="tertiary" onClick={handleViewReview} className="mt-3">
+                    <Button
+                        variant="tertiary"
+                        onClick={handleViewReview}
+                        className="mt-3"
+                    >
                         View Reviews
                     </Button>
                 )}
