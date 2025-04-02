@@ -2,10 +2,10 @@ import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useParams } from 'react-router';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router';
+//import { useNavigate } from 'react-router';
 import env from '@/lib/env';
 
-import { Pencil } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 
 import { Loading } from '@/components/common/Loading';
 
@@ -21,12 +21,11 @@ const Profile = () => {
         contact: '',
         paymentType: '',
         bio: '',
-        profileImage: '',
+        profileImage: '' as string | null,
     });
-    //const [setInitialUserData] = useState(userData);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const navigator = useNavigate();
+    //const navigator = useNavigate();
 
     const isOwnProfile = !profileId || user?.id === profileId;
 
@@ -109,7 +108,7 @@ const Profile = () => {
                     'Content-type': 'application/json',
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ ...userData, avatarUrl }),
+                body: JSON.stringify({ ...userData, profileImage: avatarUrl }),
             });
 
             if (!response.ok) {
@@ -122,7 +121,6 @@ const Profile = () => {
             setIsEditing(false);
             setAvatarPreview(null);
             setAvatarFile(null);
-            // save updated user data as initial data
         } catch (error) {
             console.error('Error updating profile:', error);
             alert('Failed to update profile. Please try again.');
@@ -142,41 +140,80 @@ const Profile = () => {
         }
     };
 
-    // trigger file input click when image is clicked
     const handleImageClick = () => {
         if (isEditing && fileInputRef.current) {
             fileInputRef.current.click();
         }
     };
 
+    // handle delete avatar
+    const handleDeleteAvatar = async () => {
+        if (!token) {
+            alert('Authentication token is missing');
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${env.VITE_API_URL}/profiles/me/avatar`,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Failed to delete avatar');
+            }
+
+
+            setUserData((prevData) => ({
+                ...prevData,
+                profileImage: null,
+            }));
+            setAvatarPreview(null);
+            alert('Profile picture deleted successfully.');
+        } catch (error) {
+            console.error('Error deleting avatar:', error);
+            alert('Failed to delete profile picture. Please try again.');
+        }
+    };
+
     return (
         <div className="bg-primary-3 flex min-h-screen w-full flex-col items-center gap-y-2 rounded-2xl p-4 py-10">
             {isOwnProfile && (
-                <Button
-                    className="ml-auto flex flex-col items-center justify-between gap-y-2 sm:flex-row"
-                    onClick={() => {
-                        logout();
-                        navigator('/login');
-                    }}
-                >
-                    Logout
-                </Button>
+                !isEditing ? (
+                    <Button className="ml-auto" onClick={logout}>
+                        Logout
+                    </Button>
+                ) : (
+                    <div className="flex gap-2 ml-auto">
+                        <Button variant="secondary" className="px-4 py-2 text-sm" onClick={handleSave}>
+                            Save
+                        </Button>
+                        <Button variant="secondary" className="px-4 py-2 text-sm" onClick={handleCancel}>
+                            Cancel
+                        </Button>
+                    </div>
+                )
             )}
 
             <div className="w-full max-w-4xl rounded-md p-8">
                 {/* Avatar section */}
-                <div className="flex flex-col md:flex-row">
+                <div className="flex flex-col md:flex-row md:items-center w-full gap-6">
                     <div className="relative">
-                        <div className="relative flex justify-center">
+                        <div className="flex justify-center md:justify-start">
                             {userData.profileImage ? (
                                 <img
                                     src={
                                         avatarPreview ||
                                         'data:image/png;base64,' +
-                                            userData.profileImage
+                                        userData.profileImage
                                     }
                                     alt="User profile picture"
-                                    className="h-50 w-50 rounded-full object-cover shadow-lg"
+                                    className="w-50 h-50 sm:w-50 sm:h-50 rounded-full object-cover shadow-lg"
                                     onClick={
                                         isOwnProfile
                                             ? handleImageClick
@@ -199,6 +236,21 @@ const Profile = () => {
                                 </div>
                             )}
                         </div>
+                        {isOwnProfile && isEditing && userData.profileImage && (
+                            <Button
+                                variant="secondary"
+                                className="flex w-[200px] items-center justify-center gap-2 px-4 mt-2 "
+                                onClick={handleDeleteAvatar}
+
+                            >
+                                <span>Delete Profile Picture</span>
+                                <Trash2
+                                    aria-label="Delete profile picture"
+                                    size="16"
+                                    className="mr-2"
+                                />
+                            </Button>
+                        )}
                         {isOwnProfile && (
                             <input
                                 type="file"
@@ -211,7 +263,7 @@ const Profile = () => {
                     </div>
 
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
-                        <div className="flex flex-col items-center justify-between gap-y-2 sm:flex-row">
+                        <div className="flex flex-wrap items-center justify-between w-full">
                             {!isEditing ? (
                                 <label
                                     htmlFor="name"
@@ -246,21 +298,10 @@ const Profile = () => {
                                         <Pencil size="16" />
                                     </Button>
                                 </>
-                            ) : (
-                                isOwnProfile && (
-                                    <div className="flex flex-col items-center justify-between gap-x-2 gap-y-2 sm:flex-row">
-                                        <Button onClick={handleSave}>
-                                            Save
-                                        </Button>
-                                        <Button onClick={handleCancel}>
-                                            Cancel
-                                        </Button>
-                                    </div>
-                                )
-                            )}
+                            ) : null}
                         </div>
 
-                        <div className="text-secondary-1 mt-4 flex flex-wrap gap-4 text-sm">
+                        <div className="text-secondary-1 mt-4 flex flex-col sm:flex-row sm:justify-between gap-2">
                             <div>
                                 <label htmlFor="contact" className="font-bold">
                                     Contact:

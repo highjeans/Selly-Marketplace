@@ -182,18 +182,30 @@ public class ProfileController {
         return ResponseEntity.ok(existingProfile);
     }
 
-    @DeleteMapping("/me")
-    public ResponseEntity<Profile> deleteMyProfile(Principal principal) {
+    @DeleteMapping("/me/avatar")
+    public ResponseEntity<?> deleteAvatar(Principal principal) {
         String email = principal.getName();
-        LOG.info("Deleting profile for user {}", email);
-        User user = userRepository.findByEmail(email)
+        LOG.info("Deleting avatar for user {}", email);
+
+        try {
+            User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Profile profile = profileRepository.findByUserId(user.getId())
+            Profile profile = profileRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
-        profileRepository.delete(profile);
-        return ResponseEntity.noContent().build();
+
+            profile.setProfileImage(null);
+            profile.setImageType(null);
+            profileRepository.save(profile);
+
+            return ResponseEntity.ok(Map.of("message", "Avatar deleted successfully"));
+        } catch (Exception e) {
+            LOG.error("Failed to delete avatar", e);
+            return ResponseEntity.internalServerError()
+                .body(Map.of("error", "Failed to delete avatar: " + e.getMessage()));
+        }
     }
+
 
     // dummy reviews to calculate seller average
    /* @GetMapping("/me/reviews")
