@@ -6,7 +6,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { HttpError } from '@/lib/types/misc';
 import env from '@/lib/env';
 import {
-    Bookmark,
+    BookmarkMinus,
+    BookmarkPlus,
     Coins,
     ImagePlus,
     Loader2,
@@ -143,6 +144,67 @@ function Pictures({
         </div>
     );
 }
+
+const WatchToggle: React.FC<{ listingId: string }> = ({ listingId }) => {
+    const { isLoggedIn, token } = useAuth();
+    const client = useQueryClient();
+
+    // Fetch to see if the current user watches the listing
+    const isWatched = useQuery<boolean, HttpError>({
+        queryKey: ['listings', listingId, 'watched'],
+        queryFn: async () => {
+            if (!isLoggedIn()) return false;
+            const res = await fetch(
+                `${env.VITE_API_URL}/watchlist/${listingId}`,
+                {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                }
+            );
+            return res.ok;
+        },
+    });
+
+    const toggleWatch = useMutation({
+        mutationFn: async () => {
+            if (!isLoggedIn()) return;
+            await fetch(`${env.VITE_API_URL}/watchlist/${listingId}`, {
+                method: 'PUT',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                },
+            });
+        },
+        onSuccess: () => {
+            client.invalidateQueries('watchlist');
+            client.invalidateQueries({
+                queryKey: ['listings', listingId, 'watched'],
+            });
+        },
+    });
+
+    if (isWatched.status === 'loading') return <Loading />;
+    if (isWatched.status === 'error') return <></>;
+
+    const text = isWatched.data ? 'Unwatch' : 'Watch';
+    const icon = isWatched.data ? (
+        <BookmarkMinus aria-label="Unwatch icon" size="16" className="mr-2" />
+    ) : (
+        <BookmarkPlus aria-label="Watch icon" size="16" className="mr-2" />
+    );
+
+    return (
+        <Button
+            onClick={() => toggleWatch.mutate()}
+            variant="tertiary"
+            className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+        >
+            {icon}
+            {text}
+        </Button>
+    );
+};
 
 export function Listing() {
     const navigate = useNavigate();
@@ -380,7 +442,7 @@ export function Listing() {
                             />
                             Send Offer
                         </Button>
-                        <Button
+                        {/*<Button
                             variant="tertiary"
                             className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
                             disabled
@@ -391,7 +453,8 @@ export function Listing() {
                                 className="mr-2"
                             />
                             Save
-                        </Button>
+                        </Button>*/}
+                        <WatchToggle listingId={listingId} />
                     </div>
                 )}
             </div>

@@ -16,6 +16,7 @@ import SeperatedComponents from './SeperatedComponents';
 import { TagsViewer } from '../Tagging';
 import { Link, useNavigate } from 'react-router';
 import PlaceHolderImage from './PlaceHolderImage';
+import { BookmarkX } from 'lucide-react';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -120,7 +121,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
     const info = handleCases(props);
 
     return (
-        <div className="bg-primary-5 flex overflow-hidden rounded-xl">
+        <div className="bg-primary-5 relative flex overflow-hidden rounded-xl">
             <div className="flex w-full flex-col sm:max-h-48 sm:flex-row">
                 <Thumbnail pubid={info.pubID} />
 
@@ -358,7 +359,15 @@ const WatchlistButton: React.FC<{ pubID: string }> = ({ pubID }) => {
         },
         onSuccess: () => queryClient.invalidateQueries('watchlist'),
     });
-    return <Button onClick={() => unwatchMutation.mutate()}>Unwatch</Button>;
+    return (
+        <Button
+            className="sm:absolute sm:right-3 sm:bottom-2"
+            onClick={() => unwatchMutation.mutate()}
+        >
+            <BookmarkX className="mr-2 inline" />
+            Unwatch
+        </Button>
+    );
 };
 
 export default MiniListing;
