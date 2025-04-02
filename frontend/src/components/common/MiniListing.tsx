@@ -80,7 +80,7 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
             return {
                 title: props.listing.title,
                 price: props.listing.askingPrice,
-                text: props.listing.description,
+                text: '', // Description & Tags & Buttons don't all fit
                 pubID: props.listing.publicId,
                 creatorID: props.listing.authorId || 'N/A',
                 creatorRating: 1.0, // TODO: Pass rating or something
@@ -122,8 +122,8 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
     const info = handleCases(props);
 
     return (
-        <div className="bg-primary-5 relative flex overflow-hidden rounded-xl">
-            <div className="flex w-full flex-col sm:max-h-48 sm:flex-row">
+        <div className="bg-primary-5 relative flex rounded-xl">
+            <div className="flex w-full flex-col sm:flex-row">
                 <Thumbnail pubId={info.pubID} />
 
                 <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
@@ -147,7 +147,9 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                             />
                         )
                     }
-                    {info.tags}
+                    <div className="max-h-fit min-h-5 overflow-y-scroll">
+                        {info.tags}
+                    </div>
                     <UserInfo
                         creatorId={info.creatorID}
                         rating={info.creatorRating}
@@ -161,7 +163,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 };
 
 const imageClassName =
-    'overflow-y-clip min-h-48 h-48 w-full sm:w-96 sm:h-full sm:overflow-y-clip sm:object-cover';
+    'overflow-y-clip min-h-48 h-48 w-full sm:w-96 sm:h-full sm:overflow-y-clip sm:object-cover rounded-l-xl sm:float-left';
 const Thumbnail: React.FC<{ pubId: string }> = ({ pubId }) => {
     const { data, status } = useQuery({
         queryKey: `listing-thumbnail/${pubId}`,
@@ -368,7 +370,7 @@ const WatchlistButtons: React.FC<{ pubID: string }> = ({ pubID }) => {
         },
     });
     return (
-        <div className="flex gap-2 sm:absolute sm:right-3 sm:bottom-2">
+        <div className="flex gap-2">
             <Button
                 onClick={() => unwatchMutation.mutate()}
                 variant="tertiary"

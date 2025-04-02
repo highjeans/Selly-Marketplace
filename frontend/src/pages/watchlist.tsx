@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { HttpError, SearchResults } from '@/lib/types/misc';
 import { useInfiniteQuery } from 'react-query';
+import { useBottomScrollListener } from 'react-bottom-scroll-listener';
 
 const Watchlist: React.FC = () => {
     const { token } = useAuth();
@@ -29,6 +30,18 @@ const Watchlist: React.FC = () => {
             return res.json();
         },
         getNextPageParam: (x) => (x.last ? undefined : x.number + 1),
+    });
+
+    useBottomScrollListener(() => {
+        const busy =
+            query.isFetching ||
+            query.isRefetching ||
+            query.isFetchingNextPage ||
+            !query.isSuccess ||
+            !query.hasNextPage;
+        if (busy) return;
+
+        query.fetchNextPage();
     });
 
     if (query.status === 'error')
@@ -57,7 +70,7 @@ const Watchlist: React.FC = () => {
         .map((p) => p.content)
         .reduce((l, r) => l.concat(r))
         .map((l, i) => <MiniListing key={i} type="watchlist" listing={l} />);
-    return <>{allListings}</>;
+    return <div className="*:mb-2 *:last:mb-0">{allListings}</div>;
 };
 
 export default Watchlist;
