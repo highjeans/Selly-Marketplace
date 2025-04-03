@@ -174,12 +174,28 @@ export function ImageSlider({ images }: ImageSliderProps) {
                         <button
                             onClick={goLeft}
                             aria-label="Go to the Left Picture"
+                            onKeyDown={(e) => {
+                                if (e.key === 'ArrowLeft') {
+                                    goLeft();
+                                }
+                                else if (e.key === 'ArrowRight') {
+                                    goRight();
+                                }
+                            }}
                         >
                             <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                         </button>
                         <button
                             onClick={goRight}
                             aria-label="Go to the Right Picture"
+                            onKeyDown={(e) => {
+                                if (e.key === 'ArrowLeft') {
+                                    goLeft();
+                                }
+                                else if (e.key === 'ArrowRight') {
+                                    goRight();
+                                }
+                            }}
                         >
                             <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                         </button>
