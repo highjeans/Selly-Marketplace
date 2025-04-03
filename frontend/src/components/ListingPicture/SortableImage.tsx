@@ -37,14 +37,19 @@ export function SortableImage({
                 style={style}
                 {...attributes}
                 {...listeners}
+                aria-label={
+                    position === 0
+                        ? 'Main Picture'
+                        : 'Picture ' + position
+                }
             >
                 <Button
-                    data-no-dnd="true"
                     onKeyDown={(e) => {
                         if (e.key === 'Backspace') {
                             removeImage(id);
                         }
                     }}
+                    aria-description='Press backspace'
                     disabled={submitting}
                     style={{
                         position: 'absolute',
@@ -54,11 +59,7 @@ export function SortableImage({
                         width: '35px',
                     }} // Similar to button in upload component, 35px should probably be changed, even if it just uses a variable in css file. It works for now.
                     onClick={() => removeImage(id)}
-                    aria-label={
-                        position === 0
-                            ? 'Delete main picture'
-                            : 'Delete picture ' + position
-                    }
+
                 >
                     <CircleX
                         aria-label={
@@ -86,7 +87,7 @@ export function SortableImage({
                     <img
                         className="h-full w-full object-contain"
                         src={'data:image/jpeg;base64,' + picture}
-                        alt=""
+                        alt={"Picture " + position}
                         style={{
                             zIndex: -1,
                             cursor: 'move',

@@ -220,8 +220,7 @@ function EditListingPictures() {
             },
         }),
         useSensor(KeyboardSensor, {
-            coordinateGetter: sortableKeyboardCoordinates,
-            activators: [{ keyCode: 'Space' }, { keyCode: 'Enter' }],
+            coordinateGetter: sortableKeyboardCoordinates
         })
         /*useSensor(TouchSensor, {
             activationConstraint: {

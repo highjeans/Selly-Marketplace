@@ -74,7 +74,7 @@ function CreateListingPictures() {
             reader.readAsDataURL(picFile);
 
             reader.onload = () => {
-                console.log('called: ', reader);
+                // console.log('called: ', reader);
                 resolve(reader.result);
             };
         });

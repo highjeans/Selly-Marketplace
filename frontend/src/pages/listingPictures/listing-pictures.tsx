@@ -65,7 +65,7 @@ function ListingPictures() {
     return (
         <>
             <div className="relative mb-2 flex w-full flex-row">
-                <button aria-label="Back" onClick={() => navigate(-1)}>
+                <button aria-label="Go Back" onClick={() => navigate(-1)}>
                     <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 cursor-pointer" />
                 </button>
                 <Button
