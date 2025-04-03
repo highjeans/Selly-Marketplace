@@ -65,8 +65,7 @@ const Profile = () => {
     const handleEdit = () => {
         setOriginalData(userData);
         setIsEditing(true);
-    }
-
+    };
 
     const handleCancel = () => {
         setUserData(originalData);
@@ -101,12 +100,12 @@ const Profile = () => {
                     }
                 );
 
-                if (!uploadResponse.ok) throw new Error('Failed to upload avatar');
+                if (!uploadResponse.ok)
+                    throw new Error('Failed to upload avatar');
 
                 const uploadData = await uploadResponse.json();
                 avatarUrl = uploadData.profileImage;
             }
-
 
             const response = await fetch(`${env.VITE_API_URL}/profiles/me`, {
                 method: 'PUT',
@@ -119,7 +118,6 @@ const Profile = () => {
 
             if (!response.ok) throw new Error('Failed profile update');
 
-
             if (wasAvatarDeleted) {
                 await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
                     method: 'DELETE',
@@ -127,10 +125,8 @@ const Profile = () => {
                 });
             }
 
-
             const updatedProfile = await response.json();
             console.log('Profile updated:', updatedProfile);
-
 
             setUserData(updatedProfile);
             setIsEditing(false);
@@ -142,7 +138,6 @@ const Profile = () => {
         }
     };
 
-
     const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files ? event.target.files[0] : null;
         if (file) {
@@ -150,7 +145,10 @@ const Profile = () => {
             const reader = new FileReader();
             reader.onloadend = () => {
                 setAvatarPreview(reader.result as string); // preview image
-                setUserData((prev) => ({ ...prev, profileImage: reader.result as string}));
+                setUserData((prev) => ({
+                    ...prev,
+                    profileImage: reader.result as string,
+                }));
                 console.log('selected file:', file);
             };
             reader.readAsDataURL(file);
@@ -170,15 +168,14 @@ const Profile = () => {
             return;
         }
 
-            //setDeleted(true);
-            setUserData((prev) => ({
-                ...prev,
-                profileImage: null,
-            }));
-            setAvatarPreview(null);
-            setAvatarFile(null);
-            //alert('Profile picture deleted successfully.');
-
+        //setDeleted(true);
+        setUserData((prev) => ({
+            ...prev,
+            profileImage: null,
+        }));
+        setAvatarPreview(null);
+        setAvatarFile(null);
+        //alert('Profile picture deleted successfully.');
     };
 
     const handleViewReview = () => {
