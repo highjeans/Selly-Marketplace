@@ -14,7 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Loading } from '../common/Loading';
 import { useNavigate } from 'react-router';
 import { Select, SelectItem } from '../common/Select';
-
+import toast from 'react-hot-toast';
 const zprice = z
     .number({ message: 'Please enter a valid number' })
     .gt(0)
@@ -73,20 +73,29 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     }
 
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
-        await fetch(env.VITE_API_URL + '/offer/create', {
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: 'Bearer ' + token,
-            },
-            method: 'POST',
-            body: JSON.stringify({
-                // prevent additional whitespaces from appearing inside the message
-                message: data.message.trim(),
-                listingPubID: listingID,
-                price: data.price,
-                paymentMethod: data.paymentMethod,
+        toast.promise(
+            // send offer
+            fetch(env.VITE_API_URL + '/offer/create', {
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + token,
+                },
+                method: 'POST',
+                body: JSON.stringify({
+                    // prevent additional whitespaces from appearing inside the message
+                    message: data.message.trim(),
+                    listingPubID: listingID,
+                    price: data.price,
+                    paymentMethod: data.paymentMethod,
+                }),
             }),
-        });
+            {
+                loading: 'Sending offer...',
+                success: 'Offer sent!',
+                // TODO: proper error message
+                error: 'Failed to send offer',
+            }
+        );
     };
 
     // https://react-hook-form.com/faqs#Howtosharerefusage
