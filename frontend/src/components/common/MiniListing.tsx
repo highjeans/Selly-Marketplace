@@ -294,7 +294,15 @@ const OfferButtons: React.FC<{
             <Button
                 variant="primary"
                 className={className}
-                onClick={req('DELETE', '')}
+                onClick={() => {
+                    toast.promise(req('DELETE', ''), {
+                        loading: 'Deleting offer...',
+                        success: 'Deleted offer!',
+                        error: (e: Error) => {
+                            return e.message;
+                        },
+                    });
+                }}
             >
                 Delete
             </Button>
