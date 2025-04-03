@@ -26,6 +26,8 @@ const Profile = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigator = useNavigate();
+    //const [isDeleted, setDeleted] = useState(false);
+    const [originalData, setOriginalData] = useState(userData);
 
     const isOwnProfile = !profileId || user?.id === profileId;
 
@@ -60,9 +62,14 @@ const Profile = () => {
         doFetch();
     }, [token, profileId]);
 
-    const handleEdit = () => setIsEditing(true);
+    const handleEdit = () => {
+        setOriginalData(userData);
+        setIsEditing(true);
+    }
+
 
     const handleCancel = () => {
+        setUserData(originalData);
         setIsEditing(false);
         setAvatarPreview(null);
         setAvatarFile(null);
@@ -73,37 +80,35 @@ const Profile = () => {
             alert('Display name cannot be empty! Please enter a name.');
             return;
         }
+
         try {
-            if (!token) {
-                throw new Error('Authentication token is missing');
-            }
+            if (!token) throw new Error('Authentication token is missing');
 
             let avatarUrl = userData.profileImage;
+
+            const wasAvatarDeleted = !avatarUrl && !!userData.profileImage;
 
             if (avatarFile) {
                 const formData = new FormData();
                 formData.append('avatar', avatarFile);
 
                 const uploadResponse = await fetch(
-                    env.VITE_API_URL + '/profiles/me/avatar',
+                    `${env.VITE_API_URL}/profiles/me/avatar`,
                     {
                         method: 'POST',
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
+                        headers: { Authorization: `Bearer ${token}` },
                         body: formData,
                     }
                 );
 
-                if (!uploadResponse.ok) {
-                    throw new Error('Failed to upload avatar');
-                }
+                if (!uploadResponse.ok) throw new Error('Failed to upload avatar');
 
                 const uploadData = await uploadResponse.json();
                 avatarUrl = uploadData.profileImage;
             }
 
-            const response = await fetch(env.VITE_API_URL + '/profiles/me', {
+
+            const response = await fetch(`${env.VITE_API_URL}/profiles/me`, {
                 method: 'PUT',
                 headers: {
                     'Content-type': 'application/json',
@@ -112,13 +117,22 @@ const Profile = () => {
                 body: JSON.stringify({ ...userData, profileImage: avatarUrl }),
             });
 
-            if (!response.ok) {
-                throw new Error('Failed profile update');
+            if (!response.ok) throw new Error('Failed profile update');
+
+
+            if (wasAvatarDeleted) {
+                await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
+                    method: 'DELETE',
+                    headers: { Authorization: `Bearer ${token}` },
+                });
             }
 
-            const data = await response.json();
-            console.log('Profile updated:', data);
-            setUserData(data);
+
+            const updatedProfile = await response.json();
+            console.log('Profile updated:', updatedProfile);
+
+
+            setUserData(updatedProfile);
             setIsEditing(false);
             setAvatarPreview(null);
             setAvatarFile(null);
@@ -128,6 +142,7 @@ const Profile = () => {
         }
     };
 
+
     const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files ? event.target.files[0] : null;
         if (file) {
@@ -135,6 +150,7 @@ const Profile = () => {
             const reader = new FileReader();
             reader.onloadend = () => {
                 setAvatarPreview(reader.result as string); // preview image
+                setUserData((prev) => ({ ...prev, profileImage: reader.result as string}));
                 console.log('selected file:', file);
             };
             reader.readAsDataURL(file);
@@ -154,31 +170,15 @@ const Profile = () => {
             return;
         }
 
-        try {
-            const response = await fetch(
-                `${env.VITE_API_URL}/profiles/me/avatar`,
-                {
-                    method: 'DELETE',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error('Failed to delete avatar');
-            }
-
-            setUserData((prevData) => ({
-                ...prevData,
+            //setDeleted(true);
+            setUserData((prev) => ({
+                ...prev,
                 profileImage: null,
             }));
             setAvatarPreview(null);
-            alert('Profile picture deleted successfully.');
-        } catch (error) {
-            console.error('Error deleting avatar:', error);
-            alert('Failed to delete profile picture. Please try again.');
-        }
+            setAvatarFile(null);
+            //alert('Profile picture deleted successfully.');
+
     };
 
     const handleViewReview = () => {
