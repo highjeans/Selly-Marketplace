@@ -216,42 +216,35 @@ const Profile = () => {
                 <div className="flex w-full flex-col gap-6 md:flex-row md:items-center">
                     <div className="relative">
                         <button onClick={handleImageClick}>
-                        <div className="flex justify-center md:justify-start">
-                            {userData.profileImage ? (
-                                <img
-                                    src={
-                                        avatarPreview ||
-                                        'data:image/png;base64,' +
-                                            userData.profileImage
-                                    }
-                                    alt="User profile picture"
-                                    className="h-50 w-50 rounded-full object-cover shadow-lg sm:h-50 sm:w-50"
-                                    onClick={
-                                        isOwnProfile
-                                            ? handleImageClick
-                                            : undefined
-                                    }
-                                />
-                            ) : (
-                                <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
-                                    {userData.displayName
-                                        ?.charAt(0)
-                                        .toUpperCase() || 'U'}
-                                </div>
-                            )}
-                            {isEditing && isOwnProfile && (
-
-                                <div
-                                    className="bg-opacity-50 text-secondary-1 hover:bg-opacity-70 absolute inset-0 flex items-center justify-center rounded-full bg-black text-lg font-semibold opacity-0 transition-all hover:opacity-100 "
-
-                                >
-
-                                    Change Photo
-
-                                </div>
-
-                            )}
-                        </div>
+                            <div className="flex justify-center md:justify-start">
+                                {userData.profileImage ? (
+                                    <img
+                                        src={
+                                            avatarPreview ||
+                                            'data:image/png;base64,' +
+                                                userData.profileImage
+                                        }
+                                        alt="User profile picture"
+                                        className="h-50 w-50 rounded-full object-cover shadow-lg sm:h-50 sm:w-50"
+                                        onClick={
+                                            isOwnProfile
+                                                ? handleImageClick
+                                                : undefined
+                                        }
+                                    />
+                                ) : (
+                                    <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
+                                        {userData.displayName
+                                            ?.charAt(0)
+                                            .toUpperCase() || 'U'}
+                                    </div>
+                                )}
+                                {isEditing && isOwnProfile && (
+                                    <div className="bg-opacity-50 text-secondary-1 hover:bg-opacity-70 absolute inset-0 flex items-center justify-center rounded-full bg-black text-lg font-semibold opacity-0 transition-all hover:opacity-100">
+                                        Change Photo
+                                    </div>
+                                )}
+                            </div>
                         </button>
                         {isOwnProfile && isEditing && userData.profileImage && (
                             <Button
