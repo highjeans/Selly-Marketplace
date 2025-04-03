@@ -177,8 +177,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                             onKeyDown={(e) => {
                                 if (e.key === 'ArrowLeft') {
                                     goLeft();
-                                }
-                                else if (e.key === 'ArrowRight') {
+                                } else if (e.key === 'ArrowRight') {
                                     goRight();
                                 }
                             }}
@@ -191,8 +190,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                             onKeyDown={(e) => {
                                 if (e.key === 'ArrowLeft') {
                                     goLeft();
-                                }
-                                else if (e.key === 'ArrowRight') {
+                                } else if (e.key === 'ArrowRight') {
                                     goRight();
                                 }
                             }}
