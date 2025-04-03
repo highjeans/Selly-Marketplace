@@ -29,17 +29,9 @@ public class ListingPicturesController {
         this.listingRepository = listingRepository;
     }
 
-    // Get List of all ListingPictures
-    @GetMapping("/all")
-    public ResponseEntity<List<ListingPicture>> getAll() {
-        List<ListingPicture> users = listingPictureService.getAll();
-        return ResponseEntity.ok(users);
-    }
-
     @GetMapping("/{id}")
     public Optional<ListingPicture> getListingPicture(@PathVariable("id") Long id) {
         Optional<ListingPicture> listingPicture = listingPictureService.getById(id);
-        System.out.println(listingPicture.isEmpty());
         return listingPicture;
     }
 
@@ -67,7 +59,11 @@ public class ListingPicturesController {
 
             // Check they own the related listing
             if (!listing.getUser().getId().equals(currentUser.getId())) {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+
+            if (listing.getListingPictures().size() >= 20) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Listing already has 20 pictures");
             }
 
             listingPicture.setListing(listing);
@@ -84,7 +80,7 @@ public class ListingPicturesController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing picture not found"));
 
         if (!picture.getListing().getUser().getId().equals(currentUser.getId())) {
-            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
         boolean deleted = listingPictureService.delete(id);
@@ -99,17 +95,18 @@ public class ListingPicturesController {
     public ResponseEntity<ListingPicture> updateListingPicture(Authentication authentication, @PathVariable("id") Long id, @RequestBody ListingPicture newPicture) {
         User currentUser = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         if (listingPictureService.getById(id).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } else if (!Objects.equals(id, newPicture.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Id in url and request body must be the same");
+        } else if (newPicture.getPosition() < 0 || newPicture.getPosition() > 19) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid position");
         } else {
             ListingPicture oldPicture = listingPictureService.getById(id).get();
             Listing listing = oldPicture.getListing();
             // Check they own the related listing
-            System.out.println("Listing user id: " + listing.getUser().getId());
-            System.out.println("Current user id: " + currentUser.getId());
+
             if (!listing.getUser().getId().equals(currentUser.getId())) {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
             // If they do then update the position

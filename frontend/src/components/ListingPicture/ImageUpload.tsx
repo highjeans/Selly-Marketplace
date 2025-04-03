@@ -1,12 +1,15 @@
 import './ListingPicture.css';
 import { CirclePlus } from 'lucide-react';
 import { CircleX } from 'lucide-react';
+import { Button } from '@headlessui/react';
 
 type ImageUploadProps = {
     addImage: (e: React.FormEvent<HTMLInputElement>) => void;
     removeImage: (index: number) => void;
     imgFile: File | null;
     position: number;
+    submitting: boolean;
+    forEdit: boolean;
 };
 
 function ImageUpload({
@@ -14,35 +17,94 @@ function ImageUpload({
     removeImage,
     imgFile,
     position,
+    submitting,
+    forEdit,
 }: ImageUploadProps) {
     return (
-        <div>
+        <div
+            className={`relative ${forEdit ? 'mt-1' : 'm-1'} h-full w-full`}
+            style={{ padding: forEdit ? '0.5rem' : '0', maxWidth: '15rem' }}
+        >
             {imgFile && (
-                <CircleX
-                    className="circle-x absolute"
+                <Button
+                    disabled={submitting}
+                    style={{
+                        position: 'absolute',
+                        right: '-1%',
+                        top: '-8%',
+                        height: '35px',
+                        width: '35px',
+                    }} // could do with changing this (35px because it matches with the cricle-x below)
                     onClick={() => removeImage(position)}
-                    style={{ top: '1%', right: '1px' }}
-                />
+                    aria-label={
+                        position === 0
+                            ? 'Delete main picture'
+                            : 'Delete picture ' + position
+                    }
+                >
+                    <CircleX
+                        className="circle-x"
+                        aria-label="Red cross"
+                        style={{
+                            top: '0%',
+                            right: '0px',
+                            position: 'absolute',
+                        }}
+                    />
+                </Button>
             )}
-            <div className="rectangle static items-center overflow-hidden">
+            <div
+                className="rectangle static items-center"
+                style={{
+                    textAlign: 'center',
+                    backgroundColor: imgFile ? '#efdebd' : '',
+                }}
+            >
                 {!imgFile && (
                     <>
+                        <label
+                            className="text-secondary-1 text-xl font-medium"
+                            htmlFor={'picture ' + position}
+                            style={{
+                                position: 'absolute',
+                                top: '0%',
+                                zIndex: 1,
+                                pointerEvents: 'none',
+                            }}
+                        >
+                            {position === 0
+                                ? 'Upload main picture'
+                                : forEdit
+                                  ? 'Upload picture'
+                                  : 'Upload picture ' + position}
+                        </label>
                         <input
+                            disabled={submitting}
+                            id={'picture ' + position}
                             className="imgInput"
                             type="file"
                             accept="image/*"
                             onChange={addImage}
+                            multiple={true}
+                            style={{
+                                backgroundColor: '#efdebd',
+                                outlineOffset: '5px',
+                            }}
                         />
-                        <CirclePlus className="circle-plus" />
+                        <CirclePlus
+                            className="circle-plus"
+                            aria-label="Black plus in a circle"
+                            style={{ zIndex: 1, pointerEvents: 'none' }}
+                        />
                     </>
                 )}
                 {imgFile && (
                     <>
                         <img
-                            alt={''}
+                            className="h-full w-full object-contain"
+                            alt={'picture ' + position}
                             src={URL.createObjectURL(imgFile)}
                             style={{
-                                maxWidth: '100%',
                                 zIndex: '1',
                             }}
                         />

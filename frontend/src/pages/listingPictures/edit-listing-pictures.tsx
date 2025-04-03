@@ -1,20 +1,22 @@
 import ImageGrid from '@/components/ListingPicture/ImageGrid.tsx';
 import Button from '@/components/common/Button.tsx';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     closestCorners,
     DndContext,
     DragEndEvent,
+    KeyboardSensor,
+    PointerSensor,
     UniqueIdentifier,
     useSensor,
     useSensors,
-    PointerSensor,
 } from '@dnd-kit/core';
-import { arrayMove } from '@dnd-kit/sortable';
+import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import env from '@/lib/env';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
+import { Loading } from '@/components/common/Loading.tsx';
 
 function EditListingPictures() {
     const navigate = useNavigate();
@@ -25,6 +27,11 @@ function EditListingPictures() {
     const [originalPictures, setOriginalPictures] = useState<ListingPicture[]>(
         []
     );
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    // To be used in draggable we need unique id
+    // We can guarantee no images coming in have negative id, so we'll use them
+    const [nextImageId, setNextImageId] = useState(-1);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
 
     const params = useParams();
     const listingId = params.listingId;
@@ -48,6 +55,7 @@ function EditListingPictures() {
 
         setOriginalPictures(gotListingPictures);
         setListingPictures(gotListingPictures);
+        setIsLoading(false);
     };
     useEffect(() => {
         getPictures();
@@ -85,16 +93,42 @@ function EditListingPictures() {
         if (!res.ok) return; // Should probably do something?
     };
 
+    const createPicture = async (
+        properImg: string,
+        picturePosition: number
+    ) => {
+        const res = await fetch(
+            env.VITE_API_URL + '/listing-pictures/' + listingId,
+            {
+                headers: {
+                    Authorization: 'Bearer ' + auth.token,
+                    'Content-Type': 'application/json',
+                },
+                method: 'POST',
+                body: JSON.stringify({
+                    picture: properImg,
+                    position: picturePosition,
+                }),
+            }
+        );
+        if (!res.ok) return; // Should probably do something?
+    };
+
     async function handleSubmit() {
+        setIsSubmitting(true);
         for (let i = 0; i < originalPictures.length; i++) {
             const posVal = findCurrentById(originalPictures[i].id);
             if (posVal === -1) {
                 await deletePicture(originalPictures[i]);
-                console.log('You have deleted: ' + originalPictures[i].id);
             } else if (i != posVal) {
                 originalPictures[i].position = posVal;
                 await updatePicture(originalPictures[i]);
-                console.log('You have updated: ' + originalPictures[i].id);
+            }
+        }
+
+        for (let i = 0; i < listingPictures.length; i++) {
+            if (listingPictures[i].id < 0) {
+                await createPicture(listingPictures[i].picture.toString(), i);
             }
         }
 
@@ -105,13 +139,56 @@ function EditListingPictures() {
         return listingPictures.findIndex((x) => x.id === idVal);
     }
 
-    /*function imageAdder(e: React.FormEvent<HTMLInputElement>, pos :number) {
-        const file = e.currentTarget.files;
-        if (file && file[0]) {
-            const listingPic = {id: null, img: URL.createObjectURL(file[0]), position: pos}
-            setListingPictures([...listingPictures, listingPic]);
+    function convertToBase64(picFile: File) {
+        const reader = new FileReader();
+
+        return new Promise((resolve) => {
+            reader.readAsDataURL(picFile);
+
+            reader.onload = () => {
+                resolve(reader.result);
+            };
+        });
+    }
+
+    async function getImgString(pictureFile: File) {
+        const b64 = (await convertToBase64(pictureFile)) as string;
+        if (b64 != null) {
+            return [b64.toString().split(',')[1]];
         }
-    }*/
+        return null;
+    }
+
+    async function imageAdder(e: React.FormEvent<HTMLInputElement>) {
+        const files = e.currentTarget.files;
+        let newListingPics = listingPictures;
+        let currImageId = nextImageId;
+        if (files) {
+            for (let i = 0; i < files.length; i++) {
+                if (files[i] && newListingPics.length < 20) {
+                    if (files[i].size > 8 * 1000 * 1024) {
+                        alert('Maximum picture size allowed is 8MB');
+                        break;
+                    } else {
+                        const newPicture = await getImgString(files[i]);
+                        if (newPicture !== null) {
+                            const listingPic = {
+                                id: currImageId,
+                                picture: newPicture,
+                                position: -1,
+                            };
+                            currImageId--;
+                            newListingPics = [...newListingPics, listingPic];
+                        }
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+        setListingPictures(newListingPics);
+        setNextImageId(currImageId);
+    }
 
     function imageRemover(id: UniqueIdentifier) {
         const pos = getListingPicPos(id);
@@ -141,8 +218,19 @@ function EditListingPictures() {
             activationConstraint: {
                 distance: 8,
             },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
         })
+        /*useSensor(TouchSensor, {
+            activationConstraint: {
+                delay: 250,
+                tolerance: 5,
+            },
+        })*/
     );
+
+    if (isLoading) return <Loading />;
 
     return (
         <div className="relative h-full w-full">
@@ -150,17 +238,9 @@ function EditListingPictures() {
                 <h1 className="text-secondary-1 text-2xl font-medium">
                     Edit Listing Pictures
                 </h1>
-                <Button
-                    variant="secondary"
-                    onClick={() =>
-                        navigate('/listings/' + listingId + '/upload-pictures')
-                    }
-                >
-                    Upload Pictures
-                </Button>
             </div>
-            <h2 className="text-secondary-1 font-medium">
-                Drag the images to reorder them
+            <h2 className="text-secondary-1 mb-2 font-medium">
+                Drag the pictures to reorder them
             </h2>
 
             <DndContext
@@ -171,16 +251,23 @@ function EditListingPictures() {
                 <ImageGrid
                     listingPictures={listingPictures}
                     imageRemover={imageRemover}
+                    imageAdder={imageAdder}
+                    submitting={isSubmitting}
                 />
             </DndContext>
 
-            <Link to={'/listings/' + listingId + '/pictures'}>
-                <Button variant="secondary" style={{ marginRight: '10px' }}>
-                    Cancel
-                </Button>
-            </Link>
+            <Button
+                onClick={() => navigate(-1)}
+                disabled={isSubmitting}
+                variant="secondary"
+                style={{ marginRight: '10px' }}
+            >
+                Cancel
+            </Button>
 
-            <Button onClick={handleSubmit}>Submit</Button>
+            <Button disabled={isSubmitting} onClick={handleSubmit}>
+                Submit
+            </Button>
         </div>
     );
 }
