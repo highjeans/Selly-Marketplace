@@ -215,6 +215,7 @@ const Profile = () => {
                 {/* Avatar section */}
                 <div className="flex w-full flex-col gap-6 md:flex-row md:items-center">
                     <div className="relative">
+                        <button onClick={handleImageClick}>
                         <div className="flex justify-center md:justify-start">
                             {userData.profileImage ? (
                                 <img
@@ -239,14 +240,19 @@ const Profile = () => {
                                 </div>
                             )}
                             {isEditing && isOwnProfile && (
+
                                 <div
-                                    className="bg-opacity-50 text-secondary-1 hover:bg-opacity-70 absolute inset-0 flex items-center justify-center rounded-full bg-black text-lg font-semibold opacity-0 transition-all hover:opacity-100"
-                                    onClick={handleImageClick}
+                                    className="bg-opacity-50 text-secondary-1 hover:bg-opacity-70 absolute inset-0 flex items-center justify-center rounded-full bg-black text-lg font-semibold opacity-0 transition-all hover:opacity-100 "
+
                                 >
+
                                     Change Photo
+
                                 </div>
+
                             )}
                         </div>
+                        </button>
                         {isOwnProfile && isEditing && userData.profileImage && (
                             <Button
                                 variant="secondary"
@@ -277,7 +283,7 @@ const Profile = () => {
                             {!isEditing ? (
                                 <label
                                     htmlFor="name"
-                                    className="text-secondary-1 text-4xl font-bold"
+                                    className="text-secondary-1 text-2xl font-bold"
                                 >
                                     {userData.displayName}
                                 </label>
@@ -286,6 +292,7 @@ const Profile = () => {
                                     type="text"
                                     id="name"
                                     name="name"
+                                    aria-label="name"
                                     value={userData.displayName}
                                     onChange={(e) =>
                                         setUserData({
@@ -293,7 +300,7 @@ const Profile = () => {
                                             displayName: e.target.value,
                                         })
                                     }
-                                    className="focus:border-primary-2 text-secondary-1 border-b-2 border-gray-400 text-3xl font-semibold outline-none"
+                                    className="focus:border-primary-2 text-secondary-1 border-b-2 border-gray-400 text-2xl font-semibold outline-none"
                                     maxLength={20}
                                 />
                             )}
