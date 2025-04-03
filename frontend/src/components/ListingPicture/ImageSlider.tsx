@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleChevronLeft, CircleChevronRight } from 'lucide-react';
 import './ListingPicture.css';
 import { Button } from '@headlessui/react';
+import { useSwipeable } from 'react-swipeable';
 
 type ImageSliderProps = {
     images: string[];
@@ -129,6 +130,14 @@ export function ImageSlider({ images }: ImageSliderProps) {
         }
     }
 
+    const handlers = useSwipeable({
+        onSwipedLeft: () => goRight(),
+        onSwipedRight: () => goLeft(),
+        swipeDuration: 500,
+        preventScrollOnSwipe: true,
+        trackMouse: true,
+    });
+
     return (
         <div style={{ position: 'relative' }}>
             <div
@@ -155,19 +164,28 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 />
             </div>
 
-            {
-                /*!onPhoneScreen*/ <div
-                    className="absolute top-0 flex w-full items-center justify-between px-8"
-                    style={{ height: mainImgHeight }}
-                >
-                    <button onClick={goLeft} aria-label="Left Picture">
-                        <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
-                    </button>
-                    <button onClick={goRight} aria-label="Right Picture">
-                        <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
-                    </button>
-                </div>
-            }
+            <div
+                className="absolute top-0 flex w-full items-center justify-between px-8"
+                style={{ height: mainImgHeight }}
+                {...handlers}
+            >
+                {!onPhoneScreen && (
+                    <>
+                        <button
+                            onClick={goLeft}
+                            aria-label="Go to the Left Picture"
+                        >
+                            <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                        </button>
+                        <button
+                            onClick={goRight}
+                            aria-label="Go to the Right Picture"
+                        >
+                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                        </button>
+                    </>
+                )}
+            </div>
 
             <div
                 id="scrollable-div"
@@ -187,11 +205,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 >
                     {images.map((image, imageIndex) => (
                         <Button
-                            aria-label={
-                                imageIndex === 0
-                                    ? 'Select main picture'
-                                    : 'Select picture ' + imageIndex
-                            }
+                            key={imageIndex}
                             disabled={
                                 !(
                                     onPhoneScreen ||
@@ -200,6 +214,20 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                             firstVisibleImageIndex +
                                                 maxImagesAcrossBottom)
                                 )
+                            }
+                            aria-hidden={
+                                !(
+                                    onPhoneScreen ||
+                                    (imageIndex >= firstVisibleImageIndex &&
+                                        imageIndex <=
+                                            firstVisibleImageIndex +
+                                                maxImagesAcrossBottom)
+                                )
+                            }
+                            aria-label={
+                                imageIndex === 0
+                                    ? 'Select main picture'
+                                    : 'Select picture ' + imageIndex
                             }
                             className="bottom-image-btn"
                             onClick={() => selectImage(imageIndex)}
@@ -237,8 +265,8 @@ export function ImageSlider({ images }: ImageSliderProps) {
                 {images.length >= maxImagesAcrossBottom && !onPhoneScreen && (
                     <>
                         <button
-                            aria-label="Right"
-                            aria-description="Go right to the next set of pictures"
+                            aria-label="Left"
+                            aria-description="Go left to the last set of pictures"
                             disabled={firstVisibleImageIndex === 0}
                             onClick={goLeftBottomImages}
                             style={{
@@ -250,8 +278,8 @@ export function ImageSlider({ images }: ImageSliderProps) {
                             <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
                         </button>
                         <button
-                            aria-label="Left"
-                            aria-description="Go left to the last set of pictures"
+                            aria-label="Right"
+                            aria-description="Go right to the next set of pictures"
                             onClick={goRightBottomImages}
                             style={{
                                 position: 'absolute',
