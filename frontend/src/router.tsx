@@ -25,7 +25,6 @@ import CreateListingPictures from '@/pages/listingPictures/create-listing-pictur
 import EditListingPictures from '@/pages/listingPictures/edit-listing-pictures';
 import MessagesLayout from '@/layouts/messages';
 import EmptyMessage from '@/pages/messages/empty';
-import OfferCreate from '@/pages/offers/OfferCreate';
 
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
@@ -54,11 +53,6 @@ function Router() {
                             element={<ForgotPasswordSuccess />}
                         />
                     </Route>
-
-                    <Route
-                        path="offers/new/:id"
-                        element={<OfferCreate />}
-                    ></Route>
 
                     <Route
                         path="offers/received"
