@@ -111,7 +111,7 @@ function CreateListingPictures() {
                 }}
             >
                 {Array.from({ length: 20 }, (_, index) => (
-                    <>
+                    <div key={index}>
                         {numToShow > index && (
                             <ImageUpload
                                 addImage={imageAdder}
@@ -122,7 +122,7 @@ function CreateListingPictures() {
                                 forEdit={false}
                             />
                         )}
-                    </>
+                    </div>
                 ))}
             </div>
 

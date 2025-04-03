@@ -220,7 +220,7 @@ function EditListingPictures() {
             },
         }),
         useSensor(KeyboardSensor, {
-            coordinateGetter: sortableKeyboardCoordinates
+            coordinateGetter: sortableKeyboardCoordinates,
         })
         /*useSensor(TouchSensor, {
             activationConstraint: {
