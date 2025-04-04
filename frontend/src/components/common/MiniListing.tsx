@@ -17,7 +17,7 @@ import { TagsViewer } from '../Tagging';
 import { Link, useNavigate } from 'react-router';
 import PlaceHolderImage from './PlaceHolderImage';
 import { BookmarkMinus, Coins } from 'lucide-react';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -80,7 +80,7 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
             return {
                 title: props.listing.title,
                 price: props.listing.askingPrice,
-                text: '', // Description & Tags & Buttons don't all fit
+                text: props.listing.description,
                 pubID: props.listing.publicId,
                 creatorID: props.listing.authorId || 'N/A',
                 creatorRating: 1.0, // TODO: Pass rating or something
@@ -121,84 +121,118 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
 const MiniListing: React.FC<MiniListingProps> = (props) => {
     const info = handleCases(props);
 
+    // Incredibly jank way to let images expand without overflowing or
+    // stretching the container.
+    const left = useRef<HTMLDivElement>(null);
+    const right = useRef<HTMLDivElement>(null);
+    const [imgHeight, setImgHeight] = useState('calc(var(--spacing)*48)');
+    const updateHeight = () => {
+        if (!right.current) return;
+        const px = right.current.clientHeight + 'px';
+        setImgHeight(`max(${px},calc(var(--spacing)*48))`);
+    };
+    useEffect(() => {
+        if (!left.current /*  || !window.matchMedia("").matches */) return;
+        if (!window.matchMedia('(width >= 40rem)').matches) return;
+        left.current.style.height = imgHeight;
+    }, [imgHeight]);
+
     return (
-        <div className="bg-primary-5 relative flex rounded-xl">
-            <div className="flex w-full flex-col sm:flex-row">
-                <Thumbnail pubId={info.pubID} />
+        <div className="bg-primary-5 relative flex w-full flex-col rounded-xl sm:flex-row">
+            <Thumbnail ref={left} pubId={info.pubID} />
 
-                <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
-                    <Link
-                        to={`/listings/${info.pubID}`}
-                        className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
-                    >
-                        {info.title}
-                    </Link>
-                    <PriceInPM
-                        price={info.price}
-                        paymentMethod={info.paymentMethod}
-                    />
-                    {
-                        // expanding text can take up space causing weird layouts if text is not set
+            <div
+                ref={right}
+                className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0"
+            >
+                <Link
+                    to={`/listings/${info.pubID}`}
+                    className="text-secondary-1 text-lg font-semibold decoration-2 hover:underline"
+                >
+                    {info.title}
+                </Link>
+                <PriceInPM
+                    price={info.price}
+                    paymentMethod={info.paymentMethod}
+                />
+                {
+                    // expanding text can take up space causing weird layouts if text is not set
 
-                        info.text && (
-                            <ExpandingText
-                                text={info.text}
-                                bolding={info.descHighlight}
-                            />
-                        )
-                    }
-                    <div className="max-h-fit min-h-5 overflow-y-scroll">
-                        {info.tags}
-                    </div>
-                    <UserInfo
-                        creatorId={info.creatorID}
-                        rating={info.creatorRating}
-                        className="mt-auto"
-                    />
-                    {info.buttons}
+                    info.text && (
+                        <ExpandingText
+                            text={info.text}
+                            bolding={info.descHighlight}
+                            onToggle={updateHeight}
+                        />
+                    )
+                }
+                <div className="max-h-fit min-h-5 overflow-y-scroll">
+                    {info.tags}
                 </div>
+                <UserInfo
+                    creatorId={info.creatorID}
+                    rating={info.creatorRating}
+                    className="mt-auto"
+                />
+                {info.buttons || <div></div>}
             </div>
         </div>
     );
 };
 
-const imageClassName =
-    'overflow-y-clip min-h-48 h-48 w-full sm:w-96 sm:h-full sm:overflow-y-clip sm:object-cover rounded-l-xl sm:float-left';
-const Thumbnail: React.FC<{ pubId: string }> = ({ pubId }) => {
-    const { data, status } = useQuery({
-        queryKey: `listing-thumbnail/${pubId}`,
-        queryFn: async () => {
-            const url = `${env.VITE_API_URL}/listing-pictures/listing/${pubId}`;
-            const res = await fetch(url);
-
-            if (!res.ok) return;
-            const json = (await res.json()) as {
-                id: string;
-                picture: string;
-                position: number;
-            }[];
-            if (json.length > 0) {
-                const first = json.sort((a, b) => a.position - b.position)[0];
-                return first.picture;
-            }
-        },
-    });
-
-    switch (status) {
-        case 'loading':
-            return <Loading className={imageClassName + ' bg-secondary-5'} />;
-        case 'error':
-            return <NoData />;
-        default:
-            return data ? <ImageBG data={data} pubid={pubId} /> : <NoData />;
-    }
-};
-
-const NoData = () => (
-    <PlaceHolderImage className={imageClassName + ' bg-secondary-5'} />
+const imageStyle = twMerge(
+    'overflow-y-clip min-h-48 h-48 w-full rounded-tl-xl rounded-tr-xl sm:min-w-96 sm:max-w-96 sm:object-cover sm:rounded-bl-xl sm:rounded-tr-none'
 );
+const Thumbnail = React.forwardRef<HTMLDivElement, { pubId: string }>(
+    ({ pubId }, ref) => {
+        const { data, status } = useQuery({
+            queryKey: `listing-thumbnail/${pubId}`,
+            queryFn: async () => {
+                const url = `${env.VITE_API_URL}/listing-pictures/listing/${pubId}`;
+                const res = await fetch(url);
+
+                if (!res.ok) return;
+                const json = (await res.json()) as {
+                    id: string;
+                    picture: string;
+                    position: number;
+                }[];
+                if (json.length > 0) {
+                    const first = json.sort(
+                        (a, b) => a.position - b.position
+                    )[0];
+                    return first.picture;
+                }
+            },
+        });
+
+        const Contents = () => {
+            switch (status) {
+                case 'loading':
+                    return <Loading className="bg-secondary-5" />;
+                case 'error':
+                    return <NoData />;
+                default:
+                    return data ? (
+                        <ImageBG data={data} pubid={pubId} />
+                    ) : (
+                        <NoData />
+                    );
+            }
+        };
+
+        return (
+            <div ref={ref} className={imageStyle}>
+                <Contents />
+            </div>
+        );
+    }
+);
+
+const NoData = () => <PlaceHolderImage className="bg-secondary-5" />;
+
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
-    <Link to={`/listings/${pubid}/pictures`} className={imageClassName}>
+    <Link to={`/listings/${pubid}/pictures`} className={imageStyle}>
         <Image
             src={`data:image/png;base64,${data}`}
             className="relative h-full w-full object-cover"
