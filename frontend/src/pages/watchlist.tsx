@@ -5,6 +5,7 @@ import env from '@/lib/env';
 import { HttpError, SearchResults } from '@/lib/types/misc';
 import { useInfiniteQuery } from 'react-query';
 import { useBottomScrollListener } from 'react-bottom-scroll-listener';
+import { Link } from 'react-router';
 
 const Watchlist: React.FC = () => {
     const { token } = useAuth();
@@ -70,6 +71,20 @@ const Watchlist: React.FC = () => {
         .map((p) => p.content)
         .reduce((l, r) => l.concat(r))
         .map((l, i) => <MiniListing key={i} type="watchlist" listing={l} />);
+
+    if (allListings.length == 0)
+        return (
+            <p className="text-secondary-3 text-center sm:text-lg">
+                Welcome to your "watchlist"!
+                <br />
+                There's nothing here right now but if you're interested in a
+                listing, you can hit the "Watch" button to save it here...
+                <br />
+                <Link to="/search" className="hover:underline">
+                    Let's go checkout what's on offer!
+                </Link>
+            </p>
+        );
     return <div className="*:mb-2 *:last:mb-0">{allListings}</div>;
 };
 
