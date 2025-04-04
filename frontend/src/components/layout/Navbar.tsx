@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
-import { LogIn, Mail, Menu, X } from 'lucide-react';
+import { Bookmark, LogIn, Mail, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
@@ -57,6 +57,11 @@ function MobileNav({
                         <Link to="/messages" aria-label="Go to messages">
                             <Button variant="secondary" className="w-full">
                                 Notifications
+                            </Button>
+                        </Link>
+                        <Link to="/watchlist" aria-label="Got to watchlist">
+                            <Button variant="tertiary" className="w-full">
+                                Watchlist
                             </Button>
                         </Link>
                         <Link to="/profile" aria-label="Go to profile">
@@ -121,6 +126,17 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
+                                <Link
+                                    to="/watchlist"
+                                    aria-label="Go to watchlist"
+                                >
+                                    <Bookmark
+                                        width={28}
+                                        height={28}
+                                        strokeWidth={2}
+                                        className="text-secondary-2"
+                                    />
+                                </Link>
                                 <Link
                                     to="/messages"
                                     aria-label="Go to messages"
