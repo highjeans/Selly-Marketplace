@@ -15,7 +15,7 @@
     --color-secondary-5: #d9c7ab;
     --color-green-1: #3e5b31;
     --color-yellow-1: #e4b636;
-    --color-red-1: #b66a6a;
+    --color-red-1: #e65747;
     --color-blue-1: #6a8d9b;
     --color-light-gray-1: #f0f0f0;
 }
@@ -41,4 +41,65 @@
         sans-serif;
     color: #ff0000;
     /* To avoid accidently not setting the color */
+}
+
+/* taken from https://react-hot-toast.com */
+@keyframes enter {
+    0% {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.animate-enter {
+    animation: enter 0.2s ease-out;
+}
+
+@keyframes leave {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    to {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+}
+
+.animate-leave {
+    animation: leave 0.15s ease-in forwards;
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-fadeIn {
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeOut {
+    0% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+.animate-fadeOut {
+    animation: fadeOut 0.2s ease-in forwards;
 }

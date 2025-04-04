@@ -19,6 +19,8 @@ import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { PublicListing } from '@/lib/types/Listing';
 import { twMerge } from 'tailwind-merge';
+import { useState } from 'react';
+import NewOfferDialogue from '@/components/offers/NewOfferDialogue';
 
 type PublicListingPictures = {
     picture: Blob;
@@ -211,6 +213,7 @@ export function Listing() {
     const params = useParams<{
         listingId: string;
     }>();
+    const [isOfferWOpen, setOfferWOpen] = useState(false);
     const listingId = params.listingId as string;
 
     const { isLoggedIn, token, user } = useAuth();
@@ -274,10 +277,20 @@ export function Listing() {
     const isAuthor = user != undefined && user.id == data.authorId;
 
     return (
-        <div className="flex flex-row flex-wrap gap-8">
-            <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
-                <Pictures listingId={listingId} isAuthor={isAuthor} />
-                {/*<div className="hidden flex-col gap-2 sm:flex">
+        <>
+            {isOfferWOpen && (
+                <NewOfferDialogue
+                    listingID={listingId}
+                    listingName={data.title}
+                    askingPrice={data.askingPrice}
+                    onClose={() => setOfferWOpen(false)}
+                />
+            )}
+
+            <div className="flex flex-row flex-wrap gap-8">
+                <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
+                    <Pictures listingId={listingId} isAuthor={isAuthor} />
+                    {/*<div className="hidden flex-col gap-2 sm:flex">
                     <h2 className="text-secondary-1 text-lg font-bold">
                         Similar Items
                     </h2>
@@ -298,166 +311,159 @@ export function Listing() {
                         <ExternalLink size="16" className="text-secondary-1" />
                     </div>
                 </div>*/}
-            </div>
-            <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
-                <div className="flex flex-col">
-                    <div className="justify-bewteen mb-1 flex flex-row items-center gap-2">
-                        <h1 className="text-secondary-1 mr-auto text-xl font-bold">
-                            {data.title}
-                        </h1>
-                        {isAuthor && (
-                            <div className="flex flex-row justify-end gap-1">
-                                <Button
-                                    variant="secondary"
-                                    onClick={() =>
-                                        navigate(
-                                            '/listings/' + listingId + '/edit'
-                                        )
-                                    }
-                                    className="flex items-center justify-center gap-2 px-4 py-[0.4rem]"
-                                >
-                                    <span className="leading-none">
-                                        Edit Details
-                                    </span>
-                                    <Pencil
-                                        aria-label="Edit details icon"
-                                        size="16"
-                                    />
-                                </Button>
-                                <Button
-                                    variant="danger"
-                                    onClick={() => deleteMutation.mutate()}
-                                    className="flex h-full items-center justify-center gap-2 p-[0.4rem]"
-                                >
-                                    {deleteMutation.status == 'loading' ? (
-                                        <Loader2
-                                            size="16"
-                                            className="animate-spin"
-                                        />
-                                    ) : (
-                                        <Trash2
-                                            aria-label="Delete listing"
-                                            size="16"
-                                        />
-                                    )}
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-
-                    <TagsViewer tags={data.tags} />
                 </div>
-                <div className="h-px bg-[#00000011]" />
-                <div
-                    className={twMerge(
-                        'flex flex-row items-center gap-2',
-                        data.authorId && 'cursor-pointer'
-                    )}
-                    onClick={() => {
-                        if (data.authorId)
-                            navigate('/profile/' + data.authorId);
-                    }}
-                >
-                    <Image
-                        src={'data:image/png;base64,' + data.authorAvatar}
-                        fallback={
-                            <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                                {isLoggedIn() && data.authorName!.length > 0
-                                    ? data.authorName![0].toUpperCase()
-                                    : '?'}
-                            </div>
-                        }
-                        className="h-10 w-10 cursor-pointer rounded-full"
-                        onClick={() => navigate(`/profile/${data!.authorId}`)}
-                        alt="Author's profile picture"
-                    />
+                <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
                     <div className="flex flex-col">
-                        <span className="text-secondary-1 text-sm font-semibold">
-                            {data.authorName || 'Anonymous'}
-                        </span>
-                        <span className="text-secondary-2 text-xs">
-                            99% positive feedback
-                        </span>
+                        <div className="justify-bewteen mb-1 flex flex-row items-center gap-2">
+                            <h1 className="text-secondary-1 mr-auto text-xl font-bold">
+                                {data.title}
+                            </h1>
+                            {isAuthor && (
+                                <div className="flex flex-row justify-end gap-1">
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() =>
+                                            navigate(
+                                                '/listings/' +
+                                                    listingId +
+                                                    '/edit'
+                                            )
+                                        }
+                                        className="flex items-center justify-center gap-2 px-4 py-[0.4rem]"
+                                    >
+                                        <span className="leading-none">
+                                            Edit Details
+                                        </span>
+                                        <Pencil
+                                            aria-label="Edit details icon"
+                                            size="16"
+                                        />
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        onClick={() => deleteMutation.mutate()}
+                                        className="flex h-full items-center justify-center gap-2 p-[0.4rem]"
+                                    >
+                                        {deleteMutation.status == 'loading' ? (
+                                            <Loader2
+                                                size="16"
+                                                className="animate-spin"
+                                            />
+                                        ) : (
+                                            <Trash2
+                                                aria-label="Delete listing"
+                                                size="16"
+                                            />
+                                        )}
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+
+                        <TagsViewer tags={data.tags} />
                     </div>
-                </div>
-                <div className="flex flex-col">
-                    <h2 className="text-secondary-3">Asking price</h2>
-                    <span className="text-secondary-1 text-4xl font-bold">
-                        £{data.askingPrice}
-                    </span>
-                </div>
-                <div className="flex w-full flex-col">
-                    <h2 className="text-secondary-1 text-lg font-bold">
-                        Description
-                    </h2>
-                    <p className="text-secondary-2 w-full flex-grow text-wrap break-words">
-                        {data.description}
-                    </p>
-                </div>
-                <div className="flex flex-col">
-                    <h2 className="text-secondary-1 text-lg font-bold">
-                        Specifics
-                    </h2>
-                    <div className="flex flex-row flex-wrap gap-x-2 gap-y-1">
-                        {data.specifics.map((specific, i) => (
-                            <div
-                                className="flex min-w-[250px] flex-grow basis-0 flex-row justify-between gap-1"
-                                key={i}
-                            >
-                                <span className="text-secondary-3 text-sm font-light">
-                                    {specific.name}
-                                </span>
-                                <span className="text-secondary-1 text-sm">
-                                    {specific.value}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                {isLoggedIn() && !isAuthor && (
-                    <div className="flex flex-row flex-wrap gap-2">
-                        <Button
-                            variant="primary"
-                            className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                            onClick={() =>
-                                navigate('/messages/' + data!.authorId)
+                    <div className="h-px bg-[#00000011]" />
+                    <div
+                        className={twMerge(
+                            'flex flex-row items-center gap-2',
+                            data.authorId && 'cursor-pointer'
+                        )}
+                        onClick={() => {
+                            if (data.authorId)
+                                navigate('/profile/' + data.authorId);
+                        }}
+                    >
+                        <Image
+                            src={'data:image/png;base64,' + data.authorAvatar}
+                            fallback={
+                                <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
+                                    {isLoggedIn() && data.authorName!.length > 0
+                                        ? data.authorName![0].toUpperCase()
+                                        : '?'}
+                                </div>
                             }
-                        >
-                            <Send
-                                aria-label="Message label"
-                                size="16"
-                                className="mr-2"
-                            />
-                            Message
-                        </Button>
-                        <Button
-                            variant="secondary"
-                            className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                            onClick={() => navigate('/offers/new/' + listingId)}
-                        >
-                            <Coins
-                                aria-label="Send offer icon"
-                                size="16"
-                                className="mr-2"
-                            />
-                            Send Offer
-                        </Button>
-                        {/*<Button
-                            variant="tertiary"
-                            className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                            disabled
-                        >
-                            <Bookmark
-                                aria-label="Save icon"
-                                size="16"
-                                className="mr-2"
-                            />
-                            Save
-                        </Button>*/}
-                        <WatchToggle listingId={listingId} />
+                            className="h-10 w-10 cursor-pointer rounded-full"
+                            onClick={() =>
+                                navigate(`/profile/${data!.authorId}`)
+                            }
+                            alt="Author's profile picture"
+                        />
+                        <div className="flex flex-col">
+                            <span className="text-secondary-1 text-sm font-semibold">
+                                {data.authorName || 'Anonymous'}
+                            </span>
+                            <span className="text-secondary-2 text-xs">
+                                99% positive feedback
+                            </span>
+                        </div>
                     </div>
-                )}
+                    <div className="flex flex-col">
+                        <h2 className="text-secondary-3">Asking price</h2>
+                        <span className="text-secondary-1 text-4xl font-bold">
+                            £{data.askingPrice}
+                        </span>
+                    </div>
+                    <div className="flex w-full flex-col">
+                        <h2 className="text-secondary-1 text-lg font-bold">
+                            Description
+                        </h2>
+                        <p className="text-secondary-2 w-full flex-grow text-wrap break-words">
+                            {data.description}
+                        </p>
+                    </div>
+                    <div className="flex flex-col">
+                        <h2 className="text-secondary-1 text-lg font-bold">
+                            Specifics
+                        </h2>
+                        <div className="flex flex-row flex-wrap gap-x-2 gap-y-1">
+                            {data.specifics.map((specific, i) => (
+                                <div
+                                    className="flex min-w-[250px] flex-grow basis-0 flex-row justify-between gap-1"
+                                    key={i}
+                                >
+                                    <span className="text-secondary-3 text-sm font-light">
+                                        {specific.name}
+                                    </span>
+                                    <span className="text-secondary-1 text-sm">
+                                        {specific.value}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    {isLoggedIn() && !isAuthor && (
+                        <div className="flex flex-row flex-wrap gap-2">
+                            <Button
+                                variant="primary"
+                                className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                                onClick={() =>
+                                    navigate('/messages/' + data!.authorId)
+                                }
+                            >
+                                <Send
+                                    aria-label="Message label"
+                                    size="16"
+                                    className="mr-2"
+                                />
+                                Message
+                            </Button>
+                            <Button
+                                variant="secondary"
+                                className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
+                                onClick={() => setOfferWOpen(true)}
+                            >
+                                <Coins
+                                    aria-label="Send offer icon"
+                                    size="16"
+                                    className="mr-2"
+                                />
+                                Send Offer
+                            </Button>
+                            <WatchToggle listingId={listingId} />
+                        </div>
+                    )}
+                </div>
             </div>
-        </div>
+        </>
     );
 }

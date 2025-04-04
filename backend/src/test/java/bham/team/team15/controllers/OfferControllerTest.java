@@ -56,7 +56,7 @@ public class OfferControllerTest {
         this.offerService = new OfferService(this.offerRepository);
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(
-                        new OfferRouteController(userService, offerService, listingRepository, reviewRepository))
+                        new OfferRouteController(userService, offerService,offerRepository, listingRepository, reviewRepository))
                 .build();
 
         this.user = new User();
@@ -72,6 +72,8 @@ public class OfferControllerTest {
                 12.0);
 
         this.mapper = new ObjectMapper();
+        when(this.listingRepository.findByPublicId(this.offerVM.getListingPubID()))
+            .thenReturn(Optional.of(this.listing));
 
         when(this.userService.getUser(null)).thenReturn(Optional.of(this.user));
         // increment this.offerCount
@@ -95,8 +97,6 @@ public class OfferControllerTest {
 
         // doReturn(11L).when(this.offerRepository).countOfferByUserAndMadeAtAfter(any(User.class),
         // any(Date.class));
-        when(this.listingRepository.findByPublicId(this.offerVM.getListingPubID()))
-                .thenReturn(Optional.of(this.listing));
         String json = this.mapper.writeValueAsString(this.offerVM);
         System.out.println(json);
         for (int i = 0; i < 10; i++) {
