@@ -15,7 +15,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.exceptions.misusing.PotentialStubbingProblem;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -57,7 +56,8 @@ public class OfferControllerTest {
         this.offerService = new OfferService(this.offerRepository);
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(
-                        new OfferRouteController(userService, offerService,offerRepository, listingRepository, reviewRepository))
+                        new OfferRouteController(userService, offerService, offerRepository, listingRepository,
+                                reviewRepository))
                 .build();
 
         this.user = new User();
@@ -74,7 +74,7 @@ public class OfferControllerTest {
 
         this.mapper = new ObjectMapper();
         when(this.listingRepository.findByPublicId(this.offerVM.getListingPubID()))
-            .thenReturn(Optional.of(this.listing));
+                .thenReturn(Optional.of(this.listing));
 
         when(this.userService.getUser(null)).thenReturn(Optional.of(this.user));
         // increment this.offerCount

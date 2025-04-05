@@ -39,7 +39,6 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
 
     List<Offer> listing(Listing listing);
 
-
     @Modifying
     @Transactional
     @Query("""
@@ -48,4 +47,8 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
                     WHERE o.listing = :listing AND o.state = 'PENDING'
             """)
     void declineAllOffersByListing(Listing listing);
+
+    Page<Offer> getAllByUserAndStateOrderByMadeAtDesc(User user, Offer.OfferState state, Pageable pageable);
+
+    Page<Offer> getAllByListing_UserAndStateOrderByMadeAtDesc(User user, Offer.OfferState state, Pageable pageable);
 }
