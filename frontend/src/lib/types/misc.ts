@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { capitalize } from '../util';
 
 export class HttpError extends Error {
     code: number;
@@ -46,7 +47,7 @@ export enum PaymentMethod {
 }
 export function PMToString(pm: PaymentMethod): string {
     if (!pm) return pm;
-    return pm[0] + pm.substring(1).toLowerCase();
+    return capitalize(pm);
 }
 
 export enum SearchType {

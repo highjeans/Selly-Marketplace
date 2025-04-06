@@ -242,6 +242,11 @@ public class OfferRouteController {
         }
 
         // check that user hasn't already got an active offer for the same price
+        long sameOffers = this.offerRepository.countOfferByUserAndListingAndPriceAndState(user, listing,
+                offerVM.getPrice(), Offer.OfferState.PENDING);
+        if (sameOffers > 0) {
+            return ResponseEntity.badRequest().body("You already have an active offer of the same price!");
+        }
 
         // check that user has not created more than 10 offers in the last 24 hours on
         // the same listing
