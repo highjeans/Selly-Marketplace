@@ -16,6 +16,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import bham.team.team15.entities.Offer.OfferState;
 
 @Repository
 public interface OfferRepository extends JpaRepository<Offer, UUID> {
@@ -51,4 +52,10 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
     Page<Offer> getAllByUserAndStateOrderByMadeAtDesc(User user, Offer.OfferState state, Pageable pageable);
 
     Page<Offer> getAllByListing_UserAndStateOrderByMadeAtDesc(User user, Offer.OfferState state, Pageable pageable);
+
+    long countOfferByUserAndState(User user, OfferState state);
+
+    long countOfferByListing_UserAndState(User listing_User, OfferState state);
+
+    long countOfferByUserAndListingAndMadeAtAfter(User user, Listing listing, Date madeAt);
 }

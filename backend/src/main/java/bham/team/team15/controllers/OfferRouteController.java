@@ -44,12 +44,15 @@ public class OfferRouteController {
 
     public class OfferPage {
         public List<OfferCardDTO> offers;
+        public int elemCount;
+        // set to a value less than 0 to indicate errors
         public int pageCount;
         public String error;
 
-        public OfferPage(List<OfferCardDTO> offers, int pageCount, String error) {
+        public OfferPage(List<OfferCardDTO> offers, int pageCount, int elemCount, String error) {
             this.offers = offers;
             this.pageCount = pageCount;
+            this.elemCount = elemCount;
             this.error = error;
         }
     }
@@ -78,7 +81,7 @@ public class OfferRouteController {
         } catch (NumberFormatException e) {
             // if the page number can't be parsed as an integer it can't be a good request
             return ResponseEntity.badRequest().body(
-                    new OfferPage(null, -1, "Invalid page number"));
+                    new OfferPage(null, -1, -1, "Invalid page number"));
         }
 
         // default page size of 5 pages
@@ -88,6 +91,7 @@ public class OfferRouteController {
                 offers.getContent().stream()
                         .map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()),
                 offers.getTotalPages(),
+                (int) offers.getTotalElements(),
                 ""));
     }
 
@@ -124,16 +128,18 @@ public class OfferRouteController {
         } catch (NumberFormatException e) {
             // if the page number can't be parsed as an integer it can't be a good request
             return ResponseEntity.badRequest().body(
-                    new OfferPage(null, -1, "Invalid page number"));
+                    new OfferPage(null, -1, -1, "Invalid page number"));
         }
 
         // default page size of 5 pages
         Pageable pr = PageRequest.of(page_int, 5);
+        System.out.println("Running query now");
         Page<Offer> offers = offerRepository.getAllByListing_UserAndStateOrderByMadeAtDesc(user, state, pr);
         return ResponseEntity.ok(new OfferPage(
                 offers.getContent().stream()
                         .map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()),
                 offers.getTotalPages(),
+                (int) offers.getTotalElements(),
                 ""));
     }
 
@@ -235,13 +241,16 @@ public class OfferRouteController {
             listing = listingOptional.get();
         }
 
-        // check that user has not created more than 10 offers in the last 24 hours
+        // check that user hasn't already got an active offer for the same price
+
+        // check that user has not created more than 10 offers in the last 24 hours on
+        // the same listing
         Instant yesterday_instant = Instant.now().minus(1, ChronoUnit.DAYS);
         Date yesterday = Date.from(yesterday_instant);
-        long offersMadeIn24H = this.offerRepository.countOfferByUserAndMadeAtAfter(user, yesterday);
+        long offersMadeIn24H = this.offerRepository.countOfferByUserAndListingAndMadeAtAfter(user, listing, yesterday);
         if (offersMadeIn24H >= 10) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                    .body("You can only make a maximum of 10 offers per day!");
+                    .body("You can only make a maximum of 10 offers on this listing per day!");
         }
 
         // check that the user isn't making an offer to themselves
