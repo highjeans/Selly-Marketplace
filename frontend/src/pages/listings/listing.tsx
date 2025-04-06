@@ -215,14 +215,15 @@ export function Listing() {
 
     return (
         <>
-            {isOfferWOpen && (
+            {
                 <NewOfferDialogue
                     listingID={listingId}
                     listingName={data.title}
                     askingPrice={data.askingPrice}
+                    isOpen={isOfferWOpen}
                     onClose={() => setOfferWOpen(false)}
                 />
-            )}
+            }
 
             <div className="flex flex-row flex-wrap gap-8">
                 <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
