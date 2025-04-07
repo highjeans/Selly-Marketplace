@@ -1,6 +1,6 @@
 import { twMerge } from 'tailwind-merge';
 import clsx from 'clsx';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+// import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 type Props = {
     page: number;
@@ -8,6 +8,12 @@ type Props = {
     className?: string;
     setPage: (page: number) => void;
 };
+// modify to change number of select buttons
+// You might want to use an odd number for this ;)
+const showPages = 5;
+// number of buttons to left and right of selected
+const lrButtons = Math.floor(showPages / 2);
+
 export default function PageSelector({
     page,
     totalPages,
@@ -17,22 +23,13 @@ export default function PageSelector({
     // have it more similar to an index
     totalPages -= 1;
 
-    const showPages = 5;
-    const half = Math.floor(showPages / 2);
     return (
         // TODO: make sure total pages is 1 more than the page index
         <div className={twMerge('flex flex-row justify-center', className)}>
             <div className="bg-secondary-5 rounded-xl">
-                {page <= half ? null : (
-                    <ChevronLeft
-                        className="text-secondary-1 cursor-pointer"
-                        onClick={() => setPage(page - 1)}
-                    />
-                )}
                 {(() => {
-                    // FIXME: all this logic is completely broken, fix for later but this is bootleg functional
                     const pbs = [];
-                    for (let i = -half; i < showPages - half; i++) {
+                    for (let i = page - lrButtons; i <= page + lrButtons; i++) {
                         pbs.push(
                             <PageButton
                                 n={i}
@@ -44,12 +41,6 @@ export default function PageSelector({
                     }
                     return pbs;
                 })()}
-                {page < showPages - half ? null : (
-                    <ChevronRight
-                        className="text-secondary-1 cursor-pointer"
-                        onClick={() => setPage(page + 1)}
-                    />
-                )}
             </div>
         </div>
     );
@@ -81,10 +72,12 @@ function PageButton({
                     : 'text-secondary-1',
                 n <= selected ? 'rounded-tl-xl rounded-bl-xl' : '',
                 n >= selected ? 'rounded-tr-xl rounded-br-xl' : '',
-                n > selected && n !== max
+                n > selected && n < selected + lrButtons && n !== max
                     ? 'border-r-secondary-4 border-r-1'
                     : '',
-                n < selected && n !== 0 ? 'border-l-secondary-4 border-l-1' : ''
+                n < selected && n > selected - lrButtons && n !== 0
+                    ? 'border-l-secondary-4 border-l-1'
+                    : ''
             )}
         >
             {n + 1}

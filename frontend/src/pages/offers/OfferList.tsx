@@ -85,16 +85,25 @@ export default function OfferList({
         <>
             <Collapsible title={title} collapsed={false} {...props}>
                 <div className="flex flex-col gap-2">
+                    {data!.pageCount > 1 && (
+                        <PageSelector
+                            page={pageNumber}
+                            totalPages={data!.pageCount}
+                            setPage={setPageNumber}
+                        />
+                    )}
                     {replaceWithText(
                         data!.offers.map(toMiniListing),
                         emptyText,
                         0
                     )}
-                    <PageSelector
-                        page={pageNumber}
-                        totalPages={data!.pageCount}
-                        setPage={setPageNumber}
-                    />
+                    {data!.pageCount > 1 && (
+                        <PageSelector
+                            page={pageNumber}
+                            totalPages={data!.pageCount}
+                            setPage={setPageNumber}
+                        />
+                    )}
                 </div>
             </Collapsible>
         </>
