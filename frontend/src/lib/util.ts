@@ -17,3 +17,7 @@ export const urlFromKey = (queryKey: string[]): string => {
 export function capitalize(text: string): string {
     return text[0].toUpperCase() + text.substring(1).toLowerCase();
 }
+
+export function clamp(min: number, max: number, n: number): number {
+    return Math.min(Math.max(n, min), max);
+}
