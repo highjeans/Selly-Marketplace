@@ -133,7 +133,6 @@ public class OfferRouteController {
 
         // default page size of 5 pages
         Pageable pr = PageRequest.of(page_int, 5);
-        System.out.println("Running query now");
         Page<Offer> offers = offerRepository.getAllByListing_UserAndStateOrderByMadeAtDesc(user, state, pr);
         return ResponseEntity.ok(new OfferPage(
                 offers.getContent().stream()
