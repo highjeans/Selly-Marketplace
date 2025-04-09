@@ -144,7 +144,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 
             <div
                 ref={right}
-                className="flex h-full w-full flex-col rounded-br-xl rounded-bl-xl p-3 sm:rounded-tr-xl sm:rounded-bl-none"
+                className="border-secondary-5 flex h-full min-h-48 w-full flex-col rounded-br-xl rounded-bl-xl border-x-1 border-b-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0"
             >
                 <Link
                     to={`/listings/${info.pubID}`}
