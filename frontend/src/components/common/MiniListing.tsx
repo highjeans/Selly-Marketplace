@@ -110,7 +110,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 
     return (
         <div className="bg-primary-5 flex overflow-hidden rounded-xl">
-            <div className="flex w-full flex-col sm:max-h-48 sm:flex-row">
+            <div className="flex w-full flex-col sm:flex-row">
                 <Thumbnail pubid={info.pubID} />
 
                 <div className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0">
@@ -148,7 +148,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 };
 
 const imageClassName =
-    'overflow-y-clip min-h-48 h-48 w-full sm:w-96 sm:h-full sm:overflow-y-clip sm:object-cover';
+    'overflow-y-clip min-h-48 h-48 w-full sm:max-w-58 sm:h-full sm:overflow-y-clip sm:object-cover';
 const Thumbnail: React.FC<{ pubid: string }> = ({ pubid }) => {
     const { data, status } = useQuery({
         queryKey: `listing-thumbnail/${pubid}`,

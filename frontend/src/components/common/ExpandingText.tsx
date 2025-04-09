@@ -35,7 +35,9 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
     return (
         <Button
             className={twMerge(
-                'text-secondary-4 relative h-fit w-fit cursor-pointer overflow-hidden rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-90 disabled:cursor-not-allowed ' +
+                // FIX: overflow-hidden cuts off text in /offers/made and received, message used: "hello world"
+                // Temporary solution: remove overflow-hidden
+                'text-secondary-4 relative h-fit w-fit cursor-pointer rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-90 disabled:cursor-not-allowed ' +
                     (shouldClamp ? '' : 'pointer-events-none'),
                 className
             )}

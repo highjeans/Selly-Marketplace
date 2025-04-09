@@ -18,3 +18,10 @@ export type OfferCardDTO = {
     listingPubID: string;
     offerState: OfferState;
 };
+
+export type OfferPage = {
+    offers: OfferCardDTO[];
+    elemCount: number;
+    pageCount: number;
+    error: string;
+};
