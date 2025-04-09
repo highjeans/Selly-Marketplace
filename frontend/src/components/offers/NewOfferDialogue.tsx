@@ -1,5 +1,4 @@
 // import { zodResolver } from "@hookform/resolvers/zod";
-import clsx from 'clsx';
 import env from '@/lib/env';
 import { z } from 'zod';
 import Input from '@/components/common/Input';
@@ -10,7 +9,7 @@ import { PaymentMethod, PMToString } from '@/lib/types/misc';
 import { defClassName as priceClassName } from '@/components/common/Price';
 import { FieldError, SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useImperativeHandle, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Loading } from '../common/Loading';
 import { Select, SelectItem } from '../common/Select';
@@ -18,6 +17,7 @@ import toast from 'react-hot-toast';
 import { XIcon } from 'lucide-react';
 import { buildStyles, CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
+import { Dialog, DialogPanel, DialogBackdrop } from '@headlessui/react';
 
 const zprice = z
     .number({ message: 'Please enter a valid number' })
@@ -37,6 +37,7 @@ export interface NewOfferDialogueProps {
     listingName: string;
     askingPrice: number;
     listingID: string;
+    isOpen: boolean;
     onClose: () => void;
 }
 
@@ -49,6 +50,7 @@ const errorMessage = (field: FieldError | undefined): JSX.Element => {
 
 const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
     listingName,
+    isOpen,
     askingPrice,
     listingID,
     onClose,
@@ -63,21 +65,38 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
         register,
         handleSubmit,
         formState: { isSubmitting, isValid, errors },
+        setValue,
+        trigger,
+        getValues,
         clearErrors,
     } = useForm<TNewOfferData>({
         resolver: zodResolver(NewOfferData),
         mode: 'onChange',
         reValidateMode: 'onChange',
+        defaultValues: {
+            paymentMethod: PaymentMethod.CASH,
+            price: askingPrice,
+            message: '',
+        },
     });
 
-    const close = () => {
-        if (isClosing) {
-            return;
+    // trigger a re-render so validation is verified properly
+    // Why?: Essentially this form is already valid by default however RHF
+    // considers values invalid by default (see: https://github.com/orgs/react-hook-form/discussions/8147)
+    // and this would mean on first render the user wouldnt just be able to submit that
+    useEffect(() => {
+        trigger();
+    }, [trigger]);
+
+    // prevent NaN
+    const _onClose = () => {
+        const price: number = getValues('price');
+        if (isNaN(price)) {
+            setValue('price', askingPrice);
         }
-        setIsClosing(true);
-        setTimeout(onClose, 150);
+        onClose();
     };
-    const [isClosing, setIsClosing] = useState(false);
+
     const submit: SubmitHandler<TNewOfferData> = async (data) => {
         toast.promise(
             // send offer
@@ -113,7 +132,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                 },
             }
         );
-        close();
+        _onClose();
     };
 
     // https://react-hook-form.com/faqs#Howtosharerefusage
@@ -125,21 +144,17 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
         (messageRef.current?.value.length || 0) / MAX_CHAR_COUNT,
         1.0
     );
+    console.log('submitting: ' + isSubmitting + '\nvalid: ' + isValid);
 
     return (
-        <>
-            <div
-                className={clsx(
-                    isClosing ? 'animate-fadeOut' : 'animate-fadeIn',
-                    'fixed top-0 right-0 bottom-0 left-0 z-999 h-full w-full bg-[#00000066]'
-                )}
-                onClick={close}
+        <Dialog open={isOpen} onClose={_onClose}>
+            <DialogBackdrop
+                transition
+                className="fixed inset-0 bg-[#000000] opacity-30 transition-opacity duration-300 data-[closed]:opacity-0"
             />
-            <div
-                className={clsx(
-                    isClosing ? 'animate-leave' : 'animate-enter',
-                    'bg-primary-4 fixed left-1/2 z-1000 flex h-full w-full -translate-x-1/2 transform flex-col items-center rounded-lg px-4 py-4 sm:top-1/8 sm:h-auto sm:w-auto'
-                )}
+            <DialogPanel
+                transition
+                className="bg-primary-4 fixed top-1/8 left-1/2 flex h-full w-full -translate-x-1/2 flex-col rounded-xl p-4 opacity-100 transition-[opacity,scale,translate] duration-200 data-[closed]:translate-y-full data-[closed]:opacity-0 sm:left-1/2 sm:h-auto sm:w-auto data-[closed]:sm:top-1/8 data-[closed]:sm:translate-y-0 data-[closed]:sm:scale-95"
             >
                 <div className="flex w-full flex-row items-center">
                     <h2 className="text-secondary-1 w-full text-lg font-semibold">
@@ -147,7 +162,7 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                     </h2>
                     <XIcon
                         className="text-secondary-1 cursor-pointer"
-                        onClick={close}
+                        onClick={_onClose}
                     />
                 </div>
 
@@ -168,7 +183,6 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                                     ' rounded-none border-0 bg-transparent px-0 py-0 focus:ring-0'
                                 }
                                 {...register('price', { valueAsNumber: true })}
-                                defaultValue={askingPrice}
                                 placeholder={askingPriceString}
                                 id="price"
                                 onKeyDown={(e) => {
@@ -257,8 +271,9 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
                         {!isSubmitting ? 'Make Offer' : <Loading />}
                     </Button>
                 </form>
-            </div>
-        </>
+            </DialogPanel>
+            <DialogBackdrop className="z-999 bg-[#00000070]" />
+        </Dialog>
     );
 };
 

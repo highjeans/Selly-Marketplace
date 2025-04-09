@@ -2,7 +2,7 @@ import { Button } from '@headlessui/react';
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-type Props = {
+export type Props = {
     title: string;
     collapsed?: boolean;
     children?: React.ReactNode;
@@ -12,12 +12,13 @@ export default function Collapsible({
     title,
     collapsed = false,
     children,
+    ...props
 }: Props) {
     // TODO: get fred to review
     const [isCollapsed, setCollapsed] = useState(collapsed);
 
     return (
-        <div>
+        <div {...props}>
             <Button
                 className="mb-2 flex w-full cursor-pointer flex-row items-center gap-2 rounded-md p-2 transition-all duration-200 ease-in-out hover:backdrop-brightness-95"
                 onClick={() => setCollapsed(!isCollapsed)}

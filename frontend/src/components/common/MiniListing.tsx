@@ -139,12 +139,12 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
     }, [imgHeight]);
 
     return (
-        <div className="bg-primary-5 relative flex w-full flex-col rounded-xl sm:flex-row">
+        <div className="bg-primary-5 border-secondary-5 relative flex w-full flex-col rounded-xl border-x-1 border-b-1 sm:flex-row sm:border-t-1 sm:border-l-0">
             <Thumbnail ref={left} pubId={info.pubID} />
 
             <div
                 ref={right}
-                className="border-secondary-5 flex h-full w-full flex-col rounded-br-xl rounded-bl-xl border-r-1 border-b-1 border-l-1 p-3 sm:rounded-tr-xl sm:rounded-bl-none sm:border-t-1 sm:border-l-0"
+                className="flex h-full w-full flex-col rounded-br-xl rounded-bl-xl p-3 sm:rounded-tr-xl sm:rounded-bl-none"
             >
                 <Link
                     to={`/listings/${info.pubID}`}

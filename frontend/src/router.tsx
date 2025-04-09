@@ -55,24 +55,30 @@ function Router() {
                         />
                     </Route>
 
-                    <Route
-                        path="offers/received"
-                        element={
-                            <QueryOffers
-                                title="Received offers"
-                                queryKey={['offer', 'received']}
-                            />
-                        }
-                    />
-                    <Route
-                        path="offers/made"
-                        element={
-                            <QueryOffers
-                                title="Made offers"
-                                queryKey={['offer', 'made']}
-                            />
-                        }
-                    />
+                    {/* Offers {{{ */}
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="offers/received"
+                            element={
+                                <QueryOffers
+                                    title="Received offers"
+                                    queryKey={['offer', 'received']}
+                                />
+                            }
+                        />
+                    </Route>
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="offers/made"
+                            element={
+                                <QueryOffers
+                                    title="Made offers"
+                                    queryKey={['offer', 'made']}
+                                />
+                            }
+                        />
+                    </Route>
+                    {/* Offers }}} */}
 
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
