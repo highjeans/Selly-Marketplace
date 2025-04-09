@@ -133,13 +133,13 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
         setImgHeight(`max(${px},calc(var(--spacing)*48))`);
     };
     useEffect(() => {
-        if (!left.current /*  || !window.matchMedia("").matches */) return;
+        if (!left.current) return;
         if (!window.matchMedia('(width >= 40rem)').matches) return;
         left.current.style.height = imgHeight;
     }, [imgHeight]);
 
     return (
-        <div className="bg-primary-5 border-secondary-5 relative flex w-full flex-col rounded-xl border-x-1 border-b-1 sm:flex-row sm:border-t-1 sm:border-l-0">
+        <div className="bg-primary-5 relative flex w-full flex-col rounded-xl sm:flex-row">
             <Thumbnail ref={left} pubId={info.pubID} />
 
             <div
