@@ -78,8 +78,6 @@ export default function OfferList({
         );
     }
 
-    // FIXME: elemCount is incorrect or being updated incorrecly
-    // a tiny bit messy but readable enough right?
     const title = `${cprops?.title || 'Offer list'}${showCount && data!.elemCount > 0 ? ` (${data!.elemCount})` : ''}`;
     return (
         <>

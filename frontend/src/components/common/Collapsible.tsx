@@ -14,7 +14,6 @@ export default function Collapsible({
     children,
     ...props
 }: Props) {
-    // TODO: get fred to review
     const [isCollapsed, setCollapsed] = useState(collapsed);
 
     return (
