@@ -38,7 +38,6 @@ export default function PageSelector({
         left_buttons += maxLeftRight - right_buttons;
 
     return (
-        // TODO: make sure total pages is 1 more than the page index
         <div
             className={twMerge(
                 'flex flex-row items-center justify-center',
