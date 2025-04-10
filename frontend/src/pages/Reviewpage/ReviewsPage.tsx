@@ -60,6 +60,17 @@ const ReviewsPage: React.FC = () => {
         string
     >(queryProps);
 
+    const reviewQuery = useQuery<ReviewItemType[], string>({
+        queryKey: ['reviews', revieweeId],
+        queryFn: async () => {
+            if (!revieweeId) throw new Error('No revieweeId provided!');
+            const res = await fetch(`${env.VITE_API_URL}/reviews/reviewee/${revieweeId}`);
+            if (!res.ok) throw new Error('Failed to fetch reviews');
+            return await res.json();
+        },
+        enabled: !!revieweeId,
+    });
+
     if (!revieweeId) return <p>No revieweeId provided!</p>;
 
     // TODO: Better error handling
@@ -111,7 +122,7 @@ const ReviewsPage: React.FC = () => {
                 </div>
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
-                        <UserProfile {...results.data} />
+                        <UserProfile {...results.data} reviewCount={reviewQuery.data?.length || 0}/>
                     </div>
                     <div className={styles.rightColumn}>
                         {canLeaveReview && !showForm && (

@@ -35,6 +35,8 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
     const starRatingRef = useRef<HTMLInputElement>(null);
     const saveRef = useRef<HTMLButtonElement>(null);
     const cancelRef = useRef<HTMLButtonElement>(null);
+    const editRef = useRef<HTMLButtonElement>(null);
+    const deleteRef = useRef<HTMLButtonElement>(null);
 
     const handleDelete = () => {
         onDelete(review.reviewId);
@@ -66,12 +68,27 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             <span
                                 className={styles.icon}
                                 onClick={handleEditClick}
+                                autoFocus
+                                onKeyDown={(e) => {
+                                    if (e.key === 'ArrowRight') {
+                                        e.preventDefault();
+                                        deleteRef.current?.focus();
+                                    }
+                                }}
+
+
                             >
                                 Edit
                             </span>
                             <span
                                 className={styles.icon}
                                 onClick={handleDelete}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'ArrowLeft') {
+                                        e.preventDefault();
+                                        editRef.current?.focus();
+                                    }
+                                }}
                             >
                                 Delete
                             </span>
