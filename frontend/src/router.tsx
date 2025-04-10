@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Link, Route, Routes } from 'react-router';
 
 import RootLayout from '@/layouts/root';
 
@@ -77,6 +77,32 @@ function Router() {
                             }
                         />
                     </Route>
+                    {/* TODO: improve before m3 */}
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="offers"
+                            element={
+                                <>
+                                    <h1 className="text-secondary-1 text-2xl font-bold">
+                                        Offers
+                                    </h1>
+                                    <Link
+                                        to="made"
+                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                    >
+                                        Made
+                                    </Link>
+                                    <Link
+                                        to="received"
+                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                    >
+                                        Received
+                                    </Link>
+                                </>
+                            }
+                        />
+                    </Route>
+
                     {/* Offers }}} */}
 
                     <Route path="listings/:listingId">
