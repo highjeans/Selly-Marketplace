@@ -75,8 +75,6 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                                         deleteRef.current?.focus();
                                     }
                                 }}
-
-
                             >
                                 Edit
                             </span>
