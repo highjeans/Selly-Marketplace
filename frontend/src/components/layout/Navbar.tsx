@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
-import { LogIn, Mail, Menu, X } from 'lucide-react';
+import { BadgeDollarSignIcon, LogIn, Mail, MenuIcon, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
@@ -121,6 +121,14 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
+                                <Link to="/offers">
+                                    <BadgeDollarSignIcon
+                                        size={28}
+                                        strokeWidth={2}
+                                        className="text-secondary-2 overflow-show cursor-pointer"
+                                        aria-label="Offers"
+                                    />
+                                </Link>
                                 <Link
                                     to="/messages"
                                     aria-label="Go to messages"
@@ -152,7 +160,7 @@ function Nav() {
                         )}
                     </div>
                     <div className="flex sm:hidden">
-                        <Menu
+                        <MenuIcon
                             className="text-secondary-1"
                             onClick={() => setMobileNavOpen(!mobileNavOpen)}
                         />
