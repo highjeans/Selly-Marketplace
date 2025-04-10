@@ -34,7 +34,7 @@ public class MessageService {
 
     @Transactional
     public void sendMessage(@NotNull String message, @NotNull User sender, @NotNull User receiver) {
-        messageRepository.save(new Message(sender, receiver, message, Instant.now(), false, false));
+        messageRepository.save(new Message(sender, receiver, message, Instant.now(), false, false, true));
     }
 
     @Transactional

@@ -24,17 +24,19 @@ public class Message {
     private Instant timestamp;
     private boolean isModified;
     private boolean isRead;
+    private boolean isEncrypted;
 
     public Message() {
     }
 
-    public Message(User sender, User receiver, String message, Instant timestamp, boolean isModified, boolean isRead) {
+    public Message(User sender, User receiver, String message, Instant timestamp, boolean isModified, boolean isRead, boolean isEncrypted) {
         this.sender = sender;
         this.receiver = receiver;
         this.message = message;
         this.timestamp = timestamp;
         this.isModified = isModified;
         this.isRead = isRead;
+        this.isEncrypted = isEncrypted;
     }
 
     public UUID getId() {
@@ -91,5 +93,13 @@ public class Message {
 
     public void setRead(boolean read) {
         isRead = read;
+    }
+
+    public boolean isEncrypted() {
+        return isEncrypted;
+    }
+
+    public void setEncrypted(boolean encrypted) {
+        isEncrypted = encrypted;
     }
 }

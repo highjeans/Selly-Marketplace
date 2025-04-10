@@ -14,6 +14,8 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    // TODO: Add public key
+    private String publicKey = "";
 
     private String fullName;
     private String email;
@@ -51,6 +53,14 @@ public class User implements Serializable {
 
     public void setId(UUID id) {
         this.id = id;
+    }
+
+    public String getPublicKey() {
+        return publicKey;
+    }
+
+    public void setPublicKey(String publicKey) {
+        this.publicKey = publicKey;
     }
 
     public String getFullName() {
