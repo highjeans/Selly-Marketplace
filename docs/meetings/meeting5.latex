@@ -1,0 +1,37 @@
+\documentclass[
+    meeting-number=5,
+    location=UG04,
+    meeting-lead=Joshua,
+    meeting-lead=Joshua,
+    attendees={Vivan, Hux, Jamal, Joshua, Frederick, Muaz, Sam},
+    ext-attendees={}
+    next-datetime={Friday, 28th March, 2025},
+    next-location={Y9 UG04}
+]{meeting}
+
+\begin{meeting}
+    \begin{agenda}
+        \item Decide how to rank S3
+        \item Create a reasonable (initial) ranking
+    \end{agenda}
+    \section{Discussion:}
+    \subsection{Ranking:}
+    \textit{Note}: scripts have little weight (as we will have to iterate and improve them together regardless) and use of TTS does not play a part since the group as a whole only realised it was necessary to record a few hours before submission deadline.
+
+    \begin{itemize}
+        \item[1.0]\textbf{Jamal}: Made large improvements since the last submission, e.g. allowing for users to view other users profiles. Good accessibility as well as mobile support. Needs minor accessibility improvements to get a perfect lighthouse score.
+        \item[1.01]\textbf{Muaz}: Significant improvement to the quality and completeness of their entity. Has very good accessibility as well as mobile support.
+        \item[1.03]\textbf{Josh}: Entity is very near complete, with good accessibility along with a complex yet nice UI. Needs a few small accessibility improvements and if possible an improved mobile experience.
+        \item[1.05]\textbf{Frederick}: Majority of his work was done before S3 and so there was little technical work done here, leading to a lower effort score. Could have potentially looked for other non entity features to work on during this time. Very good document and finalised entity.
+        \item[1.06]\textbf{Samuel}: Made decent progress but still incomplete. Needs to work on backend constraints and improve accessibility.
+        \item[1.08]\textbf{Vivan}: All of the most important work had been completed before S3. Good technical work was carried out here, with visible UI improvements as well as addition of mobile friendly UI among other accessibility features. The entity is currently incomplete, with no way to update or delete the entity through the frontend. Document seems somewhat rushed (e.g. no accessibility evidence really shown beyond mobile UI).
+        \item[1.1]\textbf{Hux}: Got a lot of technical work done and has completed their entity. They had put more effort in previously however leading to less here. Caused problems through conflicting code due to lack of communication. Could have done with spending more time on their document, fleshing it out properly.
+    \end{itemize}
+
+    Samuel and those above him all have good documents, with nearly nothing missing or lacking in quality.
+    \begin{actions}
+        \action{Hux} Formally write up the S3 ranking.
+        \action{Everyone} Consider what needs to be done for M3 so we can
+        effectively plan it next meeting.
+    \end{actions}
+\end{meeting}
