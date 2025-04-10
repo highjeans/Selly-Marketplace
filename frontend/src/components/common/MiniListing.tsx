@@ -295,6 +295,7 @@ const UserInfo: React.FC<{
                     </div>
                 }
                 className={twMerge(iconsSize, 'rounded-full')}
+                alt="Profile picture of the listing's owner"
                 key={makerId}
             />
             <p className="text-secondary-1 line-clamp-1 font-semibold decoration-2 group-hover:underline">
@@ -443,7 +444,11 @@ const WatchlistButtons: React.FC<{ pubID: string }> = ({ pubID }) => {
                 variant="tertiary"
                 className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
             >
-                <BookmarkMinus size={16} className="mr-2" />
+                <BookmarkMinus
+                    size={16}
+                    className="mr-2"
+                    aria-label="Remove from watchlist."
+                />
                 Unwatch
             </Button>
             <Button
