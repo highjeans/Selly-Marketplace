@@ -1,17 +1,19 @@
 import highlight from '@/lib/highlight';
 import { Button } from '@headlessui/react';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 
 export interface ExpandingTextProps {
     text: string;
     className?: string;
     bolding?: string;
+    onToggle?: () => void;
 }
 const ExpandingText: React.FC<ExpandingTextProps> = ({
     text,
     className,
     bolding,
+    onToggle,
 }) => {
     // const line_number = 2;
     const [shouldClamp, setShouldClamp] = useState(false);
@@ -28,6 +30,8 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
         }
     }, [textRef]);
 
+    useEffect(() => onToggle?.(), [isClamped]);
+
     const inner = !bolding
         ? text
         : highlight(text, bolding, shouldClamp && isClamped);
@@ -41,7 +45,7 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
                     (shouldClamp ? '' : 'pointer-events-none'),
                 className
             )}
-            onClick={setClamped.bind(undefined, !isClamped)}
+            onClick={(_) => setClamped((c) => !c)}
         >
             <p
                 ref={textRef}

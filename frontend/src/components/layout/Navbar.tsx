@@ -1,6 +1,13 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
-import { BadgeDollarSignIcon, LogIn, Mail, MenuIcon, X } from 'lucide-react';
+import {
+    Bookmark,
+    BadgeDollarSignIcon,
+    LogIn,
+    Mail,
+    MenuIcon,
+    X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
@@ -57,6 +64,11 @@ function MobileNav({
                         <Link to="/messages" aria-label="Go to messages">
                             <Button variant="secondary" className="w-full">
                                 Notifications
+                            </Button>
+                        </Link>
+                        <Link to="/watchlist" aria-label="Got to watchlist">
+                            <Button variant="tertiary" className="w-full">
+                                Watchlist
                             </Button>
                         </Link>
                         <Link to="/profile" aria-label="Go to profile">
@@ -127,6 +139,17 @@ function Nav() {
                                         strokeWidth={2}
                                         className="text-secondary-2 overflow-show cursor-pointer"
                                         aria-label="Offers"
+                                    />
+                                </Link>
+                                <Link
+                                    to="/watchlist"
+                                    aria-label="Go to watchlist"
+                                >
+                                    <Bookmark
+                                        width={28}
+                                        height={28}
+                                        strokeWidth={2}
+                                        className="text-secondary-2"
                                     />
                                 </Link>
                                 <Link

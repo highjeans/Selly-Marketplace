@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -44,6 +45,20 @@ public class User implements Serializable {
             fetch = FetchType.EAGER
     )
     private Set<Listing> listings;
+
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.DETACH})
+    @JoinTable(name = "watchlist",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "listings_id"))
+    private Set<Listing> watchlist = new LinkedHashSet<>();
+
+    public Set<Listing> getWatchlist() {
+        return watchlist;
+    }
+
+    public void setWatchlist(Set<Listing> watchlist) {
+        this.watchlist = watchlist;
+    }
 
     public UUID getId() {
         return id;

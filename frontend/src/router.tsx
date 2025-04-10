@@ -29,6 +29,7 @@ import EmptyMessage from '@/pages/messages/empty';
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
+import Watchlist from './pages/watchlist';
 
 function Router() {
     return (
@@ -155,6 +156,10 @@ function Router() {
                             />
                             <Route index element={<EmptyMessage />} />
                         </Route>
+                    </Route>
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="watchlist" element={<Watchlist />} />
                     </Route>
                 </Route>
             </Routes>

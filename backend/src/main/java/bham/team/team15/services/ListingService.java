@@ -177,4 +177,5 @@ public class ListingService {
     public Page<Listing> findAll(Pageable paging) {
         return this.listingRepository.findAll(paging);
     }
+
 }
