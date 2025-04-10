@@ -51,22 +51,17 @@ function Pictures({
         retry: false,
     });
 
-    if (status === 'loading' || status == 'idle')
-        return (
-            <div className="flex flex-grow items-center justify-center">
-                <Loader2
-                    aria-label="Loading icon"
-                    size="32"
-                    className="text-primary-1 animate-spin"
-                />
-            </div>
-        );
+    if (status === 'loading' || status == 'idle') return <Loading />;
 
     if (status === 'error')
-        return error instanceof HttpError ? (
-            <>{error.code}</>
-        ) : (
-            <>an error occurred</>
+        return (
+            <div className="flex flex-grow items-center justify-center">
+                <h1 className="text-secondary-1 text-3xl font-bold">
+                    {error instanceof HttpError
+                        ? error.code
+                        : 'An error occurred'}
+                </h1>
+            </div>
         );
 
     return (
@@ -204,10 +199,14 @@ export function Listing() {
     }
 
     if (status == 'error') {
-        return error instanceof HttpError ? (
-            <>{error.code}</>
-        ) : (
-            <>an error occurred</>
+        return (
+            <div className="flex flex-grow items-center justify-center">
+                <h1 className="text-secondary-1 text-3xl font-bold">
+                    {error instanceof HttpError
+                        ? error.code
+                        : 'An error occurred'}
+                </h1>
+            </div>
         );
     }
 
