@@ -28,6 +28,7 @@ public class Listing {
     @Column(nullable = false, length = 32) private String title;
     @Column(nullable = false, length = 1000) private String description;
     @Positive @Column(nullable = false) private double askingPrice;
+    @Column(nullable = false) private boolean isSold = false;
 
     @OneToMany(
             mappedBy = "listing",
@@ -179,4 +180,13 @@ public class Listing {
         listingPicture.setListing(null);
         return this;
     }
+
+    public boolean isSold() {
+        return isSold;
+    }
+
+    public void setSold(boolean sold) {
+        isSold = sold;
+    }
+
 }
