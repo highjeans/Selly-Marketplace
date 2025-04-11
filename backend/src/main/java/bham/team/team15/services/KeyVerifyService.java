@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.*;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.ByteBuffer;
 import java.security.*;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.ECGenParameterSpec;
@@ -31,7 +32,7 @@ public class KeyVerifyService {
         return userRepository.findById(UUID.fromString(id)).map(User::getPublicKey).orElse(null);
     }
 
-    public Pair<byte[], byte[]> generateChallenge(String publicKey, String id) throws NoSuchAlgorithmException, InvalidKeySpecException, InvalidKeyException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidAlgorithmParameterException {
+    public byte[] generateChallenge(String publicKey, String id) throws NoSuchAlgorithmException, InvalidKeySpecException, InvalidKeyException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidAlgorithmParameterException {
         KeyPair keyPair = generateKeyPair();
         String challenge = generateRandomString(32);
         System.out.println("Challenge: " + challenge);
@@ -42,7 +43,6 @@ public class KeyVerifyService {
         keyAgreement.init(keyPair.getPrivate());
         keyAgreement.doPhase(clientPublicKey, true);
         byte[] sharedSecret = keyAgreement.generateSecret();
-        System.out.println("Shared Secret: " + Base64.getEncoder().encodeToString(sharedSecret));
         SecretKey secretKey = new SecretKeySpec(sharedSecret, "AES");
 
         // Encrypt the challenge with the shared secret
@@ -51,12 +51,17 @@ public class KeyVerifyService {
         byte[] iv = new byte[16];
         secureRandom.nextBytes(iv);
         cipher.init(Cipher.ENCRYPT_MODE, secretKey, new IvParameterSpec(iv));
-        System.out.println("IV: " + Base64.getEncoder().encodeToString(iv));
         byte[] encryptedChallenge = cipher.doFinal(challenge.getBytes());
 
         // Store the public key and encrypted challenge in the map
         map.put(UUID.fromString(id), challenge);
-        return Pair.of(encryptedChallenge, keyPair.getPublic().getEncoded());
+        byte[] publicKeyBytes = keyPair.getPublic().getEncoded();
+        byte[] result = new byte[encryptedChallenge.length + iv.length + publicKeyBytes.length + 4];
+        System.arraycopy(ByteBuffer.allocate(4).putInt(publicKeyBytes.length).array(), 0, result, 0, 4);
+        System.arraycopy(publicKeyBytes, 0, result, 4, publicKeyBytes.length);
+        System.arraycopy(iv, 0, result, publicKeyBytes.length + 4, iv.length);
+        System.arraycopy(encryptedChallenge, 0, result, publicKeyBytes.length + iv.length + 4, encryptedChallenge.length);
+        return result;
     }
 
     private String generateRandomString(int i) {

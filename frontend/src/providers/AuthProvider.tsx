@@ -1,10 +1,12 @@
 import env from '@/lib/env';
+import { db } from '@/lib/util';
 import { jwtDecode } from 'jwt-decode';
 import { createContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext<{
     token: string | null;
     user: User | null;
+    privateKey: CryptoKey | null;
     isLoggedIn: () => boolean;
     attemptSignUp: (
         fullName: string,
@@ -37,6 +39,7 @@ const AuthContext = createContext<{
 }>({
     token: null,
     user: null,
+    privateKey: null,
     isLoggedIn: () => false,
     attemptSignUp: async () => {
         return { success: false };
@@ -67,6 +70,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         localStorage.getItem('jwt')
     );
     const [user, setUser] = useState<User | null>(null);
+    const [privateKey, setPrivateKey] = useState<CryptoKey | null>(null);
 
     const attemptSignUp = async (
         fullName: string,
@@ -219,7 +223,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     setToken(null);
                     setUser(null);
                     localStorage.removeItem('jwt');
-                    return;
+                    return false;
                 }
 
                 const decoded: {
@@ -235,19 +239,92 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     email: decoded.sub,
                     roles: decoded.auth,
                 });
+                return true;
             } catch (e) {
                 console.error(e);
+                return false;
             }
         };
 
+        
+
         if (token) check();
     }, [token]);
+
+    useEffect(() => {
+        const verifyPublicKey = async () => {
+            if (user === null) return;
+            console.log("Now verifying public key");
+            const privKey = (await db.keys.get(user.id))?.privateKey;
+            if (!privKey) {
+                console.error("No private key found");
+                setPrivateKey(null);
+                return;
+            }
+            const intFromByteArray = function (arr: Uint8Array): number {
+                let num = 0;
+                for (let index = 0; index < arr.length; index++) {
+                    const element = arr[index];
+                    num <<= 8;
+                    num += element;
+                }
+                return num;
+            }
+            const privateKey = await window.crypto.subtle.importKey("pkcs8", Uint8Array.from(window.atob(privKey), (c) => c.charCodeAt(0)), {name: "ECDH", namedCurve: "P-256"}, true, ["deriveBits"]);
+            return new Promise<void>((resolve, _) => {
+                const websocket = new WebSocket(`${env.VITE_API_URL}/crypto?id=${user.id}`);
+                websocket.onmessage = async (event) => {
+                    if (typeof event.data === 'string') {
+                        const decodedMessage = Uint8Array.from(window.atob(event.data), (c) => c.charCodeAt(0));
+                        const serverPublicKeyLength = intFromByteArray(decodedMessage.subarray(0, 4));
+                        const serverPublicKeyBytes = decodedMessage.subarray(4, serverPublicKeyLength + 4);
+
+                        console.log(decodedMessage);
+                        console.log(serverPublicKeyLength)
+
+                        const serverPublicKey = await window.crypto.subtle.importKey("spki", serverPublicKeyBytes, {name: "ECDH", namedCurve: "P-256"}, false, []);
+                        const iv = decodedMessage.subarray(4 + serverPublicKeyLength, 4 + serverPublicKeyLength + 16);
+                        const cipherText = decodedMessage.subarray(4 + serverPublicKeyLength + 16);
+
+                        const rawSharedSecret = await window.crypto.subtle.deriveBits({name: "ECDH", public: serverPublicKey}, privateKey, 256);
+                        const sharedSecret = await window.crypto.subtle.importKey("raw", rawSharedSecret, {name: "AES-CBC"}, false, ["decrypt"]);
+                        
+                        const plaintext = String.fromCharCode(...new Uint8Array(await window.crypto.subtle.decrypt({name: "AES-CBC", iv}, sharedSecret, cipherText)));
+                        websocket.send(plaintext);
+                    }
+                    else {
+                        console.error("Malformed message.")
+                        websocket.close();
+                    }
+                };
+                websocket.onclose = (event) => {
+                    switch (event.code) {
+                        case 1000:
+                            setPrivateKey(privateKey);
+                            console.log("Successfully verified private key.");
+                            break;
+                        case 1003:
+                            console.error("Invalid private key.");
+                            break;
+                        case 1011:
+                            console.error("There was an error on our end.");
+                            break;
+                        default:
+                            console.error("Unexepected error occurred.");
+                    }
+                    resolve();
+                };
+            });
+        }
+        verifyPublicKey();
+    }, [user]);
 
     return (
         <AuthContext.Provider
             value={{
                 token,
                 user,
+                privateKey,
                 isLoggedIn: () => token !== null,
                 attemptSignUp,
                 attemptSignUpCallback,

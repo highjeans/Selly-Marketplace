@@ -29,16 +29,9 @@ public class CryptoController implements WebSocketHandler {
             return;
         }
         try {
-            Pair<byte[], byte[]> data = keyVerifyService.generateChallenge(publicKey, id);
-            byte[] encryptedMessage = data.getFirst();
-            byte[] publicKeyString = data.getSecond();
-            byte[] message = new byte[encryptedMessage.length + publicKeyString.length + 4];
-            System.arraycopy(ByteBuffer.allocate(4).putInt(publicKeyString.length).array(), 0, message, 0, 4);
-            System.arraycopy(publicKeyString, 0, message, 4, publicKeyString.length);
-            System.arraycopy(encryptedMessage, 0, message, publicKeyString.length, encryptedMessage.length);
-            System.out.println("Encrypted message with IV: " + Base64.getEncoder().encodeToString(encryptedMessage));
-//            session.sendMessage(new TextMessage(Base64.getEncoder().encode(message)));
-            session.sendMessage(new TextMessage(Base64.getEncoder().encodeToString(publicKeyString)));
+            byte[] message = keyVerifyService.generateChallenge(publicKey, id);
+            String encoded = Base64.getEncoder().encodeToString(message);
+            session.sendMessage(new TextMessage(encoded));
         } catch (Exception e) {
             e.printStackTrace();
             session.close(CloseStatus.SERVER_ERROR);

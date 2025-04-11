@@ -1,4 +1,5 @@
 import env from './env';
+import Dexie, { EntityTable } from 'dexie';
 // helpful utility functions
 
 // Converts a queryKey into a queryUrl
@@ -21,3 +22,20 @@ export function capitalize(text: string): string {
 export function clamp(min: number, max: number, n: number): number {
     return Math.min(Math.max(n, min), max);
 }
+
+interface Key {
+    id: string,
+    privateKey: string | undefined;
+}
+
+const db = new Dexie('Keys') as Dexie & {
+    keys: EntityTable<Key, 'id'>;
+};
+
+db.version(1).stores({
+    keys: '++id, privateKey',
+});
+
+export type { Key };
+export { db };
+

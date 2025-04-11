@@ -29,6 +29,7 @@ import EmptyMessage from '@/pages/messages/empty';
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
+import GenKey from './pages/genkey';
 
 function Router() {
     return (
@@ -54,8 +55,10 @@ function Router() {
                         />
                     </Route>
 
+
                     {/* Offers {{{ */}
                     <Route element={<ProtectedRoute />}>
+                        <Route path="genkey" element={<GenKey />} />
                         <Route
                             path="offers/received"
                             element={
