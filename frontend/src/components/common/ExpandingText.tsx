@@ -45,6 +45,9 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
                     (shouldClamp ? '' : 'pointer-events-none'),
                 className
             )}
+            style={{
+                userSelect: 'text',
+            }}
             onClick={(_) => setClamped((c) => !c)}
         >
             <p
