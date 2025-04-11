@@ -182,7 +182,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 };
 
 const imageStyle = twMerge(
-    'overflow-y-clip min-h-48 h-48 w-full rounded-tl-xl rounded-tr-xl sm:min-w-96 sm:max-w-96 sm:object-cover sm:rounded-bl-xl sm:rounded-tr-none'
+    'overflow-y-clip min-h-48 h-48 w-full rounded-tl-xl rounded-tr-xl sm:min-w-52 sm:max-w-52 sm:h-full sm:object-cover sm:rounded-bl-xl sm:rounded-tr-none'
 );
 const Thumbnail = React.forwardRef<HTMLDivElement, { pubId: string }>(
     ({ pubId }, ref) => {
@@ -230,7 +230,9 @@ const Thumbnail = React.forwardRef<HTMLDivElement, { pubId: string }>(
     }
 );
 
-const NoData = () => <PlaceHolderImage className="bg-secondary-5" />;
+const NoData = () => (
+    <PlaceHolderImage className={'bg-secondary-5 ' + imageStyle} />
+);
 
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
     <Link to={`/listings/${pubid}/pictures`} className={imageStyle}>
