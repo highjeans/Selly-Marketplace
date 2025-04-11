@@ -252,7 +252,6 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     useEffect(() => {
         const verifyPublicKey = async () => {
             if (user === null) return;
-            console.log('Now verifying public key');
             const privKey = (await db.keys.get(user.id))?.privateKey;
             if (!privKey) {
                 console.error('No private key found');
@@ -292,9 +291,6 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                             4,
                             serverPublicKeyLength + 4
                         );
-
-                        console.log(decodedMessage);
-                        console.log(serverPublicKeyLength);
 
                         const serverPublicKey =
                             await window.crypto.subtle.importKey(
@@ -349,12 +345,15 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                             console.log('Successfully verified private key.');
                             break;
                         case 1003:
+                            setPrivateKey(null);
                             console.error('Invalid private key.');
                             break;
                         case 1011:
+                            setPrivateKey(null);
                             console.error('There was an error on our end.');
                             break;
                         default:
+                            setPrivateKey(null);
                             console.error('Unexepected error occurred.');
                     }
                     resolve();
