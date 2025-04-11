@@ -24,7 +24,7 @@ export function clamp(min: number, max: number, n: number): number {
 }
 
 interface Key {
-    id: string,
+    id: string;
     privateKey: string | undefined;
 }
 
@@ -38,4 +38,3 @@ db.version(1).stores({
 
 export type { Key };
 export { db };
-

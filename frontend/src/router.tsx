@@ -55,7 +55,6 @@ function Router() {
                         />
                     </Route>
 
-
                     {/* Offers {{{ */}
                     <Route element={<ProtectedRoute />}>
                         <Route path="genkey" element={<GenKey />} />

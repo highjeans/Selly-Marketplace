@@ -246,18 +246,16 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
         };
 
-        
-
         if (token) check();
     }, [token]);
 
     useEffect(() => {
         const verifyPublicKey = async () => {
             if (user === null) return;
-            console.log("Now verifying public key");
+            console.log('Now verifying public key');
             const privKey = (await db.keys.get(user.id))?.privateKey;
             if (!privKey) {
-                console.error("No private key found");
+                console.error('No private key found');
                 setPrivateKey(null);
                 return;
             }
@@ -269,31 +267,78 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     num += element;
                 }
                 return num;
-            }
-            const privateKey = await window.crypto.subtle.importKey("pkcs8", Uint8Array.from(window.atob(privKey), (c) => c.charCodeAt(0)), {name: "ECDH", namedCurve: "P-256"}, true, ["deriveBits"]);
+            };
+            const privateKey = await window.crypto.subtle.importKey(
+                'pkcs8',
+                Uint8Array.from(window.atob(privKey), (c) => c.charCodeAt(0)),
+                { name: 'ECDH', namedCurve: 'P-256' },
+                true,
+                ['deriveBits']
+            );
             return new Promise<void>((resolve, _) => {
-                const websocket = new WebSocket(`${env.VITE_API_URL}/crypto?id=${user.id}`);
+                const websocket = new WebSocket(
+                    `${env.VITE_API_URL}/crypto?id=${user.id}`
+                );
                 websocket.onmessage = async (event) => {
                     if (typeof event.data === 'string') {
-                        const decodedMessage = Uint8Array.from(window.atob(event.data), (c) => c.charCodeAt(0));
-                        const serverPublicKeyLength = intFromByteArray(decodedMessage.subarray(0, 4));
-                        const serverPublicKeyBytes = decodedMessage.subarray(4, serverPublicKeyLength + 4);
+                        const decodedMessage = Uint8Array.from(
+                            window.atob(event.data),
+                            (c) => c.charCodeAt(0)
+                        );
+                        const serverPublicKeyLength = intFromByteArray(
+                            decodedMessage.subarray(0, 4)
+                        );
+                        const serverPublicKeyBytes = decodedMessage.subarray(
+                            4,
+                            serverPublicKeyLength + 4
+                        );
 
                         console.log(decodedMessage);
-                        console.log(serverPublicKeyLength)
+                        console.log(serverPublicKeyLength);
 
-                        const serverPublicKey = await window.crypto.subtle.importKey("spki", serverPublicKeyBytes, {name: "ECDH", namedCurve: "P-256"}, false, []);
-                        const iv = decodedMessage.subarray(4 + serverPublicKeyLength, 4 + serverPublicKeyLength + 16);
-                        const cipherText = decodedMessage.subarray(4 + serverPublicKeyLength + 16);
+                        const serverPublicKey =
+                            await window.crypto.subtle.importKey(
+                                'spki',
+                                serverPublicKeyBytes,
+                                { name: 'ECDH', namedCurve: 'P-256' },
+                                false,
+                                []
+                            );
+                        const iv = decodedMessage.subarray(
+                            4 + serverPublicKeyLength,
+                            4 + serverPublicKeyLength + 16
+                        );
+                        const cipherText = decodedMessage.subarray(
+                            4 + serverPublicKeyLength + 16
+                        );
 
-                        const rawSharedSecret = await window.crypto.subtle.deriveBits({name: "ECDH", public: serverPublicKey}, privateKey, 256);
-                        const sharedSecret = await window.crypto.subtle.importKey("raw", rawSharedSecret, {name: "AES-CBC"}, false, ["decrypt"]);
-                        
-                        const plaintext = String.fromCharCode(...new Uint8Array(await window.crypto.subtle.decrypt({name: "AES-CBC", iv}, sharedSecret, cipherText)));
+                        const rawSharedSecret =
+                            await window.crypto.subtle.deriveBits(
+                                { name: 'ECDH', public: serverPublicKey },
+                                privateKey,
+                                256
+                            );
+                        const sharedSecret =
+                            await window.crypto.subtle.importKey(
+                                'raw',
+                                rawSharedSecret,
+                                { name: 'AES-CBC' },
+                                false,
+                                ['decrypt']
+                            );
+
+                        const plaintext = String.fromCharCode(
+                            ...new Uint8Array(
+                                await window.crypto.subtle.decrypt(
+                                    { name: 'AES-CBC', iv },
+                                    sharedSecret,
+                                    cipherText
+                                )
+                            )
+                        );
                         websocket.send(plaintext);
-                    }
-                    else {
-                        console.error("Malformed message.")
+                    } else {
+                        console.error('Malformed message.');
                         websocket.close();
                     }
                 };
@@ -301,21 +346,21 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     switch (event.code) {
                         case 1000:
                             setPrivateKey(privateKey);
-                            console.log("Successfully verified private key.");
+                            console.log('Successfully verified private key.');
                             break;
                         case 1003:
-                            console.error("Invalid private key.");
+                            console.error('Invalid private key.');
                             break;
                         case 1011:
-                            console.error("There was an error on our end.");
+                            console.error('There was an error on our end.');
                             break;
                         default:
-                            console.error("Unexepected error occurred.");
+                            console.error('Unexepected error occurred.');
                     }
                     resolve();
                 };
             });
-        }
+        };
         verifyPublicKey();
     }, [user]);
 
