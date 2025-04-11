@@ -19,10 +19,6 @@ const ReviewsPage: React.FC = () => {
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [averageRating, setAverageRating] = useState(null);
 
-
-
-
-
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLAnchorElement>(null);
 
@@ -33,9 +29,13 @@ const ReviewsPage: React.FC = () => {
             if (!revieweeId) return;
 
             try {
-                const response = await fetch(`${env.VITE_API_URL}/average/${revieweeId}`);
+                const response = await fetch(
+                    `${env.VITE_API_URL}/average/${revieweeId}`
+                );
                 if (!response.ok) {
-                    throw new Error(`Failed to fetch average rating. Status: ${response.status}`);
+                    throw new Error(
+                        `Failed to fetch average rating. Status: ${response.status}`
+                    );
                 }
                 const data = await response.json();
                 setAverageRating(data.averageRating);
@@ -46,7 +46,6 @@ const ReviewsPage: React.FC = () => {
 
         fetchAverageRating();
     }, [revieweeId]);
-
 
     // TODO: Better response here!
     const queryProps = {
@@ -130,7 +129,6 @@ const ReviewsPage: React.FC = () => {
         navigate('/profile');
     };*/
 
-
     return (
         <>
             <div className={styles.pageWrapper}>
@@ -141,7 +139,7 @@ const ReviewsPage: React.FC = () => {
                     <Link
                         to={'/profile/${revieweeId}'}
                         className={styles.buttons}
-                        ref={profileRef  as React.Ref<HTMLAnchorElement>}
+                        ref={profileRef as React.Ref<HTMLAnchorElement>}
                         onKeyDown={(e) => {
                             if (e.key === 'ArrowDown') {
                                 e.preventDefault();
