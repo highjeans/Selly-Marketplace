@@ -41,13 +41,10 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
             className={twMerge(
                 // FIX: overflow-hidden cuts off text in /offers/made and received, message used: "hello world"
                 // Temporary solution: remove overflow-hidden
-                'text-secondary-4 relative h-fit w-fit cursor-pointer rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-90 disabled:cursor-not-allowed ' +
+                'text-secondary-4 relative h-fit w-fit cursor-pointer rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out select-text hover:backdrop-brightness-90 disabled:cursor-text ' +
                     (shouldClamp ? '' : 'pointer-events-none'),
                 className
             )}
-            style={{
-                userSelect: 'text',
-            }}
             onClick={(_) => setClamped((c) => !c)}
         >
             <p
