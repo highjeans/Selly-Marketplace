@@ -70,6 +70,7 @@ public class SecurityConfig {
                         .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern("/error")).permitAll()
                         .requestMatchers(mvc.pattern("/offer/**")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern("/notification/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/reviews/**")).permitAll()
                         .requestMatchers(mvc.pattern("/reviews/**")).hasAuthority("ROLE_USER")
@@ -79,7 +80,7 @@ public class SecurityConfig {
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/search/**")).permitAll()
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/listing-pictures/listing/**")).permitAll()
                         .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER")
-                    .requestMatchers(mvc.pattern("/watchlist/**")).hasAuthority("ROLE_USER"))
+                        .requestMatchers(mvc.pattern("/watchlist/**")).hasAuthority("ROLE_USER"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())

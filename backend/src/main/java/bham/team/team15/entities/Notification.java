@@ -22,13 +22,37 @@ public class Notification {
         this.to = to;
         this.title = title;
         this.body = body;
-        this.button = button;
+        this.button = button.orElse(null);
         this.sentAt = new Date();
     }
 
-    public class Button {
+    public static class Button {
         private String toUrl;
         private String label;
+
+        public Button() {
+        }
+
+        public Button(String label, String toUrl) {
+            this.toUrl = toUrl;
+            this.label = label;
+        }
+
+        public String getToUrl() {
+            return toUrl;
+        }
+
+        public void setToUrl(String toUrl) {
+            this.toUrl = toUrl;
+        }
+
+        public String getLabel() {
+            return label;
+        }
+
+        public void setLabel(String label) {
+            this.label = label;
+        }
     }
 
     @Id
@@ -43,7 +67,8 @@ public class Notification {
 
     private String title;
     private String body;
-    private Optional<Button> button;
+    @Embedded
+    private Button button;
     private boolean read = false;
     private Date sentAt;
 
@@ -80,11 +105,11 @@ public class Notification {
     }
 
     public Optional<Button> getButton() {
-        return button;
+        return Optional.ofNullable(this.button);
     }
 
     public void setButton(Optional<Button> button) {
-        this.button = button;
+        this.button = button.orElse(null);
     }
 
     public boolean isRead() {

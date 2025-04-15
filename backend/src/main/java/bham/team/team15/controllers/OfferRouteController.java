@@ -1,12 +1,14 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.Notification;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
 import bham.team.team15.entities.Offer.OfferState;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.OfferRepository;
 import bham.team.team15.repositories.ReviewRepository;
+import bham.team.team15.services.NotificationService;
 import bham.team.team15.services.OfferService;
 import bham.team.team15.services.UserService;
 import bham.team.team15.transfer.dtos.OfferCardDTO;
@@ -23,10 +25,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,6 +45,7 @@ public class OfferRouteController {
     private final OfferRepository offerRepository;
     private final ListingRepository listingRepository;
     private final ReviewRepository reviewRepository;
+    private final NotificationService nService;
 
     public class OfferPage {
         public List<OfferCardDTO> offers;
@@ -58,12 +63,13 @@ public class OfferRouteController {
     }
 
     public OfferRouteController(UserService userService, OfferService offerService, OfferRepository offerRepository,
-            ListingRepository listingRepository, ReviewRepository reviewRepository) {
+            ListingRepository listingRepository, ReviewRepository reviewRepository, NotificationService nService) {
         this.userService = userService;
         this.offerService = offerService;
         this.offerRepository = offerRepository;
         this.listingRepository = listingRepository;
         this.reviewRepository = reviewRepository;
+        this.nService = nService;
     }
 
     private ResponseEntity<OfferPage> _made(Authentication authentication, Offer.OfferState state,
@@ -262,7 +268,11 @@ public class OfferRouteController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't make an offer on your own listing!");
         }
 
-        offerService.createOffer(user, offerVM, listing);
+        Offer _offer = offerService.createOffer(user, offerVM, listing);
+        NumberFormat formatter = NumberFormat.getCurrencyInstance(Locale.UK);
+        nService.notifyUser(listing.getUser(), "New offer for " + listing.getTitle(),
+                user.getFullName() + " made an offer of " + formatter.format(_offer.getPrice()) + " to you!",
+                Optional.of(new Notification.Button("See offer", "")));
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
 
     }
