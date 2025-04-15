@@ -26,7 +26,9 @@ const Profile = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const navigator = useNavigate();
-    //const [isDeleted, setDeleted] = useState(false);
+
+    const [avatarDeleted, setAvatarDeleted] = useState(false);
+
     const [originalData, setOriginalData] = useState(userData);
 
     const isOwnProfile = !profileId || user?.id === profileId;
@@ -118,7 +120,7 @@ const Profile = () => {
 
             if (!response.ok) throw new Error('Failed profile update');
 
-            if (wasAvatarDeleted) {
+            if (avatarDeleted) {
                 await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
                     method: 'DELETE',
                     headers: { Authorization: `Bearer ${token}` },
@@ -175,6 +177,7 @@ const Profile = () => {
         }));
         setAvatarPreview(null);
         setAvatarFile(null);
+        setAvatarDeleted(true);
         //alert('Profile picture deleted successfully.');
     };
 
