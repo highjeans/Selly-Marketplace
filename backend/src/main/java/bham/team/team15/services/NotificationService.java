@@ -50,4 +50,13 @@ public class NotificationService {
         return (this.repository.markUnread(id) > 0);
     }
 
+    public long unreadCount(User user) {
+        return this.repository.countNotificationByToAndRead(user, false);
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        this.repository.deleteById(id);
+    }
+
 }

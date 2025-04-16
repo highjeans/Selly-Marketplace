@@ -30,6 +30,8 @@ import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
 import Watchlist from './pages/watchlist';
+import Notifications from './pages/Notifications';
+import Offer from './pages/offers/Offer';
 
 function Router() {
     return (
@@ -104,8 +106,18 @@ function Router() {
                         />
                     </Route>
 
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="offer/:id" element={<Offer />} />
+                    </Route>
+
                     {/* Offers }}} */}
 
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="notifications"
+                            element={<Notifications />}
+                        />
+                    </Route>
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
 

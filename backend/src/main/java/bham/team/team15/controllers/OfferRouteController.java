@@ -270,9 +270,9 @@ public class OfferRouteController {
 
         Offer _offer = offerService.createOffer(user, offerVM, listing);
         NumberFormat formatter = NumberFormat.getCurrencyInstance(Locale.UK);
-        nService.notifyUser(listing.getUser(), "New offer for " + listing.getTitle(),
+        nService.notifyUser(listing.getUser(), "New offer for \"" + listing.getTitle() + "\"",
                 user.getFullName() + " made an offer of " + formatter.format(_offer.getPrice()) + " to you!",
-                Optional.of(new Notification.Button("See offer", "")));
+                Optional.of(new Notification.Button("See offer", "/offer/" + _offer.getOfferId())));
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
 
     }

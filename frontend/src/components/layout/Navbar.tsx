@@ -7,6 +7,7 @@ import {
     Mail,
     MenuIcon,
     X,
+    BellIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -133,6 +134,14 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
+                                <Link to="/notifications">
+                                    <BellIcon
+                                        size={28}
+                                        strokeWidth={2}
+                                        className="text-secondary-2 overflow-show cursor-pointer"
+                                        aria-label="notifications"
+                                    />
+                                </Link>
                                 <Link to="/offers">
                                     <BadgeDollarSignIcon
                                         size={28}

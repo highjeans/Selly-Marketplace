@@ -1,5 +1,5 @@
 import env from '@/lib/env';
-import { HttpError, Paged } from '@/lib/types/misc';
+import { HttpError, ZPaged } from '@/lib/types/misc';
 import { NewListingData } from '@/lib/types/Listing';
 import { Ellipsis, X } from 'lucide-react';
 import React, { Reducer, ChangeEventHandler, useState, useEffect } from 'react';
@@ -162,7 +162,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                 `${env.VITE_API_URL}/tag/complete/${textDB}?page=${pageParam}`
             );
             if (!res.ok) return; // TODO: Handle Error
-            const parsed = Paged(tag).safeParse(await res.json());
+            const parsed = ZPaged(tag).safeParse(await res.json());
             if (!parsed.success) return; // TODO: Handle Error
             return parsed.data;
         },

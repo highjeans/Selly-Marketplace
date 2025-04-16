@@ -39,4 +39,6 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
                 WHERE o.id = :id
             """)
     int markUnread(UUID id);
+    
+    long countNotificationByToAndRead(User to, boolean read);
 }

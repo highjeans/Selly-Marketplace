@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -56,6 +57,12 @@ public class NotificationController {
         return ResponseEntity.ok(nService.notifications(user, page(page)));
     }
 
+    @GetMapping("/")
+    public ResponseEntity<Long> getUnreadCount(Authentication authentication) {
+        var user = getUser(authentication);
+        return ResponseEntity.ok(nService.unreadCount(user));
+    }
+
     @GetMapping("/first/{n}")
     public ResponseEntity<Page<Notification>> getFirstN(Authentication authentication, @PathVariable("n") int n) {
         var user = getUser(authentication);
@@ -84,6 +91,18 @@ public class NotificationController {
             if (status) {
                 return ResponseEntity.ok(true);
             }
+        }
+
+        // No need to be more specific than this
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(false);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Boolean> delete(Authentication authentication, @PathVariable("id") UUID id) {
+        var user = getUser(authentication);
+        if (getNotification(id).getTo() == user) {
+            this.nService.delete(id);
+            return ResponseEntity.ok(true);
         }
 
         // No need to be more specific than this
