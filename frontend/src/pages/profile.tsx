@@ -80,42 +80,47 @@ const Profile = () => {
 
     const handleSave = async () => {
         if (!userData.displayName.trim()) {
-            alert("Display name cannot be empty!");
+            alert('Display name cannot be empty!');
             return;
         }
 
         try {
-            if (!token) throw new Error("Authentication token is missing");
-
+            if (!token) throw new Error('Authentication token is missing');
 
             if (avatarDeleted) {
-                const deleteResponse = await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
-                    method: "DELETE",
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-                if (!deleteResponse.ok) throw new Error("Failed to delete avatar");
+                const deleteResponse = await fetch(
+                    `${env.VITE_API_URL}/profiles/me/avatar`,
+                    {
+                        method: 'DELETE',
+                        headers: { Authorization: `Bearer ${token}` },
+                    }
+                );
+                if (!deleteResponse.ok)
+                    throw new Error('Failed to delete avatar');
             }
-
 
             let avatarUrl = userData.profileImage;
             if (avatarFile) {
                 const formData = new FormData();
-                formData.append("avatar", avatarFile);
-                const uploadResponse = await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
-                    method: "POST",
-                    headers: { Authorization: `Bearer ${token}` },
-                    body: formData,
-                });
-                if (!uploadResponse.ok) throw new Error("Failed to upload avatar");
+                formData.append('avatar', avatarFile);
+                const uploadResponse = await fetch(
+                    `${env.VITE_API_URL}/profiles/me/avatar`,
+                    {
+                        method: 'POST',
+                        headers: { Authorization: `Bearer ${token}` },
+                        body: formData,
+                    }
+                );
+                if (!uploadResponse.ok)
+                    throw new Error('Failed to upload avatar');
                 const uploadData = await uploadResponse.json();
                 avatarUrl = uploadData.profileImage;
             }
 
-
             const response = await fetch(`${env.VITE_API_URL}/profiles/me`, {
-                method: "PUT",
+                method: 'PUT',
                 headers: {
-                    "Content-Type": "application/json",
+                    'Content-Type': 'application/json',
                     Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({
@@ -126,10 +131,10 @@ const Profile = () => {
                     profileImage: avatarUrl,
                 }),
             });
-            if (!response.ok) throw new Error("Failed to update profile");
+            if (!response.ok) throw new Error('Failed to update profile');
 
             const updatedProfile = await response.json();
-            console.log("Profile updated:", updatedProfile);
+            console.log('Profile updated:', updatedProfile);
 
             setUserData(updatedProfile);
             setIsEditing(false);
@@ -138,12 +143,10 @@ const Profile = () => {
             setAvatarDeleted(false);
             setImageRemovedMessage(false);
         } catch (error) {
-            console.error("Error updating profile:", error);
-            alert("Failed to update profile. Please try again.");
+            console.error('Error updating profile:', error);
+            alert('Failed to update profile. Please try again.');
         }
     };
-
-
 
     const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files ? event.target.files[0] : null;
@@ -214,14 +217,24 @@ const Profile = () => {
                         <div className="relative h-50 w-50">
                             {userData.profileImage ? (
                                 <img
-                                    src={avatarPreview || 'data:image/png;base64,' + userData.profileImage}
+                                    src={
+                                        avatarPreview ||
+                                        'data:image/png;base64,' +
+                                            userData.profileImage
+                                    }
                                     alt="User profile picture"
-                                    className="h-full w-full rounded-full object-cover shadow-lg cursor-pointer"
-                                    onClick={isOwnProfile ? handleImageClick : undefined}
+                                    className="h-full w-full cursor-pointer rounded-full object-cover shadow-lg"
+                                    onClick={
+                                        isOwnProfile
+                                            ? handleImageClick
+                                            : undefined
+                                    }
                                 />
                             ) : (
                                 <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
-                                    {userData.displayName?.charAt(0).toUpperCase() || 'U'}
+                                    {userData.displayName
+                                        ?.charAt(0)
+                                        .toUpperCase() || 'U'}
                                 </div>
                             )}
                         </div>
@@ -230,7 +243,7 @@ const Profile = () => {
                         {isEditing && isOwnProfile && (
                             <button
                                 onClick={handleImageClick}
-                                className="absolute top-1 left-1 rounded-full bg-secondary-5 bg-opacity-60 p-2 text-secondary-1 hover:bg-opacity-80 cursor-pointer shadow hover:bg-secondary-4 transition"
+                                className="bg-secondary-5 bg-opacity-60 text-secondary-1 hover:bg-opacity-80 hover:bg-secondary-4 absolute top-1 left-1 cursor-pointer rounded-full p-2 shadow transition"
                             >
                                 <Pencil size={30} />
                             </button>
@@ -238,7 +251,7 @@ const Profile = () => {
 
                         {/* Remove message */}
                         {imageRemovedMessage && (
-                            <div className="mt-2 text-secondary-1 font-semibold text-sm">
+                            <div className="text-secondary-1 mt-2 text-sm font-semibold">
                                 Profile image will be removed when saved
                             </div>
                         )}
@@ -251,7 +264,11 @@ const Profile = () => {
                                 onClick={handleDeleteAvatar}
                             >
                                 <span>Delete Profile Picture</span>
-                                <Trash2 aria-label="Delete profile picture" size="16" className="mr-2" />
+                                <Trash2
+                                    aria-label="Delete profile picture"
+                                    size="16"
+                                    className="mr-2"
+                                />
                             </Button>
                         )}
 
@@ -266,7 +283,6 @@ const Profile = () => {
                             />
                         )}
                     </div>
-
 
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
                         <div className="flex w-full flex-wrap items-center justify-between">
