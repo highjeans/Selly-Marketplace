@@ -296,6 +296,7 @@ const UserInfo: React.FC<{
                             : '?'}
                     </div>
                 }
+                forceFallback={!isLoggedIn()}
                 className={twMerge(iconsSize, 'rounded-full')}
                 alt="Profile picture of the listing's owner"
                 key={makerId}
