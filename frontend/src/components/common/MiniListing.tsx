@@ -77,7 +77,9 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                     ),
             };
         }
-        case 'watchlist':
+        case 'watchlist': {
+            const tags = props.listing.tags.slice(0, 5);
+            const isShort = tags.length < props.listing.tags.length;
             return {
                 title: props.listing.title,
                 price: props.listing.askingPrice,
@@ -85,9 +87,10 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 pubID: props.listing.publicId,
                 creatorID: props.listing.authorId || 'N/A',
                 creatorRating: 1.0, // TODO: Pass rating or something
-                tags: <TagsViewer tags={props.listing.tags} />,
+                tags: <TagsViewer tags={tags} isTruncated={isShort} />,
                 buttons: <WatchlistButtons pubID={props.listing.publicId} />,
             };
+        }
         case 'search': {
             const title =
                 props.searchType != SearchType.Title ? (
@@ -100,6 +103,9 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 props.searchFor.trim().length === 0
                     ? undefined
                     : (name: string) => name.indexOf(props.searchFor) != -1;
+
+            const tags = props.listing.tags.slice(0, 5);
+            const isShort = tags.length < props.listing.tags.length;
             return {
                 title,
                 price: props.listing.askingPrice,
@@ -113,7 +119,13 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                     props.searchType === SearchType.Description
                         ? props.searchFor
                         : undefined,
-                tags: <TagsViewer tags={props.listing.tags} highlight={fn} />,
+                tags: (
+                    <TagsViewer
+                        tags={tags}
+                        highlight={fn}
+                        isTruncated={isShort}
+                    />
+                ),
             };
         }
     }
@@ -129,14 +141,19 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
     const [imgHeight, setImgHeight] = useState('calc(var(--spacing)*48)');
     const updateHeight = () => {
         if (!right.current) return;
-        const px = right.current.clientHeight + 'px';
+        const px = right.current.clientHeight + 1 + 'px';
         setImgHeight(`max(${px},calc(var(--spacing)*48))`);
     };
     useEffect(() => {
+        updateHeight();
         if (!left.current) return;
         if (!window.matchMedia('(width >= 40rem)').matches) return;
         left.current.style.height = imgHeight;
-    }, [imgHeight]);
+    }, [
+        imgHeight,
+        right.current?.clientHeight,
+        window.matchMedia('(width >= 40rem)').matches,
+    ]);
 
     return (
         <div className="bg-primary-5 relative flex w-full flex-col rounded-xl sm:flex-row">
@@ -167,9 +184,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                         />
                     )
                 }
-                <div className="max-h-fit min-h-5 overflow-y-scroll">
-                    {info.tags}
-                </div>
+                <div className="max-h-fit min-h-5">{info.tags}</div>
                 <UserInfo
                     creatorId={info.creatorID}
                     rating={info.creatorRating}
@@ -182,7 +197,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
 };
 
 const imageStyle = twMerge(
-    'overflow-y-clip min-h-48 h-48 w-full rounded-tl-xl rounded-tr-xl sm:min-w-52 sm:max-w-52 sm:h-full sm:object-cover sm:rounded-bl-xl sm:rounded-tr-none'
+    'overflow-hidden min-h-48 h-48 w-full rounded-tl-xl rounded-tr-xl sm:min-w-52 sm:max-w-52 sm:h-full sm:object-cover sm:rounded-bl-xl sm:rounded-tr-none'
 );
 const Thumbnail = React.forwardRef<HTMLDivElement, { pubId: string }>(
     ({ pubId }, ref) => {
