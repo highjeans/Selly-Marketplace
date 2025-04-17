@@ -31,6 +31,8 @@ const Profile = () => {
 
     const [originalData, setOriginalData] = useState(userData);
 
+    const [imageRemovedMessage, setImageRemovedMessage] = useState(false);
+
     const isOwnProfile = !profileId || user?.id === profileId;
 
     useEffect(() => {
@@ -78,67 +80,70 @@ const Profile = () => {
 
     const handleSave = async () => {
         if (!userData.displayName.trim()) {
-            alert('Display name cannot be empty! Please enter a name.');
+            alert("Display name cannot be empty!");
             return;
         }
 
         try {
-            if (!token) throw new Error('Authentication token is missing');
+            if (!token) throw new Error("Authentication token is missing");
+
+
+            if (avatarDeleted) {
+                const deleteResponse = await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!deleteResponse.ok) throw new Error("Failed to delete avatar");
+            }
+
 
             let avatarUrl = userData.profileImage;
-
-            const wasAvatarDeleted = !avatarUrl && !!userData.profileImage;
-
             if (avatarFile) {
                 const formData = new FormData();
-                formData.append('avatar', avatarFile);
-
-                const uploadResponse = await fetch(
-                    `${env.VITE_API_URL}/profiles/me/avatar`,
-                    {
-                        method: 'POST',
-                        headers: { Authorization: `Bearer ${token}` },
-                        body: formData,
-                    }
-                );
-
-                if (!uploadResponse.ok)
-                    throw new Error('Failed to upload avatar');
-
+                formData.append("avatar", avatarFile);
+                const uploadResponse = await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: formData,
+                });
+                if (!uploadResponse.ok) throw new Error("Failed to upload avatar");
                 const uploadData = await uploadResponse.json();
                 avatarUrl = uploadData.profileImage;
             }
 
+
             const response = await fetch(`${env.VITE_API_URL}/profiles/me`, {
-                method: 'PUT',
+                method: "PUT",
                 headers: {
-                    'Content-type': 'application/json',
+                    "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ ...userData, profileImage: avatarUrl }),
+                body: JSON.stringify({
+                    displayName: userData.displayName,
+                    contact: userData.contact,
+                    paymentType: userData.paymentType,
+                    bio: userData.bio,
+                    profileImage: avatarUrl,
+                }),
             });
-
-            if (!response.ok) throw new Error('Failed profile update');
-
-            if (avatarDeleted) {
-                await fetch(`${env.VITE_API_URL}/profiles/me/avatar`, {
-                    method: 'DELETE',
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-            }
+            if (!response.ok) throw new Error("Failed to update profile");
 
             const updatedProfile = await response.json();
-            console.log('Profile updated:', updatedProfile);
+            console.log("Profile updated:", updatedProfile);
 
             setUserData(updatedProfile);
             setIsEditing(false);
             setAvatarPreview(null);
             setAvatarFile(null);
+            setAvatarDeleted(false);
+            setImageRemovedMessage(false);
         } catch (error) {
-            console.error('Error updating profile:', error);
-            alert('Failed to update profile. Please try again.');
+            console.error("Error updating profile:", error);
+            alert("Failed to update profile. Please try again.");
         }
     };
+
+
 
     const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files ? event.target.files[0] : null;
@@ -165,19 +170,10 @@ const Profile = () => {
 
     // handle delete avatar
     const handleDeleteAvatar = async () => {
-        if (!token) {
-            alert('Authentication token is missing');
-            return;
-        }
-
-        //setDeleted(true);
-        setUserData((prev) => ({
-            ...prev,
-            profileImage: null,
-        }));
         setAvatarPreview(null);
         setAvatarFile(null);
         setAvatarDeleted(true);
+        setImageRemovedMessage(true);
         //alert('Profile picture deleted successfully.');
     };
 
@@ -215,37 +211,39 @@ const Profile = () => {
                 {/* Avatar section */}
                 <div className="flex w-full flex-col gap-6 md:flex-row md:items-center">
                     <div className="relative">
-                        <button onClick={handleImageClick}>
-                            <div className="flex justify-center md:justify-start">
-                                {userData.profileImage ? (
-                                    <img
-                                        src={
-                                            avatarPreview ||
-                                            'data:image/png;base64,' +
-                                                userData.profileImage
-                                        }
-                                        alt="User profile picture"
-                                        className="h-50 w-50 rounded-full object-cover shadow-lg sm:h-50 sm:w-50"
-                                        onClick={
-                                            isOwnProfile
-                                                ? handleImageClick
-                                                : undefined
-                                        }
-                                    />
-                                ) : (
-                                    <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
-                                        {userData.displayName
-                                            ?.charAt(0)
-                                            .toUpperCase() || 'U'}
-                                    </div>
-                                )}
-                                {isEditing && isOwnProfile && (
-                                    <div className="bg-opacity-50 text-secondary-1 hover:bg-opacity-70 absolute inset-0 flex items-center justify-center rounded-full bg-black text-lg font-semibold opacity-0 transition-all hover:opacity-100">
-                                        Change Photo
-                                    </div>
-                                )}
+                        <div className="relative h-50 w-50">
+                            {userData.profileImage ? (
+                                <img
+                                    src={avatarPreview || 'data:image/png;base64,' + userData.profileImage}
+                                    alt="User profile picture"
+                                    className="h-full w-full rounded-full object-cover shadow-lg cursor-pointer"
+                                    onClick={isOwnProfile ? handleImageClick : undefined}
+                                />
+                            ) : (
+                                <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
+                                    {userData.displayName?.charAt(0).toUpperCase() || 'U'}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Pencil button */}
+                        {isEditing && isOwnProfile && (
+                            <button
+                                onClick={handleImageClick}
+                                className="absolute top-1 left-1 rounded-full bg-secondary-5 bg-opacity-60 p-2 text-secondary-1 hover:bg-opacity-80 cursor-pointer shadow hover:bg-secondary-4 transition"
+                            >
+                                <Pencil size={30} />
+                            </button>
+                        )}
+
+                        {/* Remove message */}
+                        {imageRemovedMessage && (
+                            <div className="mt-2 text-secondary-1 font-semibold text-sm">
+                                Profile image will be removed when saved
                             </div>
-                        </button>
+                        )}
+
+                        {/* Delete button */}
                         {isOwnProfile && isEditing && userData.profileImage && (
                             <Button
                                 variant="secondary"
@@ -253,13 +251,11 @@ const Profile = () => {
                                 onClick={handleDeleteAvatar}
                             >
                                 <span>Delete Profile Picture</span>
-                                <Trash2
-                                    aria-label="Delete profile picture"
-                                    size="16"
-                                    className="mr-2"
-                                />
+                                <Trash2 aria-label="Delete profile picture" size="16" className="mr-2" />
                             </Button>
                         )}
+
+                        {/* File input */}
                         {isOwnProfile && (
                             <input
                                 type="file"
@@ -270,6 +266,7 @@ const Profile = () => {
                             />
                         )}
                     </div>
+
 
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
                         <div className="flex w-full flex-wrap items-center justify-between">
