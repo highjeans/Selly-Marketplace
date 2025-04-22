@@ -1,29 +1,40 @@
 import { useAuth } from '@/hooks/useAuth';
+import env from '@/lib/env';
 import { db } from '@/lib/util';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router';
 
-const GenKey: React.FC = () => {
+export default function GenKey() {
+    const auth = useAuth();
+    if (auth.privateKey) return <Navigate to="/" />;
+    return <GenKeyPage />;
+}
+
+const GenKeyPage: React.FC = () => {
     const [publicKey, setPublicKey] = useState<string>('');
-    const { user } = useAuth();
+    const [privateKey, setPrivateKey] = useState<string>('');
+    const { user, token } = useAuth();
+    const navigate = useNavigate();
+
     const genKey = async () => {
         try {
-            await db.keys.delete(user!.id);
             const newKeyPair = await window.crypto.subtle.generateKey(
                 { name: 'ECDH', namedCurve: 'P-256' },
                 true,
                 ['deriveBits', 'deriveKey']
             );
-            const privateKey = window.btoa(
-                String.fromCharCode(
-                    ...new Uint8Array(
-                        await window.crypto.subtle.exportKey(
-                            'pkcs8',
-                            newKeyPair.privateKey
+            setPrivateKey(
+                window.btoa(
+                    String.fromCharCode(
+                        ...new Uint8Array(
+                            await window.crypto.subtle.exportKey(
+                                'pkcs8',
+                                newKeyPair.privateKey
+                            )
                         )
                     )
                 )
             );
-            await db.keys.add({ id: user!.id, privateKey });
             setPublicKey(
                 window.btoa(
                     String.fromCharCode(
@@ -41,13 +52,51 @@ const GenKey: React.FC = () => {
         }
     };
 
+    useEffect(() => {
+        console.log(publicKey);
+    }, [publicKey]);
+
+    async function saveKey() {
+        // TODO: Send public key to server
+        const res = await fetch(env.VITE_API_URL + '/users/publicKey', {
+            method: 'PUT',
+            headers: {
+                Authentication: 'Bearer ' + token,
+            },
+            body: publicKey,
+        });
+        if (!res.ok) {
+            navigate('/key-input');
+            return;
+        }
+        await db.keys.put({ id: user!.id, privateKey });
+        window.location.href = env.VITE_API_URL + '/messages'; // Reload the page to load and verify the saved private key
+    }
+
+    useEffect(() => {
+        (async () => {
+            const pubKeyRes = await fetch(
+                env.VITE_PUBLIC_URL + '/users/publicKey?id=' + user?.id
+            );
+            if (pubKeyRes.ok) {
+                navigate('/key-input');
+            }
+        })();
+    }, []);
+
     return (
-        <div className="flex h-full w-full items-center justify-center">
-            Your public key is {publicKey}. Reload the page and check console
-            logs to see if verifying worked.
-            <button onClick={genKey}>Click to generate new key</button>
+        <div className="flex h-full w-full flex-col items-center justify-center">
+            <span className="w-3/4 text-center text-wrap break-words">
+                {`Your private key is "${privateKey}".`}
+                <br />
+                <br />
+                Make sure to save it in a secure location in case your browser
+                tampers with it (very unlikely).
+            </span>
+            <br />
+            <br />
+            <button onClick={genKey}>Click to generate a new key</button>
+            <button onClick={saveKey}>Click to save your private key</button>
         </div>
     );
 };
-
-export default GenKey;

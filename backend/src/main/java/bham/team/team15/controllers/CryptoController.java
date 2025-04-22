@@ -25,7 +25,7 @@ public class CryptoController implements WebSocketHandler {
         }
         String publicKey = keyVerifyService.getPublicKey(id);
         if (publicKey == null) {
-            session.close(CloseStatus.NOT_ACCEPTABLE);
+            session.close(new CloseStatus(3003));
             return;
         }
         try {

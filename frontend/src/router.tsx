@@ -30,6 +30,7 @@ import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
 import GenKey from './pages/genkey';
+import KeyInput from './pages/key-input';
 
 function Router() {
     return (
@@ -57,7 +58,6 @@ function Router() {
 
                     {/* Offers {{{ */}
                     <Route element={<ProtectedRoute />}>
-                        <Route path="genkey" element={<GenKey />} />
                         <Route
                             path="offers/received"
                             element={
@@ -80,6 +80,11 @@ function Router() {
                         />
                     </Route>
                     {/* Offers }}} */}
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="genkey" element={<GenKey />} />
+                        <Route path="key-input" element={<KeyInput />} />
+                    </Route>
 
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />

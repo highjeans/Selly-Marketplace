@@ -352,9 +352,17 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                             setPrivateKey(null);
                             console.error('There was an error on our end.');
                             break;
+                        case 3003:
+                            setPrivateKey(null);
+                            console.error(
+                                'Public key is not saved in the server'
+                            );
+                            break;
                         default:
                             setPrivateKey(null);
-                            console.error('Unexepected error occurred.');
+                            console.error(
+                                `Unexepected error occurred with code ${event.code}.`
+                            );
                     }
                     resolve();
                 };

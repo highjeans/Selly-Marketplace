@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
@@ -47,6 +48,24 @@ public class UsersRouteController {
     @GetMapping("/check")
     public String check() {
         return "";
+    }
+
+    @GetMapping("/publicKey")
+    public String getPublicKey(@UUID @RequestParam String id) {
+        return userRepository.getPublicKeyById(java.util.UUID.fromString(id)).orElseThrow();
+    }
+
+    @PutMapping("/publicKey")
+    public ResponseEntity<String> setPublicKey(@RequestBody String publicKey, Authentication authentication) {
+        Optional<User> userRes = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
+        if (userRes.isEmpty() || !userRes.get().isActivated()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
+        User user = userRes.get();
+        if (user.getPublicKey() != null || !user.getPublicKey().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("There already exists a public key for this user");
+        }
+        user.setPublicKey(publicKey);
+        userRepository.save(user);
+        return ResponseEntity.ok("Public key updated successfully");
     }
 
     @GetMapping("/usersFullName")
