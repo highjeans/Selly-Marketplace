@@ -1,5 +1,6 @@
 import env from '@/lib/env';
 import { useReducer } from 'react';
+import toast from 'react-hot-toast';
 
 interface SingleMessageProps {
     message: string;
@@ -45,7 +46,7 @@ export default function SingleMessage({
                             onClick={() => {
                                 navigator.clipboard.writeText(message);
                                 toggleOpened();
-                                // TODO: toast
+                                toast.success('Copied message to clipboard 🎉');
                             }}
                             className="cursor-pointer rounded-t-md px-2 py-0.5 hover:bg-[rgba(0,0,0,0.3)]"
                         >
