@@ -5,7 +5,7 @@ import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import env from '@/lib/env';
 
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Send, Trash2 } from 'lucide-react';
 
 import { Loading } from '@/components/common/Loading';
 
@@ -407,13 +407,32 @@ const Profile = () => {
                     </div>
                 </div>
                 {!isEditing && (
-                    <Button
-                        variant="tertiary"
-                        onClick={handleViewReview}
-                        className="mt-3"
-                    >
-                        View Reviews
-                    </Button>
+                    <div className="mt-6 flex w-full justify-between">
+                        <Button
+                            variant="tertiary"
+                            onClick={handleViewReview}
+                            className="mt-3 px-9"
+                        >
+                            View Reviews
+                        </Button>
+
+                        {!isOwnProfile && (
+                            <Button
+                                variant="primary"
+                                className="mt-3 flex min-w-fit basis-0 items-center justify-between px-4"
+                                onClick={() =>
+                                    navigator('/messages/' + profileId)
+                                }
+                            >
+                                <Send
+                                    aria-label="Message label"
+                                    size="16"
+                                    className="mr-2"
+                                />
+                                Send a Message
+                            </Button>
+                        )}
+                    </div>
                 )}
 
                 {/* Loading/Error handling */}
