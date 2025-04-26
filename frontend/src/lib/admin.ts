@@ -1,4 +1,4 @@
-type User = {
+export type User = {
     id: string;
     email: string;
     roles: string[];
@@ -44,6 +44,7 @@ export function getUsers(_take: number, _skip: number): Promise<User[]> {
 }
 
 export function createUser(_email: string): Promise<string> {
+    console.log('Creating user:', _email);
     return Promise.resolve('1');
 }
 
@@ -77,9 +78,11 @@ export function updateUser(
         };
     }
 ): Promise<void> {
+    console.log('Updating user:', _id, _details);
     return Promise.resolve();
 }
 
 export function deleteUser(_id: string): Promise<void> {
+    console.log('Deleting user:', _id);
     return Promise.resolve();
 }
