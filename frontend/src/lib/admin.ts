@@ -27,6 +27,19 @@ export function getUsers(_take: number, _skip: number): Promise<User[]> {
                 paymentType: 'Credit Card',
             },
         },
+        {
+            id: '2',
+            email: 'fred@gmail.com',
+            roles: ['ROLE_USER', 'ROLE_ADMIN'],
+            activated: true,
+            profile: {
+                displayName: 'Fred User',
+                bio: 'This is a test user',
+                profileImage: null,
+                contact: '1234567890',
+                paymentType: 'Credit Card',
+            },
+        },
     ] as User[]);
 }
 
