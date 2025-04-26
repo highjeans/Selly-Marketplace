@@ -30,6 +30,7 @@ import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
 import Watchlist from './pages/watchlist';
+import Admin from './pages/admin';
 
 function Router() {
     return (
@@ -145,6 +146,9 @@ function Router() {
                         <Route index element={<Profile />} />
                         <Route path=":profileId" element={<Profile />} />
                     </Route>
+
+                    <Route path="admin" element={<Admin />} />
+
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
