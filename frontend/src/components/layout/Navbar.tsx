@@ -7,15 +7,15 @@ import {
     Mail,
     MenuIcon,
     X,
-    BellIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
 import env from '@/lib/env';
 import Avatar from '../common/Avatar';
+import { default as NotificationButon } from '../Notification/NavButton';
 
-function Notifications({ count }: { count: number }) {
+function Messages({ count }: { count: number }) {
     return (
         <div className="relative">
             <Mail
@@ -134,14 +134,7 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
-                                <Link to="/notifications">
-                                    <BellIcon
-                                        size={28}
-                                        strokeWidth={2}
-                                        className="text-secondary-2 overflow-show cursor-pointer"
-                                        aria-label="notifications"
-                                    />
-                                </Link>
+                                <NotificationButon />
                                 <Link to="/offers">
                                     <BadgeDollarSignIcon
                                         size={28}
@@ -165,7 +158,7 @@ function Nav() {
                                     to="/messages"
                                     aria-label="Go to messages"
                                 >
-                                    <Notifications count={5} />
+                                    <Messages count={5} />
                                 </Link>
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar

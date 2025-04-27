@@ -46,6 +46,14 @@ export default function () {
         );
     }
 
+    if (data!.numberOfElements < 1) {
+        return (
+            <div className="text-secondary-4 mx-auto mt-10 text-lg">
+                <p>No notifications</p>
+            </div>
+        );
+    }
+
     const notifs = data!.content.map((n, i) => {
         return (
             <NotificationCard

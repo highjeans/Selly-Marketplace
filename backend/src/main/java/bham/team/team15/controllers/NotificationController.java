@@ -57,7 +57,7 @@ public class NotificationController {
         return ResponseEntity.ok(nService.notifications(user, page(page)));
     }
 
-    @GetMapping("/")
+    @GetMapping("/count")
     public ResponseEntity<Long> getUnreadCount(Authentication authentication) {
         var user = getUser(authentication);
         return ResponseEntity.ok(nService.unreadCount(user));

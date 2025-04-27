@@ -1,12 +1,15 @@
 import { Notification } from '@/lib/types/Notification';
+import { clsx } from 'clsx';
 import Button from '../common/Button';
-import { Link } from 'react-router';
-import { XIcon } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { EyeIcon, EyeOffIcon, XIcon } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import env from '@/lib/env';
 import { useQueryClient } from 'react-query';
 import { useAuth } from '@/hooks/useAuth';
 import toast from 'react-hot-toast';
+
+const size = 18;
 
 export default function NotificationCard({
     n,
@@ -16,12 +19,21 @@ export default function NotificationCard({
     className?: string;
 }) {
     // TODO: set up reading
+    const navigate = useNavigate();
     const qc = useQueryClient();
     const { token } = useAuth();
-    const read = async () => {
+    const toggle_read = async () => {
+        let res;
         if (!n.read) {
-            const res = await fetch(
-                env.VITE_API_URL + '/notification/read/' + n.id,
+            res = await fetch(env.VITE_API_URL + '/notification/read/' + n.id, {
+                method: 'POST',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                },
+            });
+        } else {
+            res = await fetch(
+                env.VITE_API_URL + '/notification/unread/' + n.id,
                 {
                     method: 'POST',
                     headers: {
@@ -29,9 +41,16 @@ export default function NotificationCard({
                     },
                 }
             );
-            if (res.ok) {
-                qc.invalidateQueries({ queryKey: ['notification'] });
-            }
+        }
+        if (res.ok) {
+            qc.invalidateQueries({ queryKey: ['notification'] });
+        }
+    };
+
+    const read = async () => {
+        // only toggle read if the
+        if (!n.read) {
+            toggle_read();
         }
     };
     const del = async () => {
@@ -48,26 +67,43 @@ export default function NotificationCard({
         }
     };
     return (
-        <div
-            className={twMerge('p-2', className)}
-            onMouseOver={read}
-            onClick={read}
-        >
-            <div className="flex flex-row">
-                <h2 className="text-secondary-1 font-bold">{n.title}</h2>
-                {!n.read && (
-                    <div className="bg-red-1 ml-1 h-2 w-2 rounded-full" />
-                )}
-                <XIcon
+        <div className={twMerge('p-2', className)} onClick={read}>
+            <div className="flex flex-row items-center gap-2">
+                <h2
+                    className={clsx(
+                        'text-secondary-1',
+                        n.read ? 'font-medium' : 'font-bold'
+                    )}
+                >
+                    {n.title}
+                </h2>
+                <div
                     className="text-secondary-1 ml-auto cursor-pointer"
+                    onClick={toggle_read}
+                >
+                    {n.read ? (
+                        <EyeOffIcon size={size} />
+                    ) : (
+                        <EyeIcon size={size} />
+                    )}
+                </div>
+                <XIcon
+                    className="text-secondary-1 cursor-pointer"
+                    size={size}
                     onClick={del}
                 />
             </div>
             <p className="text-secondary-1">{n.body}</p>
             {n.button && (
-                <Link to={n.button.toUrl}>
-                    <Button className="mt-2">{n.button.label}</Button>
-                </Link>
+                <Button
+                    className="mt-2"
+                    onClick={() => {
+                        read();
+                        navigate(n.button!.toUrl);
+                    }}
+                >
+                    {n.button.label}
+                </Button>
             )}
         </div>
     );
