@@ -1,5 +1,6 @@
 package bham.team.team15.controllers;
 
+import bham.team.team15.transfer.dtos.MessageListDTO;
 import bham.team.team15.transfer.vms.message.ConversationVM;
 import bham.team.team15.transfer.vms.message.EditMessageVM;
 import bham.team.team15.transfer.vms.message.MessageVM;
@@ -29,9 +30,9 @@ public class MessagesRouteController {
     }
 
     @GetMapping("/latest")
-    public List<Message> getAllLatestMessages(Authentication authentication) {
+    public List<MessageListDTO> getAllLatestMessages(Authentication authentication) {
         User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
-        List<Message> messages = messageService.getLatestMessagePerSenderByReceiver(user);
+        List<MessageListDTO> messages = messageService.getLatestMessagePerSenderByReceiver(user);
         final int[] i = {-1};
         return messages.stream().filter(message -> {
             i[0]++;
@@ -52,7 +53,7 @@ public class MessagesRouteController {
     public void sendMessage(Authentication authentication, @Valid @RequestBody ConversationVM body) {
         User sender = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         User receiver = userRepository.findById(java.util.UUID.fromString(body.getId())).orElseThrow();
-        messageService.sendMessage(body.getMessage(), sender, receiver);
+        messageService.sendMessage(body.getMessage(), sender, receiver, body.isEncrypted());
     }
 
     @PostMapping("/create")
@@ -60,7 +61,7 @@ public class MessagesRouteController {
     public String sendMessage(Authentication authentication, @Valid @RequestBody MessageVM body) {
         User sender = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
         User receiver = userRepository.findByEmail(body.getEmail()).orElseThrow();
-        messageService.sendMessage(body.getMessage(), sender, receiver);
+        messageService.sendMessage(body.getMessage(), sender, receiver, body.isEncrypted());
         return receiver.getId().toString();
     }
 

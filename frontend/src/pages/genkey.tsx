@@ -6,7 +6,7 @@ import { Navigate, useNavigate } from 'react-router';
 
 export default function GenKey() {
     const auth = useAuth();
-    if (auth.privateKey) return <Navigate to="/" />;
+    if (auth.privateKey) return <Navigate to="/messages" />;
     return <GenKeyPage />;
 }
 
@@ -52,16 +52,11 @@ const GenKeyPage: React.FC = () => {
         }
     };
 
-    useEffect(() => {
-        console.log(publicKey);
-    }, [publicKey]);
-
     async function saveKey() {
-        // TODO: Send public key to server
         const res = await fetch(env.VITE_API_URL + '/users/publicKey', {
             method: 'PUT',
             headers: {
-                Authentication: 'Bearer ' + token,
+                Authorization: 'Bearer ' + token,
             },
             body: publicKey,
         });
@@ -70,13 +65,13 @@ const GenKeyPage: React.FC = () => {
             return;
         }
         await db.keys.put({ id: user!.id, privateKey });
-        window.location.href = env.VITE_API_URL + '/messages'; // Reload the page to load and verify the saved private key
+        window.location.href = env.VITE_PUBLIC_URL + '/messages'; // Reload the page to load and verify the saved private key
     }
 
     useEffect(() => {
         (async () => {
             const pubKeyRes = await fetch(
-                env.VITE_PUBLIC_URL + '/users/publicKey?id=' + user?.id
+                env.VITE_API_URL + '/users/publicKey?id=' + user?.id
             );
             if (pubKeyRes.ok) {
                 navigate('/key-input');

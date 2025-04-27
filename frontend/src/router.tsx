@@ -31,6 +31,7 @@ import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
 import GenKey from './pages/genkey';
 import KeyInput from './pages/key-input';
+import PrivateKeyRoute from './components/PrivateKeyRoute';
 
 function Router() {
     return (
@@ -82,8 +83,18 @@ function Router() {
                     {/* Offers }}} */}
 
                     <Route element={<ProtectedRoute />}>
-                        <Route path="genkey" element={<GenKey />} />
+                        <Route path="gen-key" element={<GenKey />} />
                         <Route path="key-input" element={<KeyInput />} />
+                        <Route element={<PrivateKeyRoute />}>
+                            <Route path="messages" element={<MessagesLayout />}>
+                                <Route path="new" element={<NewMessage />} />
+                                <Route
+                                    path=":recepientId"
+                                    element={<MessagesLayout />}
+                                />
+                                <Route index element={<EmptyMessage />} />
+                            </Route>
+                        </Route>
                     </Route>
 
                     <Route path="listings/:listingId">
@@ -128,14 +139,6 @@ function Router() {
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
-                        <Route path="messages" element={<MessagesLayout />}>
-                            <Route path="new" element={<NewMessage />} />
-                            <Route
-                                path=":recepientId"
-                                element={<MessagesLayout />}
-                            />
-                            <Route index element={<EmptyMessage />} />
-                        </Route>
                     </Route>
                 </Route>
             </Routes>

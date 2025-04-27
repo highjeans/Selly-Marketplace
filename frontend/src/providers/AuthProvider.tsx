@@ -272,7 +272,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 Uint8Array.from(window.atob(privKey), (c) => c.charCodeAt(0)),
                 { name: 'ECDH', namedCurve: 'P-256' },
                 true,
-                ['deriveBits']
+                ['deriveBits', 'deriveKey']
             );
             return new Promise<void>((resolve, _) => {
                 const websocket = new WebSocket(

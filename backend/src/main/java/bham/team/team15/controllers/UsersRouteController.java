@@ -7,6 +7,7 @@ import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.Email;
 import org.hibernate.validator.constraints.UUID;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -55,9 +56,15 @@ public class UsersRouteController {
         return userRepository.getPublicKeyById(java.util.UUID.fromString(id)).orElseThrow();
     }
 
+    @GetMapping("/publicKeyByEmail")
+    public String getPublicKeyByEmail(@Email @RequestParam String email) {
+        return userRepository.getPublicKeyByEmail(email).orElseThrow();
+    }
+
     @PutMapping("/publicKey")
     public ResponseEntity<String> setPublicKey(@RequestBody String publicKey, Authentication authentication) {
         Optional<User> userRes = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
+        LOG.info(userRes.toString());
         if (userRes.isEmpty() || !userRes.get().isActivated()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
         User user = userRes.get();
         if (user.getPublicKey() != null || !user.getPublicKey().isEmpty()) {

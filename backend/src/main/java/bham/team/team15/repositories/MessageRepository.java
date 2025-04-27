@@ -2,6 +2,7 @@ package bham.team.team15.repositories;
 
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
+import bham.team.team15.transfer.dtos.MessageListDTO;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -26,5 +27,5 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
         )
         ORDER BY m.timestamp DESC
         """)
-    List<Message> findLatestMessagePerSenderByReceiver(@NotNull @Param("user") User user);
+    List<MessageListDTO> findLatestMessagePerSenderByReceiver(@NotNull @Param("user") User user);
 }

@@ -81,6 +81,7 @@ public class KeyVerifyService {
     }
 
     public boolean verifyChallenge(String clientMessage, String id) {
+        System.out.println("Client message: " + clientMessage + " and Server message: " + map.get(UUID.fromString(id)));
         return map.get(UUID.fromString(id)) != null && map.get(UUID.fromString(id)).equals(clientMessage);
     }
 

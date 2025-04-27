@@ -6,7 +6,7 @@ import { Navigate, useNavigate } from 'react-router';
 
 export default function KeyInput() {
     const auth = useAuth();
-    if (auth.privateKey) return <Navigate to="/" />;
+    if (auth.privateKey) return <Navigate to="/messages" />;
     return <KeyInputPage />;
 }
 

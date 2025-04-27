@@ -4,6 +4,7 @@ import bham.team.team15.transfer.dtos.MessageDTO;
 import bham.team.team15.entities.Message;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.MessageRepository;
+import bham.team.team15.transfer.dtos.MessageListDTO;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,13 +29,13 @@ public class MessageService {
     }
 
     @Transactional(readOnly = true)
-    public List<Message> getLatestMessagePerSenderByReceiver(User user) {
+    public List<MessageListDTO> getLatestMessagePerSenderByReceiver(User user) {
         return messageRepository.findLatestMessagePerSenderByReceiver(user);
     }
 
     @Transactional
-    public void sendMessage(@NotNull String message, @NotNull User sender, @NotNull User receiver) {
-        messageRepository.save(new Message(sender, receiver, message, Instant.now(), false, false, true));
+    public void sendMessage(@NotNull String message, @NotNull User sender, @NotNull User receiver, boolean encrypted) {
+        messageRepository.save(new Message(sender, receiver, message, Instant.now(), false, false, encrypted));
     }
 
     @Transactional

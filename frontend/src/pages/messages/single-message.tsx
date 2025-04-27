@@ -1,4 +1,5 @@
 import env from '@/lib/env';
+import { encrypt } from '@/lib/util';
 import { useReducer } from 'react';
 import toast from 'react-hot-toast';
 
@@ -12,6 +13,10 @@ interface SingleMessageProps {
     reload: () => void;
 }
 
+type EncryptedMessage =
+    | { encrypted: false; publicKey: null; privateKey: null }
+    | { encrypted: true; publicKey: string; privateKey: CryptoKey };
+
 export default function SingleMessage({
     message,
     mine,
@@ -19,7 +24,10 @@ export default function SingleMessage({
     id,
     token,
     reload,
-}: SingleMessageProps) {
+    encrypted,
+    publicKey,
+    privateKey,
+}: SingleMessageProps & EncryptedMessage) {
     const [opened, toggleOpened] = useReducer((x) => !x, false);
     return (
         <div
@@ -54,11 +62,18 @@ export default function SingleMessage({
                         </button>
                         <button
                             onClick={async () => {
-                                const newMessage = prompt(
+                                let newMessage = prompt(
                                     'Enter the new message:'
                                 );
                                 toggleOpened();
                                 if (newMessage) {
+                                    if (encrypted) {
+                                        newMessage = await encrypt(
+                                            privateKey,
+                                            publicKey,
+                                            newMessage
+                                        );
+                                    }
                                     const res = await fetch(
                                         env.VITE_API_URL + '/messages/' + id,
                                         {
@@ -71,6 +86,7 @@ export default function SingleMessage({
                                             },
                                             body: JSON.stringify({
                                                 message: newMessage,
+                                                encrypted,
                                             }),
                                         }
                                     );

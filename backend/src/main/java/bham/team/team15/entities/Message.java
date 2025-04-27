@@ -2,6 +2,7 @@ package bham.team.team15.entities;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -24,6 +25,7 @@ public class Message {
     private Instant timestamp;
     private boolean isModified;
     private boolean isRead;
+    @ColumnDefault("false")
     private boolean isEncrypted;
 
     public Message() {

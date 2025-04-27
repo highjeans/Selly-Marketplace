@@ -6,6 +6,7 @@ import { useEffect, useState, useReducer, useMemo } from 'react';
 import { useQuery, useQueryClient, UseQueryOptions } from 'react-query';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { Loading } from '@/components/common/Loading';
+import { decrypt } from '@/lib/util';
 
 interface Message {
     id: string;
@@ -13,20 +14,23 @@ interface Message {
         id: string;
         fullName: string;
         email: string;
+        publicKey: string;
     };
     receiver: {
         id: string;
         fullName: string;
         email: string;
+        publicKey: string;
     };
     message: string;
     timestamp: number;
     read: boolean;
     modified: boolean;
+    encrypted: boolean;
 }
 
 export default function MessagesLayout() {
-    const { token, user } = useAuth();
+    const { token, user, privateKey } = useAuth();
     const { recepientId } = useParams();
     const location = useLocation();
     const [newUsersName, setNewUsersName] = useState<string | null>(null);
@@ -44,11 +48,42 @@ export default function MessagesLayout() {
                 });
                 if (!res.ok)
                     throw new Error(`Received Error Code ${res.status}`);
-                return res.json();
+                const data = (await res.json()) as Message[];
+                const retData: Message[] = [];
+                for (const message of data) {
+                    const newMessage = message;
+                    if (message.encrypted) {
+                        try {
+                            if (
+                                message.sender.id === user!.id &&
+                                message.receiver.publicKey !== ''
+                            ) {
+                                newMessage.message = await decrypt(
+                                    privateKey!,
+                                    message.receiver.publicKey,
+                                    message.message
+                                );
+                            } else if (
+                                message.receiver.id === user!.id &&
+                                message.sender.publicKey !== ''
+                            ) {
+                                newMessage.message = await decrypt(
+                                    privateKey!,
+                                    message.sender.publicKey,
+                                    message.message
+                                );
+                            }
+                        } catch (e) {
+                            console.error(e);
+                        }
+                    }
+                    retData.push(newMessage);
+                }
+                return retData;
             },
             refetchInterval: 2000,
         };
-    }, [user, token]);
+    }, [user, token, privateKey]);
 
     const { isLoading, data, error } = useQuery<Message[]>(queryData);
 
