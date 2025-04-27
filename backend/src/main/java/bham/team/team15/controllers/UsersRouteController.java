@@ -67,7 +67,7 @@ public class UsersRouteController {
         LOG.info(userRes.toString());
         if (userRes.isEmpty() || !userRes.get().isActivated()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
         User user = userRes.get();
-        if (user.getPublicKey() != null || !user.getPublicKey().isEmpty()) {
+        if (user.getPublicKey() != null && !user.getPublicKey().isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("There already exists a public key for this user");
         }
         user.setPublicKey(publicKey);
