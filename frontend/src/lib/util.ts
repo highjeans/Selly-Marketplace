@@ -58,7 +58,7 @@ export async function decrypt(
     return String.fromCharCode(
         ...new Uint8Array(
             await window.crypto.subtle.decrypt(
-                { name: 'AES-CBC', iv },
+                { name: 'AES-GCM', iv },
                 sharedSecret,
                 cipherText
             )
@@ -82,7 +82,7 @@ export async function encrypt(
     const iv = window.crypto.getRandomValues(new Uint8Array(16));
     const cipherText = new Uint8Array(
         await window.crypto.subtle.encrypt(
-            { name: 'AES-CBC', iv },
+            { name: 'AES-GCM', iv },
             sharedSecret,
             Uint8Array.from(message, (c) => c.charCodeAt(0))
         )
@@ -100,7 +100,7 @@ async function generateSharedSecret(
     return window.crypto.subtle.deriveKey(
         { name: 'ECDH', public: publicKey },
         privateKey,
-        { name: 'AES-CBC', length: 256 },
+        { name: 'AES-GCM', length: 256 },
         false,
         ['encrypt', 'decrypt']
     );
