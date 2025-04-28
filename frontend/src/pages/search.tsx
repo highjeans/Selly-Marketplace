@@ -1,4 +1,4 @@
-import { HttpError, Paged, SearchType } from '@/lib/types/misc';
+import { HttpError, SearchResults, SearchType } from '@/lib/types/misc';
 import Input from '@/components/common/Input';
 import { Baseline, Package, SearchIcon, Tags, Text } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -7,7 +7,6 @@ import {
     UseInfiniteQueryOptions,
     UseInfiniteQueryResult,
 } from 'react-query';
-import { z } from 'zod';
 import env from '@/lib/env';
 import { useParams } from 'react-router';
 import Button from '@/components/common/Button';
@@ -15,15 +14,12 @@ import { useNavigate } from 'react-router';
 import { Select, SelectItem } from '@/components/common/Select';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from 'use-debounce';
-import { PublicListing, ZPublicListing } from '@/lib/types/Listing';
+import { PublicListing } from '@/lib/types/Listing';
 import { Loading } from '@/components/common/Loading';
 import React from 'react';
 import MiniListing from '@/components/common/MiniListing';
 import 'react-bottom-scroll-listener';
 import { useBottomScrollListener } from 'react-bottom-scroll-listener';
-
-const _ZSearchResults = Paged(ZPublicListing);
-type SearchResults = z.infer<typeof _ZSearchResults>;
 
 const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
     switch (type) {

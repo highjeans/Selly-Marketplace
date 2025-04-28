@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Link, Route, Routes } from 'react-router';
 
 import RootLayout from '@/layouts/root';
 
@@ -29,6 +29,7 @@ import EmptyMessage from '@/pages/messages/empty';
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
+import Watchlist from './pages/watchlist';
 
 function Router() {
     return (
@@ -77,6 +78,32 @@ function Router() {
                             }
                         />
                     </Route>
+                    {/* TODO: improve before m3 */}
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="offers"
+                            element={
+                                <>
+                                    <h1 className="text-secondary-1 text-2xl font-bold">
+                                        Offers
+                                    </h1>
+                                    <Link
+                                        to="made"
+                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                    >
+                                        Made
+                                    </Link>
+                                    <Link
+                                        to="received"
+                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                    >
+                                        Received
+                                    </Link>
+                                </>
+                            }
+                        />
+                    </Route>
+
                     {/* Offers }}} */}
 
                     <Route path="listings/:listingId">
@@ -129,6 +156,10 @@ function Router() {
                             />
                             <Route index element={<EmptyMessage />} />
                         </Route>
+                    </Route>
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="watchlist" element={<Watchlist />} />
                     </Route>
                 </Route>
             </Routes>

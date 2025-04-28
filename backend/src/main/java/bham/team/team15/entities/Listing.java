@@ -4,10 +4,7 @@ import bham.team.team15.utils.PaymentMethod;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -57,6 +54,17 @@ public class Listing {
     @Enumerated(EnumType.STRING)
     @OnDelete(action = OnDeleteAction.CASCADE)
     Set<PaymentMethod> paymentMethods;
+
+    @ManyToMany(mappedBy = "watchlist", cascade = {CascadeType.PERSIST, CascadeType.DETACH})
+    private Set<User> watchedBy = new LinkedHashSet<>();
+
+    public Set<User> getWatchedBy() {
+        return watchedBy;
+    }
+
+    public void setWatchedBy(Set<User> watchedBy) {
+        this.watchedBy = watchedBy;
+    }
 
     public UUID getId() {
         return id;

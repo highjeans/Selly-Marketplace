@@ -1,28 +1,26 @@
 package bham.team.team15.controllers;
 
+import java.util.List;
 import java.util.Optional;
 
 import bham.team.team15.transfer.dtos.listing.ListingDTO;
 import bham.team.team15.transfer.dtos.listing.ListingDetailsDTO;
 import bham.team.team15.utils.JwtUtils;
+import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
 import jakarta.validation.Valid;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/listings")
@@ -102,4 +100,5 @@ public class ListingsController {
         this.listingService.deleteListing(listingId);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
+
 }

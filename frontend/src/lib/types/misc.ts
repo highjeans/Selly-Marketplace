@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ZPublicListing } from '@/lib/types/Listing';
 import { capitalize } from '../util';
 
 export class HttpError extends Error {
@@ -55,3 +56,6 @@ export enum SearchType {
     Description = 'description',
     Tag = 'tag',
 }
+
+const _ZSearchResults = Paged(ZPublicListing);
+export type SearchResults = z.infer<typeof _ZSearchResults>;
