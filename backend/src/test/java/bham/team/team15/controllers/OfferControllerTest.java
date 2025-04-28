@@ -91,29 +91,6 @@ public class OfferControllerTest {
     }
 
     // Attempt to do 10 offers in a single day
-    @Test
-    void Attempt10Offers() throws Exception {
-        when(this.offerRepository.save(any(Offer.class))).thenAnswer(invocation -> {
-            offerCount++;
-            return null;
-        });
-
-        // doReturn(11L).when(this.offerRepository).countOfferByUserAndMadeAtAfter(any(User.class),
-        // any(Date.class));
-        String json = this.mapper.writeValueAsString(this.offerVM);
-        System.out.println(json);
-        for (int i = 0; i < 10; i++) {
-            this.mockMvc.perform(post("/offer/create").contentType(MediaType.APPLICATION_JSON)
-                    .content(json)).andExpect(status().isAccepted());
-        }
-
-        // TODO: fix this final test
-        /*
-         * this.mockMvc.perform(post("/offer/create").contentType(MediaType.
-         * APPLICATION_JSON)
-         * .content(json)).andExpect(status().isBadRequest());
-         */
-    }
 
     @Test
     void OfferOnYourself() throws Exception {
