@@ -14,9 +14,11 @@ const size = 18;
 export default function NotificationCard({
     n,
     className = '',
+    closeHook: closeFn = () => {},
 }: {
     n: Notification;
     className?: string;
+    closeHook?: () => void;
 }) {
     // TODO: set up reading
     const navigate = useNavigate();
@@ -99,6 +101,7 @@ export default function NotificationCard({
                     className="mt-2"
                     onClick={() => {
                         read();
+                        closeFn();
                         navigate(n.button!.toUrl);
                     }}
                 >
