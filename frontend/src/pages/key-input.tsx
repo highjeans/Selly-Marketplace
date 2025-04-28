@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
+import { DoorOpen } from 'lucide-react';
 
 export default function KeyInput() {
     const auth = useAuth();
@@ -46,10 +47,9 @@ const KeyInputPage: React.FC = () => {
         <div className="flex h-full w-full items-center justify-center">
             <div className="border-red-1 bg-primary-5 flex flex-col gap-2 rounded-lg border-2 p-2 md:flex-row md:items-end">
                 <label className="text-secondary-1">
-                    Your browser tampered with the saved private key. <br />
-                    Remember the string of text you saved when generating a key?{' '}
+                    For security purposes, to continue you'll need to re-enter the secret key you generated.
                     <br />
-                    Paste that below and click "Save".
+                    Paste it below and press "Continue":
                     <br />
                     <Input
                         type="text"
@@ -61,9 +61,9 @@ const KeyInputPage: React.FC = () => {
                 <Button
                     onClick={save}
                     variant="primary"
-                    className="w-full md:w-fit"
+                    className="w-full md:w-fit px-2 md:px-12"
                 >
-                    Save
+                    <DoorOpen size={20} className='inline mr-2 float-left' aria-label='Continue' />Continue
                 </Button>
             </div>
         </div>

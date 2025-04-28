@@ -2,6 +2,7 @@ import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { db, encryptPrivateKey, importKeyWithoutSalt } from '@/lib/util';
+import { CheckIcon, KeyRound, RotateCcw } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Navigate, useNavigate } from 'react-router';
@@ -91,6 +92,15 @@ const GenKeyPage: React.FC = () => {
         })();
     }, [user]);
 
+    const keyIcon = !privateKey
+        ? <KeyRound size={20} className='inline mr-2 float-left' aria-label='Generate Key' />
+        : <RotateCcw size={20} className='inline mr-2 float-left' aria-label='Generate a new Key' />
+
+    const clickKey = () => {
+        navigator.clipboard.writeText(privateKey);
+        toast.success('Copied!');
+    }
+
     return (
         <div className="text-secondary-1 flex h-full w-full flex-col items-center justify-center">
             <p className="w-3/4 text-center text-wrap break-words">
@@ -101,10 +111,9 @@ const GenKeyPage: React.FC = () => {
                 <p className={twMerge('mt-1', privateKey ? '' : 'hidden')}>
                     <a
                         className="cursor-pointer font-mono hover:underline"
-                        onClick={(_) => {
-                            navigator.clipboard.writeText(privateKey);
-                            toast.success('Copied!');
-                        }}
+                        onClick={clickKey}
+                        onKeyDown={e => (e.key === 'Enter') && clickKey()}
+                        tabIndex={0}
                     >
                         {privateKey}
                     </a>
@@ -112,7 +121,7 @@ const GenKeyPage: React.FC = () => {
                     <br />
                     <strong>Make sure to save it in a secure location</strong>.
                     <br />
-                    (You may need it later)
+                    (You'll need it to send messages on other devices/browsers)
                 </p>
                 <div className="m-1 *:mt-1">
                     <Button
@@ -120,16 +129,16 @@ const GenKeyPage: React.FC = () => {
                         variant="secondary"
                         className="w-full"
                     >
-                        Click to generate a {privateKey && 'new '}key
+                        {keyIcon} Click to generate a {privateKey && 'new '}key
                     </Button>
                     {privateKey && (
                         <>
                             <Button
                                 onClick={saveKey}
                                 variant="secondary"
-                                className="w-full"
+                                className="w-full items-center"
                             >
-                                Finish
+                                <CheckIcon size={20} className='inline mr-2 float-left' aria-label='Finish' /> Finish
                             </Button>
                             <em className="text-sm">
                                 Please don't leave the page without pressing
