@@ -322,7 +322,7 @@ function Admin() {
 
     const users = useQuery({
         queryKey: ['admin', 'users'],
-        queryFn: () => getUsers(10 * (page - 1), 10),
+        queryFn: () => getUsers(page - 1, 10),
         enabled: isAdmin,
     });
 

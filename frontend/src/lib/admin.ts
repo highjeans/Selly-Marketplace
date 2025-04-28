@@ -12,7 +12,7 @@ export type User = {
     };
 };
 
-export function getUsers(_take: number, _skip: number): Promise<User[]> {
+export function getUsers(_page: number, _size: number): Promise<User[]> {
     return Promise.resolve([
         {
             id: '1',
