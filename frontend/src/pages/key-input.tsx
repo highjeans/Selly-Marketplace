@@ -3,6 +3,8 @@ import env from '@/lib/env';
 import { db, encryptPrivateKey, importKeyWithoutSalt } from '@/lib/util';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
+import Button from '@/components/common/Button';
+import Input from '@/components/common/Input';
 
 export default function KeyInput() {
     const auth = useAuth();
@@ -16,9 +18,7 @@ const KeyInputPage: React.FC = () => {
     const navigate = useNavigate();
 
     const save = async () => {
-        console.log('importing key');
         const { key, salt } = await importKeyWithoutSalt();
-        console.log('encrypting private key');
         await db.keys.put({
             id: user!.id,
             privateKey: await encryptPrivateKey(
@@ -44,24 +44,28 @@ const KeyInputPage: React.FC = () => {
 
     return (
         <div className="flex h-full w-full items-center justify-center">
-            <label>
-                Your browser tampered with the saved private key. Remember the
-                string of text you saved when generating a key? Paste that in
-                the text box below and click "Save". If it is valid, you will be
-                redirected to the home page.
-                <input
-                    type="text"
-                    className="border-secondary-1 border px-2 py-1"
-                    value={privateKeyInput}
-                    onChange={(e) => setPrivateKeyInput(e.target.value)}
-                />
-            </label>
-            <button
-                className="text-secondary-1 border-secondary-1 border px-2 py-1"
-                onClick={save}
-            >
-                Save
-            </button>
+            <div className="border-red-1 bg-primary-5 flex flex-col gap-2 rounded-lg border-2 p-2 md:flex-row md:items-end">
+                <label className="text-secondary-1">
+                    Your browser tampered with the saved private key. <br />
+                    Remember the string of text you saved when generating a key?{' '}
+                    <br />
+                    Paste that below and click "Save".
+                    <br />
+                    <Input
+                        type="text"
+                        className="h-fit py-2.5 text-sm"
+                        value={privateKeyInput}
+                        onChange={(e) => setPrivateKeyInput(e.target.value)}
+                    />
+                </label>
+                <Button
+                    onClick={save}
+                    variant="primary"
+                    className="w-full md:w-fit"
+                >
+                    Save
+                </Button>
+            </div>
         </div>
     );
 };
