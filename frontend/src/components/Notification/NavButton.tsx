@@ -28,7 +28,7 @@ export default function NavButton() {
         retry: false,
     });
 
-    const count = isLoading || error ? -1 : data!;
+    const count = data != undefined ? data : -1;
 
     const qkey2 = ['notification', 'first', amount.toString()];
     const {
