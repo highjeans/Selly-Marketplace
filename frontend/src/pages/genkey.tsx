@@ -1,8 +1,11 @@
+import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { db, encryptPrivateKey, importKeyWithoutSalt } from '@/lib/util';
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Navigate, useNavigate } from 'react-router';
+import { twMerge } from 'tailwind-merge';
 
 export default function GenKey() {
     const auth = useAuth();
@@ -89,18 +92,53 @@ const GenKeyPage: React.FC = () => {
     }, [user]);
 
     return (
-        <div className="flex h-full w-full flex-col items-center justify-center">
-            <span className="w-3/4 text-center text-wrap break-words">
-                {`Your private key is "${privateKey}".`}
+        <div className="text-secondary-1 flex h-full w-full flex-col items-center justify-center">
+            <p className="w-3/4 text-center text-wrap break-words">
+                To use our encrypted messaging you need a secret key.
                 <br />
-                <br />
-                Make sure to save it in a secure location in case your browser
-                tampers with it (very unlikely).
-            </span>
-            <br />
-            <br />
-            <button onClick={genKey}>Click to generate a new key</button>
-            <button onClick={saveKey}>Click to save your private key</button>
+                Never tell anyone this key because they could use it to
+                impersonate you.
+                <p className={twMerge('mt-1', privateKey ? '' : 'hidden')}>
+                    <a
+                        className="cursor-pointer font-mono hover:underline"
+                        onClick={(_) => {
+                            navigator.clipboard.writeText(privateKey);
+                            toast.success('Copied!');
+                        }}
+                    >
+                        {privateKey}
+                    </a>
+                    <br />
+                    <br />
+                    <strong>Make sure to save it in a secure location</strong>.
+                    <br />
+                    (You may need it later)
+                </p>
+                <div className="m-1 *:mt-1">
+                    <Button
+                        onClick={genKey}
+                        variant="secondary"
+                        className="w-full"
+                    >
+                        Click to generate a {privateKey && 'new '}key
+                    </Button>
+                    {privateKey && (
+                        <>
+                            <Button
+                                onClick={saveKey}
+                                variant="secondary"
+                                className="w-full"
+                            >
+                                Finish
+                            </Button>
+                            <em className="text-sm">
+                                Please don't leave the page without pressing
+                                "Finish"
+                            </em>
+                        </>
+                    )}
+                </div>
+            </p>
         </div>
     );
 };
