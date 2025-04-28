@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { db } from '@/lib/util';
+import { db, encryptPrivateKey, importKeyWithoutSalt } from '@/lib/util';
 import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 
@@ -64,7 +64,16 @@ const GenKeyPage: React.FC = () => {
             navigate('/key-input');
             return;
         }
-        await db.keys.put({ id: user!.id, privateKey });
+        const { key, salt } = await importKeyWithoutSalt();
+        await db.keys.put({
+            id: user!.id,
+            privateKey: await encryptPrivateKey(
+                key,
+                window.crypto.getRandomValues(new Uint8Array(16)),
+                salt,
+                privateKey
+            ),
+        });
         window.location.href = env.VITE_PUBLIC_URL + '/messages'; // Reload the page to load and verify the saved private key
     }
 

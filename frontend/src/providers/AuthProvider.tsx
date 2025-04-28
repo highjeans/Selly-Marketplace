@@ -1,7 +1,31 @@
 import env from '@/lib/env';
-import { db } from '@/lib/util';
+import { db, importKeyWithSalt, KEY } from '@/lib/util';
 import { jwtDecode } from 'jwt-decode';
 import { createContext, useEffect, useState } from 'react';
+
+async function decrypt(rawKey: string, message: string): Promise<string> {
+    const data = Uint8Array.from(window.atob(message), (c) => c.charCodeAt(0));
+    const salt = data.subarray(0, 16);
+    const iv = data.subarray(salt.length, salt.length + 16);
+    const cipherText = data.subarray(salt.length + iv.length);
+    const importedKey = await window.crypto.subtle.importKey(
+        'raw',
+        Uint8Array.from(rawKey, (c) => c.charCodeAt(0)),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+    );
+    const key = await importKeyWithSalt(importedKey, salt);
+    return String.fromCharCode(
+        ...new Uint8Array(
+            await window.crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv },
+                key,
+                cipherText
+            )
+        )
+    );
+}
 
 const AuthContext = createContext<{
     token: string | null;
@@ -252,12 +276,13 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     useEffect(() => {
         const verifyPublicKey = async () => {
             if (user === null) return;
-            const privKey = (await db.keys.get(user.id))?.privateKey;
+            let privKey = (await db.keys.get(user.id))?.privateKey;
             if (!privKey) {
                 console.error('No private key found');
                 setPrivateKey(null);
                 return;
             }
+            privKey = await decrypt(KEY, privKey);
             const intFromByteArray = function (arr: Uint8Array): number {
                 let num = 0;
                 for (let index = 0; index < arr.length; index++) {

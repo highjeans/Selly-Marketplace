@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { db } from '@/lib/util';
+import { db, encryptPrivateKey, importKeyWithoutSalt } from '@/lib/util';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 
@@ -16,7 +16,18 @@ const KeyInputPage: React.FC = () => {
     const navigate = useNavigate();
 
     const save = async () => {
-        await db.keys.put({ id: user!.id, privateKey: privateKeyInput });
+        console.log('importing key');
+        const { key, salt } = await importKeyWithoutSalt();
+        console.log('encrypting private key');
+        await db.keys.put({
+            id: user!.id,
+            privateKey: await encryptPrivateKey(
+                key,
+                window.crypto.getRandomValues(new Uint8Array(16)),
+                salt,
+                privateKeyInput
+            ),
+        });
         window.location.href = env.VITE_PUBLIC_URL + '/key-input';
     };
 
@@ -29,7 +40,7 @@ const KeyInputPage: React.FC = () => {
                 navigate('/gen-key');
             }
         })();
-    }, []);
+    }, [user]);
 
     return (
         <div className="flex h-full w-full items-center justify-center">

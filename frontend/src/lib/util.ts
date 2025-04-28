@@ -39,6 +39,59 @@ db.version(1).stores({
 export type { Key };
 export { db };
 
+export const KEY = window.atob(env.VITE_KEY); // SGV5IHRoZXJlLCBnZW5pdXMhIEkgaG9wZSB5b3UgZW5qb3llZCB5b3VyIGJyaWVmIG1vbWVudCBvZiBmZWVsaW5nIGxpa2UgYSBtYXN0ZXJtaW5kLiBKdXN0IHJlbWVtYmVyLCBldmVuIHRoZSBiZXN0IGhhY2tlcnMgY2Fu4oCZdCBjcmFjayB0aGUgY29kZSB0byBteSBzZWNyZXQgc3Rhc2guIEJldHRlciBsdWNrIG5leHQgdGltZSE=
+
+export async function importKeyWithoutSalt(): Promise<{
+    key: CryptoKey;
+    salt: Uint8Array;
+}> {
+    const importedKey = await window.crypto.subtle.importKey(
+        'raw',
+        Uint8Array.from(KEY, (c) => c.charCodeAt(0)),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+    );
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    return {
+        key: await importKeyWithSalt(importedKey, salt),
+        salt,
+    };
+}
+
+export async function importKeyWithSalt(
+    key: CryptoKey,
+    salt: Uint8Array
+): Promise<CryptoKey> {
+    return window.crypto.subtle.deriveKey(
+        { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 },
+        key,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+    );
+}
+
+export async function encryptPrivateKey(
+    key: CryptoKey,
+    iv: Uint8Array,
+    salt: Uint8Array,
+    message: string
+): Promise<string> {
+    const cipherText = new Uint8Array(
+        await window.crypto.subtle.encrypt(
+            { name: 'AES-GCM', iv },
+            key,
+            Uint8Array.from(message, (c) => c.charCodeAt(0))
+        )
+    );
+    const data = new Uint8Array(iv.length + salt.length + cipherText.length);
+    data.set(salt);
+    data.set(iv, salt.length);
+    data.set(cipherText, salt.length + iv.length);
+    return window.btoa(String.fromCharCode(...data));
+}
+
 export async function decrypt(
     privateKey: CryptoKey,
     publicKey: string,

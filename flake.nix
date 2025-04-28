@@ -36,6 +36,7 @@
 
             VITE_API_URL = "http://localhost:8080";
             VITE_PUBLIC_URL = "http://localhost:5173";
+            VITE_KEY = "YWFhYWFhYWFhYWFhYQ==";
             DEV_ENV_LOADED = "You have successfully loaded into the dev environment!";
           };
       });
