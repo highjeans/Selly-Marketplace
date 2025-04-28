@@ -6,12 +6,7 @@ import bham.team.team15.repositories.ProfileRepository;
 import bham.team.team15.repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-//import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -22,13 +17,12 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ExtendWith(MockitoExtension.class)
+
 class ProfileControllerTest {
 
     private MockMvc mockMvc;
-
-    @Mock private UserRepository userRepository;
-    @Mock private ProfileRepository profileRepository;
+    private UserRepository userRepository;
+    private ProfileRepository profileRepository;
 
     private User mockUser;
     private Profile mockProfile;
@@ -36,8 +30,13 @@ class ProfileControllerTest {
 
     @BeforeEach
     void setUp() {
+        userRepository = mock(UserRepository.class);
+        profileRepository = mock(ProfileRepository.class);
+
         ProfileController controller = new ProfileController(userRepository, profileRepository);
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+        this.mockMvc = MockMvcBuilders.standaloneSetup(controller)
+            .build();
 
         mockUser = new User();
         mockUser.setId(userId);
@@ -52,7 +51,6 @@ class ProfileControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "test@example.com")
     void testUploadAvatar() throws Exception {
         byte[] imageBytes = "fake-image-content".getBytes();
         MockMultipartFile avatarFile = new MockMultipartFile("avatar", "avatar.jpg", "image/jpeg", imageBytes);
@@ -61,7 +59,8 @@ class ProfileControllerTest {
         when(profileRepository.findByUserId(userId)).thenReturn(Optional.of(mockProfile));
 
         mockMvc.perform(multipart("/profiles/me/avatar")
-                .file(avatarFile))
+                .file(avatarFile)
+                .principal(() -> "test@example.com"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.message").value("Avatar uploaded successfully"));
 
@@ -83,12 +82,12 @@ class ProfileControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "test@example.com")
     void testDeleteAvatar() throws Exception {
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(mockUser));
         when(profileRepository.findByUserId(userId)).thenReturn(Optional.of(mockProfile));
 
-        mockMvc.perform(delete("/profiles/me/avatar"))
+        mockMvc.perform(delete("/profiles/me/avatar")
+                .principal(() -> "test@example.com"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.message").value("Avatar deleted successfully"));
 
