@@ -269,7 +269,6 @@ public class OfferRouteController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't make an offer on your own listing!");
         }
 
-        offerService.createOffer(user, offerVM, listing);
         Offer _offer = offerService.createOffer(user, offerVM, listing);
         nService.notifyUser(listing.getUser(), "New offer for \"" + listing.getTitle() + "\"",
                 user.getFullName() + " made an offer of " + formatter.format(_offer.getPrice()) + " to you!",
