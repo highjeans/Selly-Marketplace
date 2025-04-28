@@ -7,6 +7,7 @@ import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { Loading } from '../common/Loading';
 import NotificationCard from './NotificationCard';
 import { Notification } from '@/lib/types/Notification';
+import { Link } from 'react-router';
 
 const amount = 10;
 export default function NavButton() {
@@ -60,10 +61,20 @@ export default function NavButton() {
         const cards = nData!.content.map((n, i) => {
             return <NotificationCard n={n} key={i} />;
         });
-        content = cards;
-        if (cards.length > amount) {
-            // TODO: implement simple "see more button"
-        }
+        content = (
+            <>
+                <div className="flex flex-row px-2">
+                    <p className="text-secondary-1">Notifications</p>
+                    <Link
+                        to={'/notifications'}
+                        className="hover:text-primary-2 text-secondary-1 ml-auto hover:underline"
+                    >
+                        See all
+                    </Link>
+                </div>
+                {cards}
+            </>
+        );
     } else {
         content = (
             <p className="text-secondary-4 text-center italic">

@@ -62,6 +62,8 @@ public class OfferRouteController {
         }
     }
 
+    private static final NumberFormat formatter = NumberFormat.getCurrencyInstance(Locale.UK);
+
     public OfferRouteController(UserService userService, OfferService offerService, OfferRepository offerRepository,
             ListingRepository listingRepository, ReviewRepository reviewRepository, NotificationService nService) {
         this.userService = userService;
@@ -191,7 +193,6 @@ public class OfferRouteController {
 
         Offer offer = offerOptional.get();
         if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()) {
-            // TODO: create offer DTO
             return ResponseEntity.ok(new OfferCardDTO(offer, reviewRepository));
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -268,11 +269,11 @@ public class OfferRouteController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't make an offer on your own listing!");
         }
 
+        offerService.createOffer(user, offerVM, listing);
         Offer _offer = offerService.createOffer(user, offerVM, listing);
-        NumberFormat formatter = NumberFormat.getCurrencyInstance(Locale.UK);
         nService.notifyUser(listing.getUser(), "New offer for \"" + listing.getTitle() + "\"",
                 user.getFullName() + " made an offer of " + formatter.format(_offer.getPrice()) + " to you!",
-                Optional.of(new Notification.Button("See offer", "/offer/" + _offer.getOfferId())));
+                new Notification.Button("See offer", "/offer/" + _offer.getOfferId()));
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
 
     }
@@ -302,7 +303,6 @@ public class OfferRouteController {
 
         Offer offer = offerOptional.get();
         if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()) {
-            // TODO: create offer DTO
             return ResponseEntity.ok(new OfferDTO(offer));
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -346,7 +346,21 @@ public class OfferRouteController {
         }
 
         // finally accept
-        return offerService.acceptOffer(userid, offer);
+        final ResponseEntity<String> outcome = offerService.acceptOffer(userid, offer);
+
+        if (outcome.getStatusCode().is2xxSuccessful()) {
+            // TODO: close listing
+            var listing = offer.getListing();
+        }
+
+        // send a notification informing user that it has been accepted
+        nService.notifyUser(
+                offer.getUser(), listingUser.getFullName() + " accepted your offer!", listingUser.getFullName()
+                        + " accepted your offer on " + offer.getListing().getTitle() + " for "
+                        + formatter.format(offer.getPrice()),
+                new Notification.Button("Message user", "/messages/" + listingUser.getId().toString()));
+
+        return outcome;
     }
 
     @PostMapping("/decline/{offerid}")

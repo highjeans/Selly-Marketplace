@@ -36,8 +36,13 @@ public class NotificationService {
     }
 
     @Transactional
-    public boolean notifyUser(User user, String title, String body, Optional<Notification.Button> button) {
-        return (this.repository.save(new Notification(user, title, body, button)) != null);
+    public boolean notifyUser(User user, String title, String body, Notification.Button button) {
+        return (this.repository.save(new Notification(user, title, body, Optional.of(button))) != null);
+    }
+
+    @Transactional
+    public boolean notifyUser(User user, String title, String body) {
+        return (this.repository.save(new Notification(user, title, body, Optional.empty())) != null);
     }
 
     @Transactional
