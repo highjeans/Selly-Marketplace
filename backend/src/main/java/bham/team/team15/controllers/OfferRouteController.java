@@ -349,16 +349,19 @@ public class OfferRouteController {
         final ResponseEntity<String> outcome = offerService.acceptOffer(userid, offer);
 
         if (outcome.getStatusCode().is2xxSuccessful()) {
-            // TODO: close listing
             var listing = offer.getListing();
-        }
+            // TODO: set sold
+            // listing.setSold(true);
+            listingRepository.save(listing);
 
-        // send a notification informing user that it has been accepted
-        nService.notifyUser(
-                offer.getUser(), listingUser.getFullName() + " accepted your offer!", listingUser.getFullName()
-                        + " accepted your offer on " + offer.getListing().getTitle() + " for "
-                        + formatter.format(offer.getPrice()),
-                new Notification.Button("Message user", "/messages/" + listingUser.getId().toString()));
+            // send a notification informing user that it has been accepted
+            nService.notifyUser(
+                    offer.getUser(), listingUser.getFullName() + " accepted your offer!", listingUser.getFullName()
+                            + " accepted your offer on \"" + offer.getListing().getTitle() + "\" for "
+                            + formatter.format(offer.getPrice()),
+                    new Notification.Button("Message user", "/messages/" + listingUser.getId().toString()));
+
+        }
 
         return outcome;
     }
@@ -399,7 +402,16 @@ public class OfferRouteController {
         }
 
         // finally decline
-        return offerService.declineOffer(userid, offer);
+        final ResponseEntity<String> outcome = offerService.declineOffer(userid, offer);
+        if (outcome.getStatusCode().is2xxSuccessful()) {
+            nService.notifyUser(
+                    offer.getUser(), listingUser.getFullName() + " declined your offer!", listingUser.getFullName()
+                            + " declined your offer on \"" + offer.getListing().getTitle() + "\" for "
+                            + formatter.format(offer.getPrice()) + ". Offer a higher amount to catch their attention!",
+                    new Notification.Button("See listing", "/listings/" + offer.getListing().getPublicId()));
+        }
+
+        return outcome;
 
     }
 
