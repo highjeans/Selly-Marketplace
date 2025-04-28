@@ -14,7 +14,7 @@ export default function NavButton() {
     const navigate = useNavigate();
     const qkey = ['notification', 'count'];
     const { token } = useAuth();
-    const { isLoading, data, error } = useQuery<number>({
+    const { data } = useQuery<number>({
         queryKey: qkey,
         queryFn: async () => {
             const res = await fetch(urlFromKey(qkey), {
