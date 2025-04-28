@@ -24,25 +24,16 @@ export default function NotificationCard({
     const qc = useQueryClient();
     const { token } = useAuth();
     const toggle_read = async () => {
-        let res;
-        if (!n.read) {
-            res = await fetch(env.VITE_API_URL + '/notification/read/' + n.id, {
+        const subroute = n.read ? 'unread' : 'read';
+        const res = await fetch(
+            `${env.VITE_API_URL}/notification/${subroute}/${n.id}`,
+            {
                 method: 'POST',
                 headers: {
                     Authorization: 'Bearer ' + token,
                 },
-            });
-        } else {
-            res = await fetch(
-                env.VITE_API_URL + '/notification/unread/' + n.id,
-                {
-                    method: 'POST',
-                    headers: {
-                        Authorization: 'Bearer ' + token,
-                    },
-                }
-            );
-        }
+            }
+        );
         if (res.ok) {
             qc.invalidateQueries({ queryKey: ['notification'] });
         }
