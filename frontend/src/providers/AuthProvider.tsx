@@ -95,7 +95,11 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         });
 
         if (!res.ok) {
-            return { success: false, error: 'Failed to sign up' };
+            const text = res.headers.get('content-type')
+                ? await res.text()
+                : undefined;
+            console.log(res.type);
+            return { success: false, error: text || 'Failed to sign up' };
         }
 
         return { success: true, data: { activationToken: await res.text() } };
