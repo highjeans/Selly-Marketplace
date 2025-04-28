@@ -20,7 +20,6 @@ export default function NotificationCard({
     className?: string;
     closeHook?: () => void;
 }) {
-    // TODO: set up reading
     const navigate = useNavigate();
     const qc = useQueryClient();
     const { token } = useAuth();
