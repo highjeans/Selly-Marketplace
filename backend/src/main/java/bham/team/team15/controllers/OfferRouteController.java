@@ -405,7 +405,7 @@ public class OfferRouteController {
         final ResponseEntity<String> outcome = offerService.declineOffer(userid, offer);
         if (outcome.getStatusCode().is2xxSuccessful()) {
             nService.notifyUser(
-                    offer.getUser(), listingUser.getFullName() + " declined your offer!", listingUser.getFullName()
+                    offer.getUser(), listingUser.getFullName() + " declined your offer", listingUser.getFullName()
                             + " declined your offer on \"" + offer.getListing().getTitle() + "\" for "
                             + formatter.format(offer.getPrice()) + ". Offer a higher amount to catch their attention!",
                     new Notification.Button("See listing", "/listings/" + offer.getListing().getPublicId()));
