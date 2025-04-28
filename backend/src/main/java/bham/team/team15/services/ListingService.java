@@ -166,16 +166,16 @@ public class ListingService {
     };
     public Page<Listing> search(@NonNull String searchFor, @NonNull SearchType searchType, Pageable paging) {
         final BiFunction<String, Pageable, Page<Listing>> searchFunction = switch (searchType) {
-            case TITLE -> this.listingRepository::findByTitleContainingIgnoreCase;
-            case DESCRIPTION -> this.listingRepository::findByDescriptionContainingIgnoreCase;
-            case TAG -> this.listingRepository::findByTags_NameContains;
+            case TITLE -> this.listingRepository::findByTitleContainingIgnoreCaseAndIsSoldFalse;
+            case DESCRIPTION -> this.listingRepository::findByDescriptionContainingIgnoreCaseAndIsSoldFalse;
+            case TAG -> this.listingRepository::findByTags_NameContainsAndIsSoldFalse;
         };
 
         return searchFunction.apply(searchFor, paging);
     }
 
     public Page<Listing> findAll(Pageable paging) {
-        return this.listingRepository.findAll(paging);
+        return this.listingRepository.findByIsSoldFalse(paging);
     }
 
 }
