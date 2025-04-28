@@ -22,7 +22,6 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     @Modifying
     @Transactional
-    // Ensure this works
     @Query("""
                 UPDATE Notification o
                 SET o.read = true
@@ -32,7 +31,6 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     @Modifying
     @Transactional
-    // Ensure this works
     @Query("""
                 UPDATE Notification o
                 SET o.read = false
