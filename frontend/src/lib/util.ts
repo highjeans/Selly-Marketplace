@@ -39,7 +39,7 @@ db.version(1).stores({
 export type { Key };
 export { db };
 
-export const KEY = window.atob(env.VITE_KEY); // SGV5IHRoZXJlLCBnZW5pdXMhIEkgaG9wZSB5b3UgZW5qb3llZCB5b3VyIGJyaWVmIG1vbWVudCBvZiBmZWVsaW5nIGxpa2UgYSBtYXN0ZXJtaW5kLiBKdXN0IHJlbWVtYmVyLCBldmVuIHRoZSBiZXN0IGhhY2tlcnMgY2Fu4oCZdCBjcmFjayB0aGUgY29kZSB0byBteSBzZWNyZXQgc3Rhc2guIEJldHRlciBsdWNrIG5leHQgdGltZSE=
+export const KEY = window.atob(env.VITE_KEY);
 
 export async function importKeyWithoutSalt(): Promise<{
     key: CryptoKey;
