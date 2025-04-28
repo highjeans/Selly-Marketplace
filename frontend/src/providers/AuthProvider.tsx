@@ -80,7 +80,6 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         };
         error?: string;
     }> => {
-        console.log(env.VITE_API_URL);
         const res = await fetch(env.VITE_API_URL + '/users/signup', {
             headers: {
                 'Content-Type': 'application/json',
@@ -181,7 +180,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         error?: string;
     }> => {
         const res = await fetch(
-            env.VITE_API_URL + '/users/reset-password/callback?' + token,
+            env.VITE_API_URL + '/users/reset-password/activate?token=' + token,
             {
                 headers: {
                     'Content-Type': 'application/json',

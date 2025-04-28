@@ -30,6 +30,7 @@ import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
 import Watchlist from './pages/watchlist';
+import ForgotPasswordActivate from './pages/auth/forgot-password-activate';
 
 function Router() {
     return (
@@ -52,6 +53,10 @@ function Router() {
                         <Route
                             path="success"
                             element={<ForgotPasswordSuccess />}
+                        />
+                        <Route
+                            path="activate"
+                            element={<ForgotPasswordActivate />}
                         />
                     </Route>
 
