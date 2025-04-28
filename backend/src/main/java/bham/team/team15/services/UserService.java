@@ -43,7 +43,8 @@ public class UserService {
         return userRepository.findById(id);
     }
 
-    // TODO: Support more unis than just UoB
+    public static final String EMAIL_EXTENSION = "student.bham.ac.uk";
+    public static final String EMAIL_UNI_ERR = "You must use a University of Birmingham student email address.";
     private String validateEmail(final SignupVM loginDetails) throws RuntimeException {
         final var email = loginDetails.getEmail().toLowerCase();
 
@@ -54,14 +55,15 @@ public class UserService {
         final var parts = email.split("@");
         if (parts.length != 2) throw new RuntimeException("Email improperly formatted.");
 
-        if (!parts[1].equalsIgnoreCase("student.bham.ac.uk")) 
-            throw new RuntimeException("You must use a University of Birmingham student email address.");
+        if (!parts[1].equalsIgnoreCase(EMAIL_EXTENSION)) 
+            throw new RuntimeException(EMAIL_UNI_ERR);
 
         return email;
     }
 
     public User registerUser(SignupVM loginDetails) throws RuntimeException {
         final var email = validateEmail(loginDetails);
+
         User user = new User();
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(loginDetails.getPassword()));
