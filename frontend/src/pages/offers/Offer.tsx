@@ -39,5 +39,5 @@ export default function Offer() {
             <>an error occurred</>
         );
     }
-    return toMiniListing(data!);
+    return data ? toMiniListing(data) : <></>;
 }
