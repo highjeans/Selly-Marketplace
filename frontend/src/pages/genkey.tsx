@@ -92,14 +92,24 @@ const GenKeyPage: React.FC = () => {
         })();
     }, [user]);
 
-    const keyIcon = !privateKey
-        ? <KeyRound size={20} className='inline mr-2 float-left' aria-label='Generate Key' />
-        : <RotateCcw size={20} className='inline mr-2 float-left' aria-label='Generate a new Key' />
+    const keyIcon = !privateKey ? (
+        <KeyRound
+            size={20}
+            className="float-left mr-2 inline"
+            aria-label="Generate Key"
+        />
+    ) : (
+        <RotateCcw
+            size={20}
+            className="float-left mr-2 inline"
+            aria-label="Generate a new Key"
+        />
+    );
 
     const clickKey = () => {
         navigator.clipboard.writeText(privateKey);
         toast.success('Copied!');
-    }
+    };
 
     return (
         <div className="text-secondary-1 flex h-full w-full flex-col items-center justify-center">
@@ -112,7 +122,7 @@ const GenKeyPage: React.FC = () => {
                     <a
                         className="cursor-pointer font-mono hover:underline"
                         onClick={clickKey}
-                        onKeyDown={e => (e.key === 'Enter') && clickKey()}
+                        onKeyDown={(e) => e.key === 'Enter' && clickKey()}
                         tabIndex={0}
                     >
                         {privateKey}
@@ -138,7 +148,12 @@ const GenKeyPage: React.FC = () => {
                                 variant="secondary"
                                 className="w-full items-center"
                             >
-                                <CheckIcon size={20} className='inline mr-2 float-left' aria-label='Finish' /> Finish
+                                <CheckIcon
+                                    size={20}
+                                    className="float-left mr-2 inline"
+                                    aria-label="Finish"
+                                />{' '}
+                                Finish
                             </Button>
                             <em className="text-sm">
                                 Please don't leave the page without pressing

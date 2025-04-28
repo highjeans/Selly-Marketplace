@@ -47,7 +47,8 @@ const KeyInputPage: React.FC = () => {
         <div className="flex h-full w-full items-center justify-center">
             <div className="border-red-1 bg-primary-5 flex flex-col gap-2 rounded-lg border-2 p-2 md:flex-row md:items-end">
                 <label className="text-secondary-1">
-                    For security purposes, to continue you'll need to re-enter the secret key you generated.
+                    For security purposes, to continue you'll need to re-enter
+                    the secret key you generated.
                     <br />
                     Paste it below and press "Continue":
                     <br />
@@ -61,9 +62,14 @@ const KeyInputPage: React.FC = () => {
                 <Button
                     onClick={save}
                     variant="primary"
-                    className="w-full md:w-fit px-2 md:px-12"
+                    className="w-full px-2 md:w-fit md:px-12"
                 >
-                    <DoorOpen size={20} className='inline mr-2 float-left' aria-label='Continue' />Continue
+                    <DoorOpen
+                        size={20}
+                        className="float-left mr-2 inline"
+                        aria-label="Continue"
+                    />
+                    Continue
                 </Button>
             </div>
         </div>
