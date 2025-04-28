@@ -1,17 +1,19 @@
 import highlight from '@/lib/highlight';
 import { Button } from '@headlessui/react';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 
 export interface ExpandingTextProps {
     text: string;
     className?: string;
     bolding?: string;
+    onToggle?: () => void;
 }
 const ExpandingText: React.FC<ExpandingTextProps> = ({
     text,
     className,
     bolding,
+    onToggle,
 }) => {
     // const line_number = 2;
     const [shouldClamp, setShouldClamp] = useState(false);
@@ -28,6 +30,8 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
         }
     }, [textRef]);
 
+    useEffect(() => onToggle?.(), [isClamped]);
+
     const inner = !bolding
         ? text
         : highlight(text, bolding, shouldClamp && isClamped);
@@ -37,11 +41,11 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
             className={twMerge(
                 // FIX: overflow-hidden cuts off text in /offers/made and received, message used: "hello world"
                 // Temporary solution: remove overflow-hidden
-                'text-secondary-4 relative h-fit w-fit cursor-pointer rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out hover:backdrop-brightness-90 disabled:cursor-not-allowed ' +
+                'text-secondary-4 relative h-fit w-fit cursor-pointer rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out select-text hover:backdrop-brightness-90 disabled:cursor-text ' +
                     (shouldClamp ? '' : 'pointer-events-none'),
                 className
             )}
-            onClick={setClamped.bind(undefined, !isClamped)}
+            onClick={(_) => setClamped((c) => !c)}
         >
             <p
                 ref={textRef}

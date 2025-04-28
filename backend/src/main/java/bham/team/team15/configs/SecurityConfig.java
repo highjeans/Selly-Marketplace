@@ -81,6 +81,7 @@ public class SecurityConfig {
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/listing-pictures/listing/**")).permitAll()
                         .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/crypto")).permitAll()
+                        .requestMatchers(mvc.pattern("/watchlist/**")).hasAuthority("ROLE_USER")
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions
