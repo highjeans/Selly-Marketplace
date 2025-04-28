@@ -64,7 +64,6 @@ public class UsersRouteController {
     @PutMapping("/publicKey")
     public ResponseEntity<String> setPublicKey(@RequestBody String publicKey, Authentication authentication) {
         Optional<User> userRes = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
-        LOG.info(userRes.toString());
         if (userRes.isEmpty() || !userRes.get().isActivated()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
         User user = userRes.get();
         if (user.getPublicKey() != null && !user.getPublicKey().isEmpty()) {

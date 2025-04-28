@@ -35,7 +35,6 @@ public class KeyVerifyService {
     public byte[] generateChallenge(String publicKey, String id) throws NoSuchAlgorithmException, InvalidKeySpecException, InvalidKeyException, NoSuchPaddingException, IllegalBlockSizeException, BadPaddingException, InvalidAlgorithmParameterException {
         KeyPair keyPair = generateKeyPair();
         String challenge = generateRandomString(32);
-        System.out.println("Challenge: " + challenge);
         PublicKey clientPublicKey = KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(publicKey)));
 
         // Compute shared secret
