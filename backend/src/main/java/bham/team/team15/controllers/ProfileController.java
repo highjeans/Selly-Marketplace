@@ -54,7 +54,10 @@ public class ProfileController {
         Profile profile = profileRepository.findByUserId(user.getId())
             .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-        return new ProfileDTO(profile);
+        ProfileDTO out = new ProfileDTO(profile);
+        // Also send review information to the client.
+        out.setRating(this.reviewService.getAverageRating(user));
+        return out;
     }
 
 
