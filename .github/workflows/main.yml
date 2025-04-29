@@ -73,6 +73,7 @@ jobs:
       - name: Build and Push Dockerfiles
         run: |
           sed -i "18s/backend/dev-backend/g" frontend/nginx.conf
+          sed -i "29s/backend/dev-backend/g" frontend/nginx.conf
           sed -i "42s/env\\.VITE_KEY/\"${{ secrets.DEV_KEY }}\"/g" frontend/src/lib/util.ts
           cd frontend && docker build . --build-arg VITE_PUBLIC_URL="https://team15.dev.bham.team" --build-arg VITE_API_URL="https://team15.dev.bham.team/api" --build-arg VITE_KEY="SGV5IHRoZXJlLCBnZW5pdXMhIEkgaG9wZSB5b3UgZW5qb3llZCB5b3VyIGJyaWVmIG1vbWVudCBvZiBmZWVsaW5nIGxpa2UgYSBtYXN0ZXJtaW5kLiBKdXN0IHJlbWVtYmVyLCBldmVuIHRoZSBiZXN0IGhhY2tlcnMgY2Fu4oCZdCBjcmFjayB0aGUgY29kZSB0byBteSBzZWNyZXQgc3Rhc2guIEJldHRlciBsdWNrIG5leHQgdGltZSE=" -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-frontend:dev-latest --push
           cd ../backend && docker build . -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-backend:dev-latest --push
