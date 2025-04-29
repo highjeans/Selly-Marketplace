@@ -62,6 +62,6 @@ public class MessageService {
     }
 
     public int countUnreadMessages(User user) {
-        return messageRepository.countAllByReceiverAndIsReadTrue(user);
+        return messageRepository.countAllByReceiverAndIsReadFalse(user);
     }
 }
