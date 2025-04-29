@@ -119,7 +119,7 @@ const Search: React.FC = () => {
                     <Label>
                         <SearchIcon
                             size={16}
-                            className="text-secondary-2 absolute bottom-2 left-3 -translate-y-1/2"
+                            className="text-secondary-2 absolute bottom-1 left-3 -translate-y-1/2"
                             aria-label="Search box decoration"
                         />
                         Search:
