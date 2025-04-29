@@ -80,7 +80,6 @@ function Router() {
                             }
                         />
                     </Route>
-                    {/* TODO: improve before m3 */}
                     <Route element={<ProtectedRoute />}>
                         <Route
                             path="offers"
