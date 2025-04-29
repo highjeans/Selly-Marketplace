@@ -382,14 +382,10 @@ function Admin() {
                             </tr>
                         </thead>
                         <tbody>
-                            {users.data?.map((user, idx) => (
+                            {users.data?.map((user) => (
                                 <tr
                                     key={user.id}
-                                    className={
-                                        idx % 2 === 0
-                                            ? 'bg-[#00000011]'
-                                            : 'bg-[#00000022]'
-                                    }
+                                    className="odd:bg-[#00000022] even:bg-[#00000011]"
                                 >
                                     <td className="px-2 pr-2">{user.id}</td>
                                     <td className="py-2 pr-2">{user.email}</td>

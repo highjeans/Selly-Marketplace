@@ -112,37 +112,37 @@ public class AdminRouteController {
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public void updateUser(@UUID @PathVariable String id, @Valid @RequestBody AdminUser user) {
         User existingUser = userRepository.findById(java.util.UUID.fromString(id)).orElse(null);
-        if (existingUser != null) {
-            if (user.getEmail() != null) {
-                existingUser.setEmail(user.getEmail());
-            }
-            if (user.getActivated() != null && user.getActivated().isPresent()) {
-                existingUser.setActivated(user.getActivated().get());
-            }
-            if (user.getProfile() != null) {
-                if (user.getProfile().getDisplayName() != null) {
-                    existingUser.getProfile().setDisplayName(user.getProfile().getDisplayName());
-                }
-                if (user.getProfile().getBio() != null) {
-                    existingUser.getProfile().setBio(user.getProfile().getBio());
-                }
-                if (user.getProfile().getProfileImage() != null) {
-                    if (user.getProfile().getProfileImage().length() > 0) {
-                        byte[] imageBytes = Base64.getDecoder().decode(user.getProfile().getProfileImage());
-                        existingUser.getProfile().setProfileImage(imageBytes);
-                    } else {
-                        existingUser.getProfile().setProfileImage(null);
-                    }
-                }
-                if (user.getProfile().getContact() != null) {
-                    existingUser.getProfile().setContact(user.getProfile().getContact());
-                }
-                if (user.getProfile().getPaymentType() != null) {
-                    existingUser.getProfile().setPaymentType(user.getProfile().getPaymentType());
-                }
-            }
-            userRepository.save(existingUser);
+        if (existingUser == null) return;
+
+        if (user.getEmail() != null) {
+            existingUser.setEmail(user.getEmail());
         }
+        if (user.getActivated() != null && user.getActivated().isPresent()) {
+            existingUser.setActivated(user.getActivated().get());
+        }
+        if (user.getProfile() != null) {
+            if (user.getProfile().getDisplayName() != null) {
+                existingUser.getProfile().setDisplayName(user.getProfile().getDisplayName());
+            }
+            if (user.getProfile().getBio() != null) {
+                existingUser.getProfile().setBio(user.getProfile().getBio());
+            }
+            if (user.getProfile().getProfileImage() != null) {
+                if (user.getProfile().getProfileImage().length() > 0) {
+                    byte[] imageBytes = Base64.getDecoder().decode(user.getProfile().getProfileImage());
+                    existingUser.getProfile().setProfileImage(imageBytes);
+                } else {
+                    existingUser.getProfile().setProfileImage(null);
+                }
+            }
+            if (user.getProfile().getContact() != null) {
+                existingUser.getProfile().setContact(user.getProfile().getContact());
+            }
+            if (user.getProfile().getPaymentType() != null) {
+                existingUser.getProfile().setPaymentType(user.getProfile().getPaymentType());
+            }
+        }
+        userRepository.save(existingUser);
     }
 
     public static class AdminUserDTO extends AdminUser {
