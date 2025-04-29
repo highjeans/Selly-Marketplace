@@ -20,7 +20,7 @@ const ReviewsPage: React.FC = () => {
     const navigate = useNavigate();
 
     const reviewRef = useRef<HTMLButtonElement>(null);
-    const profileRef = useRef<HTMLAnchorElement>(null);
+    const profileRef = useRef<HTMLButtonElement>(null);
 
     const canLeaveReview = currentUser?.id !== revieweeId;
 
@@ -55,10 +55,6 @@ const ReviewsPage: React.FC = () => {
         },
         string
     >(queryProps);
-
-
-
-
 
     const reviewQuery = useQuery<ReviewItemType[], string>({
         queryKey: ['reviews', revieweeId],
@@ -116,6 +112,7 @@ const ReviewsPage: React.FC = () => {
                     </h1>
                     <button
                         onClick={handleReturnProfile}
+                        ref={profileRef}
                         className={styles.buttons}
                         onKeyDown={(e) => {
                             if (e.key === 'ArrowDown') {
