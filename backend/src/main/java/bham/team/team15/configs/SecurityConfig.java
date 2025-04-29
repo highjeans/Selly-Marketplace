@@ -64,6 +64,7 @@ public class SecurityConfig {
                                 .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers(mvc.pattern("/users/check")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern(HttpMethod.PUT, "/users/publicKey")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/profiles/**")).permitAll()
                         .requestMatchers(mvc.pattern("/profiles/**")).hasAuthority("ROLE_USER")
@@ -80,6 +81,7 @@ public class SecurityConfig {
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/search/**")).permitAll()
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/listing-pictures/listing/**")).permitAll()
                         .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern(HttpMethod.GET, "/crypto")).permitAll()
                         .requestMatchers(mvc.pattern("/watchlist/**")).hasAuthority("ROLE_USER"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions
