@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashSet;
 import java.util.List;
 
 @RestController
@@ -37,7 +38,7 @@ public class MessagesRouteController {
         return messages.stream().filter(message -> {
             i[0]++;
             if (i[0] == 0) return true;
-            return messages.subList(0, i[0]).stream().noneMatch(m -> m.getSender().equals(message.getReceiver()) && m.getReceiver().equals(message.getSender()));
+            return messages.subList(0, i[0]).stream().noneMatch(m -> m.getSender().getId().equals(message.getReceiver().getId()) && m.getReceiver().getId().equals(message.getSender().getId()));
         }).toList();
     }
 
