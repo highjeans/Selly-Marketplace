@@ -33,6 +33,8 @@ import GenKey from './pages/genkey';
 import KeyInput from './pages/key-input';
 import PrivateKeyRoute from './components/PrivateKeyRoute';
 import Watchlist from './pages/watchlist';
+import Notifications from './pages/Notifications';
+import Offer from './pages/offers/Offer';
 
 function Router() {
     return (
@@ -107,6 +109,10 @@ function Router() {
                         />
                     </Route>
 
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="offer/:id" element={<Offer />} />
+                    </Route>
+
                     {/* Offers }}} */}
 
                     <Route element={<ProtectedRoute />}>
@@ -122,6 +128,13 @@ function Router() {
                                 <Route index element={<EmptyMessage />} />
                             </Route>
                         </Route>
+                    </Route>
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="notifications"
+                            element={<Notifications />}
+                        />
                     </Route>
 
                     <Route path="listings/:listingId">

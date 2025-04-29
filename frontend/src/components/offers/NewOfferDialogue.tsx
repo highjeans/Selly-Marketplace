@@ -144,7 +144,6 @@ const NewOfferDialogue: React.FC<NewOfferDialogueProps> = ({
         (messageRef.current?.value.length || 0) / MAX_CHAR_COUNT,
         1.0
     );
-    console.log('submitting: ' + isSubmitting + '\nvalid: ' + isValid);
 
     return (
         <Dialog open={isOpen} onClose={_onClose}>

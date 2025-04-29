@@ -1,12 +1,14 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.Notification;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
 import bham.team.team15.entities.Offer.OfferState;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.OfferRepository;
 import bham.team.team15.repositories.ReviewRepository;
+import bham.team.team15.services.NotificationService;
 import bham.team.team15.services.OfferService;
 import bham.team.team15.services.UserService;
 import bham.team.team15.transfer.dtos.OfferCardDTO;
@@ -23,10 +25,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,6 +45,7 @@ public class OfferRouteController {
     private final OfferRepository offerRepository;
     private final ListingRepository listingRepository;
     private final ReviewRepository reviewRepository;
+    private final NotificationService nService;
 
     public class OfferPage {
         public List<OfferCardDTO> offers;
@@ -57,13 +62,16 @@ public class OfferRouteController {
         }
     }
 
+    private static final NumberFormat formatter = NumberFormat.getCurrencyInstance(Locale.UK);
+
     public OfferRouteController(UserService userService, OfferService offerService, OfferRepository offerRepository,
-            ListingRepository listingRepository, ReviewRepository reviewRepository) {
+            ListingRepository listingRepository, ReviewRepository reviewRepository, NotificationService nService) {
         this.userService = userService;
         this.offerService = offerService;
         this.offerRepository = offerRepository;
         this.listingRepository = listingRepository;
         this.reviewRepository = reviewRepository;
+        this.nService = nService;
     }
 
     private ResponseEntity<OfferPage> _made(Authentication authentication, Offer.OfferState state,
@@ -185,7 +193,6 @@ public class OfferRouteController {
 
         Offer offer = offerOptional.get();
         if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()) {
-            // TODO: create offer DTO
             return ResponseEntity.ok(new OfferCardDTO(offer, reviewRepository));
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -262,7 +269,10 @@ public class OfferRouteController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Can't make an offer on your own listing!");
         }
 
-        offerService.createOffer(user, offerVM, listing);
+        Offer _offer = offerService.createOffer(user, offerVM, listing);
+        nService.notifyUser(listing.getUser(), "New offer for \"" + listing.getTitle() + "\"",
+                user.getFullName() + " made an offer of " + formatter.format(_offer.getPrice()) + " to you!",
+                new Notification.Button("See offer", "/offer/" + _offer.getOfferId()));
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
 
     }
@@ -292,7 +302,6 @@ public class OfferRouteController {
 
         Offer offer = offerOptional.get();
         if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()) {
-            // TODO: create offer DTO
             return ResponseEntity.ok(new OfferDTO(offer));
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -336,7 +345,24 @@ public class OfferRouteController {
         }
 
         // finally accept
-        return offerService.acceptOffer(userid, offer);
+        final ResponseEntity<String> outcome = offerService.acceptOffer(userid, offer);
+
+        if (outcome.getStatusCode().is2xxSuccessful()) {
+            var listing = offer.getListing();
+            // TODO: set sold
+            // listing.setSold(true);
+            listingRepository.save(listing);
+
+            // send a notification informing user that it has been accepted
+            nService.notifyUser(
+                    offer.getUser(), listingUser.getFullName() + " accepted your offer!", listingUser.getFullName()
+                            + " accepted your offer on \"" + offer.getListing().getTitle() + "\" for "
+                            + formatter.format(offer.getPrice()),
+                    new Notification.Button("Message user", "/messages/" + listingUser.getId().toString()));
+
+        }
+
+        return outcome;
     }
 
     @PostMapping("/decline/{offerid}")
@@ -375,7 +401,16 @@ public class OfferRouteController {
         }
 
         // finally decline
-        return offerService.declineOffer(userid, offer);
+        final ResponseEntity<String> outcome = offerService.declineOffer(userid, offer);
+        if (outcome.getStatusCode().is2xxSuccessful()) {
+            nService.notifyUser(
+                    offer.getUser(), listingUser.getFullName() + " declined your offer", listingUser.getFullName()
+                            + " declined your offer on \"" + offer.getListing().getTitle() + "\" for "
+                            + formatter.format(offer.getPrice()) + ". Offer a higher amount to catch their attention!",
+                    new Notification.Button("See listing", "/listings/" + offer.getListing().getPublicId()));
+        }
+
+        return outcome;
 
     }
 
