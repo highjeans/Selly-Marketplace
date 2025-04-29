@@ -422,7 +422,10 @@ const Profile = () => {
                                 to={`/messages/${userData.id}`}
                                 className="mt-3 flex min-w-fit basis-0 items-center justify-between px-4"
                             >
-                                <Button variant="primary" className="flex items-center px-6">
+                                <Button
+                                    variant="primary"
+                                    className="flex items-center px-6"
+                                >
                                     <Send
                                         aria-label="Message label"
                                         size="16"
