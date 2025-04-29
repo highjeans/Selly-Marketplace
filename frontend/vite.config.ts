@@ -16,8 +16,5 @@ export default defineConfig(async ({ mode }) => {
         define: {
             'process.env': process.env,
         },
-        server: {
-            allowedHosts: ['e661-86-15-108-45.ngrok-free.app'],
-        },
     };
 });
