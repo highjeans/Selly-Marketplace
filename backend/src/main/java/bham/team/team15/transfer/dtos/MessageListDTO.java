@@ -105,7 +105,7 @@ public class MessageListDTO implements Serializable {
 
         public UserDTO(User user) {
             this.id = user.getId().toString();
-            this.fullName = user.getFullName();
+            this.fullName = user.getProfile() == null || user.getProfile().getDisplayName().isBlank() ? user.getEmail().substring(0, user.getEmail().indexOf("@")) : user.getProfile().getDisplayName();
             this.email = user.getEmail();
             this.publicKey = user.getPublicKey() != null ? user.getPublicKey() : "";
         }
