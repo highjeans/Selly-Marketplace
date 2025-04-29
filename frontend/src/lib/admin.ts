@@ -67,6 +67,7 @@ export async function updateUser(
     details: {
         email?: string;
         activated?: boolean;
+        password?: string;
         profile?: {
             displayName?: string;
             bio?: string;

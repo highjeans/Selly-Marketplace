@@ -15,6 +15,7 @@ import org.hibernate.validator.constraints.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.Serializable;
@@ -28,12 +29,14 @@ public class AdminRouteController {
     private final UserRepository userRepository;
     private final ProfileRepository profileRepository;
     private final AuthoritiesRepository authoritiesRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AdminRouteController(AdminService adminService, UserRepository userRepository, ProfileRepository profileRepository, AuthoritiesRepository authoritiesRepository) {
+    public AdminRouteController(AdminService adminService, UserRepository userRepository, ProfileRepository profileRepository, AuthoritiesRepository authoritiesRepository, PasswordEncoder passwordEncoder) {
         this.adminService = adminService;
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.authoritiesRepository = authoritiesRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/users")
@@ -120,6 +123,9 @@ public class AdminRouteController {
         if (user.getActivated() != null && user.getActivated().isPresent()) {
             existingUser.setActivated(user.getActivated().get());
         }
+        if (user.getPassword() != null) {
+            existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
         if (user.getProfile() != null) {
             if (user.getProfile().getDisplayName() != null) {
                 existingUser.getProfile().setDisplayName(user.getProfile().getDisplayName());
@@ -157,8 +163,8 @@ public class AdminRouteController {
                     .collect(Collectors.toList());
         }
 
-        public AdminUserDTO(String email, Optional<Boolean> activated, AdminUserProfile profile, String id, List<String> roles) {
-            super(email, activated, profile);
+        public AdminUserDTO(String email, String password, Optional<Boolean> activated, AdminUserProfile profile, String id, List<String> roles) {
+            super(email, password, activated, profile);
             this.id = id;
             this.roles = roles;
         }
@@ -187,16 +193,19 @@ public class AdminRouteController {
     public static class AdminUser implements Serializable {
         private String email;
         private Optional<Boolean> activated;
+        private String password;
         private AdminUserProfile profile;
 
         public AdminUser(User user) {
             this.email = user.getEmail();
+            this.password = "";
             this.activated = Optional.of(user.isActivated());
             this.profile = new AdminUserProfile(user.getProfile());
         }
 
-        public AdminUser(String email, Optional<Boolean> activated, AdminUserProfile profile) {
+        public AdminUser(String email, String password, Optional<Boolean> activated, AdminUserProfile profile) {
             this.email = email;
+            this.password = password;
             this.activated = activated;
             this.profile = profile;
         }
@@ -226,6 +235,14 @@ public class AdminRouteController {
 
         public void setProfile(AdminUserProfile profile) {
             this.profile = profile;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
         }
 
         @Override

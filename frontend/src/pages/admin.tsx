@@ -122,6 +122,7 @@ function EditUserModal({
     } = useForm({
         defaultValues: {
             email: user.email ?? '',
+            password: '',
             activated: user.activated ?? false,
             displayName: user.profile?.displayName ?? '',
             bio: user.profile?.bio ?? '',
@@ -133,6 +134,7 @@ function EditUserModal({
 
     const submit = async (data: {
         email: string;
+        password: string;
         activated: boolean;
         displayName: string;
         bio: string;
@@ -143,6 +145,7 @@ function EditUserModal({
         try {
             await updateUser(user.id, {
                 email: data.email,
+                password: data.password,
                 activated: data.activated,
                 profile: {
                     displayName: data.displayName,
@@ -189,6 +192,18 @@ function EditUserModal({
                         />
                         <span className="text-red-1">
                             {errors.email?.message}
+                        </span>
+
+                        <Label htmlFor="password" className="text-secondary-1">
+                            Password
+                        </Label>
+                        <Input
+                            type="password"
+                            id="password"
+                            {...register('password')}
+                        />
+                        <span className="text-red-1">
+                            {errors.password?.message}
                         </span>
 
                         <Label className="text-secondary-1">Activated</Label>
