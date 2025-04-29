@@ -1,6 +1,6 @@
 import Button from '@/components/common/Button';
 import { useAuth } from '@/hooks/useAuth';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import env from '@/lib/env';
@@ -22,6 +22,7 @@ const Profile = () => {
         paymentType: '',
         bio: '',
         profileImage: '' as string | null,
+        id: '' as string,
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -417,20 +418,19 @@ const Profile = () => {
                         </Button>
 
                         {!isOwnProfile && (
-                            <Button
-                                variant="primary"
+                            <Link
+                                to={`/messages/${userData.id}`}
                                 className="mt-3 flex min-w-fit basis-0 items-center justify-between px-4"
-                                onClick={() =>
-                                    navigator('/messages/' + profileId)
-                                }
                             >
-                                <Send
-                                    aria-label="Message label"
-                                    size="16"
-                                    className="mr-2"
-                                />
-                                Send a Message
-                            </Button>
+                                <Button variant="primary" className="flex items-center px-6">
+                                    <Send
+                                        aria-label="Message label"
+                                        size="16"
+                                        className="mr-2"
+                                    />
+                                    Send a Message
+                                </Button>
+                            </Link>
                         )}
                     </div>
                 )}
