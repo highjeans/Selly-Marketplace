@@ -345,13 +345,15 @@ public class OfferRouteController {
         }
 
         // finally accept
-        final ResponseEntity<String> outcome = offerService.acceptOffer(userid, offer);
+        final var outcome = offerService.acceptOffer(userid, offer);
 
-        if (outcome.getStatusCode().is2xxSuccessful()) {
+        if (outcome.getFirst().getStatusCode().is2xxSuccessful()) {
             var listing = offer.getListing();
             listing.setSold(true);
             listingRepository.save(listing);
-
+            // Send a notification to the users with pending offers that the listing has
+            // ended
+            nService.notifyUsers(outcome.getSecond(), "Listing \"" + listing.getTitle() + "\" ended", "");
             // send a notification informing user that it has been accepted
             nService.notifyUser(
                     offer.getUser(), listingUser.getFullName() + " accepted your offer!", listingUser.getFullName()
@@ -361,7 +363,7 @@ public class OfferRouteController {
 
         }
 
-        return outcome;
+        return outcome.getFirst();
     }
 
     @PostMapping("/decline/{offerid}")

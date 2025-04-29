@@ -60,4 +60,8 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
     long countOfferByUserAndListingAndMadeAtAfter(User user, Listing listing, Date madeAt);
 
     long countOfferByUserAndListingAndPriceAndState(User user, Listing listing, double price, OfferState state);
+
+    List<Offer> getOffersByListingAndState(Listing listing, OfferState state);
+
+    List<Offer> getOffersByListingAndStateAndUserNot(Listing listing, OfferState state, User user);
 }
