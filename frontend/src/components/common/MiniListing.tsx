@@ -19,6 +19,7 @@ import PlaceHolderImage from './PlaceHolderImage';
 import { BookmarkMinus, Coins } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import NewOfferDialogue from '../offers/NewOfferDialogue';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -86,7 +87,13 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 creatorID: props.listing.authorId || 'N/A',
                 creatorRating: 1.0, // TODO: Pass rating or something
                 tags: <TagsViewer tags={props.listing.tags} />,
-                buttons: <WatchlistButtons pubID={props.listing.publicId} />,
+                buttons: (
+                    <WatchlistButtons
+                        pubID={props.listing.publicId}
+                        title={props.listing.title}
+                        askingPrice={props.listing.askingPrice}
+                    />
+                ),
             };
         case 'search': {
             const title =
@@ -414,10 +421,14 @@ const OfferButtons: React.FC<{
     ) : null;
 };
 
-const WatchlistButtons: React.FC<{ pubID: string }> = ({ pubID }) => {
+const WatchlistButtons: React.FC<{
+    pubID: string;
+    title: string;
+    askingPrice: number;
+}> = ({ pubID, title, askingPrice }) => {
     const { token } = useAuth();
-    const navigate = useNavigate();
     const queryClient = useQueryClient();
+    const [offerOpen, setOfferOpen] = useState<boolean>(false);
 
     const unwatchMutation = useMutation({
         mutationFn: async () => {
@@ -454,7 +465,7 @@ const WatchlistButtons: React.FC<{ pubID: string }> = ({ pubID }) => {
             <Button
                 variant="secondary"
                 className="flex min-w-fit flex-grow basis-0 items-center justify-center px-4"
-                onClick={() => navigate('/offers/new/' + pubID)}
+                onClick={() => setOfferOpen(true)}
             >
                 <Coins
                     aria-label="Send offer icon"
@@ -463,6 +474,13 @@ const WatchlistButtons: React.FC<{ pubID: string }> = ({ pubID }) => {
                 />
                 Send Offer
             </Button>
+            <NewOfferDialogue
+                listingID={pubID}
+                isOpen={offerOpen}
+                onClose={() => setOfferOpen(false)}
+                listingName={title}
+                askingPrice={askingPrice}
+            />
         </div>
     );
 };
