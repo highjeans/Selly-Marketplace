@@ -27,7 +27,6 @@ const ReviewProfile: React.FC<{
                     Total Reviews: {reviewCount}
                 </span>
             </div>
-
         </div>
     );
 };

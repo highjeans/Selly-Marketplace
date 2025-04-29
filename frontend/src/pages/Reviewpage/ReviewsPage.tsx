@@ -5,11 +5,11 @@ import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
 import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
 import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
-import { useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 import { useQuery } from 'react-query';
 import env from '@/lib/env';
 import { AuthContext } from '../../providers/AuthProvider';
-//import { useNavigate } from 'react-router-dom';
+
 
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
@@ -18,7 +18,7 @@ const ReviewsPage: React.FC = () => {
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-    //const navigate = useNavigate();
+    const navigate = useNavigate();
 
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLAnchorElement>(null);
@@ -74,7 +74,6 @@ const ReviewsPage: React.FC = () => {
 
     if (!revieweeId) return <p>No revieweeId provided!</p>;
 
-
     if (results.status === 'error')
         return <p>Error fetching user details: {results.error.toString()}</p>;
     if (results.data == undefined) return <p>Failed to fetch user details.</p>;
@@ -99,16 +98,13 @@ const ReviewsPage: React.FC = () => {
         }, 7000);
     };
 
-
-
-    /*const handleReturnProfile = () => {
+    const handleReturnProfile = () => {
         if (revieweeId) {
             navigate(`/profile/${revieweeId}`);
         } else {
             console.warn('No revieweeId available for navigation');
         }
-    };*/
-
+    };
 
     return (
         <>
@@ -118,7 +114,7 @@ const ReviewsPage: React.FC = () => {
                         <p>Reviews</p>
                     </h1>
                     <button
-                        //onClick={handleReturnProfile}
+                        onClick={handleReturnProfile}
                         className={styles.buttons}
                         onKeyDown={(e) => {
                             if (e.key === 'ArrowDown') {
@@ -135,9 +131,7 @@ const ReviewsPage: React.FC = () => {
                         <UserProfile
                             {...results.data}
                             reviewCount={reviewQuery.data?.length || 0}
-                            >
-                        </UserProfile>
-
+                        ></UserProfile>
                     </div>
                     <div className={styles.rightColumn}>
                         {canLeaveReview && !showForm && (
