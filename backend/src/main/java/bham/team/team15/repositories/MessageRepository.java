@@ -28,4 +28,5 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
         ORDER BY m.timestamp DESC
         """)
     List<MessageListDTO> findLatestMessagePerSenderByReceiver(@NotNull @Param("user") User user);
+    int countAllByReceiverAndIsReadTrue(User receiver);
 }

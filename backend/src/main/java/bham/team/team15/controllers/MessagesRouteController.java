@@ -12,6 +12,7 @@ import bham.team.team15.services.MessageService;
 import jakarta.validation.Valid;
 import org.hibernate.validator.constraints.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +29,13 @@ public class MessagesRouteController {
     public MessagesRouteController(MessageService messageService, UserRepository userRepository) {
         this.messageService = messageService;
         this.userRepository = userRepository;
+    }
+
+    @GetMapping("/unread")
+    public ResponseEntity<Integer> countUnreadMessages(Authentication authentication) {
+        User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+        int unreadCount = messageService.countUnreadMessages(user);
+        return ResponseEntity.ok(unreadCount);
     }
 
     @GetMapping("/latest")

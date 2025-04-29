@@ -60,4 +60,8 @@ public class MessageService {
             throw new RuntimeException("You are not the sender of this message");
         }
     }
+
+    public int countUnreadMessages(User user) {
+        return messageRepository.countAllByReceiverAndIsReadTrue(user);
+    }
 }

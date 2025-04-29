@@ -25,7 +25,9 @@ function Messages({ count }: { count: number }) {
                 className="text-secondary-2"
             />
             {count > 0 && (
-                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm"></div>
+                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm">
+                    {count}
+                </div>
             )}
         </div>
     );
@@ -122,6 +124,7 @@ function Nav() {
         displayName: string;
         profileImage: Blob;
     } | null>(null);
+    const [numUnreadMessages, setNumUnreadMessages] = useState<number>(0);
 
     // probably should use react-query here..
     useEffect(() => {
@@ -134,6 +137,15 @@ function Nav() {
             })
                 .then((res) => res.json())
                 .then((data) => setMe(data));
+            fetch(`${env.VITE_API_URL}/messages/unread`, {
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                },
+            })
+                .then((res) => res.text())
+                .then((data) =>
+                    setNumUnreadMessages(Number.parseInt(data, 10))
+                );
         }
     }, [token, isLoggedIn]);
 
@@ -171,7 +183,7 @@ function Nav() {
                                     to="/messages"
                                     aria-label="Go to messages"
                                 >
-                                    <Messages count={5} />
+                                    <Messages count={numUnreadMessages} />
                                 </Link>
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
