@@ -16,9 +16,9 @@ import {
     DialogTitle,
 } from '@headlessui/react';
 import { RefreshCw, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import { Navigate, useSearchParams } from 'react-router';
 import { twMerge } from 'tailwind-merge';
 
@@ -29,6 +29,7 @@ function CreateUserModal({
     isOpen: boolean;
     onClose: () => void;
 }) {
+    const queryClient = useQueryClient();
     const {
         register,
         handleSubmit,
@@ -43,6 +44,7 @@ function CreateUserModal({
     const submit = async (data: { email: string }) => {
         try {
             await createUser(data.email);
+            queryClient.invalidateQueries(['admin', 'users']);
             onClose();
         } catch {
             setError('root', {
@@ -110,6 +112,7 @@ function EditUserModal({
     onClose: () => void;
     user: User;
 }) {
+    const queryClient = useQueryClient();
     const {
         register,
         handleSubmit,
@@ -144,11 +147,12 @@ function EditUserModal({
                 profile: {
                     displayName: data.displayName,
                     bio: data.bio,
-                    profileImage: data.profileImage || null,
+                    profileImage: data.profileImage,
                     contact: data.contact,
                     paymentType: data.paymentType,
                 },
             });
+            queryClient.invalidateQueries(['admin', 'users']);
             onClose();
         } catch {
             setError('root', {
@@ -226,7 +230,10 @@ function EditUserModal({
                                     Profile Picture
                                 </Label>
                                 <img
-                                    src={user.profile.profileImage}
+                                    src={
+                                        'data:image/png;base64,' +
+                                        user.profile.profileImage
+                                    }
                                     alt="Profile"
                                     className="h-24 w-24 rounded-full object-cover"
                                 />
@@ -234,9 +241,10 @@ function EditUserModal({
                                     variant="danger"
                                     className="px-2 py-1"
                                     type="button"
-                                    onClick={() =>
-                                        setValue('profileImage', null)
-                                    }
+                                    onClick={() => {
+                                        console.log('Removing profile image');
+                                        setValue('profileImage', '');
+                                    }}
                                 >
                                     Remove Profile Picture
                                 </Button>
@@ -276,6 +284,7 @@ function DeleteUserModal({
     onClose: () => void;
     user: User;
 }) {
+    const queryClient = useQueryClient();
     return (
         <Dialog open={isOpen} onClose={onClose}>
             <DialogBackdrop className="fixed inset-0 bg-[#00000099] opacity-50" />
@@ -293,6 +302,10 @@ function DeleteUserModal({
                             variant="danger"
                             onClick={async () => {
                                 await deleteUser(user.id);
+                                queryClient.invalidateQueries([
+                                    'admin',
+                                    'users',
+                                ]);
                                 onClose();
                             }}
                             className="flex-1"
@@ -325,6 +338,10 @@ function Admin() {
         queryFn: () => getUsers(page - 1, 10),
         enabled: isAdmin,
     });
+
+    useEffect(() => {
+        users.refetch();
+    }, [page]);
 
     const [creatingUser, setCreatingUser] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -380,19 +397,21 @@ function Admin() {
                                         {user.activated ? 'Yes' : 'No'}
                                     </td>
                                     <td className="py-2 pr-2">
-                                        {user.roles.map((role, idx) => (
-                                            <span
-                                                key={idx}
-                                                className={twMerge(
-                                                    'mr-1 rounded-md px-2 py-1 text-xs text-[#fff]',
-                                                    role === 'ROLE_USER'
-                                                        ? 'bg-green-1'
-                                                        : 'bg-red-1'
-                                                )}
-                                            >
-                                                {role}
-                                            </span>
-                                        ))}
+                                        {user.roles
+                                            .sort((a, b) => a.localeCompare(b))
+                                            .map((role, idx) => (
+                                                <span
+                                                    key={idx}
+                                                    className={twMerge(
+                                                        'mr-1 rounded-md px-2 py-1 text-xs text-[#fff]',
+                                                        role === 'ROLE_USER'
+                                                            ? 'bg-green-1'
+                                                            : 'bg-red-1'
+                                                    )}
+                                                >
+                                                    {role}
+                                                </span>
+                                            ))}
                                     </td>
                                     <td className="flex flex-row gap-2 py-2 pr-2">
                                         <Button

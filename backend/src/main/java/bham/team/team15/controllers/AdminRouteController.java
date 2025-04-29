@@ -127,7 +127,12 @@ public class AdminRouteController {
                     existingUser.getProfile().setBio(user.getProfile().getBio());
                 }
                 if (user.getProfile().getProfileImage() != null) {
-                    existingUser.getProfile().setProfileImage(user.getProfile().getProfileImage().getBytes());
+                    if (user.getProfile().getProfileImage().length() > 0) {
+                        byte[] imageBytes = Base64.getDecoder().decode(user.getProfile().getProfileImage());
+                        existingUser.getProfile().setProfileImage(imageBytes);
+                    } else {
+                        existingUser.getProfile().setProfileImage(null);
+                    }
                 }
                 if (user.getProfile().getContact() != null) {
                     existingUser.getProfile().setContact(user.getProfile().getContact());
@@ -254,7 +259,7 @@ public class AdminRouteController {
             if (profile != null) {
                 this.displayName = profile.getDisplayName() == null ? "" : profile.getDisplayName();
                 this.bio = profile.getBio() == null ? "" : profile.getBio();
-                this.profileImage = profile.getProfileImage() == null ? null : Arrays.toString(profile.getProfileImage());
+                this.profileImage = profile.getProfileImage() == null ? null : Base64.getEncoder().encodeToString(profile.getProfileImage());
                 this.contact = profile.getContact() == null ? "" : profile.getContact();
                 this.paymentType = profile.getPaymentType() == null ? "" : profile.getPaymentType();
             }

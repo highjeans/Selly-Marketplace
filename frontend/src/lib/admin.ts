@@ -1,3 +1,5 @@
+import env from './env';
+
 export type User = {
     id: string;
     email: string;
@@ -12,61 +14,57 @@ export type User = {
     };
 };
 
-export function getUsers(_page: number, _size: number): Promise<User[]> {
-    return Promise.resolve([
+export async function getUsers(page: number, size: number): Promise<User[]> {
+    return await fetch(
+        env.VITE_API_URL + '/admin/users?page=' + page + '&take=' + size,
         {
-            id: '1',
-            email: 'test@gmail.com',
-            roles: ['ROLE_USER'],
-            activated: true,
-            profile: {
-                displayName: 'Test User',
-                bio: 'This is a test user',
-                profileImage: null,
-                contact: '1234567890',
-                paymentType: 'Credit Card',
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + localStorage.getItem('jwt'),
             },
-        },
-        {
-            id: '2',
-            email: 'fred@gmail.com',
-            roles: ['ROLE_USER', 'ROLE_ADMIN'],
-            activated: true,
-            profile: {
-                displayName: 'Fred User',
-                bio: 'This is a test user',
-                profileImage: null,
-                contact: '1234567890',
-                paymentType: 'Credit Card',
-            },
-        },
-    ] as User[]);
+        }
+    )
+        .then((response) => response.json())
+        .then((data) => {
+            return data['content'] as User[];
+        });
 }
 
-export function createUser(_email: string): Promise<string> {
-    console.log('Creating user:', _email);
-    return Promise.resolve('1');
-}
-
-export function getUser(_id: string): Promise<User> {
-    return Promise.resolve({
-        id: '1',
-        email: 'test@gmail.com',
-        roles: ['ROLE_USER'],
-        activated: true,
-        profile: {
-            displayName: 'Test User',
-            bio: 'This is a test user',
-            profileImage: null,
-            contact: '1234567890',
-            paymentType: 'Credit Card',
+export async function createUser(_email: string): Promise<string> {
+    return await fetch(env.VITE_API_URL + '/admin/users', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + localStorage.getItem('jwt'),
         },
-    });
+        body: JSON.stringify({
+            email: _email,
+        }),
+    })
+        .then((response) => response.json())
+        .then((data) => {
+            return data['id'] as string;
+        });
 }
 
-export function updateUser(
-    _id: string,
-    _details: {
+export async function getUser(id: string): Promise<User> {
+    return fetch(env.VITE_API_URL + '/admin/users/' + id, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + localStorage.getItem('jwt'),
+        },
+    })
+        .then((response) => response.json())
+        .then((data) => {
+            return data as User;
+        });
+}
+
+export async function updateUser(
+    id: string,
+    details: {
         email?: string;
         activated?: boolean;
         profile?: {
@@ -78,11 +76,30 @@ export function updateUser(
         };
     }
 ): Promise<void> {
-    console.log('Updating user:', _id, _details);
-    return Promise.resolve();
+    return await fetch(env.VITE_API_URL + '/admin/users/' + id, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + localStorage.getItem('jwt'),
+        },
+        body: JSON.stringify(details),
+    }).then((response) => {
+        if (!response.ok) {
+            throw new Error('Failed to update user');
+        }
+    });
 }
 
-export function deleteUser(_id: string): Promise<void> {
-    console.log('Deleting user:', _id);
-    return Promise.resolve();
+export async function deleteUser(_id: string): Promise<void> {
+    return await fetch(env.VITE_API_URL + '/admin/users/' + _id, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + localStorage.getItem('jwt'),
+        },
+    }).then((response) => {
+        if (!response.ok) {
+            throw new Error('Failed to delete user');
+        }
+    });
 }
