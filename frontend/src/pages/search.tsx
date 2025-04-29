@@ -20,15 +20,21 @@ import React from 'react';
 import MiniListing from '@/components/common/MiniListing';
 import 'react-bottom-scroll-listener';
 import { useBottomScrollListener } from 'react-bottom-scroll-listener';
+import Label from '@/components/common/Label';
 
 const STIcon: React.FC<{ type: SearchType }> = ({ type }) => {
+    const style = 'text-secondary-2 mt-5';
     switch (type) {
         case SearchType.Title:
-            return <Baseline className="text-secondary-2" />;
+            return (
+                <Baseline className={style} aria-label="Searching by Title" />
+            );
         case SearchType.Description:
-            return <Text className="text-secondary-2" />;
+            return (
+                <Text className={style} aria-label="Searching by Description" />
+            );
         case SearchType.Tag:
-            return <Tags className="text-secondary-2" />;
+            return <Tags className={style} aria-label="Searching by Tag" />;
     }
 };
 
@@ -103,35 +109,43 @@ const Search: React.FC = () => {
                         className="flex flex-row items-center gap-2"
                         onClick={() => navigate('/new-listing')}
                     >
-                        <Package size={20} />
+                        <Package size={20} aria-label="New Listing" />
                         New Listing
                     </Button>
                 </div>
             )}
             <div className="text-secondary-1 mb-2 flex items-center gap-2">
                 <div className="relative h-fit w-full">
-                    <SearchIcon
-                        size={16}
-                        className="text-secondary-2 absolute top-1/2 left-3 -translate-y-1/2"
-                    />
-                    <Input
-                        value={searchFor}
-                        className="w-full pl-8"
-                        onChange={(e) => setSearchFor(e.currentTarget.value)}
-                    />
+                    <Label>
+                        <SearchIcon
+                            size={16}
+                            className="text-secondary-2 absolute bottom-2 left-3 -translate-y-1/2"
+                            aria-label="Search box decoration"
+                        />
+                        Search:
+                        <Input
+                            value={searchFor}
+                            className="w-full pl-8"
+                            onChange={(e) =>
+                                setSearchFor(e.currentTarget.value)
+                            }
+                        />
+                    </Label>
                 </div>
-                <Select
-                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                        setSearchType(e.currentTarget.value as SearchType)
-                    }
-                >
-                    <SelectItem value={SearchType.Title}>Title</SelectItem>
-                    <SelectItem value={SearchType.Description}>
-                        Description
-                    </SelectItem>
-                    <SelectItem value={SearchType.Tag}>Tag</SelectItem>
-                </Select>
-
+                <Label>
+                    Search by:
+                    <Select
+                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                            setSearchType(e.currentTarget.value as SearchType)
+                        }
+                    >
+                        <SelectItem value={SearchType.Title}>Title</SelectItem>
+                        <SelectItem value={SearchType.Description}>
+                            Description
+                        </SelectItem>
+                        <SelectItem value={SearchType.Tag}>Tag</SelectItem>
+                    </Select>
+                </Label>
                 <STIcon type={searchType} />
             </div>
             <DisplayResults stype={searchType} sfor={searchFor} {...results} />
