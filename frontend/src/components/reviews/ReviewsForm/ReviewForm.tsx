@@ -1,109 +1,151 @@
-//ReviewForm
-import Button from '@/components/common/Button';
-import Input from '@/components/common/Input';
-import Label from '@/components/common/Label';
-import TextArea from '@/components/common/TextArea';
+import React, { useState, useRef } from 'react';
 import env from '@/lib/env';
 import styles from './ReviewForm.module.css';
 import { useAuth } from '@/hooks/useAuth';
-import { z } from 'zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
 interface ReviewFormProps {
+    onSubmit: (review: {
+        reviewer: string;
+        reviewee: string;
+        starRating: number;
+        reviewText: string;
+    }) => void;
     reviewee: string;
     onClose: () => void;
 }
 
-const ZReviewFormData = z.object({
-    starRating: z
-        .number()
-        .int('Rating must be a whole number.')
-        .gte(1, 'Rating must be at least 1.')
-        .lte(5, 'Rating must be at most 5.'),
-    message: z.string(),
-});
-
-type ReviewFormData = z.infer<typeof ZReviewFormData>;
-
-const ReviewForm: React.FC<ReviewFormProps> = ({ reviewee, onClose }) => {
+const ReviewForm: React.FC<ReviewFormProps> = ({
+    onSubmit,
+    reviewee,
+    onClose,
+}) => {
     const { token, user } = useAuth();
+    const [reviewId, setReviewId] = useState('');
+    const [starRating, setStarRating] = useState<number>(0);
+    const [reviewText, setReviewText] = useState('');
 
-    const { register, handleSubmit, clearErrors, formState } =
-        useForm<ReviewFormData>({
-            resolver: zodResolver(ZReviewFormData),
-            defaultValues: { starRating: 1 },
-            mode: 'onChange',
-            reValidateMode: 'onChange',
-        });
+    const commentRef = useRef<HTMLTextAreaElement>(null);
+    const starRatingRef = useRef<HTMLInputElement>(null);
+    const submitRef = useRef<HTMLButtonElement>(null);
+    const returnRef = useRef<HTMLButtonElement>(null);
 
-    if (token == null || user == null)
-        return <p>You must be logged in to leave a review:</p>;
+    if (token == null || user == null) {
+        return <p>You must be logged in to leave a review.</p>;
+    }
 
-    const submit: SubmitHandler<ReviewFormData> = async (data) => {
-        const payload: {
-            reviewee: string;
-            reviewer: string;
-            starRating: number;
-            reviewText: string;
-        } = {
-            reviewee: reviewee,
-            reviewer: user.id,
-            starRating: data.starRating,
-            reviewText: data.message,
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        const reviewer = user.id;
+        const payload = {
+            reviewId,
+            reviewer,
+            reviewee,
+            starRating,
+            reviewText,
         };
 
-        const res = await fetch(`${env.VITE_API_URL}/reviews`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(payload),
-        });
+        try {
+            const response = await fetch(`${env.VITE_API_URL}/reviews`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify(payload),
+            });
 
-        if (!res.ok) {
-            return alert('An error occurred');
+            if (response.ok) {
+                console.log('Review submitted successfully');
+                onSubmit(payload);
+                setReviewId('');
+                setStarRating(0);
+                setReviewText('');
+            } else {
+                console.error(
+                    'Failed to submit review. Status:',
+                    response.status
+                );
+            }
+        } catch (error) {
+            console.error('Error submitting review:', error);
         }
     };
 
     return (
         <div className={styles.ReviewFormContainer}>
-            <form
-                onSubmit={handleSubmit(submit)}
-                onChange={() => clearErrors('root')}
-            >
+            <form onSubmit={handleSubmit}>
                 <div className={styles.inputGroup}>
-                    <Label>Rating (1 - 5): </Label>
-                    <Input
+                    <label>Rating (1 - 5): </label>
+                    <input
                         type="number"
+                        ref={starRatingRef}
+                        value={starRating || ''}
+                        onChange={(e) => setStarRating(Number(e.target.value))}
                         min={1}
                         max={5}
-                        {...register('starRating', { valueAsNumber: true })}
+                        autoFocus
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                commentRef.current?.focus();
+                            }
+                        }}
+                        required
                     />
-                    <p>{formState.errors.starRating?.message}</p>
                 </div>
 
                 <div className={styles.inputGroup}>
-                    <Label>Comment: </Label>
-                    <TextArea {...register('message')} />
-                    <p>{formState.errors.message?.message}</p>
+                    <label>Comment: </label>
+                    <textarea
+                        ref={commentRef}
+                        value={reviewText}
+                        onChange={(e) => setReviewText(e.target.value)}
+                        required
+                        onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                starRatingRef.current?.focus();
+                            }
+                            if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                submitRef.current?.focus();
+                            }
+                        }}
+                    />
                 </div>
 
-                <Button
+                <button
                     className={styles.buttons}
                     type="submit"
-                    disabled={!formState.isValid || formState.isSubmitting}
+                    ref={submitRef}
+                    onKeyDown={(e) => {
+                        if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            commentRef.current?.focus();
+                        }
+                        if (e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            returnRef.current?.focus();
+                        }
+                    }}
                 >
                     Submit Review
-                </Button>
-                <Button
+                </button>
+                <button
                     className={styles.button2}
                     type="button"
+                    ref={returnRef}
                     onClick={onClose}
+                    onKeyDown={(e) => {
+                        if (e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            submitRef.current?.focus();
+                        }
+                    }}
                 >
                     Return
-                </Button>
+                </button>
             </form>
         </div>
     );

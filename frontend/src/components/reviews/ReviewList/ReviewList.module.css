@@ -1,12 +1,5 @@
 .reviewListContainer {
-    position: absolute;
-    left: 26.67%;
-    max-width: 550px;
-    transform: scale(0.8);
-    padding: 20px;
-    margin-top: 250px;
-    width: 100%;
-    border: 1px solid #634836;
-    border-radius: 5px;
-    background-color: #f3eed7;
+    max-height: 700px;
+    overflow-y: auto;
+    padding-right: 10px;
 }

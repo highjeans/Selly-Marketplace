@@ -467,3 +467,5 @@ export function Listing() {
         </>
     );
 }
+
+export default Listing;
