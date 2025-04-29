@@ -43,25 +43,39 @@ public class UserService {
         return userRepository.findById(id);
     }
 
-    public User registerUser(SignupVM loginDetails) {
-        userRepository.findByEmail(loginDetails.getEmail().toLowerCase()).ifPresent(user -> {
+    public static final String EMAIL_EXTENSION = "student.bham.ac.uk";
+    public static final String EMAIL_UNI_ERR = "You must use a University of Birmingham student email address.";
+    private String validateEmail(final SignupVM loginDetails) throws RuntimeException {
+        final var email = loginDetails.getEmail().toLowerCase();
+
+        userRepository.findByEmail(email).ifPresent(user -> {
             throw new RuntimeException("You already have an account registered with this email");
         });
+
+        final var parts = email.split("@");
+        if (parts.length != 2) throw new RuntimeException("Email improperly formatted.");
+
+        if (!parts[1].equalsIgnoreCase(EMAIL_EXTENSION)) 
+            throw new RuntimeException(EMAIL_UNI_ERR);
+
+        return email;
+    }
+
+    public User registerUser(SignupVM loginDetails) throws RuntimeException {
+        final var email = validateEmail(loginDetails);
+
         User user = new User();
-        user.setEmail(loginDetails.getEmail().toLowerCase());
+        user.setEmail(email);
         user.setPassword(passwordEncoder.encode(loginDetails.getPassword()));
         user.setFullName(loginDetails.getFullName());
         user.setActivated(false);
         user.setActivationCode(UUID.randomUUID().toString());
+
         Set<Authorities> authorities = new HashSet<>();
         authoritiesRepository.findByName(AuthenticationRoles.ROLE_USER.toString()).ifPresent(authorities::add);
         user.setRoles(authorities);
-        userRepository.save(user);
 
-        // Profile profile = new Profile();
-        // profile.setUser(user);
-        //
-        // profileRepository.save(profile);
+        userRepository.save(user);
 
         return user;
     }
@@ -73,7 +87,6 @@ public class UserService {
 
             Profile profile = new Profile();
             profile.setUser(user);
-            // TODO: Add default values for other columns
             profile.setDisplayName(user.getFullName());
             profile.setContact("Not Provided");
             profile.setPaymentType("None");

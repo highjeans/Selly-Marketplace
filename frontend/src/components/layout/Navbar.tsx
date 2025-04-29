@@ -165,6 +165,7 @@ function Nav() {
                                         height={28}
                                         strokeWidth={2}
                                         className="text-secondary-2"
+                                        aria-label="Watchlist"
                                     />
                                 </Link>
                                 <Link

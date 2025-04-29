@@ -80,7 +80,6 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         };
         error?: string;
     }> => {
-        console.log(env.VITE_API_URL);
         const res = await fetch(env.VITE_API_URL + '/users/signup', {
             headers: {
                 'Content-Type': 'application/json',
@@ -95,7 +94,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         });
 
         if (!res.ok) {
-            return { success: false, error: 'Failed to sign up' };
+            const text = res.headers.get('content-type')
+                ? await res.text()
+                : undefined;
+            return { success: false, error: text || 'Failed to sign up' };
         }
 
         return { success: true, data: { activationToken: await res.text() } };

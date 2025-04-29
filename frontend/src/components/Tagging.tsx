@@ -299,11 +299,13 @@ type TagViewerProps = {
     tags: string[];
     mkFunct?: TagFunctionalityMaker;
     highlight?: (name: string) => boolean;
+    isTruncated?: boolean;
 };
 export const TagsViewer: React.FC<TagViewerProps> = ({
     tags,
     mkFunct,
     highlight = (_) => false,
+    isTruncated = false,
 }) => {
     // Navigate to the search page by default:
     const nav = useNavigate();
@@ -324,6 +326,12 @@ export const TagsViewer: React.FC<TagViewerProps> = ({
     return (
         <div className="flex min-h-fit flex-wrap gap-1">
             {tags.map(showTag)}
+            {isTruncated && (
+                <Ellipsis
+                    className="text-secondary-2"
+                    aria-label="Tags truncated."
+                />
+            )}
         </div>
     );
 };

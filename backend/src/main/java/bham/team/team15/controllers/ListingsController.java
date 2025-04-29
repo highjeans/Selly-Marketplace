@@ -52,7 +52,7 @@ public class ListingsController {
         Optional<User> user = JwtUtils.getUser(userRepository, authentication);
 
         Listing listing = this.listingService.getListing(listingId).orElse(null);
-        if (listing == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if (listing == null || listing.isSold()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         ListingDetailsDTO body = new ListingDetailsDTO(listing, listing.getUser());
         if (user.isEmpty()) {
@@ -75,6 +75,7 @@ public class ListingsController {
         if (listingOrNone.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         Listing listing = listingOrNone.get();
+        if (listing.isSold()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         if (listing.getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         this.listingService.updateListing(listing.getPublicId(), listingDetails);
@@ -93,6 +94,7 @@ public class ListingsController {
         if (listingOrNone.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         Listing listing = listingOrNone.get();
+        if (listing.isSold()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         if (listing.getUser().getId() != user.getId()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         this.listingService.deleteListing(listingId);
