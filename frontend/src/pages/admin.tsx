@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from 'react-query';
 import { Navigate, useSearchParams } from 'react-router';
 import { twMerge } from 'tailwind-merge';
+import { zPassword } from './auth/signup';
 
 function CreateUserModal({
     isOpen,
@@ -142,6 +143,16 @@ function EditUserModal({
         paymentType: string;
         profileImage: string | null;
     }) => {
+        if (
+            data.password &&
+            zPassword.safeParse(data.password).success === false
+        ) {
+            setError('password', {
+                message:
+                    'Password must be at least 8 characters long, contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+            });
+            return;
+        }
         try {
             await updateUser(user.id, {
                 email: data.email,

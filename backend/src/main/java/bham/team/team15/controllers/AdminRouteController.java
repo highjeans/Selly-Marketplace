@@ -123,7 +123,7 @@ public class AdminRouteController {
         if (user.getActivated() != null && user.getActivated().isPresent()) {
             existingUser.setActivated(user.getActivated().get());
         }
-        if (user.getPassword() != null) {
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
             existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         if (user.getProfile() != null) {
