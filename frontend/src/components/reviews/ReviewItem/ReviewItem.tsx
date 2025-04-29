@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import styles from './ReviewItem.module.css';
 import { z } from 'zod';
 import { useAuth } from '@/hooks/useAuth';
+import Input from '../../common/Input.tsx'
 
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
@@ -31,7 +32,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
     const [editedRating, setEditedRating] = useState(review.starRating);
     const { user } = useAuth();
 
-    const commentRef = useRef<HTMLTextAreaElement>(null);
+    const commentRef = useRef<HTMLInputElement>(null);
     const starRatingRef = useRef<HTMLInputElement>(null);
     const saveRef = useRef<HTMLButtonElement>(null);
     const cancelRef = useRef<HTMLButtonElement>(null);
@@ -98,7 +99,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                 </p>
                 {isEditing ? (
                     <>
-                        <input
+                        <Input
                             type="number"
                             ref={starRatingRef}
                             className={styles.reviewText}
@@ -120,7 +121,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             }}
                             required
                         />
-                        <textarea
+                        <Input
                             className={styles.reviewText}
                             ref={commentRef}
                             value={editedText}
