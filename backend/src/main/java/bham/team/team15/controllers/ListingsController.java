@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.User;
+import bham.team.team15.repositories.ReviewRepository;
 import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.ListingService;
 import jakarta.validation.Valid;
@@ -27,10 +28,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class ListingsController {
 
     private final UserRepository userRepository;
+    private final ReviewRepository reviewRepository;
     private final ListingService listingService;
 
-    public ListingsController(UserRepository userRepository, ListingService listingService) {
+    public ListingsController(UserRepository userRepository, ReviewRepository reviewRepository, ListingService listingService) {
         this.userRepository = userRepository;
+        this.reviewRepository = reviewRepository;
         this.listingService = listingService;
     }
 
@@ -41,7 +44,13 @@ public class ListingsController {
     ) {
         User user = JwtUtils.getUser(userRepository, authentication).orElseThrow();
         Listing listing = this.listingService.createListing(user, listingDetails);
-        return ResponseEntity.status(HttpStatus.OK).body(new ListingDetailsDTO(listing, listing.getUser()));
+
+        Double authorRating = reviewRepository.findAverageRatingByReviewee(listing.getUser());
+        return ResponseEntity.status(HttpStatus.OK).body(new ListingDetailsDTO(
+            listing,
+            listing.getUser(),
+            authorRating != null ? authorRating : -1
+        ));
     }
 
     @GetMapping("/{listingId}")
@@ -54,7 +63,13 @@ public class ListingsController {
         Listing listing = this.listingService.getListing(listingId).orElse(null);
         if (listing == null || listing.isSold()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
-        ListingDetailsDTO body = new ListingDetailsDTO(listing, listing.getUser());
+        Double authorRating = reviewRepository.findAverageRatingByReviewee(listing.getUser());
+        ListingDetailsDTO body = new ListingDetailsDTO(
+            listing,
+            listing.getUser(),
+            authorRating != null ? authorRating : -1
+        );
+
         if (user.isEmpty()) {
             body.setAuthorId(null);
             body.setAuthorName(null);
@@ -80,7 +95,12 @@ public class ListingsController {
 
         this.listingService.updateListing(listing.getPublicId(), listingDetails);
 
-        ListingDetailsDTO body = new ListingDetailsDTO(listing, listing.getUser());
+        Double authorRating = reviewRepository.findAverageRatingByReviewee(listing.getUser());
+        ListingDetailsDTO body = new ListingDetailsDTO(
+            listing,
+            listing.getUser(),
+            authorRating != null ? authorRating : -1
+        );
         return ResponseEntity.status(HttpStatus.OK).body(body);
     }
 

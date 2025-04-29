@@ -33,7 +33,7 @@ public class WatchlistController {
         final var user = getUser(authentication);
 
         final var watched = this.listingRepository.findByWatchedBy(user, PageRequest.of(offset,count));
-        final var out = watched.map(listing -> new ListingDetailsDTO(listing, listing.getUser()));
+        final var out = watched.map(listing -> new ListingDetailsDTO(listing, listing.getUser(), -1));
         return ResponseEntity.status(HttpStatus.OK).body(out);
     }
 
