@@ -1,5 +1,5 @@
 //ReviewPage
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState, useContext, useRef } from 'react';
 import styles from './ReviewPage.module.css';
 import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
@@ -9,7 +9,7 @@ import { useParams } from 'react-router';
 import { useQuery } from 'react-query';
 import env from '@/lib/env';
 import { AuthContext } from '../../providers/AuthProvider';
-import { Link } from 'react-router';
+//import { useNavigate } from 'react-router-dom';
 
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
@@ -17,37 +17,14 @@ const ReviewsPage: React.FC = () => {
     const [showForm, setShowForm] = useState(false);
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-    const [averageRating, setAverageRating] = useState(null);
+
+    //const navigate = useNavigate();
 
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLAnchorElement>(null);
 
     const canLeaveReview = currentUser?.id !== revieweeId;
 
-    useEffect(() => {
-        const fetchAverageRating = async () => {
-            if (!revieweeId) return;
-
-            try {
-                const response = await fetch(
-                    `${env.VITE_API_URL}/average/${revieweeId}`
-                );
-                if (!response.ok) {
-                    throw new Error(
-                        `Failed to fetch average rating. Status: ${response.status}`
-                    );
-                }
-                const data = await response.json();
-                setAverageRating(data.averageRating);
-            } catch (err) {
-                console.error('Error fetching average rating:', err);
-            }
-        };
-
-        fetchAverageRating();
-    }, [revieweeId]);
-
-    // TODO: Better response here!
     const queryProps = {
         queryKey: [`reviews/userdata/${revieweeId}`],
         queryFn: async () => {
@@ -55,7 +32,7 @@ const ReviewsPage: React.FC = () => {
             const resEmail = await fetch(
                 `${env.VITE_API_URL}/users/usersEmail?id=${revieweeId}`
             );
-            // TODO: Better error handling
+
             if (!resEmail.ok)
                 Promise.reject("Failed to fetch reviewee's email :(");
             const email = await resEmail.text();
@@ -63,7 +40,7 @@ const ReviewsPage: React.FC = () => {
             const resProfile = await fetch(
                 `${env.VITE_API_URL}/profiles/${email}`
             );
-            // TODO: Better error handling
+
             if (!resProfile.ok)
                 Promise.reject("Failed to fetch reviewee's profile :(");
 
@@ -97,7 +74,7 @@ const ReviewsPage: React.FC = () => {
 
     if (!revieweeId) return <p>No revieweeId provided!</p>;
 
-    // TODO: Better error handling
+
     if (results.status === 'error')
         return <p>Error fetching user details: {results.error.toString()}</p>;
     if (results.data == undefined) return <p>Failed to fetch user details.</p>;
@@ -122,12 +99,16 @@ const ReviewsPage: React.FC = () => {
         }, 7000);
     };
 
-    //const navigate = useNavigate();
 
-    /*const handleNavigate = () => {
 
-        navigate('/profile');
+    /*const handleReturnProfile = () => {
+        if (revieweeId) {
+            navigate(`/profile/${revieweeId}`);
+        } else {
+            console.warn('No revieweeId available for navigation');
+        }
     };*/
+
 
     return (
         <>
@@ -136,10 +117,9 @@ const ReviewsPage: React.FC = () => {
                     <h1 className={styles.pageTitle}>
                         <p>Reviews</p>
                     </h1>
-                    <Link
-                        to={'/profile/${revieweeId}'}
+                    <button
+                        //onClick={handleReturnProfile}
                         className={styles.buttons}
-                        ref={profileRef as React.Ref<HTMLAnchorElement>}
                         onKeyDown={(e) => {
                             if (e.key === 'ArrowDown') {
                                 e.preventDefault();
@@ -148,15 +128,16 @@ const ReviewsPage: React.FC = () => {
                         }}
                     >
                         Return To Profile
-                    </Link>
+                    </button>
                 </div>
                 <div className={styles.reviewsPageContainer}>
                     <div className={styles.leftColumn}>
                         <UserProfile
                             {...results.data}
                             reviewCount={reviewQuery.data?.length || 0}
-                            averageRating={averageRating}
-                        />
+                            >
+                        </UserProfile>
+
                     </div>
                     <div className={styles.rightColumn}>
                         {canLeaveReview && !showForm && (
