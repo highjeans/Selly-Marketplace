@@ -14,6 +14,7 @@ import Button from '@/components/common/Button';
 import env from '@/lib/env';
 import Avatar from '../common/Avatar';
 import { default as NotificationButon } from '../Notification/NavButton';
+import { useQuery } from 'react-query';
 
 function Messages({ count }: { count: number }) {
     return (
@@ -124,7 +125,21 @@ function Nav() {
         displayName: string;
         profileImage: Blob;
     } | null>(null);
-    const [numUnreadMessages, setNumUnreadMessages] = useState<number>(0);
+    const { data: numUnreadMessages } = useQuery<number>({
+        queryKey: ['unread'],
+        queryFn: async () => {
+            return Number.parseInt(
+                await (
+                    await fetch(`${env.VITE_API_URL}/messages/unread`, {
+                        headers: {
+                            Authorization: 'Bearer ' + token,
+                        },
+                    })
+                ).text()
+            );
+        },
+        refetchInterval: 2000,
+    });
 
     // probably should use react-query here..
     useEffect(() => {
@@ -137,15 +152,6 @@ function Nav() {
             })
                 .then((res) => res.json())
                 .then((data) => setMe(data));
-            fetch(`${env.VITE_API_URL}/messages/unread`, {
-                headers: {
-                    Authorization: 'Bearer ' + token,
-                },
-            })
-                .then((res) => res.text())
-                .then((data) =>
-                    setNumUnreadMessages(Number.parseInt(data, 10))
-                );
         }
     }, [token, isLoggedIn]);
 
@@ -183,7 +189,7 @@ function Nav() {
                                     to="/messages"
                                     aria-label="Go to messages"
                                 >
-                                    <Messages count={numUnreadMessages} />
+                                    <Messages count={numUnreadMessages ?? 0} />
                                 </Link>
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
