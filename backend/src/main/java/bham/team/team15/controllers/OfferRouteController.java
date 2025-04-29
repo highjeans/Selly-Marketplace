@@ -349,8 +349,7 @@ public class OfferRouteController {
 
         if (outcome.getStatusCode().is2xxSuccessful()) {
             var listing = offer.getListing();
-            // TODO: set sold
-            // listing.setSold(true);
+            listing.setSold(true);
             listingRepository.save(listing);
 
             // send a notification informing user that it has been accepted
