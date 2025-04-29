@@ -456,6 +456,7 @@ function Admin() {
                             setParams({ page: (page + 1).toString() })
                         }
                         className="px-2 py-1"
+                        disabled={users.data?.length !== 10}
                     >
                         Next
                     </Button>
