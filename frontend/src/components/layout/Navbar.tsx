@@ -13,8 +13,9 @@ import { Link } from 'react-router';
 import Button from '@/components/common/Button';
 import env from '@/lib/env';
 import Avatar from '../common/Avatar';
+import { default as NotificationButon } from '../Notification/NavButton';
 
-function Notifications({ count }: { count: number }) {
+function Messages({ count }: { count: number }) {
     return (
         <div className="relative">
             <Mail
@@ -61,9 +62,22 @@ function MobileNav({
                 />
                 {isLoggedIn ? (
                     <>
-                        <Link to="/messages" aria-label="Go to messages">
+                        <Link
+                            to="/notifications"
+                            aria-label="See all notifications"
+                        >
                             <Button variant="secondary" className="w-full">
                                 Notifications
+                            </Button>
+                        </Link>
+                        <Link to="/offers" aria-label="Go to offers">
+                            <Button variant="secondary" className="w-full">
+                                Offers
+                            </Button>
+                        </Link>
+                        <Link to="/messages" aria-label="Go to messages">
+                            <Button variant="secondary" className="w-full">
+                                Messages
                             </Button>
                         </Link>
                         <Link to="/watchlist" aria-label="Got to watchlist">
@@ -133,6 +147,7 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
+                                <NotificationButon />
                                 <Link to="/offers">
                                     <BadgeDollarSignIcon
                                         size={28}
@@ -150,13 +165,14 @@ function Nav() {
                                         height={28}
                                         strokeWidth={2}
                                         className="text-secondary-2"
+                                        aria-label="Watchlist"
                                     />
                                 </Link>
                                 <Link
                                     to="/messages"
                                     aria-label="Go to messages"
                                 >
-                                    <Notifications count={5} />
+                                    <Messages count={5} />
                                 </Link>
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar

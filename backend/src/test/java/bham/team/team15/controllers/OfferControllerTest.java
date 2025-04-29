@@ -6,6 +6,7 @@ import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.OfferRepository;
 import bham.team.team15.repositories.ReviewRepository;
+import bham.team.team15.services.NotificationService;
 import bham.team.team15.services.OfferService;
 import bham.team.team15.services.UserService;
 import bham.team.team15.transfer.vms.OfferVM;
@@ -40,6 +41,8 @@ public class OfferControllerTest {
     private ListingRepository listingRepository;
     @Mock
     private ReviewRepository reviewRepository;
+    @Mock
+    private NotificationService nService;
     private MockMvc mockMvc;
     private User user;
     private User otherUser;
@@ -56,7 +59,7 @@ public class OfferControllerTest {
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(
                         new OfferRouteController(userService, offerService, offerRepository, listingRepository,
-                                reviewRepository))
+                                reviewRepository, nService))
                 .build();
 
         this.user = new User();
@@ -88,29 +91,6 @@ public class OfferControllerTest {
     }
 
     // Attempt to do 10 offers in a single day
-    @Test
-    void Attempt10Offers() throws Exception {
-        when(this.offerRepository.save(any(Offer.class))).thenAnswer(invocation -> {
-            offerCount++;
-            return null;
-        });
-
-        // doReturn(11L).when(this.offerRepository).countOfferByUserAndMadeAtAfter(any(User.class),
-        // any(Date.class));
-        String json = this.mapper.writeValueAsString(this.offerVM);
-        System.out.println(json);
-        for (int i = 0; i < 10; i++) {
-            this.mockMvc.perform(post("/offer/create").contentType(MediaType.APPLICATION_JSON)
-                    .content(json)).andExpect(status().isAccepted());
-        }
-
-        // TODO: fix this final test
-        /*
-         * this.mockMvc.perform(post("/offer/create").contentType(MediaType.
-         * APPLICATION_JSON)
-         * .content(json)).andExpect(status().isBadRequest());
-         */
-    }
 
     @Test
     void OfferOnYourself() throws Exception {

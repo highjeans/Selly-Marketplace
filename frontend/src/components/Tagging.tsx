@@ -1,5 +1,5 @@
 import env from '@/lib/env';
-import { HttpError, Paged } from '@/lib/types/misc';
+import { HttpError, ZPaged } from '@/lib/types/misc';
 import { NewListingData } from '@/lib/types/Listing';
 import { Ellipsis, X } from 'lucide-react';
 import React, { Reducer, ChangeEventHandler, useState, useEffect } from 'react';
@@ -162,7 +162,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                 `${env.VITE_API_URL}/tag/complete/${textDB}?page=${pageParam}`
             );
             if (!res.ok) return; // TODO: Handle Error
-            const parsed = Paged(tag).safeParse(await res.json());
+            const parsed = ZPaged(tag).safeParse(await res.json());
             if (!parsed.success) return; // TODO: Handle Error
             return parsed.data;
         },
@@ -299,11 +299,13 @@ type TagViewerProps = {
     tags: string[];
     mkFunct?: TagFunctionalityMaker;
     highlight?: (name: string) => boolean;
+    isTruncated?: boolean;
 };
 export const TagsViewer: React.FC<TagViewerProps> = ({
     tags,
     mkFunct,
     highlight = (_) => false,
+    isTruncated = false,
 }) => {
     // Navigate to the search page by default:
     const nav = useNavigate();
@@ -324,6 +326,12 @@ export const TagsViewer: React.FC<TagViewerProps> = ({
     return (
         <div className="flex min-h-fit flex-wrap gap-1">
             {tags.map(showTag)}
+            {isTruncated && (
+                <Ellipsis
+                    className="text-secondary-2"
+                    aria-label="Tags truncated."
+                />
+            )}
         </div>
     );
 };
