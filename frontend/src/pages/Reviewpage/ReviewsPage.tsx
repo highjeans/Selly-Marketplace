@@ -10,7 +10,6 @@ import { useQuery } from 'react-query';
 import env from '@/lib/env';
 import { AuthContext } from '../../providers/AuthProvider';
 
-
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
     const [_reviews, setReviews] = useState<ReviewItemType[]>([]);
