@@ -4,6 +4,8 @@ import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ProfileRepository;
 import bham.team.team15.repositories.UserRepository;
+import bham.team.team15.services.ReviewService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -23,6 +25,7 @@ class ProfileControllerTest {
     private MockMvc mockMvc;
     private UserRepository userRepository;
     private ProfileRepository profileRepository;
+    private ReviewService reviewService;
 
     private User mockUser;
     private Profile mockProfile;
@@ -32,8 +35,9 @@ class ProfileControllerTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         profileRepository = mock(ProfileRepository.class);
+        reviewService = mock(ReviewService.class);
 
-        ProfileController controller = new ProfileController(userRepository, profileRepository);
+        ProfileController controller = new ProfileController(userRepository, profileRepository, reviewService);
 
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .build();

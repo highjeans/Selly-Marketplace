@@ -2,7 +2,6 @@ package bham.team.team15.transfer.dtos;
 
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.Offer.OfferState;
-import bham.team.team15.repositories.ReviewRepository;
 import bham.team.team15.utils.PaymentMethod;
 
 import java.io.Serializable;
@@ -15,19 +14,17 @@ public class OfferCardDTO implements Serializable {
     private String listingTitle;
     private UUID makerID;
     private String makerName;
-    private Double makerRating;
     private String message;
     private String listingPubID;
     private OfferState offerState;
 
-    public OfferCardDTO(Offer offer, ReviewRepository reviewRepository) {
+    public OfferCardDTO(Offer offer) {
         this.offerId = offer.getOfferId();
         this.price = offer.getPrice();
         this.paymentMethod = offer.getPaymentMethod();
         this.listingTitle = offer.getListing().getTitle();
         this.makerID = offer.getUser().getId();
         this.makerName = offer.getUser().getFullName();
-        this.makerRating = reviewRepository.findAverageRatingByReviewee(offer.getUser());
         this.message = offer.getMessage();
         this.listingPubID = offer.getListing().getPublicId();
         this.offerState = offer.getState();
@@ -71,14 +68,6 @@ public class OfferCardDTO implements Serializable {
 
     public void setMakerName(String makerName) {
         this.makerName = makerName;
-    }
-
-    public Double getMakerRating() {
-        return makerRating;
-    }
-
-    public void setMakerRating(Double makerRating) {
-        this.makerRating = makerRating;
     }
 
     public String getMessage() {

@@ -38,7 +38,6 @@ type MiniListingDetails = {
     text: string;
     pubID: string;
     creatorID: string;
-    creatorRating: number;
     buttons?: React.ReactNode;
     descHighlight?: string;
     tags?: React.ReactNode;
@@ -65,7 +64,6 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 text: props.offer.message,
                 pubID: props.offer.listingPubID,
                 creatorID: props.offer.makerID,
-                creatorRating: props.offer.makerRating,
                 //  TODO: possibly better way to remove the top padding than this?
                 //  Could check if react node is null
                 buttons:
@@ -87,7 +85,6 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 text: props.listing.description,
                 pubID: props.listing.publicId,
                 creatorID: props.listing.authorId || 'N/A',
-                creatorRating: 1.0, // TODO: Pass rating or something
                 tags: (
                     <TagsViewer
                         tags={props.listing.tags}
@@ -126,7 +123,6 @@ function handleCases(props: MiniListingProps): MiniListingDetails {
                 creatorID: props.listing.authorId || 'N/A',
                 // TODO: Either retrieve it with a query and use it or figure out how to avoid having this field with @droshux
                 // Listings will for now display the max amount for the rating of the maker
-                creatorRating: 1.0,
                 descHighlight:
                     props.searchType === SearchType.Description
                         ? props.searchFor
@@ -197,11 +193,7 @@ const MiniListing: React.FC<MiniListingProps> = (props) => {
                     )
                 }
                 <div className="max-h-fit min-h-5">{info.tags}</div>
-                <UserInfo
-                    creatorId={info.creatorID}
-                    rating={info.creatorRating}
-                    className="mt-auto"
-                />
+                <UserInfo creatorId={info.creatorID} className="mt-auto" />
                 {info.buttons || <div></div>}
             </div>
         </div>
@@ -274,15 +266,17 @@ const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
 
 const UserInfo: React.FC<{
     creatorId: string;
-    rating: number;
     className?: string;
-}> = ({ creatorId: makerId, className = '', rating }) => {
+}> = ({ creatorId: makerId, className = '' }) => {
     const { isLoggedIn } = useAuth();
-    // since rating is sent as an average going from 0 to 1 we need to normalize it to a number between 0-5
-    const rating5 = rating * 5;
 
     const { data } = useQuery<
-        | { displayName: string; profileImage: string; imageType: string }
+        | {
+              displayName: string;
+              profileImage: string;
+              imageType: string;
+              rating: number;
+          }
         | undefined,
         HttpError
     >({
@@ -332,7 +326,7 @@ const UserInfo: React.FC<{
                 {data?.displayName || 'Anonymous'}
             </p>
         </Link>,
-        <Rating rating={rating5} starClassName={iconsSize} />,
+        <Rating rating={data?.rating || 0} starClassName={iconsSize} />,
     ];
     return (
         <SeperatedComponents

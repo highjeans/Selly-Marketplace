@@ -4,7 +4,7 @@ import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ProfileRepository;
 import bham.team.team15.repositories.UserRepository;
-
+import bham.team.team15.services.ReviewService;
 import bham.team.team15.transfer.dtos.ProfileDTO;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -29,15 +29,18 @@ public class ProfileController {
 
     private final UserRepository userRepository;
     private final ProfileRepository profileRepository;
+    private final ReviewService reviewService;
 
     private static final Logger LOG = LoggerFactory.getLogger(ProfileController.class);
 
     @Value("${app.upload.dir:${user.home}/uploads/avatars}")
     private String uploadDir;
 
-    public ProfileController(UserRepository userRepository, ProfileRepository profileRepository) {
+    public ProfileController(UserRepository userRepository, ProfileRepository profileRepository,
+            ReviewService reviewService) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
+        this.reviewService = reviewService;
     }
 
     // own profile
@@ -65,7 +68,10 @@ public class ProfileController {
         Profile profile = profileRepository.findByUserId(user.getId())
             .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-        return ResponseEntity.ok(new ProfileDTO(profile));
+        ProfileDTO out = new ProfileDTO(profile);
+        // Also send review information to the client
+        out.setRating(this.reviewService.getAverageRating(user));
+        return ResponseEntity.ok(out);
     }
 
 
