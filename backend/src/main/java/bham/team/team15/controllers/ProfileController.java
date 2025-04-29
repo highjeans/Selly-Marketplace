@@ -5,6 +5,7 @@ import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ProfileRepository;
 import bham.team.team15.repositories.UserRepository;
 
+import bham.team.team15.transfer.dtos.ProfileDTO;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,41 +42,43 @@ public class ProfileController {
 
     // own profile
     @GetMapping("/me")
-    public Profile getMyProfile(Principal principal) {
+    public ProfileDTO getMyProfile(Principal principal) {
         String email = principal.getName();
         LOG.info("Fetching profile for user {}", email);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
-        LOG.info("Fetching profile for user {}", user.getId());
+        Profile profile = profileRepository.findByUserId(user.getId())
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-        return profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+        return new ProfileDTO(profile);
     }
+
 
     // get profile by id
     @GetMapping("/{profileId}")
-    public ResponseEntity<Profile> getProfileById(@PathVariable String profileId) {
+    public ResponseEntity<ProfileDTO> getProfileById(@PathVariable String profileId) {
         LOG.info("Finding user with id: {}", profileId);
         User user = userRepository.findById(UUID.fromString(profileId))
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
         Profile profile = profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-        return ResponseEntity.ok(profile);
+        return ResponseEntity.ok(new ProfileDTO(profile));
     }
+
 
     // update your own profile
     @PutMapping("/me")
-    public ResponseEntity<Profile> updateMyProfile(@RequestBody @Valid Profile updatedProfile, Principal principal) {
+    public ResponseEntity<ProfileDTO> updateMyProfile(@RequestBody @Valid Profile updatedProfile, Principal principal) {
         String email = principal.getName();
         LOG.info("Updating profile for user {}", email);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
         Profile existingProfile = profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
         existingProfile.setDisplayName(updatedProfile.getDisplayName());
         existingProfile.setContact(updatedProfile.getContact());
@@ -84,8 +87,9 @@ public class ProfileController {
 
         profileRepository.save(existingProfile);
 
-        return ResponseEntity.ok(existingProfile);
+        return ResponseEntity.ok(new ProfileDTO(existingProfile));
     }
+
 
     // avatar endpoint
     @PostMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -154,14 +158,14 @@ public class ProfileController {
     }
 
     @PatchMapping("/me")
-    public ResponseEntity<Profile> partialUpdateMyProfile(@RequestBody Profile updates, Principal principal) {
+    public ResponseEntity<ProfileDTO> partialUpdateMyProfile(@RequestBody Profile updates, Principal principal) {
         String email = principal.getName();
         LOG.info("Partially updating profile for user {}", email);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
         Profile existingProfile = profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
         if (updates.getDisplayName() != null) {
             existingProfile.setDisplayName(updates.getDisplayName());
@@ -178,22 +182,36 @@ public class ProfileController {
         if (updates.getBio() != null) {
             existingProfile.setBio(updates.getBio());
         }
+
         profileRepository.save(existingProfile);
-        return ResponseEntity.ok(existingProfile);
+        return ResponseEntity.ok(new ProfileDTO(existingProfile));
     }
 
-    @DeleteMapping("/me")
-    public ResponseEntity<Profile> deleteMyProfile(Principal principal) {
+
+    @DeleteMapping("/me/avatar")
+    public ResponseEntity<?> deleteAvatar(Principal principal) {
         String email = principal.getName();
-        LOG.info("Deleting profile for user {}", email);
-        User user = userRepository.findByEmail(email)
+        LOG.info("Deleting avatar for user {}", email);
+
+        try {
+            User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Profile profile = profileRepository.findByUserId(user.getId())
+            Profile profile = profileRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
-        profileRepository.delete(profile);
-        return ResponseEntity.noContent().build();
+
+            profile.setProfileImage(null);
+            profile.setImageType(null);
+            profileRepository.save(profile);
+
+            return ResponseEntity.ok(Map.of("message", "Avatar deleted successfully"));
+        } catch (Exception e) {
+            LOG.error("Failed to delete avatar", e);
+            return ResponseEntity.internalServerError()
+                .body(Map.of("error", "Failed to delete avatar: " + e.getMessage()));
+        }
     }
+
 
     // dummy reviews to calculate seller average
    /* @GetMapping("/me/reviews")
