@@ -13,13 +13,11 @@ interface Message {
     sender: {
         id: string;
         fullName: string;
-        email: string;
         publicKey: string;
     };
     receiver: {
         id: string;
         fullName: string;
-        email: string;
         publicKey: string;
     };
     message: string;
@@ -39,7 +37,7 @@ export default function MessagesLayout() {
     const queryClient = useQueryClient();
     const queryData: UseQueryOptions<Message[]> = useMemo(() => {
         return {
-            queryKey: ['latestMessages' + user?.email],
+            queryKey: ['latestMessages' + user?.id],
             queryFn: async () => {
                 const res = await fetch(env.VITE_API_URL + '/messages/latest', {
                     headers: {
@@ -151,7 +149,7 @@ export default function MessagesLayout() {
                     {data.map((message) => (
                         <Link
                             key={message.id}
-                            to={`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`}
+                            to={`/messages/${message.sender.id === user?.id ? message.receiver.id : message.sender.id}`}
                             className={
                                 'w-full border-b p-2 first:rounded-t-xl first:md:rounded-tr-none ' +
                                 (recepientId === message.sender.id ||
@@ -163,7 +161,7 @@ export default function MessagesLayout() {
                             <div className="flex justify-between gap-3">
                                 <div className="flex flex-col">
                                     <span className="text-secondary-1 line-clamp-1 text-xl text-wrap">
-                                        {message.sender.email === user?.email
+                                        {message.sender.id === user?.id
                                             ? message.receiver.fullName
                                             : message.sender.fullName}
                                     </span>

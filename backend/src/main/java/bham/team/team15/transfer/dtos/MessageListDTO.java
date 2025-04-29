@@ -97,7 +97,6 @@ public class MessageListDTO implements Serializable {
     public static class UserDTO implements Serializable {
         private String id;
         private String fullName;
-        private String email;
         private String publicKey;
 
         public UserDTO() {
@@ -106,7 +105,6 @@ public class MessageListDTO implements Serializable {
         public UserDTO(User user) {
             this.id = user.getId().toString();
             this.fullName = user.getProfile() == null || user.getProfile().getDisplayName().isBlank() ? user.getEmail().substring(0, user.getEmail().indexOf("@")) : user.getProfile().getDisplayName();
-            this.email = user.getEmail();
             this.publicKey = user.getPublicKey() != null ? user.getPublicKey() : "";
         }
 
@@ -124,14 +122,6 @@ public class MessageListDTO implements Serializable {
 
         public void setFullName(String fullName) {
             this.fullName = fullName;
-        }
-
-        public String getEmail() {
-            return email;
-        }
-
-        public void setEmail(String email) {
-            this.email = email;
         }
 
         public String getPublicKey() {
