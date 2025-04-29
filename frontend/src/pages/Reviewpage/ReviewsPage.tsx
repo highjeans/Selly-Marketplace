@@ -27,25 +27,23 @@ const ReviewsPage: React.FC = () => {
     const queryProps = {
         queryKey: [`reviews/userdata/${revieweeId}`],
         queryFn: async () => {
-            if (!revieweeId) Promise.reject('No revieweeId provided!');
-            const resEmail = await fetch(
-                `${env.VITE_API_URL}/users/usersEmail?id=${revieweeId}`
-            );
-
-            if (!resEmail.ok)
-                Promise.reject("Failed to fetch reviewee's email :(");
-            const email = await resEmail.text();
+            if (!revieweeId) {
+                throw new Error('No revieweeId provided!');
+            }
 
             const resProfile = await fetch(
-                `${env.VITE_API_URL}/profiles/${email}`
+                `${env.VITE_API_URL}/profiles/${revieweeId}`
             );
 
-            if (!resProfile.ok)
-                Promise.reject("Failed to fetch reviewee's profile :(");
+            if (!resProfile.ok) {
+                throw new Error("Failed to fetch reviewee's profile :(");
+            }
 
+            // Return the JSON profile data
             return await resProfile.json();
         },
     };
+
     const results = useQuery<
         {
             profileId: string;
@@ -57,6 +55,10 @@ const ReviewsPage: React.FC = () => {
         },
         string
     >(queryProps);
+
+
+
+
 
     const reviewQuery = useQuery<ReviewItemType[], string>({
         queryKey: ['reviews', revieweeId],
