@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Github, ExternalLink } from 'lucide-react';
+import { Github, ExternalLink, Contrast } from 'lucide-react';
+import { useTheme } from '@/hooks/useTheme';
 
 function CustomLink({ text, to }: { text: string; to: string }) {
     return (
@@ -13,6 +14,8 @@ function CustomLink({ text, to }: { text: string; to: string }) {
 }
 
 function Footer() {
+    const theme = useTheme();
+
     return (
         <div className="bg-secondary-1 flex flex-col flex-wrap py-4">
             <div className="mx-auto w-full max-w-6xl">
@@ -29,6 +32,13 @@ function Footer() {
                                 <Github width={16} />
                                 Made by Team 15
                             </Link>
+                            <button
+                                onClick={() => theme.toggle()}
+                                className="text-secondary-4 hover:text-secondary-5 flex gap-2 hover:cursor-pointer"
+                            >
+                                <Contrast width={16} />
+                                Toggle High Contrast Mode
+                            </button>
                         </div>
                         <div className="flex flex-col">
                             <h3 className="text-primary-4 font-bold">
@@ -52,9 +62,11 @@ function Footer() {
                             </div>
                         </div>
                     </div>
-                    <p className="text-secondary-4 text-center text-white">
-                        © Team 15 Contributors
-                    </p>
+                    <div className="flex flex-row items-center justify-center gap-4">
+                        <p className="text-secondary-4 w-fit">
+                            © Team 15 Contributors
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
