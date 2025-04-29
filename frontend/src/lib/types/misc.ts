@@ -10,7 +10,7 @@ export class HttpError extends Error {
     }
 }
 
-export const Paged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
+export const ZPaged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
     const sort = z.object({
         sorted: z.boolean(),
         empty: z.boolean(),
@@ -42,6 +42,34 @@ export const Paged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
     });
 };
 
+type sort = {
+    sorted: boolean;
+    empty: boolean;
+    unsorted: boolean;
+};
+
+export type Paged<T> = {
+    content: T[];
+    pageable: {
+        pageNumber: number;
+        pageSize: number;
+        sort: sort;
+        offset: number;
+        paged: boolean;
+        unpaged: boolean;
+    };
+    last: boolean;
+    totalPages: number;
+    totalElements: number;
+    size: number;
+    /// Page number
+    number: number;
+    sort: sort;
+    first: boolean;
+    numberOfElements: number;
+    empty: boolean;
+};
+
 export enum PaymentMethod {
     CASH = 'CASH',
     PAYPAL = 'PAYPAL',
@@ -57,5 +85,5 @@ export enum SearchType {
     Tag = 'tag',
 }
 
-const _ZSearchResults = Paged(ZPublicListing);
+const _ZSearchResults = ZPaged(ZPublicListing);
 export type SearchResults = z.infer<typeof _ZSearchResults>;
