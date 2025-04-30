@@ -33,6 +33,7 @@ import GenKey from './pages/genkey';
 import KeyInput from './pages/key-input';
 import PrivateKeyRoute from './components/PrivateKeyRoute';
 import Watchlist from './pages/watchlist';
+import Admin from './pages/admin';
 import Notifications from './pages/Notifications';
 import Offer from './pages/offers/Offer';
 
@@ -178,6 +179,9 @@ function Router() {
                             <Route path=":profileId" element={<Profile />} />
                         </Route>
                     </Route>
+
+                    <Route path="admin" element={<Admin />} />
+
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
