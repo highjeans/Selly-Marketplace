@@ -15,7 +15,6 @@ const ReviewsPage: React.FC = () => {
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-
     const navigate = useNavigate();
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLButtonElement>(null);
@@ -133,7 +132,6 @@ const ReviewsPage: React.FC = () => {
         }
     };
 
-
     return (
         <>
             <div className="m-8">
@@ -203,7 +201,6 @@ const ReviewsPage: React.FC = () => {
                         <ReviewList
                             reviewee={revieweeId}
                             displayName={results.data.displayName}
-
                         />
                     </div>
                 </div>

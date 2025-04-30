@@ -17,9 +17,13 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
     // ✅ Move fetchReviews to top level so it's reusable
     const fetchReviews = async () => {
         try {
-            const response = await fetch(`${env.VITE_API_URL}/reviews/reviewee/${reviewee}`);
+            const response = await fetch(
+                `${env.VITE_API_URL}/reviews/reviewee/${reviewee}`
+            );
             if (!response.ok) {
-                throw new Error(`Failed to fetch reviews. Status: ${response.status}`);
+                throw new Error(
+                    `Failed to fetch reviews. Status: ${response.status}`
+                );
             }
             const data: ReviewItemType[] = await response.json();
             setReviews(data);
@@ -42,15 +46,20 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 
     const handleDelete = async (reviewId: string) => {
         try {
-            const response = await fetch(`${env.VITE_API_URL}/reviews/${reviewId}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-            });
+            const response = await fetch(
+                `${env.VITE_API_URL}/reviews/${reviewId}`,
+                {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
             if (!response.ok) {
-                throw new Error(`Failed to delete review. Status: ${response.status}`);
+                throw new Error(
+                    `Failed to delete review. Status: ${response.status}`
+                );
             }
 
             window.location.reload();
@@ -60,23 +69,31 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
         }
     };
 
-    const handleEdit = async (reviewId: string, newText: string, newRating: number) => {
+    const handleEdit = async (
+        reviewId: string,
+        newText: string,
+        newRating: number
+    ) => {
         try {
-            const response = await fetch(`${env.VITE_API_URL}/reviews/${reviewId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    reviewText: newText,
-                    starRating: newRating,
-                }),
-            });
+            const response = await fetch(
+                `${env.VITE_API_URL}/reviews/${reviewId}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        reviewText: newText,
+                        starRating: newRating,
+                    }),
+                }
+            );
             if (!response.ok) {
-                throw new Error(`Failed to update review. Status: ${response.status}`);
+                throw new Error(
+                    `Failed to update review. Status: ${response.status}`
+                );
             }
-
 
             window.location.reload();
         } catch (err) {
@@ -112,4 +129,3 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 };
 
 export default ReviewList;
-
