@@ -2,6 +2,7 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
+import { encrypt } from '@/lib/util';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -15,7 +16,7 @@ const ZMessageVM = z.object({
 type MessageVM = z.infer<typeof ZMessageVM>;
 
 export default function NewMessage() {
-    const { token } = useAuth();
+    const { token, privateKey } = useAuth();
     const navigator = useNavigate();
 
     const { register, handleSubmit, clearErrors, formState } =
@@ -26,13 +27,33 @@ export default function NewMessage() {
         });
 
     const submit: SubmitHandler<MessageVM> = async (data) => {
+        const keyRes = await fetch(
+            `${env.VITE_API_URL}/users/publicKeyByEmail?email=${data.email}`
+        );
+        let encrypted = false;
+        if (keyRes.ok) {
+            const publicKey = await keyRes.text();
+            try {
+                data.message = await encrypt(
+                    privateKey!,
+                    publicKey,
+                    data.message
+                );
+                encrypted = true;
+            } catch (e) {
+                console.error(e);
+            }
+        }
         const res = await fetch(env.VITE_API_URL + '/messages/create', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: 'Bearer ' + token,
             },
-            body: JSON.stringify(data),
+            body: JSON.stringify({
+                ...data,
+                encrypted,
+            }),
         });
 
         if (!res.ok) {

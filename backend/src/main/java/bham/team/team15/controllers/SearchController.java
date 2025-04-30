@@ -55,7 +55,7 @@ public class SearchController {
 
     private Page<ListingDetailsDTO> anonymiseListings(boolean hide, Page<Listing> data) {
         return data.map(listing -> {
-            final var pub = new ListingDetailsDTO(listing, listing.getUser());
+            final var pub = new ListingDetailsDTO(listing, listing.getUser(), -1);
             if (hide) {
                 pub.setAuthorName(null);
                 pub.setAuthorAvatar(null);
