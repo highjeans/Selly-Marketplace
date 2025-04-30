@@ -75,7 +75,7 @@ const Tag: React.FC<TagProps> = ({
     return (
         <span
             className={twMerge(
-                'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-lg px-2 py-1 text-xs font-medium',
+                'text-primary-1 bg-primary-3 flex max-w-fit items-center rounded-lg border-(length:--border-hc) px-2 py-1 text-xs font-medium',
                 lit,
                 cursor
             )}
