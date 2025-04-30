@@ -1,21 +1,25 @@
 import env from '@/lib/env';
 import { HttpError, ZPaged } from '@/lib/types/misc';
 import { NewListingData } from '@/lib/types/Listing';
-import { Ellipsis, X } from 'lucide-react';
-import React, { Reducer, ChangeEventHandler, useState, useEffect } from 'react';
-import { useController, UseControllerProps } from 'react-hook-form';
-import { useInfiniteQuery, useQuery } from 'react-query';
-import { useNavigate } from 'react-router';
-import { twMerge } from 'tailwind-merge';
-import { useDebounce } from 'use-debounce';
 import { z } from 'zod';
-import Label from './common/Label';
 import {
     Combobox,
     ComboboxInput,
     ComboboxOption,
     ComboboxOptions,
 } from '@headlessui/react';
+import { Ellipsis, X } from 'lucide-react';
+import React, { Reducer, ChangeEventHandler, useEffect, useState } from 'react';
+import { useController, UseControllerProps } from 'react-hook-form';
+import {
+    useInfiniteQuery,
+    UseInfiniteQueryResult,
+    useQuery,
+} from 'react-query';
+import { useNavigate } from 'react-router';
+import { twMerge } from 'tailwind-merge';
+import { useDebounce } from 'use-debounce';
+import Label from '@/components/common/Label';
 
 // The reducer used to add and remove tags:
 type TagAction =
@@ -181,7 +185,10 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
         allCompletions = [text].concat(allCompletions);
     }
     const totalElements = recq.data?.pages.at(0)?.totalElements || 0;
-    const [window, setWindow] = useState(0);
+    const windowState = useState(0);
+
+    // Used for touch scrolling
+    const prevYState = useState<number | undefined>(undefined);
 
     // Output:
     return (
@@ -192,46 +199,16 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                     onChange={(v: string) => v && addTag(v)}
                     onClose={() => {
                         setText('');
-                        setWindow(0);
+                        windowState[1](0);
                     }}
                     disabled={field.disabled}
                 >
                     {({ activeIndex }) => {
-                        const handleKeyPress: React.KeyboardEventHandler<
-                            HTMLInputElement
-                        > = (e) => {
-                            if (activeIndex != 2 || recq.isFetching) return;
-
-                            if (
-                                e.key === 'ArrowDown' &&
-                                window + 5 < totalElements
-                            ) {
-                                if (recq.hasNextPage) recq.fetchNextPage();
-                                setWindow((p) => p + 1);
-                                e.preventDefault();
-                                return;
-                            }
-                            if (e.key === 'ArrowUp' && window > 0) {
-                                setWindow((p) => p - 1);
-                                e.preventDefault();
-                                return;
-                            }
-                        };
-
-                        const handleScroll: React.WheelEventHandler<
-                            HTMLUListElement
-                        > = (e) => {
-                            if (e.deltaY > 0 && window + 5 < totalElements)
-                                setWindow((p) => p + 1);
-                            if (e.deltaY < 0 && window > 0)
-                                setWindow((p) => p - 1);
-
-                            if (
-                                !recq.isFetching &&
-                                e.deltaY > 0 &&
-                                recq.hasNextPage
-                            )
-                                recq.fetchNextPage();
+                        const details: PaginationDetails = {
+                            recq,
+                            activeIndex,
+                            totalElements,
+                            windowState,
                         };
 
                         const MoreTags = ({ show }: { show: boolean }) => (
@@ -250,17 +227,31 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                     value={text}
                                     onChange={controlComponent}
                                     className="mx-1 min-w-fit grow border-b"
-                                    onKeyDownCapture={handleKeyPress}
+                                    onKeyDownCapture={(e) => {
+                                        if (
+                                            e.key === 'Enter' &&
+                                            text.length == 0
+                                        )
+                                            e.stopPropagation();
+                                        handleKeyPress(details);
+                                    }}
                                 />
                                 <ComboboxOptions
                                     as="ul"
                                     anchor="bottom start"
-                                    className="py-1"
-                                    onWheelCapture={handleScroll}
+                                    className="touch-none py-1"
+                                    onWheelCapture={handleScroll(details)}
+                                    onTouchMove={handleSwipe({
+                                        prev: prevYState,
+                                        ...details,
+                                    })}
                                 >
-                                    <MoreTags show={window > 0} />
+                                    <MoreTags show={windowState[0] > 0} />
                                     {allCompletions
-                                        .slice(window, window + 5)
+                                        .slice(
+                                            windowState[0],
+                                            windowState[0] + 5
+                                        )
                                         .map((s, i) => (
                                             <ComboboxOption
                                                 key={i}
@@ -277,7 +268,9 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
                                             </ComboboxOption>
                                         )) || []}
                                     <MoreTags
-                                        show={window + 5 < totalElements}
+                                        show={
+                                            windowState[0] + 5 < totalElements
+                                        }
                                     />
                                 </ComboboxOptions>
                             </>
@@ -294,16 +287,93 @@ export const TagsEditor: React.FC<TagsEditorProps> = (props) => {
     );
 };
 
+type PaginationDetails = {
+    recq: UseInfiniteQueryResult;
+    activeIndex: number | null;
+    totalElements: number;
+    windowState: [number, React.Dispatch<React.SetStateAction<number>>];
+};
+
+const handleKeyPress: (
+    details: PaginationDetails
+) => React.KeyboardEventHandler<HTMLInputElement> = (details) => (e) => {
+    if (details.activeIndex != 2 || details.recq.isFetching) return;
+
+    if (
+        e.key === 'ArrowDown' &&
+        details.windowState[0] + 5 < details.totalElements
+    ) {
+        if (details.recq.hasNextPage) details.recq.fetchNextPage();
+        details.windowState[1]((p) => p + 1);
+        e.preventDefault();
+        return;
+    }
+    if (e.key === 'ArrowUp' && details.windowState[0] > 0) {
+        details.windowState[1]((p) => p - 1);
+        e.preventDefault();
+        return;
+    }
+};
+
+const handleScroll: (
+    details: PaginationDetails
+) => React.WheelEventHandler<HTMLUListElement> = (details) => (e) => {
+    if (e.deltaY > 0 && details.windowState[0] + 5 < details.totalElements)
+        details.windowState[1]((p) => p + 1);
+    if (e.deltaY < 0 && details.windowState[0] > 0)
+        details.windowState[1]((p) => p - 1);
+
+    if (!details.recq.isFetching && e.deltaY > 0 && details.recq.hasNextPage)
+        details.recq.fetchNextPage();
+};
+
+const VelThreshold = 3;
+
+const handleSwipe: (
+    details: PaginationDetails & {
+        prev: [
+            number | undefined,
+            React.Dispatch<React.SetStateAction<number | undefined>>,
+        ];
+    }
+) => React.TouchEventHandler<HTMLUListElement> = (details) => (e) => {
+    const y = e.touches[0].clientY;
+    const dy = details.prev[0] ? details.prev[0] - y : 0;
+    if (dy != 0) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    if (dy > VelThreshold && details.windowState[0] + 5 < details.totalElements)
+        details.windowState[1]((p) => p + 1);
+
+    if (dy < -VelThreshold && details.windowState[0] > 0) {
+        details.windowState[1]((p) => p - 1);
+    }
+
+    if (
+        !details.recq.isFetching &&
+        dy > VelThreshold &&
+        details.recq.hasNextPage
+    ) {
+        details.recq.fetchNextPage();
+    }
+
+    details.prev[1](y);
+};
+
 // View a list of strings as tags:
 type TagViewerProps = {
     tags: string[];
     mkFunct?: TagFunctionalityMaker;
     highlight?: (name: string) => boolean;
+    isTruncated?: boolean;
 };
 export const TagsViewer: React.FC<TagViewerProps> = ({
     tags,
     mkFunct,
     highlight = (_) => false,
+    isTruncated = false,
 }) => {
     // Navigate to the search page by default:
     const nav = useNavigate();
@@ -324,6 +394,12 @@ export const TagsViewer: React.FC<TagViewerProps> = ({
     return (
         <div className="flex min-h-fit flex-wrap gap-1">
             {tags.map(showTag)}
+            {isTruncated && (
+                <Ellipsis
+                    className="text-secondary-2"
+                    aria-label="Tags truncated."
+                />
+            )}
         </div>
     );
 };

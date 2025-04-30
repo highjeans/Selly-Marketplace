@@ -20,6 +20,11 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByActivationCode(String activationCode);
     Optional<User> findByResetCode(String resetCode);
     List<User> findAllByActivatedIsFalseAndActivationCodeIsNotNull();
+
     @Query("SELECT u from User u")
     Page<AdminRouteController.AdminUserDTO> findAllUsers(Pageable of);
+    @Query("SELECT u.publicKey FROM User u WHERE u.id = :id")
+    Optional<String> getPublicKeyById(UUID id);
+    @Query("SELECT u.publicKey FROM User u WHERE u.email = :email")
+    Optional<String> getPublicKeyByEmail(String email);
 }

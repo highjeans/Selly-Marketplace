@@ -6,27 +6,29 @@ import { useEffect, useState, useReducer, useMemo } from 'react';
 import { useQuery, useQueryClient, UseQueryOptions } from 'react-query';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { Loading } from '@/components/common/Loading';
+import { decrypt } from '@/lib/util';
 
 interface Message {
     id: string;
     sender: {
         id: string;
         fullName: string;
-        email: string;
+        publicKey: string;
     };
     receiver: {
         id: string;
         fullName: string;
-        email: string;
+        publicKey: string;
     };
     message: string;
     timestamp: number;
     read: boolean;
     modified: boolean;
+    encrypted: boolean;
 }
 
 export default function MessagesLayout() {
-    const { token, user } = useAuth();
+    const { token, user, privateKey } = useAuth();
     const { recepientId } = useParams();
     const location = useLocation();
     const [newUsersName, setNewUsersName] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export default function MessagesLayout() {
     const queryClient = useQueryClient();
     const queryData: UseQueryOptions<Message[]> = useMemo(() => {
         return {
-            queryKey: ['latestMessages' + user?.email],
+            queryKey: ['latestMessages' + user?.id],
             queryFn: async () => {
                 const res = await fetch(env.VITE_API_URL + '/messages/latest', {
                     headers: {
@@ -44,11 +46,42 @@ export default function MessagesLayout() {
                 });
                 if (!res.ok)
                     throw new Error(`Received Error Code ${res.status}`);
-                return res.json();
+                const data = (await res.json()) as Message[];
+                const retData: Message[] = [];
+                for (const message of data) {
+                    const newMessage = message;
+                    if (message.encrypted) {
+                        try {
+                            if (
+                                message.sender.id === user!.id &&
+                                message.receiver.publicKey !== ''
+                            ) {
+                                newMessage.message = await decrypt(
+                                    privateKey!,
+                                    message.receiver.publicKey,
+                                    message.message
+                                );
+                            } else if (
+                                message.receiver.id === user!.id &&
+                                message.sender.publicKey !== ''
+                            ) {
+                                newMessage.message = await decrypt(
+                                    privateKey!,
+                                    message.sender.publicKey,
+                                    message.message
+                                );
+                            }
+                        } catch (e) {
+                            console.error(e);
+                        }
+                    }
+                    retData.push(newMessage);
+                }
+                return retData;
             },
             refetchInterval: 2000,
         };
-    }, [user, token]);
+    }, [user, token, privateKey]);
 
     const { isLoading, data, error } = useQuery<Message[]>(queryData);
 
@@ -116,7 +149,7 @@ export default function MessagesLayout() {
                     {data.map((message) => (
                         <Link
                             key={message.id}
-                            to={`/messages/${message.sender.email === user?.email ? message.receiver.id : message.sender.id}`}
+                            to={`/messages/${message.sender.id === user?.id ? message.receiver.id : message.sender.id}`}
                             className={
                                 'w-full border-b p-2 first:rounded-t-xl first:md:rounded-tr-none ' +
                                 (recepientId === message.sender.id ||
@@ -128,7 +161,7 @@ export default function MessagesLayout() {
                             <div className="flex justify-between gap-3">
                                 <div className="flex flex-col">
                                     <span className="text-secondary-1 line-clamp-1 text-xl text-wrap">
-                                        {message.sender.email === user?.email
+                                        {message.sender.id === user?.id
                                             ? message.receiver.fullName
                                             : message.sender.fullName}
                                     </span>

@@ -6,7 +6,6 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.ListingSpecific;
 import bham.team.team15.entities.Tag;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingPictureRepository;
 import bham.team.team15.repositories.ListingRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -35,8 +33,6 @@ class ListingServiceTest {
 
     @Mock
     private ListingRepository listingRepository;
-    @Mock
-    private ListingPictureRepository listingPictureRepository;
     @Mock
     private TagService tagService;
     @Captor
@@ -201,11 +197,11 @@ class ListingServiceTest {
         assertEquals(ListingService.SearchType.DESCRIPTION, ListingService.searchTypeConverter.convert("Description"));
         assertEquals(ListingService.SearchType.TAG, ListingService.searchTypeConverter.convert("tAg"));
 
-        when(this.listingRepository.findByTitleContainingIgnoreCase(anyString(), any(Pageable.class)))
+        when(this.listingRepository.findByTitleContainingIgnoreCaseAndIsSoldFalse(anyString(), any(Pageable.class)))
                 .thenReturn(Page.empty());
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class)))
+        when(this.listingRepository.findByDescriptionContainingIgnoreCaseAndIsSoldFalse(anyString(), any(Pageable.class)))
                 .thenReturn(Page.empty());
-        when(this.listingRepository.findByTags_NameContains(anyString(), any(Pageable.class)))
+        when(this.listingRepository.findByTags_NameContainsAndIsSoldFalse(anyString(), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         this.listingService.search("", ListingService.SearchType.TITLE, Pageable.unpaged());
@@ -213,22 +209,22 @@ class ListingServiceTest {
         this.listingService.search("", ListingService.SearchType.TAG, Pageable.unpaged());
 
         verify(listingRepository, times(1))
-                .findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
+                .findByTitleContainingIgnoreCaseAndIsSoldFalse(anyString(), any(Pageable.class));
         verify(listingRepository, times(1))
-                .findByDescriptionContainingIgnoreCase(anyString(), any(Pageable.class));
+                .findByDescriptionContainingIgnoreCaseAndIsSoldFalse(anyString(), any(Pageable.class));
         verify(listingRepository, times(1))
-                .findByTags_NameContains(anyString(), any(Pageable.class));
+                .findByTags_NameContainsAndIsSoldFalse(anyString(), any(Pageable.class));
     }
 
     @Test
     void findAll() {
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        when(this.listingRepository.findAll(Pageable.unpaged()))
+        when(this.listingRepository.findByIsSoldFalse(Pageable.unpaged()))
                 .thenReturn(new PageImpl<>(List.of(this.testListing), Pageable.unpaged(), 1));
         final var results = this.listingService.findAll(Pageable.unpaged());
         assertEquals(List.of(this.testListing), results.getContent());
 
-        verify(this.listingRepository, times(1)).findAll(captor.capture());
+        verify(this.listingRepository, times(1)).findByIsSoldFalse(captor.capture());
         assertEquals(Pageable.unpaged(), captor.getValue());
     }
 
@@ -250,15 +246,15 @@ class ListingServiceTest {
                 Pageable.unpaged(), listings.length);
 
         // Title tests
-        when(this.listingRepository.findByTitleContainingIgnoreCase("xbox", PageRequest.of(0, 3)))
+        when(this.listingRepository.findByTitleContainingIgnoreCaseAndIsSoldFalse("xbox", PageRequest.of(0, 3)))
                 .thenReturn(toPage.apply(xbox));
-        when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 3)))
+        when(this.listingRepository.findByTitleContainingIgnoreCaseAndIsSoldFalse("3 lions", PageRequest.of(0, 3)))
                 .thenReturn(toPage.apply(ps3, xbox));
-        when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(0, 1)))
+        when(this.listingRepository.findByTitleContainingIgnoreCaseAndIsSoldFalse("3 lions", PageRequest.of(0, 1)))
                 .thenReturn(toPage.apply(ps3));
-        when(this.listingRepository.findByTitleContainingIgnoreCase("3 lions", PageRequest.of(1, 10)))
+        when(this.listingRepository.findByTitleContainingIgnoreCaseAndIsSoldFalse("3 lions", PageRequest.of(1, 10)))
                 .thenReturn(toPage.apply(xbox));
-        when(this.listingRepository.findByTitleContainingIgnoreCase("fort", Pageable.unpaged()))
+        when(this.listingRepository.findByTitleContainingIgnoreCaseAndIsSoldFalse("fort", Pageable.unpaged()))
                 .thenReturn(Page.empty());
 
         var results = this.listingService.search("xbox", ListingService.SearchType.TITLE, PageRequest.of(0, 3));
@@ -277,20 +273,20 @@ class ListingServiceTest {
         assertFalse(containsListing.test(xbox, results));
         assertFalse(containsListing.test(ps3, results));
 
-        verify(this.listingRepository, times(5)).findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
+        verify(this.listingRepository, times(5)).findByTitleContainingIgnoreCaseAndIsSoldFalse(anyString(), any(Pageable.class));
 
         // Description tests
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", Pageable.unpaged()))
+        when(this.listingRepository.findByDescriptionContainingIgnoreCaseAndIsSoldFalse("console", Pageable.unpaged()))
                 .thenReturn(toPage.apply(xbox, ps3));
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(0, 1)))
+        when(this.listingRepository.findByDescriptionContainingIgnoreCaseAndIsSoldFalse("console", PageRequest.of(0, 1)))
                 .thenReturn(toPage.apply(ps3));
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("console", PageRequest.of(1, 1)))
+        when(this.listingRepository.findByDescriptionContainingIgnoreCaseAndIsSoldFalse("console", PageRequest.of(1, 1)))
                 .thenReturn(toPage.apply(xbox));
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("p", Pageable.unpaged()))
+        when(this.listingRepository.findByDescriptionContainingIgnoreCaseAndIsSoldFalse("p", Pageable.unpaged()))
                 .thenReturn(toPage.apply(ps3));
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("60", Pageable.unpaged()))
+        when(this.listingRepository.findByDescriptionContainingIgnoreCaseAndIsSoldFalse("60", Pageable.unpaged()))
                 .thenReturn(toPage.apply(xbox));
-        when(this.listingRepository.findByDescriptionContainingIgnoreCase("fort", Pageable.unpaged()))
+        when(this.listingRepository.findByDescriptionContainingIgnoreCaseAndIsSoldFalse("fort", Pageable.unpaged()))
                 .thenReturn(Page.empty());
 
         results = this.listingService.search("console", ListingService.SearchType.DESCRIPTION, Pageable.unpaged());
@@ -312,17 +308,17 @@ class ListingServiceTest {
         assertTrue(containsListing.test(xbox, results));
         assertFalse(containsListing.test(ps3, results));
 
-        verify(this.listingRepository, times(6)).findByDescriptionContainingIgnoreCase(anyString(),
+        verify(this.listingRepository, times(6)).findByDescriptionContainingIgnoreCaseAndIsSoldFalse(anyString(),
                 any(Pageable.class));
 
         // Tag tests
-        when(this.listingRepository.findByTags_NameContains("gaming", Pageable.unpaged()))
+        when(this.listingRepository.findByTags_NameContainsAndIsSoldFalse("gaming", Pageable.unpaged()))
                 .thenReturn(toPage.apply(xbox, ps3));
-        when(this.listingRepository.findByTags_NameContains("xbox", Pageable.unpaged()))
+        when(this.listingRepository.findByTags_NameContainsAndIsSoldFalse("xbox", Pageable.unpaged()))
                 .thenReturn(toPage.apply(xbox));
-        when(this.listingRepository.findByTags_NameContains("ps3", Pageable.unpaged()))
+        when(this.listingRepository.findByTags_NameContainsAndIsSoldFalse("ps3", Pageable.unpaged()))
                 .thenReturn(toPage.apply(ps3));
-        when(this.listingRepository.findByTags_NameContains("fort", Pageable.unpaged()))
+        when(this.listingRepository.findByTags_NameContainsAndIsSoldFalse("fort", Pageable.unpaged()))
                 .thenReturn(toPage.apply());
 
         results = this.listingService.search("gaming", ListingService.SearchType.TAG, Pageable.unpaged());
@@ -338,6 +334,7 @@ class ListingServiceTest {
         assertFalse(containsListing.test(xbox, results));
         assertFalse(containsListing.test(ps3, results));
 
-        verify(listingRepository, times(4)).findByTags_NameContains(anyString(), any(Pageable.class));
+        verify(listingRepository, times(4)).findByTags_NameContainsAndIsSoldFalse(anyString(), any(Pageable.class));
+
     }
 }
