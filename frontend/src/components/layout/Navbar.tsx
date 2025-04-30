@@ -69,12 +69,15 @@ function MobileNav({
                 />
                 {isLoggedIn ? (
                     <>
-                        <Link to="/notifications" aria-label="Go to messages">
+                        <Link
+                            to="/notifications"
+                            aria-label="Go to notifications"
+                        >
                             <Button variant="secondary" className="w-full">
                                 Notifications
                             </Button>
                         </Link>
-                        <Link to="/offers" aria-label="Go to messages">
+                        <Link to="/offers" aria-label="Go to offers">
                             <Button variant="secondary" className="w-full">
                                 Offers
                             </Button>
