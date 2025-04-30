@@ -15,7 +15,7 @@ type OfferListProps = {
     emptyText?: string;
     cprops?: Cprops;
 };
-const toMiniListing = (offerCardDTO: OfferCardDTO): JSX.Element => {
+export const toMiniListing = (offerCardDTO: OfferCardDTO): JSX.Element => {
     return (
         <MiniListing
             type="offer"
