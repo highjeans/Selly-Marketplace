@@ -6,6 +6,7 @@ const env = createEnv({
     client: {
         VITE_PUBLIC_URL: z.string().url(),
         VITE_API_URL: z.string().url(),
+        VITE_KEY: z.string(),
     },
     runtimeEnv: process.env,
     emptyStringAsUndefined: true,

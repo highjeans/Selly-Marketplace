@@ -32,8 +32,8 @@ public class WatchlistController {
         @PositiveOrZero @RequestParam(value = "page", required = false, defaultValue = "0") int offset) {
         final var user = getUser(authentication);
 
-        final var watched = this.listingRepository.findByWatchedBy(user, PageRequest.of(offset,count));
-        final var out = watched.map(listing -> new ListingDetailsDTO(listing, listing.getUser()));
+        final var watched = this.listingRepository.findByWatchedByAndIsSoldFalse(user, PageRequest.of(offset, count));
+        final var out = watched.map(listing -> new ListingDetailsDTO(listing, listing.getUser(), -1));
         return ResponseEntity.status(HttpStatus.OK).body(out);
     }
 
