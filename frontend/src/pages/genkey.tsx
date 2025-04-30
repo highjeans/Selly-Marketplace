@@ -86,7 +86,7 @@ const GenKeyPage: React.FC = () => {
             const pubKeyRes = await fetch(
                 env.VITE_API_URL + '/users/publicKey?id=' + user?.id
             );
-            if (pubKeyRes.ok) {
+            if (pubKeyRes.ok && (await pubKeyRes.text()).trim().length !== 0) {
                 navigate('/key-input');
             }
         })();
