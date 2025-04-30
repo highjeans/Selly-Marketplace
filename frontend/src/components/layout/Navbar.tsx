@@ -21,6 +21,7 @@ import Button from '@/components/common/Button';
 import env from '@/lib/env';
 import Avatar from '../common/Avatar';
 import { default as NotificationButon } from '../Notification/NavButton';
+import { useQuery } from 'react-query';
 
 function Messages({ count }: { count: number }) {
     return (
@@ -32,7 +33,9 @@ function Messages({ count }: { count: number }) {
                 className="text-secondary-2"
             />
             {count > 0 && (
-                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm"></div>
+                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm">
+                    {count}
+                </div>
             )}
         </div>
     );
@@ -126,6 +129,21 @@ function Nav() {
         displayName: string;
         profileImage: Blob;
     } | null>(null);
+    const { data: numUnreadMessages } = useQuery<number>({
+        queryKey: ['unread'],
+        queryFn: async () => {
+            return Number.parseInt(
+                await (
+                    await fetch(`${env.VITE_API_URL}/messages/unread`, {
+                        headers: {
+                            Authorization: 'Bearer ' + token,
+                        },
+                    })
+                ).text()
+            );
+        },
+        refetchInterval: 2000,
+    });
 
     // probably should use react-query here..
     useEffect(() => {
@@ -200,13 +218,14 @@ function Nav() {
                                         height={28}
                                         strokeWidth={2}
                                         className="text-secondary-2"
+                                        aria-label="Watchlist"
                                     />
                                 </Link>
                                 <Link
                                     to="/messages"
                                     aria-label="Go to messages"
                                 >
-                                    <Messages count={5} />
+                                    <Messages count={numUnreadMessages ?? 0} />
                                 </Link>
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar

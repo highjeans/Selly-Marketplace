@@ -7,6 +7,7 @@ import bham.team.team15.repositories.UserRepository;
 import bham.team.team15.services.UserService;
 import bham.team.team15.utils.JwtUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.Email;
 import org.hibernate.validator.constraints.UUID;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
@@ -47,6 +49,29 @@ public class UsersRouteController {
     @GetMapping("/check")
     public String check() {
         return "";
+    }
+
+    @GetMapping("/publicKey")
+    public String getPublicKey(@UUID @RequestParam String id) {
+        return userRepository.getPublicKeyById(java.util.UUID.fromString(id)).orElseThrow();
+    }
+
+    @GetMapping("/publicKeyByEmail")
+    public String getPublicKeyByEmail(@Email @RequestParam String email) {
+        return userRepository.getPublicKeyByEmail(email).orElseThrow();
+    }
+
+    @PutMapping("/publicKey")
+    public ResponseEntity<String> setPublicKey(@RequestBody String publicKey, Authentication authentication) {
+        Optional<User> userRes = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
+        if (userRes.isEmpty() || !userRes.get().isActivated()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
+        User user = userRes.get();
+        if (user.getPublicKey() != null && !user.getPublicKey().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("There already exists a public key for this user");
+        }
+        user.setPublicKey(publicKey);
+        userRepository.save(user);
+        return ResponseEntity.ok("Public key updated successfully");
     }
 
     @GetMapping("/usersFullName")
@@ -86,8 +111,14 @@ public class UsersRouteController {
         if (userDetails.getSecret() == null || !userDetails.getSecret().equals("pancakes")) {
             return new ResponseEntity<>("Invalid secret", HttpStatus.BAD_REQUEST);
         }
+        User user;
+        try {
+            user = userService.registerUser(userDetails);
+        } catch (RuntimeException e) {
+            // Convert "500 Internal server error" into 400 with message
+            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
+        }
 
-        User user = userService.registerUser(userDetails);
         // TODO: Send activation Email
         return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is
                                                                                    // not functional

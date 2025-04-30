@@ -22,6 +22,7 @@ export const ZPublicListing = z.object({
     authorId: z.string().or(z.null()),
     authorName: z.string().or(z.null()),
     authorAvatar: z.string().or(z.null()),
+    authorRating: z.number().or(z.null()),
 });
 
 export type PublicListing = z.infer<typeof ZPublicListing>;

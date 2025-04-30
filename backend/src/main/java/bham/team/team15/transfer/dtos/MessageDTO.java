@@ -12,6 +12,7 @@ public class MessageDTO implements Serializable {
     private String receiver;
     private Instant timestamp;
     private boolean modified;
+    private boolean isEncrypted;
 
     public MessageDTO(Message message) {
         this.id = message.getId().toString();
@@ -20,15 +21,17 @@ public class MessageDTO implements Serializable {
         this.receiver = message.getReceiver().getEmail();
         this.timestamp = message.getTimestamp();
         this.modified = message.isModified();
+        this.isEncrypted = message.isEncrypted();
     }
 
-    public MessageDTO(String id, String message, String sender, String receiver, Instant timestamp, boolean modified) {
+    public MessageDTO(String id, String message, String sender, String receiver, Instant timestamp, boolean modified, boolean isEncrypted) {
         this.id = id;
         this.message = message;
         this.sender = sender;
         this.receiver = receiver;
         this.timestamp = timestamp;
         this.modified = modified;
+        this.isEncrypted = isEncrypted;
     }
 
     public String getMessage() {
@@ -77,5 +80,13 @@ public class MessageDTO implements Serializable {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public boolean isEncrypted() {
+        return isEncrypted;
+    }
+
+    public void setEncrypted(boolean encrypted) {
+        isEncrypted = encrypted;
     }
 }
