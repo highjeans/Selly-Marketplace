@@ -1,6 +1,4 @@
-//ReviewPage
 import React, { useState, useContext, useRef } from 'react';
-import styles from './ReviewPage.module.css';
 import UserProfile from '../../components/reviews/ReviewProfile/ReviewProfile';
 import ReviewList from '../../components/reviews/ReviewList/ReviewList';
 import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
@@ -17,12 +15,14 @@ const ReviewsPage: React.FC = () => {
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-    const navigate = useNavigate();
 
+    const navigate = useNavigate();
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLButtonElement>(null);
 
     const canLeaveReview = currentUser?.id !== revieweeId;
+
+
 
     const queryProps = {
         queryKey: [`reviews/userdata/${revieweeId}`],
@@ -39,22 +39,18 @@ const ReviewsPage: React.FC = () => {
                 throw new Error("Failed to fetch reviewee's profile :(");
             }
 
-            // Return the JSON profile data
             return await resProfile.json();
         },
     };
 
-    const results = useQuery<
-        {
-            profileId: string;
-            displayName: string;
-            contact: string;
-            paymentType: string;
-            bio: string;
-            profileImage: string;
-        },
-        string
-    >(queryProps);
+    const results = useQuery<{
+        profileId: string;
+        displayName: string;
+        contact: string;
+        paymentType: string;
+        bio: string;
+        profileImage: string;
+    }, string>(queryProps);
 
     const reviewQuery = useQuery<ReviewItemType[], string>({
         queryKey: ['reviews', revieweeId],
@@ -70,10 +66,11 @@ const ReviewsPage: React.FC = () => {
     });
 
     if (!revieweeId) return <p>No revieweeId provided!</p>;
+    if (results.isLoading) return <div className="text-secondary-1"><p>Loading user details...</p></div>;
 
     if (results.status === 'error')
         return <p>Error fetching user details: {results.error.toString()}</p>;
-    if (results.data == undefined) return <p>Failed to fetch user details.</p>;
+    if (results.data == undefined) return <p className="text-secondary-1">Failed to fetch user details.</p>;
 
     const handleNewReview = (data: {
         reviewer: string;
@@ -105,15 +102,15 @@ const ReviewsPage: React.FC = () => {
 
     return (
         <>
-            <div className={styles.pageWrapper}>
-                <div className={styles.pageHeader}>
-                    <h1 className={styles.pageTitle}>
+            <div className="m-8">
+                <div className="flex justify-between items-center">
+                    <h1 className="font-sans text-[25px] text-secondary-1">
                         <p>Reviews</p>
                     </h1>
                     <button
                         onClick={handleReturnProfile}
                         ref={profileRef}
-                        className={styles.buttons}
+                        className="bg-primary-1 text-light-gray-1 border-0 py-2 px-4 rounded cursor-pointer"
                         onKeyDown={(e) => {
                             if (e.key === 'ArrowDown') {
                                 e.preventDefault();
@@ -124,18 +121,19 @@ const ReviewsPage: React.FC = () => {
                         Return To Profile
                     </button>
                 </div>
-                <div className={styles.reviewsPageContainer}>
-                    <div className={styles.leftColumn}>
+                <div className="flex w-full">
+                    <div className="w-2/5 border-0">
                         <UserProfile
                             {...results.data}
                             reviewCount={reviewQuery.data?.length || 0}
-                        ></UserProfile>
+
+                        />
                     </div>
-                    <div className={styles.rightColumn}>
+                    <div className="w-3/5">
                         {canLeaveReview && !showForm && (
                             <button
                                 type="button"
-                                className={styles.buttons}
+                                className="bg-primary-1 text-light-gray-1 border-0 py-2 px-4 rounded cursor-pointer"
                                 onClick={() => setShowForm(true)}
                                 autoFocus
                                 ref={reviewRef}
@@ -161,10 +159,11 @@ const ReviewsPage: React.FC = () => {
                         )}
 
                         {showSuccessMessage && (
-                            <p className={styles.successMessage}>
+                            <p className="text-secondary-1">
                                 Your review was submitted successfully!
                             </p>
                         )}
+
                         <ReviewList
                             reviewee={revieweeId}
                             displayName={results.data.displayName}
@@ -177,3 +176,5 @@ const ReviewsPage: React.FC = () => {
 };
 
 export default ReviewsPage;
+
+

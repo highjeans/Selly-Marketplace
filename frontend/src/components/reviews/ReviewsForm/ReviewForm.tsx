@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import env from '@/lib/env';
-import styles from './ReviewForm.module.css';
 import { useAuth } from '@/hooks/useAuth';
 
 interface ReviewFormProps {
@@ -73,12 +72,13 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     };
 
     return (
-        <div className={styles.ReviewFormContainer}>
+        <div className="m-[2px] p-[5px] rounded-[5px] bg-primary-4 border-[1px] border-ridge border-[#4d4642]">
             <form onSubmit={handleSubmit}>
-                <div className={styles.inputGroup}>
+                <div className="block mb-2.5 font-semibold text-[#634836] font-sans">
                     <label>Rating (1 - 5): </label>
                     <input
                         type="number"
+                        className="w-full p-2 border border-light-gray-1 rounded-[4px] bg-secondary-4 bg-opacity-5- box-border text-[0.7rem] text-secondary-2 font-sans"
                         ref={starRatingRef}
                         value={starRating || ''}
                         onChange={(e) => setStarRating(Number(e.target.value))}
@@ -95,9 +95,10 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                     />
                 </div>
 
-                <div className={styles.inputGroup}>
+                <div className="block mb-2.5 font-semibold text-[#634836] font-sans">
                     <label>Comment: </label>
                     <textarea
+                        className="w-full p-2 border border-light-gray-1 rounded-[4px] bg-secondary-4 bg-opacity-5- box-border text-[0.7rem] text-secondary-2 font-sans"
                         ref={commentRef}
                         value={reviewText}
                         onChange={(e) => setReviewText(e.target.value)}
@@ -116,7 +117,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                 </div>
 
                 <button
-                    className={styles.buttons}
+                    className="text-light-gray-1 bg-primary-1 border-none p-2 px-4 rounded cursor-pointer"
                     type="submit"
                     ref={submitRef}
                     onKeyDown={(e) => {
@@ -133,7 +134,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                     Submit Review
                 </button>
                 <button
-                    className={styles.button2}
+                    className="text-light-gray-1 bg-primary-1 border-none p-2 px-4 rounded cursor-pointer float-right"
                     type="button"
                     ref={returnRef}
                     onClick={onClose}

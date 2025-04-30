@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import ReviewItem, { ReviewItemType } from '../ReviewItem/ReviewItem';
 import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth.ts';
-import styles from './ReviewList.module.css';
+
 
 interface ReviewListProps {
     reviewee: string;
@@ -13,6 +13,17 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
     const { token } = useAuth();
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const reviewRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const [showEmptyMessage, setShowEmptyMessage] = useState(false);
+
+    useEffect(() => {
+        const delay = setTimeout(() => {
+            setShowEmptyMessage(true);
+        }, 1500);
+
+        return () => clearTimeout(delay);
+    }, []);
+
 
     useEffect(() => {
         const fetchReviews = async () => {
@@ -34,6 +45,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
         };
         fetchReviews();
     }, [reviewee]);
+
 
     const handleDelete = async (reviewId: string) => {
         try {
@@ -60,6 +72,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
             setError('Failed to delete review.');
         }
     };
+
 
     const handleEdit = async (
         reviewId: string,
@@ -90,10 +103,10 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 prevReviews.map((review) =>
                     review.reviewId === reviewId
                         ? {
-                              ...review,
-                              reviewText: newText,
-                              starRating: newRating,
-                          }
+                            ...review,
+                            reviewText: newText,
+                            starRating: newRating,
+                        }
                         : review
                 )
             );
@@ -103,25 +116,54 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
         }
     };
 
-    if (error || reviews.length === 0) {
-        return <p>No reviews for {displayName} yet.</p>;
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        const currentIndex = reviewRefs.current.findIndex(
+            (ref) => ref === document.activeElement
+        );
+
+        if (e.key === 'ArrowDown') {
+
+            const nextIndex = currentIndex + 1 < reviews.length ? currentIndex + 1 : 0;
+            reviewRefs.current[nextIndex]?.focus();
+        } else if (e.key === 'ArrowUp') {
+
+            const prevIndex = currentIndex - 1 >= 0 ? currentIndex - 1 : reviews.length - 1;
+            reviewRefs.current[prevIndex]?.focus();
+        }
+    };
+
+    if (error || reviews.length === 0 && showEmptyMessage) {
+        return <p className="text-secondary-1">No reviews for {displayName} yet.</p>;
     }
 
     return (
-        <div className={styles.reviewListContainer}>
+        <div
+            className="max-h-[700px] overflow-y-auto pr-[10px]"
+            onKeyDown={handleKeyDown}
+            tabIndex={0}
+        >
             {reviews
                 .slice()
                 .reverse()
-                .map((review) => (
-                    <ReviewItem
+                .map((review, index) => (
+                    <div
                         key={review.reviewId}
-                        review={review}
-                        onDelete={handleDelete}
-                        onEdit={handleEdit}
-                    />
+                        ref={(el) => (reviewRefs.current[index] = el)}
+                        tabIndex={-1}
+                    >
+                        <ReviewItem
+                            review={review}
+                            onDelete={handleDelete}
+                            onEdit={handleEdit}
+                        />
+                    </div>
                 ))}
         </div>
     );
 };
 
 export default ReviewList;
+
+
+
+

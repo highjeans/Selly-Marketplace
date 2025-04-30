@@ -1,8 +1,7 @@
 import React, { useRef, useState } from 'react';
-import styles from './ReviewItem.module.css';
 import { z } from 'zod';
 import { useAuth } from '@/hooks/useAuth';
-import Input from '../../common/Input.tsx'
+import Input from '../../common/Input.tsx';
 
 export const ZReviewItemType = z.object({
     reviewId: z.string(),
@@ -61,13 +60,13 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
 
     return (
         <form className="reviewItemForm" onSubmit={handleSave}>
-            <div className={styles.reviewContainer}>
-                <div className={styles.reviewHeaderIcons}>
-                    <p className={styles.reviewHeader}>{review.reviewer}</p>
+            <div className="border border-[#634836] rounded-[5px] my-[5px] bg-[rgba(161,123,68,0.8)] text-[#4d4642] p-[15px]">
+                <div className="flex justify-between items-center">
+                    <p className="m-[2px] font-sans text-secondary-1">{review.reviewer}</p>
                     {user?.id === review.reviewerId && !isEditing && (
-                        <div className={styles.iconGroup}>
+                        <div className="flex items-center text-light-gray-1">
                             <span
-                                className={styles.icon}
+                                className="ml-1 cursor-pointer text-base border border-light-gray-1 rounded-[5px] p-[0.1rem_0.2rem]"
                                 onClick={handleEditClick}
                                 autoFocus
                                 onKeyDown={(e) => {
@@ -80,7 +79,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                                 Edit
                             </span>
                             <span
-                                className={styles.icon}
+                                className="ml-1 cursor-pointer text-base border border-light-gray-1 rounded-[5px] p-[0.1rem_0.2rem]"
                                 onClick={handleDelete}
                                 onKeyDown={(e) => {
                                     if (e.key === 'ArrowLeft') {
@@ -94,7 +93,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                         </div>
                     )}
                 </div>
-                <p className={styles.stars}>
+                <p className="text-[1.5rem] text-gold-1">
                     {'★'.repeat(Math.round(review.starRating))}
                 </p>
                 {isEditing ? (
@@ -102,7 +101,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                         <Input
                             type="number"
                             ref={starRatingRef}
-                            className={styles.reviewText}
+                            className="font-sans p-0 text-secondary-1 m-[2px] text-[0.8rem] break-words p-1"
                             value={editedRating}
                             onChange={(e) =>
                                 setEditedRating(Number(e.target.value))
@@ -122,7 +121,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             required
                         />
                         <Input
-                            className={styles.reviewText}
+                            className="font-sans p-0 text-secondary-1 m-[2px] text-[0.8rem] break-words p-1"
                             ref={commentRef}
                             value={editedText}
                             onChange={(e) => setEditedText(e.target.value)}
@@ -143,12 +142,12 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                         />
                     </>
                 ) : (
-                    <p className={styles.reviewText}>{review.reviewText}</p>
+                    <p className="font-sans p-0 text-secondary-1 m-[2px] text-[0.8rem] break-words">{review.reviewText}</p>
                 )}
                 {isEditing && (
                     <div>
                         <button
-                            className={styles.edit}
+                            className="m-0 mr-1 border border-light-gray-1 rounded-[5px] p-1 text-light-gray-1"
                             type="submit"
                             ref={saveRef}
                             onKeyDown={(e) => {
@@ -165,7 +164,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             Save
                         </button>
                         <button
-                            className={styles.edit}
+                            className="m-0 mr-2 border border-light-gray-1 rounded-[5px] p-1 text-light-gray-1"
                             type="button"
                             onClick={handleCancel}
                             ref={cancelRef}
