@@ -57,7 +57,7 @@ function ImageUpload({
                 className="rectangle static items-center"
                 style={{
                     textAlign: 'center',
-                    backgroundColor: imgFile ? '#efdebd' : '',
+                    backgroundColor: imgFile ? 'var(--color-primary-5)' : '',
                 }}
             >
                 {!imgFile && (
@@ -87,7 +87,7 @@ function ImageUpload({
                             onChange={addImage}
                             multiple={true}
                             style={{
-                                backgroundColor: '#efdebd',
+                                backgroundColor: 'var(--color-primary-5)',
                                 outlineOffset: '5px',
                             }}
                         />

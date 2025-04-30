@@ -146,7 +146,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     height: mainImgHeight,
                     display: 'flex',
                     justifyContent: 'center',
-                    backgroundColor: '#cbbeac',
+                    backgroundColor: 'var(--color-secondary-4)',
                     marginBottom: `${pictureMargins}rem`,
                     borderRadius: '20px',
                     overflow: 'hidden',
@@ -267,9 +267,9 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                     borderRadius: '8px',
                                     border:
                                         imageIndex === listingImageIndex
-                                            ? '#1d1d1d solid 3px'
+                                            ? 'var(--color-secondary-1) solid 3px'
                                             : 'none',
-                                    backgroundColor: '#cbbeac',
+                                    backgroundColor: 'var(--color-secondary-4)',
                                 }}
                             />
                         </Button>

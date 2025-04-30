@@ -77,7 +77,7 @@ export function SortableImage({
                 <div
                     className="rectangle static items-center overflow-hidden"
                     style={{
-                        backgroundColor: '#efdebd',
+                        backgroundColor: 'var(--color-primary-5)',
                         touchAction: 'none',
                     }}
                 >
