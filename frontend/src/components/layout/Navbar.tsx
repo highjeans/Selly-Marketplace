@@ -1,5 +1,12 @@
 import { useAuth } from '@/hooks/useAuth';
-import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
+import {
+    Dialog,
+    DialogBackdrop,
+    DialogPanel,
+    Popover,
+    PopoverButton,
+    PopoverPanel,
+} from '@headlessui/react';
 import {
     Bookmark,
     BadgeDollarSignIcon,
@@ -67,7 +74,7 @@ function MobileNav({
                     <>
                         <Link
                             to="/notifications"
-                            aria-label="See all notifications"
+                            aria-label="Go to notifications"
                         >
                             <Button variant="secondary" className="w-full">
                                 Notifications
@@ -166,14 +173,45 @@ function Nav() {
                         {user ? (
                             <>
                                 <NotificationButon />
-                                <Link to="/offers">
-                                    <BadgeDollarSignIcon
-                                        size={28}
-                                        strokeWidth={2}
-                                        className="text-secondary-2 overflow-show cursor-pointer"
-                                        aria-label="Offers"
-                                    />
-                                </Link>
+                                <Popover>
+                                    <PopoverButton>
+                                        <BadgeDollarSignIcon
+                                            size={28}
+                                            strokeWidth={2}
+                                            className="text-secondary-2 overflow-show mt-1 cursor-pointer"
+                                            aria-label="Offers"
+                                        />
+                                    </PopoverButton>
+                                    <PopoverPanel
+                                        anchor="bottom"
+                                        className="bg-secondary-5 mt-1 flex flex-col rounded-xl px-4 py-2 drop-shadow-xl"
+                                    >
+                                        {({ close }) => {
+                                            return (
+                                                <>
+                                                    <h1 className="text-secondary-1 text-xl font-bold">
+                                                        Offers
+                                                    </h1>
+                                                    <Link
+                                                        to="/offers/made"
+                                                        onClick={() => close()}
+                                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                                    >
+                                                        Made
+                                                    </Link>
+                                                    <Link
+                                                        to="/offers/received"
+                                                        onClick={() => close()}
+                                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                                    >
+                                                        Received
+                                                    </Link>
+                                                </>
+                                            );
+                                        }}
+                                    </PopoverPanel>
+                                </Popover>
+
                                 <Link
                                     to="/watchlist"
                                     aria-label="Go to watchlist"

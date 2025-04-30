@@ -21,7 +21,6 @@ public class Listing {
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-
     @Column(nullable = false, updatable = false, length = 6)
     private String publicId;
     @Column(nullable = false, length = 32)
