@@ -393,7 +393,9 @@ export function Listing() {
                                 {data.authorName || 'Anonymous'}
                             </span>
                             <span className="text-secondary-2 text-xs">
-                                99% positive feedback
+                                {data.authorRating && data.authorRating != -1
+                                    ? `${((data.authorRating / 5) * 100).toFixed()}% positive reviews`
+                                    : 'No rating yet'}
                             </span>
                         </div>
                     </div>

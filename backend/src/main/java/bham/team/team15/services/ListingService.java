@@ -130,10 +130,6 @@ public class ListingService {
         Listing listing = listingRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new RuntimeException("Listing not found"));
 
-        // Unregister all tags on the listing:
-        for (var tag : listing.getTags())
-            this.tagService.unRegisterTag(tag.getTagName());
-
         for (ListingSpecific specific : new ArrayList<>(listing.getSpecifics())) {
             listing.getSpecifics().remove(specific);
             specific.setListing(null);
@@ -145,7 +141,15 @@ public class ListingService {
         }
 
         for (Tag tag : new ArrayList<>(listing.getTags())) {
+            // Unregister all tags on the listing:
+            this.tagService.unRegisterTag(tag.getTagName());
             listing.getTags().remove(tag);
+        }
+
+        Set<User> watchedBy = listing.getWatchedBy();
+        for (User watcher : new ArrayList<>(watchedBy)) {
+            watcher.getWatchlist().remove(listing);
+            watchedBy.remove(watcher);
         }
 
         listingRepository.save(listing);
