@@ -7,7 +7,7 @@ export default function Avatar({
     alt,
     className = '',
 }: {
-    data: Blob | string | null;
+    data: Blob | string | null | undefined;
     name?: string;
     imageType?: string;
     alt: string;
@@ -16,7 +16,7 @@ export default function Avatar({
     return (
         <Image
             src={`data:${imageType};base64,` + data}
-            forceFallback={data == null}
+            forceFallback={data == null || data == undefined}
             fallback={
                 <div
                     className={twMerge(

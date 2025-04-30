@@ -194,8 +194,9 @@ function Nav() {
                                 </Link>
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
-                                        data={me?.profileImage || null}
-                                        name={me?.displayName || '?'}
+                                        data={me?.profileImage}
+                                        name={me?.displayName}
+                                        alt="Your profile picture"
                                     />
                                 </Link>
                             </>
