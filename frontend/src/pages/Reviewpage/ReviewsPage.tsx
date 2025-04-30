@@ -65,7 +65,10 @@ const ReviewsPage: React.FC = () => {
         enabled: !!revieweeId,
     });
 
-    const averageRatingQuery = useQuery<{ revieweeId: string; averageRating: number }, string>({
+    const averageRatingQuery = useQuery<
+        { revieweeId: string; averageRating: number },
+        string
+    >({
         queryKey: [`reviews/average-rating/${revieweeId}`],
         queryFn: async () => {
             if (!revieweeId) {
@@ -155,7 +158,9 @@ const ReviewsPage: React.FC = () => {
                         <UserProfile
                             {...results.data}
                             reviewCount={reviewQuery.data?.length || 0}
-                            averageRating={averageRatingQuery.data?.averageRating || 0}
+                            averageRating={
+                                averageRatingQuery.data?.averageRating || 0
+                            }
                         />
                     </div>
                     <div className="w-3/5">

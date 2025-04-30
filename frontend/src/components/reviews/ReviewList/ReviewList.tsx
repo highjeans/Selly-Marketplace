@@ -97,10 +97,10 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 prevReviews.map((review) =>
                     review.reviewId === reviewId
                         ? {
-                            ...review,
-                            reviewText: newText,
-                            starRating: newRating,
-                        }
+                              ...review,
+                              reviewText: newText,
+                              starRating: newRating,
+                          }
                         : review
                 )
             );
@@ -137,4 +137,3 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 };
 
 export default ReviewList;
-

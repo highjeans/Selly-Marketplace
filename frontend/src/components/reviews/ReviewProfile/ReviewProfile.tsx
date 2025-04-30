@@ -28,7 +28,6 @@ const ReviewProfile: React.FC<{
                 <span className="font-dm-sans text-secondary-1 mt-[10px] content-center">
                     Total Reviews: {reviewCount}
                 </span>
-
             </div>
             <div>
                 <span className="font-dm-sans text-secondary-1 mt-[10px] content-center">
