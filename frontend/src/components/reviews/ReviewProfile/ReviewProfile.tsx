@@ -8,7 +8,8 @@ const ReviewProfile: React.FC<{
     bio: string;
     profileImage: string;
     reviewCount: number;
-}> = ({ displayName, profileImage, reviewCount }) => {
+    averageRating: number | null;
+}> = ({ displayName, profileImage, reviewCount, averageRating }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
             <img
@@ -26,6 +27,12 @@ const ReviewProfile: React.FC<{
             <div>
                 <span className="font-dm-sans text-secondary-1 mt-[10px] content-center">
                     Total Reviews: {reviewCount}
+                </span>
+
+            </div>
+            <div>
+                <span className="font-dm-sans text-secondary-1 mt-[10px] content-center">
+                    Average Rating: {averageRating}
                 </span>
             </div>
         </div>

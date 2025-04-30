@@ -65,7 +65,28 @@ const ReviewsPage: React.FC = () => {
         enabled: !!revieweeId,
     });
 
+    const averageRatingQuery = useQuery<{ revieweeId: string; averageRating: number }, string>({
+        queryKey: [`reviews/average-rating/${revieweeId}`],
+        queryFn: async () => {
+            if (!revieweeId) {
+                throw new Error('No revieweeId provided!');
+            }
+
+            const res = await fetch(
+                `${env.VITE_API_URL}/reviews/${revieweeId}/average-rating`
+            );
+
+            if (!res.ok) {
+                throw new Error("Failed to fetch reviewee's average rating");
+            }
+
+            return await res.json();
+        },
+        enabled: !!revieweeId,
+    });
+
     if (!revieweeId) return <p>No revieweeId provided!</p>;
+
     if (results.isLoading)
         return (
             <div className="text-secondary-1">
@@ -134,6 +155,7 @@ const ReviewsPage: React.FC = () => {
                         <UserProfile
                             {...results.data}
                             reviewCount={reviewQuery.data?.length || 0}
+                            averageRating={averageRatingQuery.data?.averageRating || 0}
                         />
                     </div>
                     <div className="w-3/5">

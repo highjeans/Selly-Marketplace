@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import ReviewItem, { ReviewItemType } from '../ReviewItem/ReviewItem';
 import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth.ts';
@@ -12,14 +12,12 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
     const { token } = useAuth();
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const reviewRefs = useRef<(HTMLDivElement | null)[]>([]);
     const [showEmptyMessage, setShowEmptyMessage] = useState(false);
 
     useEffect(() => {
         const delay = setTimeout(() => {
             setShowEmptyMessage(true);
         }, 1500);
-
         return () => clearTimeout(delay);
     }, []);
 
@@ -99,32 +97,16 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 prevReviews.map((review) =>
                     review.reviewId === reviewId
                         ? {
-                              ...review,
-                              reviewText: newText,
-                              starRating: newRating,
-                          }
+                            ...review,
+                            reviewText: newText,
+                            starRating: newRating,
+                        }
                         : review
                 )
             );
         } catch (err) {
             console.error('Error updating review:', err);
             setError('Failed to update review.');
-        }
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        const currentIndex = reviewRefs.current.findIndex(
-            (ref) => ref === document.activeElement
-        );
-
-        if (e.key === 'ArrowDown') {
-            const nextIndex =
-                currentIndex + 1 < reviews.length ? currentIndex + 1 : 0;
-            reviewRefs.current[nextIndex]?.focus();
-        } else if (e.key === 'ArrowUp') {
-            const prevIndex =
-                currentIndex - 1 >= 0 ? currentIndex - 1 : reviews.length - 1;
-            reviewRefs.current[prevIndex]?.focus();
         }
     };
 
@@ -137,20 +119,12 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
     }
 
     return (
-        <div
-            className="max-h-[700px] overflow-y-auto pr-[10px]"
-            onKeyDown={handleKeyDown}
-            tabIndex={0}
-        >
+        <div className="max-h-[700px] overflow-y-auto pr-[10px]">
             {reviews
                 .slice()
                 .reverse()
-                .map((review, index) => (
-                    <div
-                        key={review.reviewId}
-                        ref={(el) => (reviewRefs.current[index] = el)}
-                        tabIndex={-1}
-                    >
+                .map((review) => (
+                    <div key={review.reviewId}>
                         <ReviewItem
                             review={review}
                             onDelete={handleDelete}
@@ -163,3 +137,4 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 };
 
 export default ReviewList;
+

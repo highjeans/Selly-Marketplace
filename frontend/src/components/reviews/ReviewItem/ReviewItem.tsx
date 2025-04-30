@@ -154,6 +154,9 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             className="border-light-gray-1 text-light-gray-1 m-0 mr-1 rounded-[5px] border p-1"
                             type="submit"
                             ref={saveRef}
+                            onClick={() => {
+                                editRef.current?.focus();
+                            }}
                             onKeyDown={(e) => {
                                 if (e.key === 'ArrowUp') {
                                     e.preventDefault();
