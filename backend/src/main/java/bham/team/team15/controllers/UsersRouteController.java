@@ -1,6 +1,8 @@
 package bham.team.team15.controllers;
 
 import bham.team.team15.transfer.vms.auth.LoginVM;
+import bham.team.team15.transfer.vms.auth.ResetPasswordCallbackVM;
+import bham.team.team15.transfer.vms.auth.ResetPasswordVM;
 import bham.team.team15.transfer.vms.auth.SignupVM;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.UserRepository;
@@ -19,6 +21,7 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,13 +37,15 @@ public class UsersRouteController {
     private final AuthenticationManagerBuilder authenticationManager;
     private final JwtEncoder jwtEncoder;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager,
-            JwtEncoder jwtEncoder, UserRepository userRepository) {
+            JwtEncoder jwtEncoder, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @SuppressWarnings("SameReturnValue")
@@ -123,5 +128,22 @@ public class UsersRouteController {
         public void setToken(String token) {
             this.token = token;
         }
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@Valid @RequestBody ResetPasswordVM resetPasswordVM) {
+        User user = userRepository.findByEmail(resetPasswordVM.getEmail()).orElseThrow();
+        user.setResetCode(java.util.UUID.randomUUID().toString());
+        userRepository.save(user);
+    }
+
+    @PostMapping("/reset-password/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activateResetPassword(@Valid @RequestBody ResetPasswordCallbackVM resetPasswordCallbackVM) {
+        User user = userRepository.findByResetCode(resetPasswordCallbackVM.getToken()).orElseThrow();
+        user.setPassword(passwordEncoder.encode(resetPasswordCallbackVM.getPassword()));
+        user.setResetCode(null);
+        userRepository.save(user);
     }
 }

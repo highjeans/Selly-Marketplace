@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
+import { zPassword } from './signup';
 
 type ForgotPasswordFormData = {
     password: string;
@@ -17,7 +18,7 @@ function ForgotPasswordActivate() {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
-    const [isError, setIsError] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const {
         register,
@@ -28,6 +29,13 @@ function ForgotPasswordActivate() {
     const onSubmit = async (data: ForgotPasswordFormData) => {
         if (!token) return;
         setIsSubmitting(true);
+
+        if (!zPassword.safeParse(data.password).success) {
+            setError('Invalid password');
+            setIsSubmitting(false);
+            return;
+        }
+
         try {
             const { success } = await auth.attemptResetPasswordCallback(
                 data.password,
@@ -36,11 +44,11 @@ function ForgotPasswordActivate() {
             if (success) {
                 setIsSuccess(true);
             } else {
-                setIsError(true);
+                setError('Failed to reset password');
             }
         } catch (error) {
             console.error('Error resetting password:', error);
-            setIsError(true);
+            setError('Failed to reset password');
         } finally {
             setIsSubmitting(false);
         }
@@ -86,11 +94,7 @@ function ForgotPasswordActivate() {
                     </span>
                 )}
 
-                {isError && (
-                    <span className="text-red-1 text-sm">
-                        An error occurred. Please try again.
-                    </span>
-                )}
+                {error && <span className="text-red-1 text-sm">{error}</span>}
 
                 <Button
                     type="submit"

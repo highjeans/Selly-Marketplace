@@ -180,7 +180,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         error?: string;
     }> => {
         const res = await fetch(
-            env.VITE_API_URL + '/users/reset-password/activate?token=' + token,
+            env.VITE_API_URL + '/users/reset-password/activate',
             {
                 headers: {
                     'Content-Type': 'application/json',
@@ -188,6 +188,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 method: 'POST',
                 body: JSON.stringify({
                     password: password,
+                    token: token,
                 }),
             }
         );
