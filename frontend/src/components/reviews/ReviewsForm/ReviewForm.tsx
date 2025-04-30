@@ -72,13 +72,13 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
     };
 
     return (
-        <div className="m-[2px] p-[5px] rounded-[5px] bg-primary-4 border-[1px] border-ridge border-[#4d4642]">
+        <div className="bg-primary-4 border-ridge m-[2px] rounded-[5px] border-[1px] border-[#4d4642] p-[5px]">
             <form onSubmit={handleSubmit}>
-                <div className="block mb-2.5 font-semibold text-[#634836] font-sans">
+                <div className="mb-2.5 block font-sans font-semibold text-[#634836]">
                     <label>Rating (1 - 5): </label>
                     <input
                         type="number"
-                        className="w-full p-2 border border-light-gray-1 rounded-[4px] bg-secondary-4 bg-opacity-5- box-border text-[0.7rem] text-secondary-2 font-sans"
+                        className="border-light-gray-1 bg-secondary-4 bg-opacity-5- text-secondary-2 box-border w-full rounded-[4px] border p-2 font-sans text-[0.7rem]"
                         ref={starRatingRef}
                         value={starRating || ''}
                         onChange={(e) => setStarRating(Number(e.target.value))}
@@ -95,10 +95,10 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                     />
                 </div>
 
-                <div className="block mb-2.5 font-semibold text-[#634836] font-sans">
+                <div className="mb-2.5 block font-sans font-semibold text-[#634836]">
                     <label>Comment: </label>
                     <textarea
-                        className="w-full p-2 border border-light-gray-1 rounded-[4px] bg-secondary-4 bg-opacity-5- box-border text-[0.7rem] text-secondary-2 font-sans"
+                        className="border-light-gray-1 bg-secondary-4 bg-opacity-5- text-secondary-2 box-border w-full rounded-[4px] border p-2 font-sans text-[0.7rem]"
                         ref={commentRef}
                         value={reviewText}
                         onChange={(e) => setReviewText(e.target.value)}
@@ -117,7 +117,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                 </div>
 
                 <button
-                    className="text-light-gray-1 bg-primary-1 border-none p-2 px-4 rounded cursor-pointer"
+                    className="text-light-gray-1 bg-primary-1 cursor-pointer rounded border-none p-2 px-4"
                     type="submit"
                     ref={submitRef}
                     onKeyDown={(e) => {
@@ -134,7 +134,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                     Submit Review
                 </button>
                 <button
-                    className="text-light-gray-1 bg-primary-1 border-none p-2 px-4 rounded cursor-pointer float-right"
+                    className="text-light-gray-1 bg-primary-1 float-right cursor-pointer rounded border-none p-2 px-4"
                     type="button"
                     ref={returnRef}
                     onClick={onClose}

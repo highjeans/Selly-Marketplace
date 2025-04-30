@@ -3,7 +3,6 @@ import ReviewItem, { ReviewItemType } from '../ReviewItem/ReviewItem';
 import env from '@/lib/env';
 import { useAuth } from '@/hooks/useAuth.ts';
 
-
 interface ReviewListProps {
     reviewee: string;
     displayName: string;
@@ -23,7 +22,6 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 
         return () => clearTimeout(delay);
     }, []);
-
 
     useEffect(() => {
         const fetchReviews = async () => {
@@ -45,7 +43,6 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
         };
         fetchReviews();
     }, [reviewee]);
-
 
     const handleDelete = async (reviewId: string) => {
         try {
@@ -72,7 +69,6 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
             setError('Failed to delete review.');
         }
     };
-
 
     const handleEdit = async (
         reviewId: string,
@@ -103,10 +99,10 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 prevReviews.map((review) =>
                     review.reviewId === reviewId
                         ? {
-                            ...review,
-                            reviewText: newText,
-                            starRating: newRating,
-                        }
+                              ...review,
+                              reviewText: newText,
+                              starRating: newRating,
+                          }
                         : review
                 )
             );
@@ -122,18 +118,22 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
         );
 
         if (e.key === 'ArrowDown') {
-
-            const nextIndex = currentIndex + 1 < reviews.length ? currentIndex + 1 : 0;
+            const nextIndex =
+                currentIndex + 1 < reviews.length ? currentIndex + 1 : 0;
             reviewRefs.current[nextIndex]?.focus();
         } else if (e.key === 'ArrowUp') {
-
-            const prevIndex = currentIndex - 1 >= 0 ? currentIndex - 1 : reviews.length - 1;
+            const prevIndex =
+                currentIndex - 1 >= 0 ? currentIndex - 1 : reviews.length - 1;
             reviewRefs.current[prevIndex]?.focus();
         }
     };
 
-    if (error || reviews.length === 0 && showEmptyMessage) {
-        return <p className="text-secondary-1">No reviews for {displayName} yet.</p>;
+    if (error || (reviews.length === 0 && showEmptyMessage)) {
+        return (
+            <p className="text-secondary-1">
+                No reviews for {displayName} yet.
+            </p>
+        );
     }
 
     return (
@@ -163,7 +163,3 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
 };
 
 export default ReviewList;
-
-
-
-

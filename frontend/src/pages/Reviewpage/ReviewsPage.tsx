@@ -15,14 +15,11 @@ const ReviewsPage: React.FC = () => {
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-
     const navigate = useNavigate();
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLButtonElement>(null);
 
     const canLeaveReview = currentUser?.id !== revieweeId;
-
-
 
     const queryProps = {
         queryKey: [`reviews/userdata/${revieweeId}`],
@@ -43,14 +40,17 @@ const ReviewsPage: React.FC = () => {
         },
     };
 
-    const results = useQuery<{
-        profileId: string;
-        displayName: string;
-        contact: string;
-        paymentType: string;
-        bio: string;
-        profileImage: string;
-    }, string>(queryProps);
+    const results = useQuery<
+        {
+            profileId: string;
+            displayName: string;
+            contact: string;
+            paymentType: string;
+            bio: string;
+            profileImage: string;
+        },
+        string
+    >(queryProps);
 
     const reviewQuery = useQuery<ReviewItemType[], string>({
         queryKey: ['reviews', revieweeId],
@@ -66,11 +66,19 @@ const ReviewsPage: React.FC = () => {
     });
 
     if (!revieweeId) return <p>No revieweeId provided!</p>;
-    if (results.isLoading) return <div className="text-secondary-1"><p>Loading user details...</p></div>;
+    if (results.isLoading)
+        return (
+            <div className="text-secondary-1">
+                <p>Loading user details...</p>
+            </div>
+        );
 
     if (results.status === 'error')
         return <p>Error fetching user details: {results.error.toString()}</p>;
-    if (results.data == undefined) return <p className="text-secondary-1">Failed to fetch user details.</p>;
+    if (results.data == undefined)
+        return (
+            <p className="text-secondary-1">Failed to fetch user details.</p>
+        );
 
     const handleNewReview = (data: {
         reviewer: string;
@@ -103,14 +111,14 @@ const ReviewsPage: React.FC = () => {
     return (
         <>
             <div className="m-8">
-                <div className="flex justify-between items-center">
-                    <h1 className="font-sans text-[25px] text-secondary-1">
+                <div className="flex items-center justify-between">
+                    <h1 className="text-secondary-1 font-sans text-[25px]">
                         <p>Reviews</p>
                     </h1>
                     <button
                         onClick={handleReturnProfile}
                         ref={profileRef}
-                        className="bg-primary-1 text-light-gray-1 border-0 py-2 px-4 rounded cursor-pointer"
+                        className="bg-primary-1 text-light-gray-1 cursor-pointer rounded border-0 px-4 py-2"
                         onKeyDown={(e) => {
                             if (e.key === 'ArrowDown') {
                                 e.preventDefault();
@@ -126,14 +134,13 @@ const ReviewsPage: React.FC = () => {
                         <UserProfile
                             {...results.data}
                             reviewCount={reviewQuery.data?.length || 0}
-
                         />
                     </div>
                     <div className="w-3/5">
                         {canLeaveReview && !showForm && (
                             <button
                                 type="button"
-                                className="bg-primary-1 text-light-gray-1 border-0 py-2 px-4 rounded cursor-pointer"
+                                className="bg-primary-1 text-light-gray-1 cursor-pointer rounded border-0 px-4 py-2"
                                 onClick={() => setShowForm(true)}
                                 autoFocus
                                 ref={reviewRef}
@@ -176,5 +183,3 @@ const ReviewsPage: React.FC = () => {
 };
 
 export default ReviewsPage;
-
-
