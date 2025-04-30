@@ -8,7 +8,7 @@ const ReviewProfile: React.FC<{
     bio: string;
     profileImage: string;
     reviewCount: number;
-    averageRating: number | null;
+    averageRating: number;
 }> = ({ displayName, profileImage, reviewCount, averageRating }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
@@ -31,7 +31,7 @@ const ReviewProfile: React.FC<{
             </div>
             <div>
                 <span className="font-dm-sans text-secondary-1 mt-[10px] content-center">
-                    Average Rating: {averageRating}
+                    Average Rating: {Number(averageRating.toFixed(2))}
                 </span>
             </div>
         </div>

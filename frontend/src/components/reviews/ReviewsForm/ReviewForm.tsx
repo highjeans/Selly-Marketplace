@@ -66,6 +66,9 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
                     response.status
                 );
             }
+
+            window.location.reload();
+
         } catch (error) {
             console.error('Error submitting review:', error);
         }
