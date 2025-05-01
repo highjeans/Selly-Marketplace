@@ -4,7 +4,7 @@ function GDPRPolicy() {
     return (
         <div>
             <h1 className="text-secondary-2 text-xl font-bold">
-                Team 15 Privacy Policy
+                Selly Marketplace Privacy Policy
             </h1>
             <p className="text-secondary-1">
                 Team 15, a student team working on a university project, is
@@ -28,17 +28,25 @@ function GDPRPolicy() {
                 What data do we collect?
             </h2>
             <p className="text-secondary-1">
-                Team 15 may collect the following data:
+                Team 15 collects the following data:
             </p>
             <ul className="text-secondary-1 ml-4 list-disc">
                 <li>
-                    Personal identification information (e.g. email address)
+                    Personal identification information: your email address and
+                    additionally any contact information you choose to display
+                    on your profile.
                 </li>
                 <li>
-                    User interactions with our app (e.g., feature usage,
-                    preferences)
+                    Any public interaction with the app, (for example: reviews
+                    you leave or items you list).
                 </li>
-                <li>Technical data (e.g., device type, IP address)</li>
+                <li>
+                    Conversations using the messaging feature. All messages are
+                    "End to end encrypted" meaning that only you and the
+                    intended recipient can read them. We are unable to read any
+                    conversation data we store for you.
+                </li>
+                <li>Feedback you provide through any feedback forms.</li>
             </ul>
 
             <h2 className="text-secondary-2 mt-4 text-lg font-bold">
@@ -46,26 +54,32 @@ function GDPRPolicy() {
             </h2>
             <p className="text-secondary-1">We collect data when you:</p>
             <ul className="text-secondary-1 ml-4 list-disc">
-                <li>Use or register within our app</li>
+                <li>Register with Selly Marketplace</li>
                 <li>
-                    Provide feedback or report issues via in-app forms or email
+                    Interact with our services, no data is collected passively.
                 </li>
-                <li>
-                    Interact with our app, which may use cookies or similar
-                    technologies
-                </li>
+                <li>Submit feedback to us through a feedback form.</li>
             </ul>
 
             <h2 className="text-secondary-2 mt-4 text-lg font-bold">
                 How will we use your data?
             </h2>
-            <p className="text-secondary-1">Team 15 collects your data to:</p>
             <ul className="text-secondary-1 ml-4 list-disc">
                 <li>
-                    Improve the functionality and user experience of the app
+                    Team 15 collects data for user feedback data in order to
+                    improve the functionality and user experience of Selly
+                    Marketplace.
                 </li>
-                <li>Communicate important updates or respond to feedback</li>
-                <li>Analyze app usage to enhance project development</li>
+                <li>
+                    We also collect any usage data necessary to provide the
+                    features of the app. For example we store any offers you
+                    make or items you save.
+                </li>
+                <li>
+                    No passive usage data is collected and your personal
+                    information is not used to provide any recommendation or
+                    advertising features.
+                </li>
             </ul>
             <p className="text-secondary-1 mt-2">
                 We will not share your data with third parties outside our
@@ -132,7 +146,7 @@ function GDPRPolicy() {
             <p className="text-secondary-1">
                 Team 15 regularly reviews this privacy policy to ensure
                 compliance and accuracy. Updates will be shared in-app. This
-                policy was last updated on the 31st of January 2025.
+                policy was last updated on the 1st of May 2025.
             </p>
 
             <h2 className="text-secondary-2 mt-4 text-lg font-bold">
@@ -143,16 +157,21 @@ function GDPRPolicy() {
                 contact us via:
             </p>
             <ul className="text-secondary-1">
-                <li>Team Members:</li>
-                <ul className="ml-4 list-disc">
-                    <li>Student 1: hxl407&#64;student.bham.ac.uk</li>
-                    <li>Student 2: fxs309&#64;student.bham.ac.uk</li>
-                    <li>Student 3: vxw397&#64;student.bham.ac.uk</li>
-                    <li>Student 4: txm245&#64;student.bham.ac.uk</li>
-                    <li>Student 5: jxr133&#64;student.bham.ac.uk</li>
-                    <li>Student 6: jxb1498&#64;student.bham.ac.uk</li>
-                    <li>Student 7: sxa1832&#64;student.bham.ac.uk</li>
-                </ul>
+                <li>
+                    <strong>Official Email</strong>: sellymarketplace@gmail.com
+                </li>
+                <li>
+                    <strong>Team Members</strong>:
+                    <ul className="ml-4 list-disc">
+                        <li>Hux L: hxl407&#64;student.bham.ac.uk</li>
+                        <li>Frederick S: fxs309&#64;student.bham.ac.uk</li>
+                        <li>Vivan W: vxw397&#64;student.bham.ac.uk</li>
+                        <li>Tahasin M: txm245&#64;student.bham.ac.uk</li>
+                        <li>Joshua R: jxr133&#64;student.bham.ac.uk</li>
+                        <li>Jamal B: jxb1498&#64;student.bham.ac.uk</li>
+                        <li>Sam A: sxa1832&#64;student.bham.ac.uk</li>
+                    </ul>
+                </li>
             </ul>
 
             <h2 className="text-secondary-2 mt-4 text-lg font-bold">
