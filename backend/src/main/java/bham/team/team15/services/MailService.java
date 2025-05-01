@@ -43,7 +43,7 @@ public class MailService {
             message.setText(content, isHtml);
             emailSender.send(mimeMessage);
         } catch (MailException | MessagingException e) {
-            LOG.warn("Email could not be sent to user '{}' from '{}'", to, FROM, e);
+            LOG.warn("Email could not be sent to user '{}'", to, e);
         }
     }
 
