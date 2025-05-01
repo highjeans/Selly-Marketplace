@@ -4,9 +4,11 @@ import ReviewList from '../../components/reviews/ReviewList/ReviewList';
 import { ReviewItemType } from '../../components/reviews/ReviewItem/ReviewItem';
 import ReviewForm from '../../components/reviews/ReviewsForm/ReviewForm';
 import { useParams, useNavigate } from 'react-router';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import env from '@/lib/env';
 import { AuthContext } from '../../providers/AuthProvider';
+
+
 
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
@@ -14,12 +16,20 @@ const ReviewsPage: React.FC = () => {
     const [showForm, setShowForm] = useState(false);
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+    const queryClient = useQueryClient();
+
 
     const navigate = useNavigate();
     const reviewRef = useRef<HTMLButtonElement>(null);
     const profileRef = useRef<HTMLButtonElement>(null);
 
     const canLeaveReview = currentUser?.id !== revieweeId;
+
+    const refreshAverageRating = () => {
+        queryClient.invalidateQueries({
+            queryKey: [`reviews/average-rating/${revieweeId}`],
+        });
+    };
 
     const queryProps = {
         queryKey: [`reviews/userdata/${revieweeId}`],
@@ -201,6 +211,7 @@ const ReviewsPage: React.FC = () => {
                         <ReviewList
                             reviewee={revieweeId}
                             displayName={results.data.displayName}
+                            onRefreshRating={refreshAverageRating}
                         />
                     </div>
                 </div>

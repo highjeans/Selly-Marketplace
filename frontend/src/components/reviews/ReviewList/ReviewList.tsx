@@ -6,15 +6,16 @@ import { useAuth } from '@/hooks/useAuth.ts';
 interface ReviewListProps {
     reviewee: string;
     displayName: string;
+    onRefreshRating: () => void;
 }
 
-const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
+const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName, onRefreshRating }) => {
     const { token } = useAuth();
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [showEmptyMessage, setShowEmptyMessage] = useState(false);
 
-    // ✅ Move fetchReviews to top level so it's reusable
+
     const fetchReviews = async () => {
         try {
             const response = await fetch(
@@ -62,7 +63,7 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 );
             }
 
-            window.location.reload();
+            fetchReviews();
         } catch (err) {
             console.error('Error deleting review:', err);
             setError('Failed to delete review.');
@@ -95,7 +96,8 @@ const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName }) => {
                 );
             }
 
-            window.location.reload();
+            fetchReviews();
+            onRefreshRating?.();
         } catch (err) {
             console.error('Error updating review:', err);
             setError('Failed to update review.');
