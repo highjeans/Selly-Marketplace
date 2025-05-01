@@ -11,14 +11,25 @@ public class ProfileDTO implements Serializable {
     private String bio;
     private byte[] profileImage;
     private String id;
+    private Double rating;
 
-    public ProfileDTO(String displayName, String contact, String paymentType, String bio, byte[] profileImage, String id) {
+    public Double getRating() {
+        return rating;
+    }
+
+    public void setRating(Double rating) {
+        this.rating = rating;
+    }
+
+    public ProfileDTO(String displayName, String contact, String paymentType, String bio, byte[] profileImage,
+            String id, Double rating) {
         this.displayName = displayName;
         this.contact = contact;
         this.paymentType = paymentType;
         this.bio = bio;
         this.profileImage = profileImage;
         this.id = id;
+        this.rating = rating;
     }
 
     public ProfileDTO(Profile profile) {
@@ -37,7 +48,6 @@ public class ProfileDTO implements Serializable {
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
     }
-
 
     public String getContact() {
         return contact;
