@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" lang="en">
+<head>
+    <title th:text="${title}">Account Activation (Selly Marketplace)</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+<body th:with="url=@{|${baseUrl}/signup/activate?token=${activationKey}|}">
+
+Hi <strong th:text="${name}">NAME</strong>, welcome to <strong>Selly Marketplace</strong>, we're excited to have you in the community!
+<br /> <br />
+Before you get involved in the student trading network, you need to click <a th:href="${url}">here</a> (or use the link below) to activate your account.
+<br /> <br />
+Happy Hunting! <br />
+- The Selly Marketplace team.
+<br /><br />
+Activation Link: <a th:href="${url}" th:text="${url}">ACTIVATION_URL</a>
+</body>
+
+</html>

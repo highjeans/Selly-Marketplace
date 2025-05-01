@@ -1,5 +1,6 @@
 package bham.team.team15.controllers;
 
+import bham.team.team15.services.MailService;
 import bham.team.team15.transfer.vms.auth.LoginVM;
 import bham.team.team15.transfer.vms.auth.ResetPasswordCallbackVM;
 import bham.team.team15.transfer.vms.auth.ResetPasswordVM;
@@ -40,14 +41,16 @@ public class UsersRouteController {
     private final JwtEncoder jwtEncoder;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final MailService mailService;
 
     public UsersRouteController(UserService userService, AuthenticationManagerBuilder authenticationManager,
-            JwtEncoder jwtEncoder, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+                                JwtEncoder jwtEncoder, UserRepository userRepository, PasswordEncoder passwordEncoder, MailService mailService) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtEncoder = jwtEncoder;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.mailService = mailService;
     }
 
     @SuppressWarnings("SameReturnValue")
@@ -125,8 +128,9 @@ public class UsersRouteController {
         }
 
         // TODO: Send activation Email
-        return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is
-                                                                                   // not functional
+//        return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is
+        mailService.sendActivationEmail(user.getFullName(), user.getEmail(), user.getActivationCode());
+        return ResponseEntity.noContent().build();
     }
 
     private String createToken(Authentication authentication) {
