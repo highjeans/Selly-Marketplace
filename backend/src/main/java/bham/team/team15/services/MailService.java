@@ -21,9 +21,6 @@ public class MailService {
     private final JavaMailSender emailSender;
     private final SpringTemplateEngine templateEngine;
 
-    @Value("${mail.from}")
-    private String FROM;
-
     @Value("${url}")
     private String URL;
 
@@ -42,7 +39,6 @@ public class MailService {
         try {
             MimeMessageHelper message = new MimeMessageHelper(mimeMessage, isMultipart, StandardCharsets.UTF_8.name());
             message.setTo(to);
-            message.setFrom(FROM);
             message.setSubject(subject);
             message.setText(content, isHtml);
             emailSender.send(mimeMessage);
@@ -63,7 +59,6 @@ public class MailService {
         context.setVariable("activationKey", activationKey);
         context.setVariable("title", subject);
         String content = templateEngine.process(templateName, context);
-        System.out.println(content);
         this.sendEmailSync(email, subject, content, false, true);
     }
 
