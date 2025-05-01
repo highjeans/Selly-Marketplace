@@ -9,12 +9,15 @@ interface ReviewListProps {
     onRefreshRating: () => void;
 }
 
-const ReviewList: React.FC<ReviewListProps> = ({ reviewee, displayName, onRefreshRating }) => {
+const ReviewList: React.FC<ReviewListProps> = ({
+    reviewee,
+    displayName,
+    onRefreshRating,
+}) => {
     const { token } = useAuth();
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [showEmptyMessage, setShowEmptyMessage] = useState(false);
-
 
     const fetchReviews = async () => {
         try {

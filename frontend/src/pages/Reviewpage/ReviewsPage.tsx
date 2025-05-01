@@ -8,8 +8,6 @@ import { useQuery, useQueryClient } from 'react-query';
 import env from '@/lib/env';
 import { AuthContext } from '../../providers/AuthProvider';
 
-
-
 const ReviewsPage: React.FC = () => {
     const { revieweeId } = useParams<'revieweeId'>();
     const [_reviews, setReviews] = useState<ReviewItemType[]>([]);
@@ -17,7 +15,6 @@ const ReviewsPage: React.FC = () => {
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const queryClient = useQueryClient();
-
 
     const navigate = useNavigate();
     const reviewRef = useRef<HTMLButtonElement>(null);
