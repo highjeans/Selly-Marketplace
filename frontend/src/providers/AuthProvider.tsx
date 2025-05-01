@@ -233,6 +233,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const logout = () => {
         setToken(null);
         setUser(null);
+        setPrivateKey(null);
         localStorage.removeItem('jwt');
     };
 
