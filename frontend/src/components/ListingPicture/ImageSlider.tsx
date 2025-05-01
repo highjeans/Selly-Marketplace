@@ -182,7 +182,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 }
                             }}
                         >
-                            <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronLeft className="chevron hc-thinbutton" />
                         </button>
                         <button
                             onClick={goRight}
@@ -195,7 +195,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 }
                             }}
                         >
-                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronRight className="chevron hc-thinbutton" />
                         </button>
                     </>
                 )}
@@ -289,7 +289,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 left: '0px',
                             }}
                         >
-                            <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronLeft className="chevron hc-thinbutton" />
                         </button>
                         <button
                             aria-label="Right"
@@ -301,7 +301,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 right: '0px',
                             }}
                         >
-                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronRight className="chevron hc-thinbutton" />
                         </button>
                     </>
                 )}

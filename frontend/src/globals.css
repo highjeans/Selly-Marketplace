@@ -47,6 +47,14 @@ html:has([data-theme='high-contrast']) {
             border-color: #ffffff;
             color: #ffffff;
         }
+
+        .hc-thinbutton {
+            fill: var(--color-primary-1);
+        }
+
+        .hc-thinbutton:hover * {
+            color: var(--color-yellow-1);
+        }
     }
 }
 

@@ -57,7 +57,7 @@ export default function NavButton() {
                         size={28}
                         strokeWidth={2}
                         // mt is to center it vertically
-                        className="text-secondary-2 overflow-show mt-2 cursor-pointer"
+                        className="text-secondary-2 overflow-show hc-thinbutton mt-2 cursor-pointer"
                         aria-label="notifications"
                     />
                 </PopoverButton>

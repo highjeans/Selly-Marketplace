@@ -23,7 +23,7 @@ function Messages({ count }: { count: number }) {
                 width={28}
                 height={28}
                 strokeWidth={2}
-                className="text-secondary-2"
+                className="text-secondary-2 hc-thinbutton"
             />
             {count > 0 && (
                 <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm">
@@ -170,7 +170,7 @@ function Nav() {
                                     <BadgeDollarSignIcon
                                         size={28}
                                         strokeWidth={2}
-                                        className="text-secondary-2 overflow-show cursor-pointer"
+                                        className="text-secondary-2 overflow-show hc-thinbutton cursor-pointer"
                                         aria-label="Offers"
                                     />
                                 </Link>
@@ -182,7 +182,7 @@ function Nav() {
                                         width={28}
                                         height={28}
                                         strokeWidth={2}
-                                        className="text-secondary-2"
+                                        className="text-secondary-2 hc-thinbutton"
                                         aria-label="Watchlist"
                                     />
                                 </Link>
