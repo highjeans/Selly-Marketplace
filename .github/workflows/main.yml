@@ -108,7 +108,7 @@ jobs:
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }} "
             mkdir -p ~/postgres/dev
             docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io
-            docker compose -f ~/team-project/dev.compose.yaml build
+            docker compose -f ~/team-project/dev.compose.yaml pull
             docker compose -f ~/team-project/dev.compose.yaml up -d
             docker system prune --force --filter 'until=24h'
           "
@@ -168,7 +168,7 @@ jobs:
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
             mkdir -p ~/postgres/prod
             docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io
-            docker compose -f ~/team-project/compose.yaml build
+            docker compose -f ~/team-project/compose.yaml pull
             docker compose -f ~/team-project/compose.yaml up -d
             docker system prune --force --filter 'until=24h'
           "
