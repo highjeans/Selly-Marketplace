@@ -7,13 +7,15 @@ interface ReviewListProps {
     reviewee: string;
     displayName: string;
     onRefreshRating: () => void;
+    onUpdateReviewCount: (newCount: number) => void;
 }
 
 const ReviewList: React.FC<ReviewListProps> = ({
-    reviewee,
-    displayName,
-    onRefreshRating,
-}) => {
+                                                   reviewee,
+                                                   displayName,
+                                                   onRefreshRating,
+                                                   onUpdateReviewCount
+                                               }) => {
     const { token } = useAuth();
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -31,6 +33,7 @@ const ReviewList: React.FC<ReviewListProps> = ({
             }
             const data: ReviewItemType[] = await response.json();
             setReviews(data);
+            onUpdateReviewCount(data.length);
         } catch (err) {
             console.error('Error fetching reviews:', err);
             setError('Failed to load reviews.');
@@ -134,3 +137,4 @@ const ReviewList: React.FC<ReviewListProps> = ({
 };
 
 export default ReviewList;
+

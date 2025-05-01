@@ -15,6 +15,7 @@ const ReviewsPage: React.FC = () => {
     const { user: currentUser } = useContext(AuthContext);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const queryClient = useQueryClient();
+    const [reviewCount, setReviewCount] = useState(0);
 
     const navigate = useNavigate();
     const reviewRef = useRef<HTMLButtonElement>(null);
@@ -27,6 +28,10 @@ const ReviewsPage: React.FC = () => {
             queryKey: [`reviews/average-rating/${revieweeId}`],
         });
     };
+
+    const updateReviewCount =(newCount : number) => {
+        setReviewCount(newCount);
+    }
 
     const queryProps = {
         queryKey: [`reviews/userdata/${revieweeId}`],
@@ -59,18 +64,6 @@ const ReviewsPage: React.FC = () => {
         string
     >(queryProps);
 
-    const reviewQuery = useQuery<ReviewItemType[], string>({
-        queryKey: ['reviews', revieweeId],
-        queryFn: async () => {
-            if (!revieweeId) throw new Error('No revieweeId provided!');
-            const res = await fetch(
-                `${env.VITE_API_URL}/reviews/reviewee/${revieweeId}`
-            );
-            if (!res.ok) throw new Error('Failed to fetch reviews');
-            return await res.json();
-        },
-        enabled: !!revieweeId,
-    });
 
     const averageRatingQuery = useQuery<
         { revieweeId: string; averageRating: number },
@@ -164,7 +157,7 @@ const ReviewsPage: React.FC = () => {
                     <div className="w-2/5 border-0">
                         <UserProfile
                             {...results.data}
-                            reviewCount={reviewQuery.data?.length || 0}
+                            reviewCount={reviewCount}
                             averageRating={
                                 averageRatingQuery.data?.averageRating || 0
                             }
@@ -209,6 +202,8 @@ const ReviewsPage: React.FC = () => {
                             reviewee={revieweeId}
                             displayName={results.data.displayName}
                             onRefreshRating={refreshAverageRating}
+                            onUpdateReviewCount={updateReviewCount}
+
                         />
                     </div>
                 </div>
@@ -218,3 +213,4 @@ const ReviewsPage: React.FC = () => {
 };
 
 export default ReviewsPage;
+
