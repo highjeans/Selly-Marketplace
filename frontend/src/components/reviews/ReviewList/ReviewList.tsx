@@ -11,11 +11,11 @@ interface ReviewListProps {
 }
 
 const ReviewList: React.FC<ReviewListProps> = ({
-                                                   reviewee,
-                                                   displayName,
-                                                   onRefreshRating,
-                                                   onUpdateReviewCount
-                                               }) => {
+    reviewee,
+    displayName,
+    onRefreshRating,
+    onUpdateReviewCount,
+}) => {
     const { token } = useAuth();
     const [reviews, setReviews] = useState<ReviewItemType[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -137,4 +137,3 @@ const ReviewList: React.FC<ReviewListProps> = ({
 };
 
 export default ReviewList;
-

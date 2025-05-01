@@ -29,9 +29,9 @@ const ReviewsPage: React.FC = () => {
         });
     };
 
-    const updateReviewCount =(newCount : number) => {
+    const updateReviewCount = (newCount: number) => {
         setReviewCount(newCount);
-    }
+    };
 
     const queryProps = {
         queryKey: [`reviews/userdata/${revieweeId}`],
@@ -63,7 +63,6 @@ const ReviewsPage: React.FC = () => {
         },
         string
     >(queryProps);
-
 
     const averageRatingQuery = useQuery<
         { revieweeId: string; averageRating: number },
@@ -203,7 +202,6 @@ const ReviewsPage: React.FC = () => {
                             displayName={results.data.displayName}
                             onRefreshRating={refreshAverageRating}
                             onUpdateReviewCount={updateReviewCount}
-
                         />
                     </div>
                 </div>
@@ -213,4 +211,3 @@ const ReviewsPage: React.FC = () => {
 };
 
 export default ReviewsPage;
-
