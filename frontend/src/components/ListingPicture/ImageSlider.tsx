@@ -3,6 +3,7 @@ import { CircleChevronLeft, CircleChevronRight } from 'lucide-react';
 import './ListingPicture.css';
 import { Button } from '@headlessui/react';
 import { useSwipeable } from 'react-swipeable';
+import { useTheme } from '@/hooks/useTheme';
 
 type ImageSliderProps = {
     images: string[];
@@ -21,6 +22,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
     const [onPhoneScreen, setOnPhoneScreen] = useState(false);
 
     const sizesRef = useRef<HTMLDivElement>(null);
+    const { mode: theme } = useTheme();
 
     useEffect(() => {
         if (!sizesRef.current) {
@@ -267,7 +269,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                     borderRadius: '8px',
                                     border:
                                         imageIndex === listingImageIndex
-                                            ? 'var(--color-secondary-1) solid 3px'
+                                            ? `${theme === 'normal' ? 'var(--color-secondary-1)' : '#ffffff'} solid 3px`
                                             : 'none',
                                     backgroundColor: 'var(--color-secondary-4)',
                                 }}
