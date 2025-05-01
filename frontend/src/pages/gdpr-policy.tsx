@@ -158,7 +158,8 @@ function GDPRPolicy() {
             </p>
             <ul className="text-secondary-1">
                 <li>
-                    <strong>Official Email</strong>: sellymarketplace@gmail.com
+                    <strong>Official Email</strong>:
+                    sellymarketplace@outlook.com
                 </li>
                 <li>
                     <strong>Team Members</strong>:
