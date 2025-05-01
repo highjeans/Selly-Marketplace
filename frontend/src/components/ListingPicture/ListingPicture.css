@@ -57,7 +57,7 @@
 }
 
 .imgInput:hover {
-    background-color: var(--color-primary-4);
+    opacity: 0.4;
 }
 
 .scrollable-area {

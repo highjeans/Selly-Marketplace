@@ -2,6 +2,8 @@ import './ListingPicture.css';
 import { CirclePlus } from 'lucide-react';
 import { CircleX } from 'lucide-react';
 import { Button } from '@headlessui/react';
+import { twMerge } from 'tailwind-merge';
+import { useTheme } from '@/hooks/useTheme';
 
 type ImageUploadProps = {
     addImage: (e: React.FormEvent<HTMLInputElement>) => void;
@@ -20,6 +22,7 @@ function ImageUpload({
     submitting,
     forEdit,
 }: ImageUploadProps) {
+    const { mode: theme } = useTheme();
     return (
         <div
             className={`relative ${forEdit ? 'mt-1' : 'm-1'} h-full w-full`}
@@ -81,7 +84,12 @@ function ImageUpload({
                         <input
                             disabled={submitting}
                             id={'picture ' + position}
-                            className="imgInput"
+                            className={twMerge(
+                                theme === 'high-contrast'
+                                    ? 'hover:!border-yellow-1 !opacity-100'
+                                    : '',
+                                'imgInput'
+                            )}
                             type="file"
                             accept="image/*"
                             onChange={addImage}
