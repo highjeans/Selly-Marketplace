@@ -169,6 +169,7 @@ public class UsersRouteController {
         User user = userRepository.findByEmail(resetPasswordVM.getEmail()).orElseThrow();
         user.setResetCode(java.util.UUID.randomUUID().toString());
         userRepository.save(user);
+        mailService.sendPasswordResetMail(user.getFullName(), user.getEmail(), user.getResetCode());
     }
 
     @PostMapping("/reset-password/activate")

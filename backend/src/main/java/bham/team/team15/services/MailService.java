@@ -69,11 +69,11 @@ public class MailService {
 
     @Async
     public void sendActivationEmail(String name, String email, String activationKey) {
-        this.sendEmailFromTemplateSync(name, email, activationKey, "activationEmail", "Selly Marketplace - Activation");
+        this.sendEmailFromTemplateSync(name, email, activationKey, "activationEmail", "Account Activation (Selly Marketplace)");
     }
 
     @Async
     public void sendPasswordResetMail(String name, String email, String activationKey) {
-        this.sendEmailFromTemplateSync(name, email, activationKey, "passwordResetEmail", "Selly Marketplace - Password Reset");
+        this.sendEmailFromTemplateSync(name, email, activationKey, "resetPasswordEmail", "Password Reset (Selly Marketplace)");
     }
 }
