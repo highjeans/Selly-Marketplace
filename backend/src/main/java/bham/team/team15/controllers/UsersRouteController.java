@@ -127,10 +127,8 @@ public class UsersRouteController {
             return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
         }
 
-        // TODO: Send activation Email
-//        return new ResponseEntity<>(user.getActivationCode(), HttpStatus.CREATED); // temporary while email service is
         mailService.sendActivationEmail(user.getFullName(), user.getEmail(), user.getActivationCode());
-        return ResponseEntity.noContent().build();
+        return new ResponseEntity<>("", HttpStatus.CREATED);
     }
 
     private String createToken(Authentication authentication) {
