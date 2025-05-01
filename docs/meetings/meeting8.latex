@@ -47,7 +47,7 @@
 
     \subsection{Conclusions from discussions:}
     \begin{itemize}
-        \item \textbf{Contribution option}: We have decided to go with equal catogorize as we feel that every team member has done their part and contributed an equal amount for their entities.
+        \item \textbf{Contribution option}: We have decided to go with equal contributions as we feel that every team member has done their part and contributed an equal amount for their entities.
         \item \textbf{Contribution criteria}: We have decided to weigh individual entity contributions the highest followed by technical contributions (e.g. tech stack setup, setting up VM as runner, etc)
         \begin{itemize}
             \item This is done so as to ensure rankings are more fair towards those unfamiliar with our techstack as it is different from jhipster therefore any extra work we have to do that would normally have been done by jhipster is weighed less
