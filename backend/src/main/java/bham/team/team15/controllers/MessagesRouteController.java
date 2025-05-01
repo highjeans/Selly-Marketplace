@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/messages")
@@ -33,21 +34,29 @@ public class MessagesRouteController {
 
     @GetMapping("/unread")
     public ResponseEntity<Integer> countUnreadMessages(Authentication authentication) {
-        User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+        Optional<User> optional = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
+        if (optional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        User user = optional.get();
         int unreadCount = messageService.countUnreadMessages(user);
         return ResponseEntity.ok(unreadCount);
     }
 
     @GetMapping("/latest")
-    public List<MessageListDTO> getAllLatestMessages(Authentication authentication) {
-        User user = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject()).orElseThrow();
+    public ResponseEntity<List<MessageListDTO>> getAllLatestMessages(Authentication authentication) {
+        Optional<User> optional = userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
+        if (optional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        User user = optional.get();
         List<MessageListDTO> messages = messageService.getLatestMessagePerSenderByReceiver(user);
         final int[] i = {-1};
-        return messages.stream().filter(message -> {
+        return ResponseEntity.ok(messages.stream().filter(message -> {
             i[0]++;
             if (i[0] == 0) return true;
             return messages.subList(0, i[0]).stream().noneMatch(m -> m.getSender().getId().equals(message.getReceiver().getId()) && m.getReceiver().getId().equals(message.getSender().getId()));
-        }).toList();
+        }).toList());
     }
 
     @GetMapping("/conversation")
