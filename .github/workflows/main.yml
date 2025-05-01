@@ -52,7 +52,7 @@ jobs:
         run: cd backend && ./mvnw test
 
   deploy-dev:
-    # if: ${{ github.ref_type == 'branch' && github.ref_name == 'dev' }}
+    if: ${{ github.ref_type == 'branch' && github.ref_name == 'dev' }}
     needs: [frontend-lint-and-test, backend-test]
     name: Deploy Development
     runs-on: self-hosted
