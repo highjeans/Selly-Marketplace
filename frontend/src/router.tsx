@@ -33,6 +33,7 @@ import GenKey from './pages/genkey';
 import KeyInput from './pages/key-input';
 import PrivateKeyRoute from './components/PrivateKeyRoute';
 import Watchlist from './pages/watchlist';
+import ForgotPasswordActivate from './pages/auth/forgot-password-activate';
 import Admin from './pages/admin';
 import Notifications from './pages/Notifications';
 import Offer from './pages/offers/Offer';
@@ -58,6 +59,10 @@ function Router() {
                         <Route
                             path="success"
                             element={<ForgotPasswordSuccess />}
+                        />
+                        <Route
+                            path="activate"
+                            element={<ForgotPasswordActivate />}
                         />
                     </Route>
 

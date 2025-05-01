@@ -59,7 +59,7 @@ export function SignUp() {
         );
 
         if (res.success) {
-            navigate('/signup/success?token=' + res.data?.activationToken);
+            navigate('/signup/success');
         } else {
             setError('root', {
                 type: 'manual',
