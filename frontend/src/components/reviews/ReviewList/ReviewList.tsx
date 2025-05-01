@@ -70,6 +70,8 @@ const ReviewList: React.FC<ReviewListProps> = ({
             }
 
             fetchReviews();
+            onRefreshRating?.();
+
         } catch (err) {
             console.error('Error deleting review:', err);
             setError('Failed to delete review.');
