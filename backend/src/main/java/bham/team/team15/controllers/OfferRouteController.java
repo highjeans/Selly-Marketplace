@@ -247,9 +247,9 @@ public class OfferRouteController {
             listing = listingOptional.get();
         }
 
-        // check that user hasn't already got an active offer for the same price
-        long sameOffers = this.offerRepository.countOfferByUserAndListingAndPriceAndState(user, listing,
-                offerVM.getPrice(), Offer.OfferState.PENDING);
+        // check that user hasn't already got an active offer for the same price and payment method
+        long sameOffers = this.offerRepository.countOfferByUserAndListingAndPriceAndStateAndPaymentMethod(user, listing,
+                offerVM.getPrice(), Offer.OfferState.PENDING, offerVM.getPaymentMethod());
         if (sameOffers > 0) {
             return ResponseEntity.badRequest().body("You already have an active offer of the same price!");
         }
@@ -345,14 +345,15 @@ public class OfferRouteController {
         }
 
         // finally accept
-        final ResponseEntity<String> outcome = offerService.acceptOffer(userid, offer);
+        final var outcome = offerService.acceptOffer(userid, offer);
 
-        if (outcome.getStatusCode().is2xxSuccessful()) {
+        if (outcome.getFirst().getStatusCode().is2xxSuccessful()) {
             var listing = offer.getListing();
-            // TODO: set sold
-            // listing.setSold(true);
+            listing.setSold(true);
             listingRepository.save(listing);
-
+            // Send a notification to the users with pending offers that the listing has
+            // ended
+            nService.notifyUsers(outcome.getSecond(), "Listing \"" + listing.getTitle() + "\" ended", "");
             // send a notification informing user that it has been accepted
             nService.notifyUser(
                     offer.getUser(), listingUser.getFullName() + " accepted your offer!", listingUser.getFullName()
@@ -362,7 +363,7 @@ public class OfferRouteController {
 
         }
 
-        return outcome;
+        return outcome.getFirst();
     }
 
     @PostMapping("/decline/{offerid}")

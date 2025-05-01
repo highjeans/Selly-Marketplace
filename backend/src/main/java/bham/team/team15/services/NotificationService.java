@@ -46,6 +46,18 @@ public class NotificationService {
     }
 
     @Transactional
+    public boolean notifyUsers(List<User> users, String title, String body, Notification.Button button) {
+        return this.repository.saveAll(users.stream()
+                .map((user) -> new Notification(user, title, body, Optional.of(button))).toList()) != null;
+    }
+
+    @Transactional
+    public boolean notifyUsers(List<User> users, String title, String body) {
+        return this.repository.saveAll(
+                users.stream().map((user) -> new Notification(user, title, body, Optional.empty())).toList()) != null;
+    }
+
+    @Transactional
     public boolean markAsRead(UUID id) {
         return (this.repository.markRead(id) > 0);
     }

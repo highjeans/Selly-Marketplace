@@ -4,7 +4,9 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 
 import bham.team.team15.entities.User;
+import bham.team.team15.utils.PaymentMethod;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -60,4 +62,10 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
     long countOfferByUserAndListingAndMadeAtAfter(User user, Listing listing, Date madeAt);
 
     long countOfferByUserAndListingAndPriceAndState(User user, Listing listing, double price, OfferState state);
+
+    List<Offer> getOffersByListingAndState(Listing listing, OfferState state);
+
+    List<Offer> getOffersByListingAndStateAndUserNot(Listing listing, OfferState state, User user);
+
+    long countOfferByUserAndListingAndPriceAndStateAndPaymentMethod(User user, Listing listing, @Positive double price, OfferState state, PaymentMethod paymentMethod);
 }
