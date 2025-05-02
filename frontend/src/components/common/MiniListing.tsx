@@ -19,6 +19,7 @@ import PlaceHolderImage from './PlaceHolderImage';
 import { BookmarkMinus, Coins } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import Avatar from './Avatar';
 
 type MiniListingProps =
     | { type: 'offer'; offer: OfferCardDTO }
@@ -287,34 +288,18 @@ const UserInfo: React.FC<{
         },
     });
 
-    const iconsSize = 'h-5 w-5';
+    const iconsSize = 'h-5 w-5 text-xs';
     const items = [
         <Link
             className="group decoration-secondary-1 flex flex-row items-center justify-center gap-1 decoration-2"
             to={`/profile/${makerId}`}
         >
-            <Image
-                src={
-                    data && `data:${data.imageType};base64,${data.profileImage}`
-                }
-                // TODO: Fix icon refreshing on focus for some odd reason
-                fallback={
-                    <div
-                        className={
-                            'bg-primary-1 text-primary-4 flex items-center justify-center rounded-full ' +
-                            iconsSize
-                        }
-                        style={{ fontSize: 11 }}
-                    >
-                        {isLoggedIn()
-                            ? data?.displayName.toUpperCase()[0] || '?'
-                            : '?'}
-                    </div>
-                }
-                forceFallback={!isLoggedIn()}
-                className={twMerge(iconsSize, 'rounded-full')}
+            <Avatar
+                className={iconsSize}
+                data={data?.profileImage || null}
+                name={data?.displayName}
                 alt="Profile picture of the listing's owner"
-                key={makerId}
+                imageType={data?.imageType}
             />
             <p className="text-secondary-1 line-clamp-1 font-semibold decoration-2 group-hover:underline">
                 {data?.displayName || 'Anonymous'}

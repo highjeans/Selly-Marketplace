@@ -30,7 +30,7 @@ function Messages({ count }: { count: number }) {
                 width={28}
                 height={28}
                 strokeWidth={2}
-                className="text-secondary-2"
+                className="text-secondary-2 hc-thinbutton"
             />
             {count > 0 && (
                 <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm">
@@ -178,13 +178,13 @@ function Nav() {
                                         <BadgeDollarSignIcon
                                             size={28}
                                             strokeWidth={2}
-                                            className="text-secondary-2 overflow-show mt-1 cursor-pointer"
+                                            className="text-secondary-2 overflow-show hc-thinbutton mt-1 cursor-pointer"
                                             aria-label="Offers"
                                         />
                                     </PopoverButton>
                                     <PopoverPanel
                                         anchor="bottom"
-                                        className="bg-secondary-5 mt-1 flex flex-col rounded-xl px-4 py-2 drop-shadow-xl"
+                                        className="bg-secondary-5 mt-1 flex flex-col rounded-xl border-(length:--border-hc) px-4 py-2 drop-shadow-xl"
                                     >
                                         {({ close }) => {
                                             return (
@@ -220,7 +220,7 @@ function Nav() {
                                         width={28}
                                         height={28}
                                         strokeWidth={2}
-                                        className="text-secondary-2"
+                                        className="text-secondary-2 hc-thinbutton"
                                         aria-label="Watchlist"
                                     />
                                 </Link>
@@ -232,8 +232,9 @@ function Nav() {
                                 </Link>
                                 <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
-                                        data={me?.profileImage || null}
-                                        name={me?.displayName || '?'}
+                                        data={me?.profileImage}
+                                        name={me?.displayName}
+                                        alt="Your profile picture"
                                     />
                                 </Link>
                             </>

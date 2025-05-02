@@ -22,6 +22,7 @@ import { useQuery, useQueryClient } from 'react-query';
 import { Navigate, useSearchParams } from 'react-router';
 import { twMerge } from 'tailwind-merge';
 import { zPassword } from './auth/signup';
+import Avatar from '@/components/common/Avatar';
 
 function CreateUserModal({
     isOpen,
@@ -255,11 +256,9 @@ function EditUserModal({
                                 <Label className="text-secondary-1">
                                     Profile Picture
                                 </Label>
-                                <img
-                                    src={
-                                        'data:image/png;base64,' +
-                                        user.profile.profileImage
-                                    }
+                                <Avatar
+                                    data={user.profile.profileImage}
+                                    name={user.profile.displayName}
                                     alt="Profile"
                                     className="h-24 w-24 rounded-full object-cover"
                                 />
