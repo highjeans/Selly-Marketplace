@@ -135,7 +135,7 @@ export default function MessageView({
             <div className="text-secondary-1 bg-primary-4 absolute top-0 right-0 left-0 z-20 rounded-t-xl border-b px-2 py-1 md:rounded-l-none">
                 You're chatting with {name}
             </div>
-            <div className="hide-scrollbar flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll px-4 pt-15">
+            <div className="flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll px-4 pt-15">
                 {data.map((message, index) => (
                     <SingleMessage
                         key={index}
