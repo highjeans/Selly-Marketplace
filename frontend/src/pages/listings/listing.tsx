@@ -288,7 +288,7 @@ export function Listing() {
             }
 
             <div className="flex flex-row flex-wrap gap-8">
-                <div className="flex min-w-[400px] flex-grow basis-0 flex-col gap-2">
+                <div className="flex min-w-[300px] flex-grow basis-0 flex-col gap-2">
                     <Pictures listingId={listingId} isAuthor={isAuthor} />
                     {/*<div className="hidden flex-col gap-2 sm:flex">
                     <h2 className="text-secondary-1 text-lg font-bold">
@@ -312,7 +312,7 @@ export function Listing() {
                     </div>
                 </div>*/}
                 </div>
-                <div className="flex w-full min-w-[400px] flex-grow basis-30 flex-col gap-4">
+                <div className="flex w-full min-w-[300px] flex-grow basis-30 flex-col gap-4">
                     <div className="flex flex-col">
                         <div className="justify-bewteen mb-1 flex flex-row items-center gap-2">
                             <h1 className="text-secondary-1 mr-auto text-xl font-bold">
