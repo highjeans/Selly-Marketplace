@@ -230,7 +230,11 @@ const Thumbnail = React.forwardRef<HTMLDivElement, { pubId: string }>(
         const Contents = () => {
             switch (status) {
                 case 'loading':
-                    return <Loading className="bg-secondary-5" />;
+                    return (
+                        <Loading
+                            className={twMerge('bg-secondary-5', imageStyle)}
+                        />
+                    );
                 case 'error':
                     return <NoData />;
                 default:
@@ -251,7 +255,7 @@ const Thumbnail = React.forwardRef<HTMLDivElement, { pubId: string }>(
 );
 
 const NoData = () => (
-    <PlaceHolderImage className={'bg-secondary-5 ' + imageStyle} />
+    <PlaceHolderImage className={twMerge('bg-secondary-5', imageStyle)} />
 );
 
 const ImageBG = ({ data, pubid }: { data: string; pubid: string }) => (
