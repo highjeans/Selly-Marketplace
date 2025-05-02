@@ -27,6 +27,11 @@ const SignUpFormData = z
         confirmPassword: zPassword,
         secret: z.string(),
     })
+    .refine((data) => data.email.endsWith('@student.bham.ac.uk'), {
+        path: ['email'],
+        message:
+            'You must use a University of Birmingham student email address.',
+    })
     .refine((data) => data.password === data.confirmPassword, {
         path: ['confirmPassword'],
         message: 'Passwords do not match',
