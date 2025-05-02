@@ -39,8 +39,8 @@ const ExpandingText: React.FC<ExpandingTextProps> = ({
     return (
         <Button
             className={twMerge(
-                'text-secondary-4 relative h-fit w-fit cursor-pointer rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out select-text hover:backdrop-brightness-90 disabled:cursor-text' +
-                    (shouldClamp ? '' : 'pointer-events-none'),
+                'text-secondary-4 relative h-fit w-fit cursor-pointer rounded-md bg-transparent text-left text-sm transition-all duration-200 ease-in-out select-text hover:backdrop-brightness-90 disabled:cursor-text',
+                !shouldClamp && 'pointer-events-none',
                 className
             )}
             onClick={(_) => setClamped((c) => !c)}
