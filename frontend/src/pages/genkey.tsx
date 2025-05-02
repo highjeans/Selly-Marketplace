@@ -5,16 +5,27 @@ import { db, encryptPrivateKey, importKeyWithoutSalt } from '@/lib/util';
 import { CheckIcon, KeyRound, RotateCcw } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { twMerge } from 'tailwind-merge';
 
 export default function GenKey() {
     const auth = useAuth();
-    if (auth.privateKey) return <Navigate to="/messages" />;
-    return <GenKeyPage />;
+    const [params, setParams] = useSearchParams();
+    if (params.get('userId')?.trim() === '') setParams({});
+    console.log(params.get('userId'));
+    if (auth.privateKey)
+        return (
+            <Navigate
+                to={
+                    '/messages' +
+                    (params.has('userId') ? '/' + params.get('userId')! : '')
+                }
+            />
+        );
+    return <GenKeyPage userId={params.get('userId')} />;
 }
 
-const GenKeyPage: React.FC = () => {
+const GenKeyPage: React.FC<{ userId: string | null }> = ({ userId }) => {
     const [publicKey, setPublicKey] = useState<string>('');
     const [privateKey, setPrivateKey] = useState<string>('');
     const { user, token } = useAuth();
@@ -65,7 +76,7 @@ const GenKeyPage: React.FC = () => {
             body: publicKey,
         });
         if (!res.ok) {
-            navigate('/key-input');
+            navigate('/key-input' + (userId ? `?userId=${userId}` : ''));
             return;
         }
         const { key, salt } = await importKeyWithoutSalt();
@@ -78,7 +89,8 @@ const GenKeyPage: React.FC = () => {
                 privateKey
             ),
         });
-        window.location.href = env.VITE_PUBLIC_URL + '/messages'; // Reload the page to load and verify the saved private key
+        window.location.href =
+            env.VITE_PUBLIC_URL + '/messages' + (userId ? `/${userId}` : ''); // Reload the page to load and verify the saved private key
     }
 
     useEffect(() => {
@@ -87,7 +99,7 @@ const GenKeyPage: React.FC = () => {
                 env.VITE_API_URL + '/users/publicKey?id=' + user?.id
             );
             if (pubKeyRes.ok && (await pubKeyRes.text()).trim().length !== 0) {
-                navigate('/key-input');
+                navigate('/key-input' + (userId ? `?userId=${userId}` : ''));
             }
         })();
     }, [user]);
