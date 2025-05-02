@@ -104,16 +104,22 @@ function NewListing() {
                                 <Label htmlFor="askingPrice">
                                     Asking Price
                                 </Label>
-                                <Input
-                                    id="askingPrice"
-                                    type="number"
-                                    step="0.01"
-                                    placeholder="Asking Price"
-                                    disabled={isSubmitting}
-                                    {...register('askingPrice', {
-                                        valueAsNumber: true,
-                                    })}
-                                />
+                                <div className="relative">
+                                    <span className="text-secondary-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm">
+                                        £
+                                    </span>
+                                    <Input
+                                        id="askingPrice"
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="Asking Price"
+                                        disabled={isSubmitting}
+                                        className="pl-6"
+                                        {...register('askingPrice', {
+                                            valueAsNumber: true,
+                                        })}
+                                    />
+                                </div>
                                 {errors.askingPrice && (
                                     <p className="text-red-1 text-sm">
                                         {errors.askingPrice.message}

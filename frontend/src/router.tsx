@@ -29,7 +29,12 @@ import EmptyMessage from '@/pages/messages/empty';
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
+import GenKey from './pages/genkey';
+import KeyInput from './pages/key-input';
+import PrivateKeyRoute from './components/PrivateKeyRoute';
 import Watchlist from './pages/watchlist';
+import ForgotPasswordActivate from './pages/auth/forgot-password-activate';
+import Admin from './pages/admin';
 import Notifications from './pages/Notifications';
 import Offer from './pages/offers/Offer';
 
@@ -54,6 +59,10 @@ function Router() {
                         <Route
                             path="success"
                             element={<ForgotPasswordSuccess />}
+                        />
+                        <Route
+                            path="activate"
+                            element={<ForgotPasswordActivate />}
                         />
                     </Route>
 
@@ -80,7 +89,6 @@ function Router() {
                             }
                         />
                     </Route>
-                    {/* TODO: improve before m3 */}
                     <Route element={<ProtectedRoute />}>
                         <Route
                             path="offers"
@@ -113,11 +121,27 @@ function Router() {
                     {/* Offers }}} */}
 
                     <Route element={<ProtectedRoute />}>
+                        <Route path="gen-key" element={<GenKey />} />
+                        <Route path="key-input" element={<KeyInput />} />
+                        <Route element={<PrivateKeyRoute />}>
+                            <Route path="messages" element={<MessagesLayout />}>
+                                <Route path="new" element={<NewMessage />} />
+                                <Route
+                                    path=":recepientId"
+                                    element={<MessagesLayout />}
+                                />
+                                <Route index element={<EmptyMessage />} />
+                            </Route>
+                        </Route>
+                    </Route>
+
+                    <Route element={<ProtectedRoute />}>
                         <Route
                             path="notifications"
                             element={<Notifications />}
                         />
                     </Route>
+
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
 
@@ -159,17 +183,12 @@ function Router() {
                             <Route path=":profileId" element={<Profile />} />
                         </Route>
                     </Route>
+
+                    <Route path="admin" element={<Admin />} />
+
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
-                        <Route path="messages" element={<MessagesLayout />}>
-                            <Route path="new" element={<NewMessage />} />
-                            <Route
-                                path=":recepientId"
-                                element={<MessagesLayout />}
-                            />
-                            <Route index element={<EmptyMessage />} />
-                        </Route>
                     </Route>
 
                     <Route element={<ProtectedRoute />}>

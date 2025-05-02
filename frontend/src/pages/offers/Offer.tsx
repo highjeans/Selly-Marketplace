@@ -33,11 +33,18 @@ export default function Offer() {
     }
 
     if (error) {
-        return error instanceof HttpError ? (
-            <>Error code: {error.code}</>
-        ) : (
-            <>an error occurred</>
-        );
+        if (error instanceof HttpError) {
+            if (error.code === 404) {
+                return (
+                    <p className="text-secondary-1 text-lg">
+                        Offer not found or expired
+                    </p>
+                );
+            }
+            return <>Error code: {error.code}</>;
+        } else {
+            <>an error occurred</>;
+        }
     }
     return data ? toMiniListing(data) : <></>;
 }

@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { CircleX } from 'lucide-react';
 import { Button } from '@headlessui/react';
+import { useTheme } from '@/hooks/useTheme';
 
 type ImageProps = {
     id: number;
@@ -22,6 +23,7 @@ export function SortableImage({
     const { attributes, listeners, setNodeRef, transform, transition } =
         useSortable({ id: id });
 
+    const { mode: theme } = useTheme();
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
@@ -77,8 +79,10 @@ export function SortableImage({
                 <div
                     className="rectangle static items-center overflow-hidden"
                     style={{
-                        backgroundColor: '#efdebd',
+                        backgroundColor: 'var(--color-primary-5)',
                         touchAction: 'none',
+                        outlineColor:
+                            theme === 'high-contrast' ? '#ffffff' : undefined,
                     }}
                 >
                     <img

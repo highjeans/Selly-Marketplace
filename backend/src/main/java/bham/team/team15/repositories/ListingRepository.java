@@ -32,5 +32,5 @@ public interface ListingRepository extends CrudRepository<Listing, UUID> {
     Page<Listing> findByIsSoldFalse(Pageable pageable);
 
     @SuppressWarnings("SpringDataRepositoryMethodParametersInspection")
-    Page<Listing> findByWatchedBy(@NonNull User watchedBy, Pageable pageable);
+    Page<Listing> findByWatchedByAndIsSoldFalse(@NonNull User watchedBy, Pageable pageable);
 }

@@ -1,5 +1,4 @@
 import Button from '@/components/common/Button';
-import Image from '@/components/common/Image';
 import { Loading } from '@/components/common/Loading';
 import { TagsViewer } from '@/components/Tagging';
 import { useAuth } from '@/hooks/useAuth';
@@ -21,6 +20,7 @@ import { PublicListing } from '@/lib/types/Listing';
 import { twMerge } from 'tailwind-merge';
 import { useState } from 'react';
 import NewOfferDialogue from '@/components/offers/NewOfferDialogue';
+import Avatar from '@/components/common/Avatar';
 
 type PublicListingPictures = {
     picture: Blob;
@@ -373,27 +373,19 @@ export function Listing() {
                                 navigate('/profile/' + data.authorId);
                         }}
                     >
-                        <Image
-                            src={'data:image/png;base64,' + data.authorAvatar}
-                            fallback={
-                                <div className="bg-primary-1 text-primary-4 flex h-10 w-10 items-center justify-center rounded-full">
-                                    {isLoggedIn() && data.authorName!.length > 0
-                                        ? data.authorName![0].toUpperCase()
-                                        : '?'}
-                                </div>
-                            }
-                            className="h-10 w-10 cursor-pointer rounded-full"
-                            onClick={() =>
-                                navigate(`/profile/${data!.authorId}`)
-                            }
-                            alt="Author's profile picture"
+                        <Avatar
+                            data={data.authorAvatar}
+                            name={data.authorName || undefined}
+                            alt="Author' s profile picture"
                         />
                         <div className="flex flex-col">
                             <span className="text-secondary-1 text-sm font-semibold">
                                 {data.authorName || 'Anonymous'}
                             </span>
                             <span className="text-secondary-2 text-xs">
-                                99% positive feedback
+                                {data.authorRating && data.authorRating != -1
+                                    ? `${((data.authorRating / 5) * 100).toFixed()}% positive reviews`
+                                    : 'No rating yet'}
                             </span>
                         </div>
                     </div>

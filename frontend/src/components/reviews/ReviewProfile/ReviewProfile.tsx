@@ -1,5 +1,5 @@
 import React from 'react';
-import fallbackImage from './fallback-img.jpg';
+import Avatar from '@/components/common/Avatar';
 
 const ReviewProfile: React.FC<{
     profileId: string;
@@ -12,14 +12,11 @@ const ReviewProfile: React.FC<{
 }> = ({ displayName, profileImage, reviewCount, averageRating }) => {
     return (
         <div style={{ padding: '1rem', width: '200px' }}>
-            <img
-                className="border-secondary-2 h-40 w-40 cursor-pointer rounded-full border-4 object-cover shadow-md"
-                src={'data:image/png;base64,' + profileImage}
-                alt="Profile picture"
-                onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = fallbackImage;
-                }}
+            <Avatar
+                data={profileImage}
+                alt="Profile Picture"
+                name={displayName}
+                className="border-secondary-2 h-40 w-40 cursor-pointer rounded-full border-4 object-cover text-7xl shadow-md"
             />
             <p className="font-dm-sans text-secondary-1 mt-[10px] content-center">
                 {displayName}

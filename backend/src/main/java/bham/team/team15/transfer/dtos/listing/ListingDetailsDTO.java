@@ -11,15 +11,17 @@ public class ListingDetailsDTO extends ListingDTO {
     private UUID authorId;
     private String authorName;
     private byte[] authorAvatar;
+    private double authorRating;
 
     public ListingDetailsDTO() {}
 
-    public ListingDetailsDTO(Listing listing, User author) {
+    public ListingDetailsDTO(Listing listing, User author, double authorRating) {
         super(listing);
         this.publicId = listing.getPublicId();
         this.authorId = author.getId();
         this.authorName = author.getProfile().getDisplayName();
         this.authorAvatar = author.getProfile().getProfileImage();
+        this.authorRating = authorRating;
     }
 
     public String getPublicId() {
@@ -48,5 +50,13 @@ public class ListingDetailsDTO extends ListingDTO {
 
     public void setAuthorAvatar(byte[] authorAvatar) {
         this.authorAvatar = authorAvatar;
+    }
+
+    public double getAuthorRating() {
+        return authorRating;
+    }
+
+    public void setAuthorRating(double authorRating) {
+        this.authorRating = authorRating;
     }
 }

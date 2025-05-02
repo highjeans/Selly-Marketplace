@@ -3,6 +3,7 @@ import { CircleChevronLeft, CircleChevronRight } from 'lucide-react';
 import './ListingPicture.css';
 import { Button } from '@headlessui/react';
 import { useSwipeable } from 'react-swipeable';
+import { useTheme } from '@/hooks/useTheme';
 
 type ImageSliderProps = {
     images: string[];
@@ -21,6 +22,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
     const [onPhoneScreen, setOnPhoneScreen] = useState(false);
 
     const sizesRef = useRef<HTMLDivElement>(null);
+    const { mode: theme } = useTheme();
 
     useEffect(() => {
         if (!sizesRef.current) {
@@ -146,7 +148,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                     height: mainImgHeight,
                     display: 'flex',
                     justifyContent: 'center',
-                    backgroundColor: '#cbbeac',
+                    backgroundColor: 'var(--color-secondary-4)',
                     marginBottom: `${pictureMargins}rem`,
                     borderRadius: '20px',
                     overflow: 'hidden',
@@ -182,7 +184,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 }
                             }}
                         >
-                            <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronLeft className="chevron hc-thinbutton" />
                         </button>
                         <button
                             onClick={goRight}
@@ -195,7 +197,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 }
                             }}
                         >
-                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronRight className="chevron hc-thinbutton" />
                         </button>
                     </>
                 )}
@@ -267,9 +269,9 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                     borderRadius: '8px',
                                     border:
                                         imageIndex === listingImageIndex
-                                            ? '#1d1d1d solid 3px'
+                                            ? `${theme === 'normal' ? 'var(--color-secondary-1)' : '#ffffff'} solid 3px`
                                             : 'none',
-                                    backgroundColor: '#cbbeac',
+                                    backgroundColor: 'var(--color-secondary-4)',
                                 }}
                             />
                         </Button>
@@ -289,7 +291,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 left: '0px',
                             }}
                         >
-                            <CircleChevronLeft className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronLeft className="chevron hc-thinbutton" />
                         </button>
                         <button
                             aria-label="Right"
@@ -301,7 +303,7 @@ export function ImageSlider({ images }: ImageSliderProps) {
                                 right: '0px',
                             }}
                         >
-                            <CircleChevronRight className="chevron fill-light-gray-1 hover:fill-secondary-4" />
+                            <CircleChevronRight className="chevron hc-thinbutton" />
                         </button>
                     </>
                 )}

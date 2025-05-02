@@ -234,10 +234,10 @@ const Profile = () => {
                                     }
                                 />
                             ) : (
-                                <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full bg-gray-600 text-7xl shadow-lg">
+                                <div className="text-primary-4 bg-primary-1 flex h-50 w-50 items-center justify-center rounded-full border-(length:--border-hc) bg-gray-600 text-7xl shadow-lg">
                                     {userData.displayName
                                         ?.charAt(0)
-                                        .toUpperCase() || 'U'}
+                                        .toUpperCase() || '?'}
                                 </div>
                             )}
                         </div>
