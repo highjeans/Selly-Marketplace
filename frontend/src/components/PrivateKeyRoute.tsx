@@ -3,7 +3,8 @@ import { Navigate, Outlet } from 'react-router';
 
 function PrivateKeyRoute() {
     const auth = useAuth();
-    if (!auth.token || !auth.privateKey) return <Navigate to="/key-input" />;
+    if (!auth.token) return <Navigate to="/login" />;
+    if (!auth.privateKey) return <Navigate to="/key-input" />;
     return <Outlet />;
 }
 
