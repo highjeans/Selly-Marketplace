@@ -60,7 +60,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
 
     return (
         <form className="reviewItemForm" onSubmit={handleSave}>
-            <div className="my-[5px] rounded-[5px] border border-[#634836] bg-[rgba(161,123,68,0.8)] p-[15px] text-[#4d4642]">
+            <div className="bg-gold-2 my-[5px] rounded-[5px] border border-[#634836] p-[15px] text-[#4d4642]">
                 <div className="flex items-center justify-between">
                     <p className="text-secondary-1 m-[2px] font-sans">
                         {review.reviewer}
@@ -103,7 +103,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                         <Input
                             type="number"
                             ref={starRatingRef}
-                            className="text-secondary-1 m-[2px] p-0 p-1 font-sans text-[0.8rem] break-words"
+                            className="text-secondary-1 m-[2px] p-1 font-sans text-[0.8rem] break-words"
                             value={editedRating}
                             onChange={(e) =>
                                 setEditedRating(Number(e.target.value))
@@ -123,7 +123,7 @@ const ReviewItem: React.FC<ReviewItemProps> = ({
                             required
                         />
                         <Input
-                            className="text-secondary-1 m-[2px] p-0 p-1 font-sans text-[0.8rem] break-words"
+                            className="text-secondary-1 m-[2px] p-1 font-sans text-[0.8rem] break-words"
                             ref={commentRef}
                             value={editedText}
                             onChange={(e) => setEditedText(e.target.value)}
