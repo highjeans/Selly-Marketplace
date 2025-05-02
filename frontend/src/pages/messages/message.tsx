@@ -42,6 +42,7 @@ export default function MessageView({
         return {
             queryKey: ['conversation' + user?.id + recepientId],
             queryFn: async () => {
+                setErrorMsg(null);
                 const keyRes = await fetch(
                     `${env.VITE_API_URL}/users/publicKey?id=${recepientId}`
                 );
