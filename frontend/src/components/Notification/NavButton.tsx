@@ -63,7 +63,7 @@ export default function NavButton() {
                 </PopoverButton>
                 <PopoverPanel
                     anchor="bottom"
-                    className="bg-secondary-5 mt-1 flex w-75 flex-col rounded-xl p-2 drop-shadow-xl"
+                    className="bg-secondary-5 mt-1 flex h-100 w-75 flex-col rounded-xl p-2 drop-shadow-xl"
                 >
                     {({ close }) => {
                         if (nIsLoading) {
