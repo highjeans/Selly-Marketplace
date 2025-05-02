@@ -24,7 +24,7 @@
                 cd frontend
                 bun install
                 cd ../backend
-                ./mvnw clean install
+                ./mvnw clean dependency:resolve
               '')
             ];
 
@@ -36,6 +36,8 @@
 
             VITE_API_URL = "http://localhost:8080";
             VITE_PUBLIC_URL = "http://localhost:5173";
+            MAIL_USERNAME = "";
+            MAIL_PASSWORD = "";
             DEV_ENV_LOADED = "You have successfully loaded into the dev environment!";
           };
       });

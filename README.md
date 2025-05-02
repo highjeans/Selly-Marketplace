@@ -98,9 +98,9 @@ You have successfully loaded into the dev environment! # if you don't see this o
 
 If the dev environment does not load then you may have forgotten to add your shell hook.
 
-### Build programs
+### Install Dependencies
 
-After entering the dev shell you can build the front end and backend sequentially by running the init script (available inside flake.nix)
+After entering the dev shell you can ensure the project's dependencies are installed (through bun/maven) by running the init script (available inside flake.nix)
 
 ```sh
 % init
@@ -121,6 +121,13 @@ cd backend/
 This exposes the API on port `8080` with CORS protections disabled.
 The backend must be re-started for any changes to take effect.
 
+The `MAIL_` environment variables are used to provide email information to the
+app. If you wish to test the account activation or password reset services
+please provide a username and password as follows:
+```sh
+MAIL_USERNAME="myemail@addre.ss" MAIL_PASSWORD="myemailpassword" ./mvnw spring-boot:run
+```
+
 ## Frontend
 
 To start the frontend run the Bun command (installed by the nix development shell) in the frontend directory:
@@ -132,7 +139,7 @@ bun run dev
 This hosts the frontend on port `5173` and can be accessed from your web browser.
 
 In order to access the frontend on a different device (eg: for mobile testing) you will need to host it on your local IP:
-```
+```sh
 cd frontend/
 VITE_API_URL="http://LOCALIP:8080" VITE_PUBLIC_URL="http://LOCALIP:5173" bun run dev --host
 ```
