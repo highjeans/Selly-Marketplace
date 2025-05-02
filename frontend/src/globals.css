@@ -18,6 +18,8 @@
     --color-red-1: #e65747;
     --color-blue-1: #6a8d9b;
     --color-light-gray-1: #f0f0f0;
+    --color-gold-1: #ffd700;
+    --color-gold-2: #b19161;
     --border-hc: 0;
 }
 
@@ -41,6 +43,8 @@ html:has([data-theme='high-contrast']) {
         --color-red-1: #ff0000;
         --color-blue-1: #0000ff;
         --color-light-gray-1: #ffffff;
+        --color-gold-1: #0000ff;
+        --color-gold-2: #000000;
         --border-hc: 1px;
 
         * {

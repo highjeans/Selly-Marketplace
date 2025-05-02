@@ -8,6 +8,7 @@ import env from '@/lib/env';
 import { Pencil, Send, Trash2 } from 'lucide-react';
 
 import { Loading } from '@/components/common/Loading';
+import Rating from '@/components/common/Rating';
 
 const Profile = () => {
     const { token, logout, user } = useAuth();
@@ -23,6 +24,7 @@ const Profile = () => {
         bio: '',
         profileImage: '' as string | null,
         id: '' as string,
+        rating: 0,
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -288,12 +290,15 @@ const Profile = () => {
                     <div className="mt-6 ml-0 flex-1 md:mt-0 md:ml-6">
                         <div className="flex w-full flex-wrap items-center justify-between">
                             {!isEditing ? (
-                                <label
-                                    htmlFor="name"
-                                    className="text-secondary-1 text-2xl font-bold"
-                                >
-                                    {userData.displayName}
-                                </label>
+                                <div>
+                                    <label
+                                        htmlFor="name"
+                                        className="text-secondary-1 text-2xl font-bold"
+                                    >
+                                        {userData.displayName}
+                                    </label>
+                                    <Rating rating={userData.rating} />
+                                </div>
                             ) : (
                                 <input
                                     type="text"
@@ -408,7 +413,7 @@ const Profile = () => {
                     </div>
                 </div>
                 {!isEditing && (
-                    <div className="mt-6 flex w-full justify-between">
+                    <div className="mt-6 flex w-full flex-col md:flex-row md:justify-between">
                         <Button
                             variant="tertiary"
                             onClick={handleViewReview}
@@ -420,7 +425,7 @@ const Profile = () => {
                         {!isOwnProfile && (
                             <Link
                                 to={`/messages/${userData.id}`}
-                                className="mt-3 flex min-w-fit basis-0 items-center justify-between px-4"
+                                className="mt-3 flex min-w-fit basis-0 items-center justify-between md:px-4"
                             >
                                 <Button
                                     variant="primary"

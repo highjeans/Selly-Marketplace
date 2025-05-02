@@ -97,7 +97,7 @@ public class OfferRouteController {
         Page<Offer> offers = offerRepository.getAllByUserAndStateOrderByMadeAtDesc(user, state, pr);
         return ResponseEntity.ok(new OfferPage(
                 offers.getContent().stream()
-                        .map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()),
+                        .map(offer -> new OfferCardDTO(offer)).collect(Collectors.toList()),
                 offers.getTotalPages(),
                 (int) offers.getTotalElements(),
                 ""));
@@ -144,7 +144,7 @@ public class OfferRouteController {
         Page<Offer> offers = offerRepository.getAllByListing_UserAndStateOrderByMadeAtDesc(user, state, pr);
         return ResponseEntity.ok(new OfferPage(
                 offers.getContent().stream()
-                        .map(offer -> new OfferCardDTO(offer, reviewRepository)).collect(Collectors.toList()),
+                        .map(offer -> new OfferCardDTO(offer)).collect(Collectors.toList()),
                 offers.getTotalPages(),
                 (int) offers.getTotalElements(),
                 ""));
@@ -193,7 +193,7 @@ public class OfferRouteController {
 
         Offer offer = offerOptional.get();
         if (userid == offer.getUser().getId() || userid == offer.getListing().getUser().getId()) {
-            return ResponseEntity.ok(new OfferCardDTO(offer, reviewRepository));
+            return ResponseEntity.ok(new OfferCardDTO(offer));
         } else {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
