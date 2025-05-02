@@ -57,7 +57,10 @@ function ImageUpload({
                 </Button>
             )}
             <div
-                className="rectangle static items-center"
+                className={twMerge(
+                    'rectangle static items-center',
+                    theme === 'high-contrast' ? '!outline-light-gray-1' : ''
+                )}
                 style={{
                     textAlign: 'center',
                     backgroundColor: imgFile ? 'var(--color-primary-5)' : '',
