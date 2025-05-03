@@ -15,6 +15,9 @@ services:
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://database/team15
       - CORS_FRONTEND_URL=https://team15.bham.team
+      - URL=https://team15.bham.team
+      - MAIL_USERNAME=
+      - MAIL_PASSWORD=
     depends_on:
       database:
           condition: service_healthy

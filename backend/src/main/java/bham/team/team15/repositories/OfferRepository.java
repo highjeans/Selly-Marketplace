@@ -4,7 +4,9 @@ import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 
 import bham.team.team15.entities.User;
+import bham.team.team15.utils.PaymentMethod;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,6 +18,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import bham.team.team15.entities.Offer.OfferState;
 
 @Repository
 public interface OfferRepository extends JpaRepository<Offer, UUID> {
@@ -39,7 +42,6 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
 
     List<Offer> listing(Listing listing);
 
-
     @Modifying
     @Transactional
     @Query("""
@@ -48,4 +50,22 @@ public interface OfferRepository extends JpaRepository<Offer, UUID> {
                     WHERE o.listing = :listing AND o.state = 'PENDING'
             """)
     void declineAllOffersByListing(Listing listing);
+
+    Page<Offer> getAllByUserAndStateOrderByMadeAtDesc(User user, Offer.OfferState state, Pageable pageable);
+
+    Page<Offer> getAllByListing_UserAndStateOrderByMadeAtDesc(User user, Offer.OfferState state, Pageable pageable);
+
+    long countOfferByUserAndState(User user, OfferState state);
+
+    long countOfferByListing_UserAndState(User listing_User, OfferState state);
+
+    long countOfferByUserAndListingAndMadeAtAfter(User user, Listing listing, Date madeAt);
+
+    long countOfferByUserAndListingAndPriceAndState(User user, Listing listing, double price, OfferState state);
+
+    List<Offer> getOffersByListingAndState(Listing listing, OfferState state);
+
+    List<Offer> getOffersByListingAndStateAndUserNot(Listing listing, OfferState state, User user);
+
+    long countOfferByUserAndListingAndPriceAndStateAndPaymentMethod(User user, Listing listing, @Positive double price, OfferState state, PaymentMethod paymentMethod);
 }

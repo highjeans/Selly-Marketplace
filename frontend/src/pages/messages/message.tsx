@@ -4,37 +4,49 @@ import { useParams } from 'react-router';
 import { DispatchWithoutAction, useEffect, useMemo, useState } from 'react';
 import env from '@/lib/env';
 import { QueryClient, UseQueryOptions, useQuery } from 'react-query';
+import SingleMessage from './single-message';
 import { Loading } from '@/components/common/Loading';
+import { decrypt, encrypt } from '@/lib/util';
 
 interface Message {
+    id: string;
     sender: string;
     receiver: string;
     message: string;
     timestamp: number;
     modified: boolean;
+    encrypted: boolean;
 }
 
 interface MessageViewProps {
     reloadVal: boolean;
     reload: DispatchWithoutAction;
     queryClient: QueryClient;
+    name: string;
 }
 
 export default function MessageView({
     reloadVal,
     reload,
     queryClient,
+    name,
 }: MessageViewProps) {
-    const { user, token } = useAuth();
+    const { user, token, privateKey } = useAuth();
     const [newMessage, setNewMessage] = useState('');
     const { recepientId } = useParams();
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [sending, setSending] = useState<boolean>(false);
+    const [recepientKey, setRecepientKey] = useState<string | null>(null);
 
     const queryData: UseQueryOptions<Message[]> = useMemo(() => {
         return {
             queryKey: ['conversation' + user?.id + recepientId],
             queryFn: async () => {
+                setErrorMsg(null);
+                const keyRes = await fetch(
+                    `${env.VITE_API_URL}/users/publicKey?id=${recepientId}`
+                );
+
                 const res = await fetch(
                     env.VITE_API_URL +
                         `/messages/conversation?user=${recepientId}`,
@@ -46,7 +58,29 @@ export default function MessageView({
                 );
                 if (!res.ok)
                     throw new Error(`Received Error Code ${res.status}`);
-                return res.json();
+
+                const data = (await res.json()) as Message[];
+                let retData: Message[] = data;
+                if (keyRes.ok) {
+                    retData = [];
+                    const publicKey = await keyRes.text();
+                    setRecepientKey(publicKey);
+                    for (const message of data) {
+                        if (message.encrypted) {
+                            try {
+                                message.message = await decrypt(
+                                    privateKey!,
+                                    publicKey,
+                                    message.message
+                                );
+                            } catch (e) {
+                                console.error(e);
+                            }
+                        }
+                        retData.push(message);
+                    }
+                }
+                return retData;
             },
             refetchInterval: 2000,
         };
@@ -70,6 +104,20 @@ export default function MessageView({
 
     const sendMessage = async () => {
         setSending(true);
+        let messageToSend = newMessage;
+        let encrypted = recepientKey !== null;
+        if (recepientKey) {
+            try {
+                messageToSend = await encrypt(
+                    privateKey!,
+                    recepientKey,
+                    messageToSend
+                );
+            } catch (e) {
+                console.error(e);
+                encrypted = false;
+            }
+        }
         const res = await fetch(env.VITE_API_URL + `/messages/send`, {
             method: 'POST',
             headers: {
@@ -78,7 +126,8 @@ export default function MessageView({
             },
             body: JSON.stringify({
                 id: recepientId,
-                message: newMessage,
+                message: messageToSend,
+                encrypted,
             }),
         });
         if (!res.ok)
@@ -90,29 +139,35 @@ export default function MessageView({
 
     return (
         <>
-            <div className="hide-scrollbar flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll">
+            <div className="text-secondary-1 bg-primary-4 absolute top-0 right-0 left-0 z-20 rounded-t-xl border-b px-2 py-1 md:rounded-l-none">
+                You're chatting with {name}
+            </div>
+            <div className="flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll px-4 pt-15">
                 {data.map((message, index) => (
-                    <div
+                    <SingleMessage
                         key={index}
-                        className={
-                            'flex w-full ' +
-                            (message.sender === user?.email
-                                ? '*:bg-primary-2 *:text-primary-4 justify-end'
-                                : '*:bg-secondary-5 *:text-secondary-1 justify-start')
-                        }
-                    >
-                        <span className="max-w-80 rounded-md px-2 py-1">
-                            {message.message + ' '}
-                            {message.modified ? (
-                                <span className="text-[0.5rem]">
-                                    (modified)
-                                </span>
-                            ) : null}
-                        </span>
-                    </div>
+                        message={message.message}
+                        mine={message.sender == user?.email}
+                        modified={message.modified}
+                        id={message.id}
+                        token={token!}
+                        reload={reload}
+                        // Below is required because of the type signature of the props
+                        {...(message.encrypted
+                            ? {
+                                  encrypted: true,
+                                  privateKey: privateKey!,
+                                  publicKey: recepientKey!,
+                              }
+                            : {
+                                  encrypted: false,
+                                  privateKey: null,
+                                  publicKey: null,
+                              })}
+                    />
                 ))}
             </div>
-            <div className="mt-4 flex w-full items-center justify-center gap-4 pr-2">
+            <div className="mt-4 flex w-full items-center justify-center gap-4 p-4 pr-6">
                 <input
                     value={newMessage}
                     onChange={(e) => {

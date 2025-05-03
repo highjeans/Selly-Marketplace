@@ -13,8 +13,14 @@ export type OfferCardDTO = {
     listingTitle: string;
     makerID: string;
     makerName: string;
-    makerRating: number;
     message: string;
     listingPubID: string;
     offerState: OfferState;
+};
+
+export type OfferPage = {
+    offers: OfferCardDTO[];
+    elemCount: number;
+    pageCount: number;
+    error: string;
 };

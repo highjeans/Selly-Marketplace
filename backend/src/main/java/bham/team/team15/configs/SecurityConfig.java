@@ -63,13 +63,16 @@ public class SecurityConfig {
                         .referrerPolicy(referrer -> referrer
                                 .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
                 .authorizeHttpRequests(authz -> authz
+                        .requestMatchers(mvc.pattern("/admin/**")).hasAuthority("ROLE_ADMIN")
                         .requestMatchers(mvc.pattern("/users/check")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern(HttpMethod.PUT, "/users/publicKey")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern("/users/**"), mvc.pattern("/users/signup/activate")).permitAll()
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/profiles/**")).permitAll()
                         .requestMatchers(mvc.pattern("/profiles/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern("/test/str")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern("/error")).permitAll()
                         .requestMatchers(mvc.pattern("/offer/**")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern("/notification/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern("/messages/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/reviews/**")).permitAll()
                         .requestMatchers(mvc.pattern("/reviews/**")).hasAuthority("ROLE_USER")
@@ -78,7 +81,9 @@ public class SecurityConfig {
                         .requestMatchers(mvc.pattern("/listings/**")).hasAuthority("ROLE_USER")
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/search/**")).permitAll()
                         .requestMatchers(mvc.pattern(HttpMethod.GET, "/listing-pictures/listing/**")).permitAll()
-                        .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER"))
+                        .requestMatchers(mvc.pattern("/listing-pictures/**")).hasAuthority("ROLE_USER")
+                        .requestMatchers(mvc.pattern(HttpMethod.GET, "/crypto")).permitAll()
+                        .requestMatchers(mvc.pattern("/watchlist/**")).hasAuthority("ROLE_USER"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())

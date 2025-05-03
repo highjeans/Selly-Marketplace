@@ -8,9 +8,13 @@ public class ConversationVM extends EditMessageVM {
     @UUID
     private String id;
 
-    public ConversationVM(String id, String message) {
+    @NotNull
+    private boolean encrypted;
+
+    public ConversationVM(String id, String message, boolean encrypted) {
         super(message);
         this.id = id;
+        this.encrypted = encrypted;
     }
 
     public String getId() {
@@ -21,4 +25,11 @@ public class ConversationVM extends EditMessageVM {
         this.id = id;
     }
 
+    public boolean isEncrypted() {
+        return encrypted;
+    }
+
+    public void setEncrypted(boolean encrypted) {
+        this.encrypted = encrypted;
+    }
 }

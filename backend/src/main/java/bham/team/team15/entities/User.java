@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -14,6 +15,8 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    // TODO: Add public key
+    private String publicKey = "";
 
     private String fullName;
     private String email;
@@ -45,12 +48,34 @@ public class User implements Serializable {
     )
     private Set<Listing> listings;
 
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.DETACH})
+    @JoinTable(name = "watchlist",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "listings_id"))
+    private Set<Listing> watchlist = new LinkedHashSet<>();
+
+    public Set<Listing> getWatchlist() {
+        return watchlist;
+    }
+
+    public void setWatchlist(Set<Listing> watchlist) {
+        this.watchlist = watchlist;
+    }
+
     public UUID getId() {
         return id;
     }
 
     public void setId(UUID id) {
         this.id = id;
+    }
+
+    public String getPublicKey() {
+        return publicKey;
+    }
+
+    public void setPublicKey(String publicKey) {
+        this.publicKey = publicKey;
     }
 
     public String getFullName() {

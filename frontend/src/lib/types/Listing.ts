@@ -22,6 +22,7 @@ export const ZPublicListing = z.object({
     authorId: z.string().or(z.null()),
     authorName: z.string().or(z.null()),
     authorAvatar: z.string().or(z.null()),
+    authorRating: z.number().or(z.null()),
 });
 
 export type PublicListing = z.infer<typeof ZPublicListing>;
@@ -33,7 +34,10 @@ export const ZNewListingData = z.object({
         .max(32, 'Title too long.'),
     description: z.string().max(1000, 'Description too long.'),
     askingPrice: z
-        .number()
+        .number({
+            required_error: 'An asking price must be provided',
+            invalid_type_error: 'Asking price must be a number',
+        })
         .multipleOf(0.01, 'Asking price must be a whole number of pence.')
         .min(1, 'Asking price must be at least £1.00'),
     specifics: z.preprocess(

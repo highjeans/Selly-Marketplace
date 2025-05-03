@@ -8,9 +8,13 @@ public class MessageVM extends EditMessageVM {
     @NotNull
     private String email;
 
-    public MessageVM(String email, String message) {
+    @NotNull
+    private boolean encrypted;
+
+    public MessageVM(String email, String message, boolean encrypted) {
         super(message);
         this.email = email;
+        this.encrypted = encrypted;
     }
 
     public String getEmail() {
@@ -19,5 +23,13 @@ public class MessageVM extends EditMessageVM {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public boolean isEncrypted() {
+        return encrypted;
+    }
+
+    public void setEncrypted(boolean encrypted) {
+        this.encrypted = encrypted;
     }
 }

@@ -4,11 +4,9 @@ import bham.team.team15.utils.PaymentMethod;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -23,32 +21,27 @@ public class Listing {
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+    @Column(nullable = false, updatable = false, length = 6)
+    private String publicId;
+    @Column(nullable = false, length = 32)
+    private String title;
+    @Column(nullable = false, length = 1000)
+    private String description;
+    @Positive
+    @Column(nullable = false)
+    private double askingPrice;
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean isSold = false;
 
-    @Column(nullable = false, updatable = false, length = 6) private String publicId;
-    @Column(nullable = false, length = 32) private String title;
-    @Column(nullable = false, length = 1000) private String description;
-    @Positive @Column(nullable = false) private double askingPrice;
-
-    @OneToMany(
-            mappedBy = "listing",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "listing", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
     private List<ListingSpecific> specifics;
 
-    @ManyToMany(
-            cascade = {CascadeType.DETACH, CascadeType.REFRESH},
-            fetch = FetchType.EAGER)
+    @ManyToMany(cascade = { CascadeType.DETACH, CascadeType.REFRESH }, fetch = FetchType.EAGER)
     @JoinTable
     private Set<Tag> tags = new HashSet<>();
 
-    @OneToMany(
-            mappedBy = "listing",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "listing", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
     private Set<ListingPicture> listingPictures;
 
     @ElementCollection(targetClass = PaymentMethod.class)
@@ -56,6 +49,17 @@ public class Listing {
     @Enumerated(EnumType.STRING)
     @OnDelete(action = OnDeleteAction.CASCADE)
     Set<PaymentMethod> paymentMethods;
+
+    @ManyToMany(mappedBy = "watchlist", cascade = { CascadeType.PERSIST, CascadeType.DETACH })
+    private Set<User> watchedBy = new LinkedHashSet<>();
+
+    public Set<User> getWatchedBy() {
+        return watchedBy;
+    }
+
+    public void setWatchedBy(Set<User> watchedBy) {
+        this.watchedBy = watchedBy;
+    }
 
     public UUID getId() {
         return id;
@@ -126,8 +130,10 @@ public class Listing {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
         Listing listing = (Listing) obj;
         return id.equals(listing.id);
     }
@@ -154,7 +160,8 @@ public class Listing {
 
     public boolean hasTagName(@Tag.TagName String tagName) {
         for (var tag : this.getTags())
-            if (tag.getTagName().equals(tagName)) return true;
+            if (tag.getTagName().equals(tagName))
+                return true;
         return false;
     }
 
@@ -162,7 +169,9 @@ public class Listing {
         this.tags = tags;
     }
 
-    public Set<ListingPicture> getListingPictures() {return this.listingPictures;}
+    public Set<ListingPicture> getListingPictures() {
+        return this.listingPictures;
+    }
 
     public void setListingPictures(Set<ListingPicture> listingPictures) {
         this.listingPictures = listingPictures;
@@ -179,4 +188,13 @@ public class Listing {
         listingPicture.setListing(null);
         return this;
     }
+
+    public boolean isSold() {
+        return isSold;
+    }
+
+    public void setSold(boolean sold) {
+        isSold = sold;
+    }
+
 }

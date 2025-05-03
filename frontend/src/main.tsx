@@ -6,15 +6,20 @@ import { QueryClient, QueryClientProvider } from 'react-query';
 import AuthProvider from './providers/AuthProvider';
 
 import Router from './router';
+import Toaster from './components/Toaster';
+import ThemeProvider from './providers/ThemeProvider';
 
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-                <Router />
-            </AuthProvider>
+            <ThemeProvider>
+                <AuthProvider>
+                    <Router />
+                    <Toaster />
+                </AuthProvider>
+            </ThemeProvider>
         </QueryClientProvider>
     </StrictMode>
 );

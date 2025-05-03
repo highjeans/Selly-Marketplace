@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { ZPublicListing } from '@/lib/types/Listing';
+import { capitalize } from '../util';
 
 export class HttpError extends Error {
     code: number;
@@ -8,7 +10,7 @@ export class HttpError extends Error {
     }
 }
 
-export const Paged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
+export const ZPaged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
     const sort = z.object({
         sorted: z.boolean(),
         empty: z.boolean(),
@@ -40,13 +42,41 @@ export const Paged = <Item extends z.ZodTypeAny>(itemSchema: Item) => {
     });
 };
 
+type sort = {
+    sorted: boolean;
+    empty: boolean;
+    unsorted: boolean;
+};
+
+export type Paged<T> = {
+    content: T[];
+    pageable: {
+        pageNumber: number;
+        pageSize: number;
+        sort: sort;
+        offset: number;
+        paged: boolean;
+        unpaged: boolean;
+    };
+    last: boolean;
+    totalPages: number;
+    totalElements: number;
+    size: number;
+    /// Page number
+    number: number;
+    sort: sort;
+    first: boolean;
+    numberOfElements: number;
+    empty: boolean;
+};
+
 export enum PaymentMethod {
     CASH = 'CASH',
     PAYPAL = 'PAYPAL',
 }
 export function PMToString(pm: PaymentMethod): string {
     if (!pm) return pm;
-    return pm[0] + pm.substring(1).toLowerCase();
+    return capitalize(pm);
 }
 
 export enum SearchType {
@@ -54,3 +84,6 @@ export enum SearchType {
     Description = 'description',
     Tag = 'tag',
 }
+
+const _ZSearchResults = ZPaged(ZPublicListing);
+export type SearchResults = z.infer<typeof _ZSearchResults>;

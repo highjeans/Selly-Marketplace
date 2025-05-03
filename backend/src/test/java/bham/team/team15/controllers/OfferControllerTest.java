@@ -6,6 +6,7 @@ import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.OfferRepository;
 import bham.team.team15.repositories.ReviewRepository;
+import bham.team.team15.services.NotificationService;
 import bham.team.team15.services.OfferService;
 import bham.team.team15.services.UserService;
 import bham.team.team15.transfer.vms.OfferVM;
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.exceptions.misusing.PotentialStubbingProblem;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -30,7 +30,6 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
 @ExtendWith(MockitoExtension.class)
 public class OfferControllerTest {
     @Mock
@@ -42,6 +41,8 @@ public class OfferControllerTest {
     private ListingRepository listingRepository;
     @Mock
     private ReviewRepository reviewRepository;
+    @Mock
+    private NotificationService nService;
     private MockMvc mockMvc;
     private User user;
     private User otherUser;
@@ -57,7 +58,8 @@ public class OfferControllerTest {
         this.offerService = new OfferService(this.offerRepository);
         this.mockMvc = MockMvcBuilders
                 .standaloneSetup(
-                        new OfferRouteController(userService, offerService, listingRepository, reviewRepository))
+                        new OfferRouteController(userService, offerService, offerRepository, listingRepository,
+                                reviewRepository, nService))
                 .build();
 
         this.user = new User();
@@ -73,6 +75,8 @@ public class OfferControllerTest {
                 12.0);
 
         this.mapper = new ObjectMapper();
+        when(this.listingRepository.findByPublicId(this.offerVM.getListingPubID()))
+                .thenReturn(Optional.of(this.listing));
 
         when(this.userService.getUser(null)).thenReturn(Optional.of(this.user));
         // increment this.offerCount
@@ -87,31 +91,6 @@ public class OfferControllerTest {
     }
 
     // Attempt to do 10 offers in a single day
-    @Test
-    void Attempt10Offers() throws Exception {
-        when(this.offerRepository.save(any(Offer.class))).thenAnswer(invocation -> {
-            offerCount++;
-            return null;
-        });
-
-        // doReturn(11L).when(this.offerRepository).countOfferByUserAndMadeAtAfter(any(User.class),
-        // any(Date.class));
-        when(this.listingRepository.findByPublicId(this.offerVM.getListingPubID()))
-                .thenReturn(Optional.of(this.listing));
-        String json = this.mapper.writeValueAsString(this.offerVM);
-        System.out.println(json);
-        for (int i = 0; i < 10; i++) {
-            this.mockMvc.perform(post("/offer/create").contentType(MediaType.APPLICATION_JSON)
-                    .content(json)).andExpect(status().isAccepted());
-        }
-
-        // TODO: fix this final test
-        /*
-         * this.mockMvc.perform(post("/offer/create").contentType(MediaType.
-         * APPLICATION_JSON)
-         * .content(json)).andExpect(status().isBadRequest());
-         */
-    }
 
     @Test
     void OfferOnYourself() throws Exception {

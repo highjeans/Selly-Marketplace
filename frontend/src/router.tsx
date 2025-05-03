@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Link, Route, Routes } from 'react-router';
 
 import RootLayout from '@/layouts/root';
 
@@ -25,11 +25,18 @@ import CreateListingPictures from '@/pages/listingPictures/create-listing-pictur
 import EditListingPictures from '@/pages/listingPictures/edit-listing-pictures';
 import MessagesLayout from '@/layouts/messages';
 import EmptyMessage from '@/pages/messages/empty';
-import OfferCreate from '@/pages/offers/OfferCreate';
 
 import ReviewsPage from '@/pages/Reviewpage/ReviewsPage';
 import NewMessage from '@/pages/messages/new';
 import QueryOffers from './pages/offers/QueryOffers';
+import GenKey from './pages/genkey';
+import KeyInput from './pages/key-input';
+import PrivateKeyRoute from './components/PrivateKeyRoute';
+import Watchlist from './pages/watchlist';
+import ForgotPasswordActivate from './pages/auth/forgot-password-activate';
+import Admin from './pages/admin';
+import Notifications from './pages/Notifications';
+import Offer from './pages/offers/Offer';
 
 function Router() {
     return (
@@ -53,31 +60,87 @@ function Router() {
                             path="success"
                             element={<ForgotPasswordSuccess />}
                         />
+                        <Route
+                            path="activate"
+                            element={<ForgotPasswordActivate />}
+                        />
                     </Route>
 
-                    <Route
-                        path="offers/new/:id"
-                        element={<OfferCreate />}
-                    ></Route>
+                    {/* Offers {{{ */}
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="offers/received"
+                            element={
+                                <QueryOffers
+                                    title="Received offers"
+                                    queryKey={['offer', 'received']}
+                                />
+                            }
+                        />
+                    </Route>
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="offers/made"
+                            element={
+                                <QueryOffers
+                                    title="Made offers"
+                                    queryKey={['offer', 'made']}
+                                />
+                            }
+                        />
+                    </Route>
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="offers"
+                            element={
+                                <>
+                                    <h1 className="text-secondary-1 text-2xl font-bold">
+                                        Offers
+                                    </h1>
+                                    <Link
+                                        to="made"
+                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                    >
+                                        Made
+                                    </Link>
+                                    <Link
+                                        to="received"
+                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                    >
+                                        Received
+                                    </Link>
+                                </>
+                            }
+                        />
+                    </Route>
 
-                    <Route
-                        path="offers/received"
-                        element={
-                            <QueryOffers
-                                title="Received offers"
-                                queryKey={['offer', 'received']}
-                            />
-                        }
-                    />
-                    <Route
-                        path="offers/made"
-                        element={
-                            <QueryOffers
-                                title="Made offers"
-                                queryKey={['offer', 'made']}
-                            />
-                        }
-                    />
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="offer/:id" element={<Offer />} />
+                    </Route>
+
+                    {/* Offers }}} */}
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="gen-key" element={<GenKey />} />
+                        <Route path="key-input" element={<KeyInput />} />
+                        <Route element={<PrivateKeyRoute />}>
+                            <Route path="messages" element={<MessagesLayout />}>
+                                <Route path="new" element={<NewMessage />} />
+                                <Route
+                                    path=":recepientId"
+                                    element={<MessagesLayout />}
+                                />
+                                <Route index element={<EmptyMessage />} />
+                            </Route>
+                        </Route>
+                    </Route>
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="notifications"
+                            element={<Notifications />}
+                        />
+                    </Route>
 
                     <Route path="listings/:listingId">
                         <Route index element={<Listing />} />
@@ -114,21 +177,22 @@ function Router() {
                         />
                     </Route>
 
-                    <Route path="profile">
-                        <Route index element={<Profile />} />
-                        <Route path=":profileId" element={<Profile />} />
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="profile">
+                            <Route index element={<Profile />} />
+                            <Route path=":profileId" element={<Profile />} />
+                        </Route>
                     </Route>
+
+                    <Route path="admin" element={<Admin />} />
+
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
                         <Route path="protected" element={<Index />} />
-                        <Route path="messages" element={<MessagesLayout />}>
-                            <Route path="new" element={<NewMessage />} />
-                            <Route
-                                path=":recepientId"
-                                element={<MessagesLayout />}
-                            />
-                            <Route index element={<EmptyMessage />} />
-                        </Route>
+                    </Route>
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="watchlist" element={<Watchlist />} />
                     </Route>
                 </Route>
             </Routes>

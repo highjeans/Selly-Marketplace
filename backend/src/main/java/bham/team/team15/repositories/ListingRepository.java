@@ -1,6 +1,7 @@
 package bham.team.team15.repositories;
 
 import bham.team.team15.entities.Listing;
+import bham.team.team15.entities.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -22,12 +23,14 @@ public interface ListingRepository extends CrudRepository<Listing, UUID> {
     @Query("DELETE FROM Listing l WHERE l.id = :id")
     void deleteByIdForReal(UUID id);
 
-
     // Search for listings:
-    Page<Listing> findByTitleContainingIgnoreCase(@NonNull String title, Pageable pageable);
-    Page<Listing> findByDescriptionContainingIgnoreCase(@NonNull  String description_query, Pageable pageable);
-    Page<Listing> findByTags_NameContains(@NonNull String name, Pageable pageable);
+    Page<Listing> findByTitleContainingIgnoreCaseAndIsSoldFalse(@NonNull String title, Pageable pageable);
+    Page<Listing> findByDescriptionContainingIgnoreCaseAndIsSoldFalse(@NonNull  String description_query, Pageable pageable);
+    Page<Listing> findByTags_NameContainsAndIsSoldFalse(@NonNull String name, Pageable pageable);
 
     // Find all listings
-    Page<Listing> findAll(Pageable pageable);
+    Page<Listing> findByIsSoldFalse(Pageable pageable);
+
+    @SuppressWarnings("SpringDataRepositoryMethodParametersInspection")
+    Page<Listing> findByWatchedByAndIsSoldFalse(@NonNull User watchedBy, Pageable pageable);
 }

@@ -1,10 +1,11 @@
 import ImageSlider from '@/components/ListingPicture/ImageSlider.tsx';
 import env from '@/lib/env.ts';
-import { Link, useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 import { ListingPicture } from '@/components/ListingPicture/ListingPictureType.ts';
-import { CircleArrowLeft, Pencil } from 'lucide-react';
+import { CircleArrowLeft, Package, Pencil } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { useAuth } from '@/hooks/useAuth';
+import Button from '@/components/common/Button';
 import { HttpError } from '@/lib/types/misc';
 import { PublicListing } from '@/lib/types/Listing';
 import { Loading } from '@/components/common/Loading';
@@ -12,6 +13,7 @@ import { Loading } from '@/components/common/Loading';
 function ListingPictures() {
     const params = useParams();
     const listingId = params.listingId;
+    const navigate = useNavigate();
 
     const auth = useAuth();
 
@@ -62,19 +64,36 @@ function ListingPictures() {
 
     return (
         <>
-            <div className="relative mb-2 flex w-full items-center justify-between px-8">
-                <Link to={'/listings/' + listingId}>
-                    <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 cursor-pointer" />
-                </Link>
+            <div className="relative mb-2 flex w-full flex-row">
+                <button aria-label="Go Back" onClick={() => navigate(-1)}>
+                    <CircleArrowLeft className="back-arrow fill-light-gray-1 hover:fill-secondary-4 hc-thinbutton cursor-pointer" />
+                </button>
+                <Button
+                    variant="secondary"
+                    onClick={() => navigate('/listings/' + listingId)}
+                    className="relative top-0 right-0 ml-auto flex items-center justify-items-center gap-2 px-5 py-2"
+                >
+                    <span className="text-base">Listing</span>
+                    <Package />
+                </Button>
                 {isAuthor && (
-                    <Link to={'/listings/' + listingId + '/edit-pictures'}>
-                        <Pencil className="pencil fill-light-gray-1 hover:fill-secondary-4" />
-                    </Link>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            navigate(
+                                '/listings/' + listingId + '/edit-pictures'
+                            )
+                        }
+                        className="relative ml-2 flex items-center justify-items-center gap-2 px-5 py-2"
+                    >
+                        <span className="text-base">Edit Pictures</span>
+                        <Pencil className="pencil" />
+                    </Button>
                 )}
             </div>
-            {images && <ImageSlider images={images} />}
-            {!images && (
-                <div>
+            {images && images.length !== 0 && <ImageSlider images={images} />}
+            {(!images || images.length === 0) && !loadingImgs && (
+                <div className="items-center">
                     <h1
                         style={{
                             textAlign: 'center',
@@ -84,6 +103,21 @@ function ListingPictures() {
                     >
                         No Pictures to display
                     </h1>
+                    {isAuthor && (
+                        <Button
+                            variant="secondary"
+                            onClick={() =>
+                                navigate(
+                                    '/listings/' +
+                                        listingId +
+                                        '/upload-pictures'
+                                )
+                            }
+                            className="relative mr-auto ml-auto flex items-center justify-items-center"
+                        >
+                            <span className="text-base">Upload Pictures</span>
+                        </Button>
+                    )}
                 </div>
             )}
         </>
