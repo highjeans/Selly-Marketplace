@@ -81,7 +81,7 @@ function Pictures({
             )}
 
             <button
-                className="text-secondary-1 relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-[#999]"
+                className="text-secondary-1 bg-secondary-4 relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg"
                 onClick={() => navigate(`/listings/${listingId}/pictures`)}
             >
                 {data.length == 0 ? (

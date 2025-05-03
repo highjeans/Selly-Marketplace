@@ -1,3 +1,4 @@
+import Button from '@/components/common/Button';
 import { Loading } from '@/components/common/Loading';
 import PageSelector from '@/components/common/PageSelector';
 import NotificationCard from '@/components/Notification/NotificationCard';
@@ -6,13 +7,14 @@ import { HttpError, Paged } from '@/lib/types/misc';
 import { Notification } from '@/lib/types/Notification';
 import { urlFromKey } from '@/lib/util';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
-import { useQuery } from 'react-query';
+import toast, { Renderable } from 'react-hot-toast';
+import { useQuery, useQueryClient } from 'react-query';
 
 export default function () {
     const [page, setPage] = useState(0);
     const { token } = useAuth();
     const queryKey = ['notification', page.toString()];
+    const qc = useQueryClient();
     const { isLoading, data, error } = useQuery<Paged<Notification>>({
         queryKey: queryKey,
         queryFn: async () => {
@@ -71,11 +73,84 @@ export default function () {
         />
     );
 
+    const lambda = (
+        route: string,
+        method: 'POST' | 'DELETE' | 'GET' | 'PUT',
+        loading_message: Renderable,
+        success: Renderable,
+        error: (something: HttpError) => Renderable
+    ) => {
+        return () => {
+            const qkey = ['notification', route];
+            const f = async () => {
+                const res = await fetch(urlFromKey(qkey), {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                    method: method,
+                });
+                if (!res.ok) {
+                    throw new HttpError(res.statusText, res.status);
+                }
+
+                qc.invalidateQueries({ queryKey: ['notification'] });
+                return res.json();
+            };
+
+            toast.promise(f, {
+                loading: loading_message,
+                error: error,
+                success: success,
+            });
+        };
+    };
+
     return (
         <div className="mr-auto ml-auto w-full sm:w-1/2">
-            {data!.numberOfElements >= 5 && selector}
-            {notifs}
-            {selector}
+            {data!.numberOfElements >= 5 && (
+                <div className="mb-2">{selector}</div>
+            )}
+            {data!.numberOfElements > 0 && (
+                <div className="mb-2 flex w-full flex-row gap-2">
+                    <Button
+                        variant="secondary"
+                        className="ml-auto px-5"
+                        onClick={lambda(
+                            'all',
+                            'DELETE',
+                            'Deleting all notifications...',
+                            'Deleted all notifications!',
+                            (error) => {
+                                return (
+                                    'Failed to delete notifications: ' +
+                                    error.message
+                                );
+                            }
+                        )}
+                    >
+                        Delete all
+                    </Button>
+                    <Button
+                        className="px-5"
+                        onClick={lambda(
+                            'readall',
+                            'POST',
+                            'Reading all notifications...',
+                            'Read!',
+                            (error) => {
+                                return (
+                                    'Failed to read notifications: ' +
+                                    error.message
+                                );
+                            }
+                        )}
+                    >
+                        Read all
+                    </Button>
+                </div>
+            )}
+            <div>{notifs}</div>
+            <div className="mt-2">{selector}</div>
         </div>
     );
 }

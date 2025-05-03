@@ -72,6 +72,21 @@ public class NotificationService {
     }
 
     @Transactional
+    public int readAll(User user) {
+        return this.repository.readAll(user);
+    }
+
+    @Transactional
+    public int unreadAll(User user) {
+        return this.repository.unreadAll(user);
+    }
+
+    @Transactional
+    public int deleteAll(User user) {
+        return this.repository.deleteAllByTo(user);
+    }
+
+    @Transactional
     public void delete(UUID id) {
         this.repository.deleteById(id);
     }

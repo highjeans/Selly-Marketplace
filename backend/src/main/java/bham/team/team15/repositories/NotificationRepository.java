@@ -39,4 +39,24 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     int markUnread(UUID id);
     
     long countNotificationByToAndRead(User to, boolean read);
+
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE Notification o
+        SET o.read = true
+        WHERE o.to = :user
+    """)
+    int readAll(User user);
+
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE Notification o
+        SET o.read = false
+        WHERE o.to = :user
+    """)
+    int unreadAll(User user);
+
+    int deleteAllByTo(User to);
 }
