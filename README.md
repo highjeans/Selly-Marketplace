@@ -153,6 +153,10 @@ This compiles and runs the backend
 
 This compiles and runs the frontend only, the back end needs to be running. open a web browser at http://localhost:5173, it will show front end changes straight away.
 
+### Warning
+
+Both the frontend and the backend need to be running at the same time for full functionality.
+
 ### Docker compose containerised run
 
 In a terminal, `clone` the repo, `cd` into the folder.
