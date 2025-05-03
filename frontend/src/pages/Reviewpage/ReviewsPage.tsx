@@ -152,7 +152,7 @@ const ReviewsPage: React.FC = () => {
                         Return To Profile
                     </button>
                 </div>
-                <div className="flex w-full">
+                <div className="flex flex-col sm:flex-row w-full">
                     <div className="w-2/5 border-0">
                         <UserProfile
                             {...results.data}
