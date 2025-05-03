@@ -1,0 +1,52 @@
+\documentclass[
+    meeting-number=7,
+    location={on call},
+    meeting-lead=Samuel,
+    note-taker=Samuel,
+    attendees={Hux, Muaz, Jamal, Joshua, Freddy, Samuel, Vivan},
+    ext-attendees={},
+    next-datetime={1.05.2025},
+    next-location={}
+]{meeting}
+
+\begin{meeting}
+    \begin{agenda}
+        \item Gauge how complete the final project is following the previous meeting,
+        \item Plan M3 submission including app demonstration and accessibility demonstration,
+        \item Allocate roles in completing M3 submission.
+    \end{agenda}
+
+    \section{Discussion}
+
+    \subsection{Completed individual entities:}
+    \begin{itemize}
+        \item \textbf{Vivan}: Completed editing and deleting; completed end-to-end encryption but needs adding to dev.
+        \item \textbf{Hux}: Fixed mobile accessibility and search page; implemented watchlist feature.
+        \item \textbf{Sam}: Completed constraints and accessibility.
+        \item \textbf{Josh}: Improved accessibility; added cap to listing picture; handled file-type of uploaded images.
+        \item \textbf{Freddy}: Implemented boolean flag and ability to mark listing as sold without deleting from database.
+        \item \textbf{Muaz}: Created frontend live validation form; made received offers page infinite-scrolling.
+        \item \textbf{Jamal}: Added button to delete a profile picture; fixed CSS issues with text overflow.
+        \item \textbf{Everyone}: Improved error handling.
+    \end{itemize}
+
+    \subsection{Work on M3:}
+    \begin{itemize}
+        \item App description completed.
+        \item User feedback to be collected.
+        \item Report with table evidencing how the app meets all 9 minimum levels of sophistication.
+        \item Intro explaining how the app meets the requirements of the changed tech stack.
+        \item Team contribution report to be discussed in the next meeting.
+        \item App demonstration to be planned by Jamal – each member to record a one-minute video.
+        \item Accessibility demonstration to be planned and recorded on Thursday by Josh and Freddy.
+    \end{itemize}
+
+    \subsection{Allocation of roles:}
+    \begin{itemize}
+        \item \textbf{Sam}: Complete the app description and collect user feedback.
+        \item \textbf{Hux}: Complete rankings description and sophistication report.
+        \item \textbf{Josh}: Write the contribution report after discussion in the next meeting.
+        \item \textbf{Jamal}: Finalise the plan for app script and order of demonstration.
+        \item \textbf{Freddy and Josh}: Plan the accessibility demonstration.
+    \end{itemize}
+\end{meeting}

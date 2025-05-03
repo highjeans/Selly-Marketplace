@@ -1,0 +1,56 @@
+\documentclass[
+    meeting-number=8,
+    location={on call},
+    meeting-lead=Muaz,
+    note-taker=Muaz,
+    attendees={Hux, Muaz, Jamal, Joshua, Freddy, Samuel, Vivan},
+    ext-attendees={},
+    next-datetime={},
+    next-location={}
+]{meeting}
+
+\begin{meeting}
+    \begin{agenda}
+    \item Discuss which option to choose how to catogorize contributions (Equal contribution,Unequal contribution or multiple reports)
+    \item Discuss what metrics should be used to calculate our rankings
+    \end{agenda}
+
+    \section{Discussion}
+
+    \subsection{Work that needs to be done prior to M3:}
+    \begin{itemize}
+        \item \textbf{Everyone}:
+            \begin{itemize}
+                \item Write up a script for their individual entity demo and record it
+                \item This needs to be done by the end of next Friday (02/05/2025)
+            \end{itemize}
+        \item \textbf{Hux}:
+            \begin{itemize}
+                \item Embed the offer dialogue into watchlist
+                \item Ensure that minilisting has access to review scores in cases other than offer cards
+                \item Edit demo videos from all our members together
+            \end{env}
+        \item \textbf{Fred}: Implement high contrast mode
+        \item \textbf{Fred & Josh}: Create accessbility demonstration video
+        \item \textbf{Josh}: Write up team contribution report
+        \item \textbf{Jamal}: Merge remaining pull requests
+        \item \textbf{Vivan}: Merge remaining pull requests
+        \item \textbf{Muaz}: Add better integrations with offer entity.
+        \item \textbf{Sam}:
+            \begin{itemize}
+                \item Add notification integration with review entity
+                \item Convert native CSS code to tailwind to ensure consistency and compatability with high contrast mode
+                \item Send feedback form to users and collect feedback
+                \item Tweak app description
+            \end{itemize}
+    \end{itemize}
+
+    \subsection{Conclusions from discussions:}
+    \begin{itemize}
+        \item \textbf{Contribution option}: We have decided to go with equal contributions as we feel that every team member has done their part and contributed an equal amount for their entities.
+        \item \textbf{Contribution criteria}: We have decided to weigh individual entity contributions the highest followed by technical contributions (e.g. tech stack setup, setting up VM as runner, etc)
+        \begin{itemize}
+            \item This is done so as to ensure rankings are more fair towards those unfamiliar with our techstack as it is different from jhipster therefore any extra work we have to do that would normally have been done by jhipster is weighed less
+        \end{itemize}
+    \end{itemize}
+\end{meeting}
