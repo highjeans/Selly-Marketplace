@@ -146,6 +146,7 @@ function Nav() {
             );
         },
         refetchInterval: 2000,
+        enabled: isLoggedIn(),
     });
 
     // probably should use react-query here..

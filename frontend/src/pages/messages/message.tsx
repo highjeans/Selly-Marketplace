@@ -42,6 +42,7 @@ export default function MessageView({
         return {
             queryKey: ['conversation' + user?.id + recepientId],
             queryFn: async () => {
+                setErrorMsg(null);
                 const keyRes = await fetch(
                     `${env.VITE_API_URL}/users/publicKey?id=${recepientId}`
                 );
@@ -66,11 +67,15 @@ export default function MessageView({
                     setRecepientKey(publicKey);
                     for (const message of data) {
                         if (message.encrypted) {
-                            message.message = await decrypt(
-                                privateKey!,
-                                publicKey,
-                                message.message
-                            );
+                            try {
+                                message.message = await decrypt(
+                                    privateKey!,
+                                    publicKey,
+                                    message.message
+                                );
+                            } catch (e) {
+                                console.error(e);
+                            }
                         }
                         retData.push(message);
                     }
@@ -100,6 +105,7 @@ export default function MessageView({
     const sendMessage = async () => {
         setSending(true);
         let messageToSend = newMessage;
+        let encrypted = recepientKey !== null;
         if (recepientKey) {
             try {
                 messageToSend = await encrypt(
@@ -109,6 +115,7 @@ export default function MessageView({
                 );
             } catch (e) {
                 console.error(e);
+                encrypted = false;
             }
         }
         const res = await fetch(env.VITE_API_URL + `/messages/send`, {
@@ -120,7 +127,7 @@ export default function MessageView({
             body: JSON.stringify({
                 id: recepientId,
                 message: messageToSend,
-                encrypted: recepientKey !== null,
+                encrypted,
             }),
         });
         if (!res.ok)
@@ -135,7 +142,7 @@ export default function MessageView({
             <div className="text-secondary-1 bg-primary-4 absolute top-0 right-0 left-0 z-20 rounded-t-xl border-b px-2 py-1 md:rounded-l-none">
                 You're chatting with {name}
             </div>
-            <div className="hide-scrollbar flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll px-4 pt-15">
+            <div className="flex flex-col-reverse gap-2 overflow-x-hidden overflow-y-scroll px-4 pt-15">
                 {data.map((message, index) => (
                     <SingleMessage
                         key={index}

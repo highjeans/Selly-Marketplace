@@ -67,12 +67,18 @@ export default function SingleMessage({
                                 );
                                 toggleOpened();
                                 if (newMessage) {
+                                    let isEncrypted = encrypted;
                                     if (encrypted) {
-                                        newMessage = await encrypt(
-                                            privateKey,
-                                            publicKey,
-                                            newMessage
-                                        );
+                                        try {
+                                            newMessage = await encrypt(
+                                                privateKey,
+                                                publicKey,
+                                                newMessage
+                                            );
+                                        } catch (e) {
+                                            console.error(e);
+                                            isEncrypted = false;
+                                        }
                                     }
                                     const res = await fetch(
                                         env.VITE_API_URL + '/messages/' + id,
@@ -86,7 +92,7 @@ export default function SingleMessage({
                                             },
                                             body: JSON.stringify({
                                                 message: newMessage,
-                                                encrypted,
+                                                isEncrypted,
                                             }),
                                         }
                                     );
