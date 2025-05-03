@@ -1,4 +1,4 @@
-# Team 15 
+# Team 15
 
 
 Team members:
@@ -6,7 +6,7 @@ Team members:
    - Hux L. hxl407@student.bham.ac.uk
    - Vivan W. vxw397@student.bham.ac.uk
    - Joshua R. jxr133@student.bham.ac.uk
-   - Jamal B. jxb1498@student.bham.ac.uk 
+   - Jamal B. jxb1498@student.bham.ac.uk
    - Frederick S. fxs309@student.bham.ac.uk
    - Sam S. sxa1832@student.bham.ac.uk
 
@@ -163,4 +163,27 @@ In a terminal, `clone` the repo, `cd` into the folder.
 
 Ensure you are authenticated with ghcr: https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
 
-TODO
+Once done, you will need to add some environment variables to make sure the backend runs properly. These are listed below:
+
+- MAIL\_USERNAME
+- MAIL\_PASSWORD
+- URL (make sure this is frontend url + "/api")
+- SPRING\_DATASOURCE\_PASSWORD
+- SPRING\_DATASOURCE\_URL (make sure the database name is the same as the username)
+- SPRING\_DATASOURCE\_USERNAME
+
+You may change existing env variables as you like by modifying the env variables in the compose file.
+
+You will need to also add the `POSTGRES_USER` and `POSTGRES_PASSWORD` to the database environment as per the env variables for the backend (make sure user and password match)
+
+Once done, you can then run the app through docker with `docker compose up -d`
+
+#### Warning
+
+Even though the app will work, the frontend is compiled to have the frontend url and backend url be `https://team15.bham.team` and `https://team15.bham.team/api`. To make sure running locally is possible, the `local.compose.yaml` file is a compose file that will build the frontend before starting the container. You will need to set the following env variables for the frontend to work:
+
+- VITE\_PUBLIC\_URL: the url the frontend will run on
+- VITE\_API\URL: the url the backend will be ran on (usually this is VITE\_PUBLIC\_URL/api when running inside docker)
+- VITE\_KEY: the key to encrypting and decrypting private keys stored on the browser (IMPORTANT: This must be a base64 encoded string or else the app will not work as expected).
+
+Lastly, if you use the ghcr frontend container, you *may* notice that the VITE\_KEY environment variable is not used at all. This is true only for security reasons, locally it does not matter if the key can be read from the browser console.
