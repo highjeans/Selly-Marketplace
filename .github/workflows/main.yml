@@ -30,7 +30,7 @@ jobs:
         run: cd frontend && bun format:check
 
       - name: Dry Build the frontend to test
-        run: cd frontend && VITE_API_URL="https://test.com" VITE_PUBLIC_URL="https://test.com" bun run build
+        run: cd frontend && VITE_API_URL="https://test.com" VITE_PUBLIC_URL="https://test.com" VITE_KEY="test" bun run build
 
   backend-test:
     runs-on: self-hosted
@@ -73,7 +73,9 @@ jobs:
       - name: Build and Push Dockerfiles
         run: |
           sed -i "18s/backend/dev-backend/g" frontend/nginx.conf
-          cd frontend && docker build . --build-arg VITE_PUBLIC_URL="https://team15.dev.bham.team" --build-arg VITE_API_URL="https://team15.dev.bham.team/api" -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-frontend:dev-latest --push
+          sed -i "30s/backend/dev-backend/g" frontend/nginx.conf
+          sed -i "42s/env\\.VITE_KEY/\"${{ secrets.DEV_KEY }}\"/g" frontend/src/lib/util.ts
+          cd frontend && docker build . --build-arg VITE_PUBLIC_URL="https://team15.dev.bham.team" --build-arg VITE_API_URL="https://team15.dev.bham.team/api" --build-arg VITE_KEY="SGV5IHRoZXJlLCBnZW5pdXMhIEkgaG9wZSB5b3UgZW5qb3llZCB5b3VyIGJyaWVmIG1vbWVudCBvZiBmZWVsaW5nIGxpa2UgYSBtYXN0ZXJtaW5kLiBKdXN0IHJlbWVtYmVyLCBldmVuIHRoZSBiZXN0IGhhY2tlcnMgY2Fu4oCZdCBjcmFjayB0aGUgY29kZSB0byBteSBzZWNyZXQgc3Rhc2guIEJldHRlciBsdWNrIG5leHQgdGltZSE=" -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-frontend:dev-latest --push
           cd ../backend && docker build . -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-backend:dev-latest --push
 
       - name: Setup SSH Key
@@ -96,6 +98,8 @@ jobs:
 
       - name: Update Compose File
         run: |
+          sed -i "19s/$/${{ secrets.MAIL_USERNAME }}/g" dev.compose.yaml
+          sed -i "20s/$/${{ secrets.MAIL_PASSWORD }}/g" dev.compose.yaml
           sed -i "18i\ \ \ \ \ \ -\ JWT_KEY=${{ secrets.DEV_JWT_KEY }}" dev.compose.yaml
           scp -o StrictHostKeyChecking=no dev.compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
@@ -104,8 +108,9 @@ jobs:
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }} "
             mkdir -p ~/postgres/dev
             docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io
-            docker compose -f ~/team-project/dev.compose.yaml build
+            docker compose -f ~/team-project/dev.compose.yaml pull
             docker compose -f ~/team-project/dev.compose.yaml up -d
+            docker system prune --force --filter 'until=24h'
           "
 
   deploy-prod:
@@ -129,7 +134,8 @@ jobs:
 
       - name: Build and Push Dockerfiles
         run: |
-          cd frontend && docker build . --build-arg VITE_PUBLIC_URL="https://team15.bham.team" --build-arg VITE_API_URL="https://team15.bham.team/api" -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-frontend:prod-latest --push
+          sed -i "42s/env\\.VITE_KEY/\"${{ secrets.PROD_KEY }}\"/g" frontend/src/lib/util.ts
+          cd frontend && docker build . --build-arg VITE_PUBLIC_URL="https://team15.bham.team" --build-arg VITE_API_URL="https://team15.bham.team/api" --build-arg VITE_KEY="SGV5IHRoZXJlLCBnZW5pdXMhIEkgaG9wZSB5b3UgZW5qb3llZCB5b3VyIGJyaWVmIG1vbWVudCBvZiBmZWVsaW5nIGxpa2UgYSBtYXN0ZXJtaW5kLiBKdXN0IHJlbWVtYmVyLCBldmVuIHRoZSBiZXN0IGhhY2tlcnMgY2Fu4oCZdCBjcmFjayB0aGUgY29kZSB0byBteSBzZWNyZXQgc3Rhc2guIEJldHRlciBsdWNrIG5leHQgdGltZSE=" -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-frontend:prod-latest --push
           cd ../backend && docker build . -t ghcr.io/${{ github.repository_owner }}/${{ github.repository }}-backend:prod-latest --push
 
       - name: Setup SSH Key
@@ -152,6 +158,8 @@ jobs:
 
       - name: Update Compose File
         run: |
+          sed -i "19s/$/${{ secrets.MAIL_USERNAME }}/g" compose.yaml
+          sed -i "20s/$/${{ secrets.MAIL_PASSWORD }}/g" compose.yaml
           sed -i "18i\ \ \ \ \ \ -\ JWT_KEY=${{ secrets.PROD_JWT_KEY }}" compose.yaml
           scp -o StrictHostKeyChecking=no compose.yaml ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP }}:~/team-project
 
@@ -160,7 +168,7 @@ jobs:
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_IP}} "
             mkdir -p ~/postgres/prod
             docker login -u ${{ github.actor }} -p ${{ secrets.GITHUB_TOKEN }} ghcr.io
-            docker compose -f ~/team-project/compose.yaml build
+            docker compose -f ~/team-project/compose.yaml pull
             docker compose -f ~/team-project/compose.yaml up -d
+            docker system prune --force --filter 'until=24h'
           "
-

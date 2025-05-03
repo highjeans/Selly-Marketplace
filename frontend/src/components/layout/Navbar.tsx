@@ -1,39 +1,43 @@
 import { useAuth } from '@/hooks/useAuth';
-import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
-import { LogIn, Mail, Menu, X } from 'lucide-react';
+import {
+    Dialog,
+    DialogBackdrop,
+    DialogPanel,
+    Popover,
+    PopoverButton,
+    PopoverPanel,
+} from '@headlessui/react';
+import {
+    Bookmark,
+    BadgeDollarSignIcon,
+    LogIn,
+    Mail,
+    MenuIcon,
+    X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '@/components/common/Button';
 import env from '@/lib/env';
-import Image from '../common/Image';
+import Avatar from '../common/Avatar';
+import { default as NotificationButon } from '../Notification/NavButton';
+import { useQuery } from 'react-query';
 
-function Notifications({ count }: { count: number }) {
+function Messages({ count }: { count: number }) {
     return (
         <div className="relative">
             <Mail
                 width={28}
                 height={28}
                 strokeWidth={2}
-                className="text-secondary-2"
+                className="text-secondary-2 hc-thinbutton"
             />
             {count > 0 && (
-                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm"></div>
+                <div className="bg-red-1 text-light-gray-1 absolute -top-[4px] -right-[6px] flex h-4 w-4 items-center justify-center rounded-full text-sm">
+                    {count}
+                </div>
             )}
         </div>
-    );
-}
-
-function Avatar({ url, name }: { url: string; name: string }) {
-    return (
-        <Image
-            src={url}
-            fallback={
-                <div className="bg-primary-1 text-light-gray-1 flex h-10 w-10 items-center justify-center rounded-full">
-                    {name.length > 0 ? name[0] : '?'}
-                </div>
-            }
-            className="h-10 w-10 rounded-full"
-        />
     );
 }
 
@@ -52,6 +56,7 @@ function MobileNav({
             onClose={() => setMobileNavOpen(false)}
             transition
             className="relative z-50"
+            title="Mobile navigation"
         >
             <DialogBackdrop
                 transition
@@ -67,12 +72,30 @@ function MobileNav({
                 />
                 {isLoggedIn ? (
                     <>
-                        <Link to="/messages">
+                        <Link
+                            to="/notifications"
+                            aria-label="Go to notifications"
+                        >
                             <Button variant="secondary" className="w-full">
                                 Notifications
                             </Button>
                         </Link>
-                        <Link to="/profile">
+                        <Link to="/offers" aria-label="Go to offers">
+                            <Button variant="secondary" className="w-full">
+                                Offers
+                            </Button>
+                        </Link>
+                        <Link to="/messages" aria-label="Go to messages">
+                            <Button variant="secondary" className="w-full">
+                                Messages
+                            </Button>
+                        </Link>
+                        <Link to="/watchlist" aria-label="Got to watchlist">
+                            <Button variant="tertiary" className="w-full">
+                                Watchlist
+                            </Button>
+                        </Link>
+                        <Link to="/profile" aria-label="Go to profile">
                             <Button variant="primary" className="w-full">
                                 Your Profile
                             </Button>
@@ -80,12 +103,12 @@ function MobileNav({
                     </>
                 ) : (
                     <>
-                        <Link to="/login">
+                        <Link to="/login" aria-label="Login">
                             <Button variant="secondary" className="w-full">
                                 Login
                             </Button>
                         </Link>
-                        <Link to="/signup">
+                        <Link to="/signup" aria-label="Signup">
                             <Button
                                 variant="primary"
                                 className="flex w-full flex-row items-center justify-center gap-2"
@@ -106,8 +129,25 @@ function Nav() {
 
     const { token, user, isLoggedIn } = useAuth();
     const [me, setMe] = useState<{
-        user: { fullName: string }; // i think this is what the api returns that we need?
+        displayName: string;
+        profileImage: Blob;
     } | null>(null);
+    const { data: numUnreadMessages } = useQuery<number>({
+        queryKey: ['unread'],
+        queryFn: async () => {
+            return Number.parseInt(
+                await (
+                    await fetch(`${env.VITE_API_URL}/messages/unread`, {
+                        headers: {
+                            Authorization: 'Bearer ' + token,
+                        },
+                    })
+                ).text()
+            );
+        },
+        refetchInterval: 2000,
+        enabled: isLoggedIn(),
+    });
 
     // probably should use react-query here..
     useEffect(() => {
@@ -133,17 +173,69 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
-                                <Link to="/messages">
-                                    <Notifications count={5} />
+                                <NotificationButon />
+                                <Popover>
+                                    <PopoverButton>
+                                        <BadgeDollarSignIcon
+                                            size={28}
+                                            strokeWidth={2}
+                                            className="text-secondary-2 overflow-show hc-thinbutton mt-1 cursor-pointer"
+                                            aria-label="Offers"
+                                        />
+                                    </PopoverButton>
+                                    <PopoverPanel
+                                        anchor="bottom"
+                                        className="bg-secondary-5 mt-1 flex flex-col rounded-xl border-(length:--border-hc) px-4 py-2 drop-shadow-xl"
+                                    >
+                                        {({ close }) => {
+                                            return (
+                                                <>
+                                                    <h1 className="text-secondary-1 text-xl font-bold">
+                                                        Offers
+                                                    </h1>
+                                                    <Link
+                                                        to="/offers/made"
+                                                        onClick={() => close()}
+                                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                                    >
+                                                        Made
+                                                    </Link>
+                                                    <Link
+                                                        to="/offers/received"
+                                                        onClick={() => close()}
+                                                        className="text-secondary-1 hover:text-primary-2 hover:underline"
+                                                    >
+                                                        Received
+                                                    </Link>
+                                                </>
+                                            );
+                                        }}
+                                    </PopoverPanel>
+                                </Popover>
+
+                                <Link
+                                    to="/watchlist"
+                                    aria-label="Go to watchlist"
+                                >
+                                    <Bookmark
+                                        width={28}
+                                        height={28}
+                                        strokeWidth={2}
+                                        className="text-secondary-2 hc-thinbutton"
+                                        aria-label="Watchlist"
+                                    />
                                 </Link>
-                                <Link to="/profile">
+                                <Link
+                                    to="/messages"
+                                    aria-label="Go to messages"
+                                >
+                                    <Messages count={numUnreadMessages ?? 0} />
+                                </Link>
+                                <Link to="/profile" aria-label="Go to profile">
                                     <Avatar
-                                        url={
-                                            env.VITE_API_URL +
-                                            '/profiles/avatars/' +
-                                            user?.id
-                                        }
-                                        name={me?.user?.fullName || '?'}
+                                        data={me?.profileImage}
+                                        name={me?.displayName}
+                                        alt="Your profile picture"
                                     />
                                 </Link>
                             </>
@@ -165,7 +257,7 @@ function Nav() {
                         )}
                     </div>
                     <div className="flex sm:hidden">
-                        <Menu
+                        <MenuIcon
                             className="text-secondary-1"
                             onClick={() => setMobileNavOpen(!mobileNavOpen)}
                         />

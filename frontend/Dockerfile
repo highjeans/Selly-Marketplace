@@ -3,6 +3,7 @@ WORKDIR /usr/src/app
 
 ARG VITE_PUBLIC_URL
 ARG VITE_API_URL
+ARG VITE_KEY
 
 # Install dependencies into temporary directory.
 # Increases caching and saves build time.
@@ -16,7 +17,7 @@ RUN cd /temp/prod && bun install
 FROM base AS prerelease
 COPY --from=install /temp/prod/node_modules node_modules
 # See .dockerignore for files that are not copied.
-COPY . . 
+COPY . .
 
 # Buld for production (put tests here too?)
 ENV NODE_ENV=production

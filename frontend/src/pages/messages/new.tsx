@@ -1,27 +1,49 @@
 import Button from '@/components/common/Button';
+import Input from '@/components/common/Input';
 import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
-import { SyntheticEvent, useState } from 'react';
+import { encrypt } from '@/lib/util';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
+import { z } from 'zod';
+
+const ZMessageVM = z.object({
+    email: z.string().email('Invalid Email.'),
+    message: z.string().min(1, 'A message must be provided.'),
+});
+
+type MessageVM = z.infer<typeof ZMessageVM>;
 
 export default function NewMessage() {
-    const { token } = useAuth();
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const { token, privateKey } = useAuth();
     const navigator = useNavigate();
-    const submit = async (e: SyntheticEvent) => {
-        e.preventDefault();
-        setError(null);
-        setLoading(true);
 
-        const target = e.target as typeof e.target & {
-            email: { value: string };
-            message: { value: string };
-        };
+    const { register, handleSubmit, clearErrors, formState } =
+        useForm<MessageVM>({
+            resolver: zodResolver(ZMessageVM),
+            mode: 'onChange',
+            reValidateMode: 'onChange',
+        });
 
-        const email = target.email.value;
-        const message = target.message.value;
-
+    const submit: SubmitHandler<MessageVM> = async (data) => {
+        const keyRes = await fetch(
+            `${env.VITE_API_URL}/users/publicKeyByEmail?email=${data.email}`
+        );
+        let encrypted = false;
+        if (keyRes.ok) {
+            const publicKey = await keyRes.text();
+            try {
+                data.message = await encrypt(
+                    privateKey!,
+                    publicKey,
+                    data.message
+                );
+                encrypted = true;
+            } catch (e) {
+                console.error(e);
+            }
+        }
         const res = await fetch(env.VITE_API_URL + '/messages/create', {
             method: 'POST',
             headers: {
@@ -29,18 +51,16 @@ export default function NewMessage() {
                 Authorization: 'Bearer ' + token,
             },
             body: JSON.stringify({
-                email,
-                message,
+                ...data,
+                encrypted,
             }),
         });
 
         if (!res.ok) {
-            setError('Unable to send message, please try again later.');
-        } else {
-            navigator(`/messages/${await res.text()}`);
+            return alert('An error occurred');
         }
 
-        setLoading(false);
+        navigator(`/messages/${await res.text()}`);
     };
 
     return (
@@ -50,26 +70,33 @@ export default function NewMessage() {
                 your message
             </span>
             <form
-                onSubmit={submit}
+                onSubmit={handleSubmit(submit)}
+                onChange={() => clearErrors('root')}
                 className="flex h-full w-3xs flex-col justify-end gap-2"
             >
-                <input
-                    name="email"
-                    type="text"
+                <Input
                     className="text-secondary-1 rounded-md border px-2 py-1 focus:outline-none"
                     placeholder="Email"
+                    {...register('email')}
                 />
-                <input
-                    name="message"
-                    type="text"
+                {formState.errors.email && (
+                    <p>{formState.errors.email.message}</p>
+                )}
+                <Input
                     className="text-secondary-1 rounded-md border px-2 py-1 focus:outline-none"
                     placeholder="Message"
+                    {...register('message')}
                 />
-                <Button className="w-full" disabled={loading}>
+                {formState.errors.message && (
+                    <p>{formState.errors.message.message}</p>
+                )}
+                <Button
+                    className="w-full"
+                    disabled={formState.isLoading || !formState.isValid}
+                >
                     Send
                 </Button>
             </form>
-            {error}
         </div>
     );
 }

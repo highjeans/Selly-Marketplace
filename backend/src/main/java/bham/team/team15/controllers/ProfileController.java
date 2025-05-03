@@ -4,26 +4,22 @@ import bham.team.team15.entities.Profile;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ProfileRepository;
 import bham.team.team15.repositories.UserRepository;
-
+import bham.team.team15.services.ReviewService;
+import bham.team.team15.transfer.dtos.ProfileDTO;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Base64;
 
 import java.security.Principal;
 
@@ -33,71 +29,65 @@ public class ProfileController {
 
     private final UserRepository userRepository;
     private final ProfileRepository profileRepository;
+    private final ReviewService reviewService;
 
     private static final Logger LOG = LoggerFactory.getLogger(ProfileController.class);
 
     @Value("${app.upload.dir:${user.home}/uploads/avatars}")
     private String uploadDir;
 
-    public ProfileController(UserRepository userRepository, ProfileRepository profileRepository) {
+    public ProfileController(UserRepository userRepository, ProfileRepository profileRepository,
+            ReviewService reviewService) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
+        this.reviewService = reviewService;
     }
-    //
-    // @PostMapping("")
-    // public ResponseEntity<?> createProfile(@RequestBody Profile profile,
-    // Principal principal) {
-    // String email = principal.getName();
-    // User user = userRepository.findByEmail(email)
-    // .orElseThrow(() -> new RuntimeException("User not found"));
-    //
-    // if(profileRepository.findByUserId(user.getId()).isPresent()){
-    // throw new RuntimeException("Profile already exists");
-    // }
-    //
-    // profile.setUser(user);
-    // Profile savedProfile = profileRepository.save(profile);
-    //
-    // return ResponseEntity.ok(savedProfile);
-    // }
 
     // own profile
     @GetMapping("/me")
-    public Profile getMyProfile(Principal principal) {
+    public ProfileDTO getMyProfile(Principal principal) {
         String email = principal.getName();
-        LOG.info("Fetching profile for user " + email);
+        LOG.info("Fetching profile for user {}", email);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        LOG.info("Fetching profile for user " + user.getId());
-
-        return profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
-    }
-
-    // another user's profile by email
-    @GetMapping("/{email}")
-    public ResponseEntity<Profile> getProfileByEmail(@PathVariable String email) {
-        LOG.info("Finding user with email: {}", email);
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
         Profile profile = profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-        return ResponseEntity.ok(profile);
+        ProfileDTO out = new ProfileDTO(profile);
+        // Also send review information to the client.
+        out.setRating(this.reviewService.getAverageRating(user));
+        return out;
     }
+
+
+    // get profile by id
+    @GetMapping("/{profileId}")
+    public ResponseEntity<ProfileDTO> getProfileById(@PathVariable String profileId) {
+        LOG.info("Finding user with id: {}", profileId);
+        User user = userRepository.findById(UUID.fromString(profileId))
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Profile profile = profileRepository.findByUserId(user.getId())
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
+
+        ProfileDTO out = new ProfileDTO(profile);
+        // Also send review information to the client
+        out.setRating(this.reviewService.getAverageRating(user));
+        return ResponseEntity.ok(out);
+    }
+
 
     // update your own profile
     @PutMapping("/me")
-    public ResponseEntity<Profile> updateMyProfile(@RequestBody @Valid Profile updatedProfile, Principal principal) {
+    public ResponseEntity<ProfileDTO> updateMyProfile(@RequestBody @Valid Profile updatedProfile, Principal principal) {
         String email = principal.getName();
-        LOG.info("Updating profile for user " + email);
+        LOG.info("Updating profile for user {}", email);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
         Profile existingProfile = profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
         existingProfile.setDisplayName(updatedProfile.getDisplayName());
         existingProfile.setContact(updatedProfile.getContact());
@@ -106,14 +96,15 @@ public class ProfileController {
 
         profileRepository.save(existingProfile);
 
-        return ResponseEntity.ok(existingProfile);
+        return ResponseEntity.ok(new ProfileDTO(existingProfile));
     }
+
 
     // avatar endpoint
     @PostMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadAvatar(@RequestParam("avatar") MultipartFile file, Principal principal) {
         String email = principal.getName();
-        LOG.info("Uploading avatar for user " + email);
+        LOG.info("Uploading avatar for user {}", email);
 
         try {
             User user = userRepository.findByEmail(email)
@@ -176,14 +167,14 @@ public class ProfileController {
     }
 
     @PatchMapping("/me")
-    public ResponseEntity<Profile> partialUpdateMyProfile(@RequestBody Profile updates, Principal principal) {
+    public ResponseEntity<ProfileDTO> partialUpdateMyProfile(@RequestBody Profile updates, Principal principal) {
         String email = principal.getName();
-        LOG.info("Partially updating profile for user " + email);
+        LOG.info("Partially updating profile for user {}", email);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
         Profile existingProfile = profileRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
         if (updates.getDisplayName() != null) {
             existingProfile.setDisplayName(updates.getDisplayName());
@@ -200,25 +191,39 @@ public class ProfileController {
         if (updates.getBio() != null) {
             existingProfile.setBio(updates.getBio());
         }
+
         profileRepository.save(existingProfile);
-        return ResponseEntity.ok(existingProfile);
+        return ResponseEntity.ok(new ProfileDTO(existingProfile));
     }
 
-    @DeleteMapping("/me")
-    public ResponseEntity<Profile> deleteMyProfile(Principal principal) {
+
+    @DeleteMapping("/me/avatar")
+    public ResponseEntity<?> deleteAvatar(Principal principal) {
         String email = principal.getName();
-        LOG.info("Deleting profile for user " + email);
-        User user = userRepository.findByEmail(email)
+        LOG.info("Deleting avatar for user {}", email);
+
+        try {
+            User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Profile profile = profileRepository.findByUserId(user.getId())
+            Profile profile = profileRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
-        profileRepository.delete(profile);
-        return ResponseEntity.noContent().build();
+
+            profile.setProfileImage(null);
+            profile.setImageType(null);
+            profileRepository.save(profile);
+
+            return ResponseEntity.ok(Map.of("message", "Avatar deleted successfully"));
+        } catch (Exception e) {
+            LOG.error("Failed to delete avatar", e);
+            return ResponseEntity.internalServerError()
+                .body(Map.of("error", "Failed to delete avatar: " + e.getMessage()));
+        }
     }
 
+
     // dummy reviews to calculate seller average
-    @GetMapping("/me/reviews")
+   /* @GetMapping("/me/reviews")
     public ResponseEntity<?> getDummyReviews(Principal principal) {
         String email = principal.getName();
         User user = userRepository.findByEmail(email)
@@ -235,4 +240,6 @@ public class ProfileController {
 
         return ResponseEntity.ok(dummyReviews);
     }
+
+    */
 }

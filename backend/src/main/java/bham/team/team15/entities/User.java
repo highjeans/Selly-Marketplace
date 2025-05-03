@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -14,21 +15,31 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    // TODO: Add public key
+    private String publicKey = "";
+
     private String fullName;
     private String email;
+
     @JsonIgnore
     private String password;
+
     @JsonIgnore
     private String activationCode;
+
     @JsonIgnore
     private boolean activated;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JsonIgnore
-    @JoinTable(name = "user_authorities_join", joinColumns = { @JoinColumn(name = "userId", referencedColumnName = "id") }, inverseJoinColumns = { @JoinColumn(name = "authorityName", referencedColumnName = "name") })
+    @JoinTable(name = "user_authorities_join", joinColumns = { @JoinColumn(name = "user_id", referencedColumnName = "id") }, inverseJoinColumns = { @JoinColumn(name = "authority_name", referencedColumnName = "name") })
     private Set<Authorities> roles;
+
     @JsonIgnore
     private String resetCode;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private Profile profile;
 
     @OneToMany(
             mappedBy = "user",
@@ -37,12 +48,34 @@ public class User implements Serializable {
     )
     private Set<Listing> listings;
 
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.DETACH})
+    @JoinTable(name = "watchlist",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "listings_id"))
+    private Set<Listing> watchlist = new LinkedHashSet<>();
+
+    public Set<Listing> getWatchlist() {
+        return watchlist;
+    }
+
+    public void setWatchlist(Set<Listing> watchlist) {
+        this.watchlist = watchlist;
+    }
+
     public UUID getId() {
         return id;
     }
 
     public void setId(UUID id) {
         this.id = id;
+    }
+
+    public String getPublicKey() {
+        return publicKey;
+    }
+
+    public void setPublicKey(String publicKey) {
+        this.publicKey = publicKey;
     }
 
     public String getFullName() {
@@ -99,6 +132,18 @@ public class User implements Serializable {
 
     public void setResetCode(String resetCode) {
         this.resetCode = resetCode;
+    }
+
+    public Profile getProfile() {
+        return profile;
+    }
+
+    public void setProfile(Profile profile) {
+        this.profile = profile;
+    }
+
+    public Set<Listing> getListings() {
+        return listings;
     }
 
     @Override

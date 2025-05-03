@@ -1,15 +1,12 @@
 package bham.team.team15.entities;
 
-import bham.team.team15.controllers.helpers.offer.OfferVM;
-import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.utils.PaymentMethod;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Positive;
 import org.hibernate.validator.constraints.Length;
 
 import java.util.Date;
-import java.util.Optional;
 import java.util.UUID;
 
 @Entity
@@ -62,7 +59,7 @@ public class Offer {
     @Temporal(TemporalType.TIMESTAMP)
     private Date madeAt;
 
-    @Positive
+    @DecimalMin(value = "0.01", message = "Offer price too low")
     @Column(nullable = false)
     private double price;
 

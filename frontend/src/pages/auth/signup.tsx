@@ -1,10 +1,10 @@
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import Label from '@/components/common/Label';
+import { Loading } from '@/components/common/Loading';
 
 import { useAuth } from '@/hooks/useAuth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
@@ -26,6 +26,11 @@ const SignUpFormData = z
         password: zPassword,
         confirmPassword: zPassword,
         secret: z.string(),
+    })
+    .refine((data) => data.email.endsWith('@student.bham.ac.uk'), {
+        path: ['email'],
+        message:
+            'You must use a University of Birmingham student email address.',
     })
     .refine((data) => data.password === data.confirmPassword, {
         path: ['confirmPassword'],
@@ -59,7 +64,7 @@ export function SignUp() {
         );
 
         if (res.success) {
-            navigate('/signup/success?token=' + res.data?.activationToken);
+            navigate('/signup/success');
         } else {
             setError('root', {
                 type: 'manual',
@@ -172,15 +177,7 @@ export function SignUp() {
                             type="submit"
                             disabled={!isDirty || !isValid || isSubmitting}
                         >
-                            {isSubmitting ? (
-                                <Loader2
-                                    width={20}
-                                    height={20}
-                                    className="animate-spin"
-                                />
-                            ) : (
-                                'Sign Up'
-                            )}
+                            {isSubmitting ? <Loading /> : 'Sign Up'}
                         </Button>
                         {errors.root && (
                             <p className="text-red-1 text-sm">
@@ -193,3 +190,5 @@ export function SignUp() {
         </div>
     );
 }
+
+export default SignUp;

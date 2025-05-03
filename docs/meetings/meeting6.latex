@@ -1,0 +1,79 @@
+\documentclass[
+    meeting-number=6,
+    location={Y9 UG04},
+    meeting-lead=Freddy,
+    note-taker=Freddy,
+    attendees={Hux,Muaz,Jamal,Joshua,Freddy,Samuel,Vivan},
+    ext-attendees={},
+    next-datetime={},
+    next-location={}
+]{meeting}
+
+\begin{meeting}
+    \begin{agenda}
+        \item Gauge how much work needs to be done on individual entities,
+        \item \ldots on linking together the entities,
+        \item \ldots on other work in the project
+        \item \ldots and on other work for the final submission.
+    \end{agenda}
+    \section{Discussion}
+    \subsection{Work on individual entities:}
+    We went member by member and discussed work we needed to do individually:
+    \begin{itemize}
+        \item\textbf{Vivan}: Implement editing and deleting. If time permits, he
+            would like to work on e2e encryption.
+        \item\textbf{Hux}: Needs to work on mobile accessibility and fix some stuff
+            on the search page. If time permits, they would like to implement the watchlist feature
+        \item\textbf{Sam}:Needs to get constraints done, (like only a reviewee
+            can edit/delete their own reviews), accessibility and the frontend
+            functionality for averaging ratings.
+        \item\textbf{Josh}: Needs to improve accessibility, (especially about
+            deleting without a mouse), mobile user interface, take the file-type
+            of uploaded images into account and put a cap on listing-picture
+            sizes.
+        \item\textbf{Freddy}: Implement a boolean flag to mark a listing as sold
+            and the ability to take a listing down by marking as sold without
+            deleting from the database.
+        \item\textbf{Muaz}: Make frontend live-validate forms, make the received
+            offers page infinite-scrolled. If time permits he would like to
+            refractor his backend code.
+        \item\textbf{Jamal}: Add a button to delete a profile picture and fix
+            some CSS issues with text overflowing.
+        \item\textbf{Everyone}: Work on User Experience, especially error
+            handling.
+        \item\textbf{Everyone }(except Hux): Write tests for backend functionality. 
+    \end{itemize}
+    \subsection{Work on linking the entities together:}
+    We discussed what work needed to be done still where our entities will need to be linked together:
+    \begin{itemize}
+        \item Sam and Jamal need buttons to link to each of their pages
+        \item Sam needs his review percentage to be merged to dev so it can be shown on Freddy's, Hux's, Muaz's and Jamal's page
+        \item If the watchlist feature gets implemented, it'll need to be linked too on the Profile page
+        \item Muaz and Vivan to start work on a notifications system
+    \end{itemize}
+    \subsection{Other work in the project:}
+    We discussed what other work needed to be done in the project:
+    \begin{itemize}
+        \item We need to implement emails
+        \item We need to implement an admin page
+        \item We need to implement resetting passwords
+    \end{itemize}
+    These are being implemented by Vivan & Freddy
+    \subsection{Other work for the submission:}
+    We discussed what other work needed to be done for the submission:
+
+    \begin{itemize}
+        \item Rankings
+        \item Team contribution report
+        \item App description
+        \item Demonstrations
+        \item App demonstration
+        \item Accessibility demonstration
+        \item Meeting diaries
+    \end{itemize}
+
+    The rankings will be written up by Hux
+    Team contribution report will be done by everyone
+    The app description will be written by Sam, and he will need to gather feedback too
+    The demonstrations will be planned by Jamal, however everyone will need to do their individual parts
+\end{meeting}

@@ -1,6 +1,6 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.ReviewVM;
+import bham.team.team15.transfer.vms.ReviewVM;
 import bham.team.team15.entities.Review;
 import bham.team.team15.entities.User;
 import bham.team.team15.repositories.ReviewRepository;
@@ -18,6 +18,7 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final UserService userService;
+
 
     public ReviewService(ReviewRepository reviewRepository, UserService userService) {
         this.reviewRepository = reviewRepository;
@@ -58,6 +59,14 @@ public class ReviewService {
         List<Review> reviews = new ArrayList<>();
         iterable.forEach(reviews::add);
         return reviews;
+    }
+
+    public long getReviewCountForReviewee(User reviewee) {
+        return reviewRepository.countByReviewee(reviewee);
+    }
+
+    public Double getAverageRating(User reviewee) {
+        return reviewRepository.findAverageRatingByReviewee(reviewee);
     }
 
     public List<Review> getReviewsByReviewee(User reviewee) {

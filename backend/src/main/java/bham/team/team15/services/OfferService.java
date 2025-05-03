@@ -1,20 +1,19 @@
 package bham.team.team15.services;
 
-import bham.team.team15.controllers.helpers.offer.OfferVM;
 import bham.team.team15.entities.Listing;
 import bham.team.team15.entities.Offer;
 import bham.team.team15.entities.User;
-import bham.team.team15.repositories.ListingRepository;
 import bham.team.team15.repositories.OfferRepository;
+import bham.team.team15.transfer.vms.OfferVM;
 import jakarta.transaction.Transactional;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
+import org.springframework.data.util.Pair;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 
 @Service
 public class OfferService {
@@ -25,11 +24,11 @@ public class OfferService {
     }
 
     @Transactional
-    public Offer createOffer(User user, OfferVM offerVM, ListingRepository listingRepository) {
-        Optional<Listing> listing = listingRepository.findByPublicId(offerVM.getListingPubID());
-        Offer offer = new Offer(user, listing.orElseThrow(), offerVM.getMessage().trim(), new Date(), offerVM.getPrice(), offerVM.getPaymentMethod());
-        this.offerRepository.save(offer);
-        return offer;
+    public Offer createOffer(User user, OfferVM offerVM, Listing listing) {
+
+        Offer offer = new Offer(user, listing, offerVM.getMessage().trim(), new Date(), offerVM.getPrice(),
+                offerVM.getPaymentMethod());
+        return this.offerRepository.save(offer);
     }
 
     public Optional<Offer> getOffer(UUID id) {
@@ -37,27 +36,44 @@ public class OfferService {
     }
 
     @Transactional
-    public ResponseEntity<String> acceptOffer(Offer offer) {
+    public Pair<ResponseEntity<String>, List<User>> acceptOffer(UUID userid, Offer offer) {
         return switch (offer.getState()) {
-            case ACCEPTED -> ResponseEntity.badRequest().body("Offer already accepted!");
+            case ACCEPTED -> Pair.of(ResponseEntity.badRequest().body("Offer already accepted!"), new ArrayList<>());
             case PENDING -> {
-                offer.setState(Offer.OfferState.ACCEPTED);
-                this.offerRepository.save(offer);
-                yield ResponseEntity.ok("success");
+                if (userid == offer.getUser().getId()) {
+                    yield Pair.of(ResponseEntity.badRequest().body("Can't accept your own offer!"), new ArrayList<>());
+                } else {
+                    offer.setState(Offer.OfferState.ACCEPTED);
+                    this.offerRepository.save(offer);
+
+                    List<User> declinedUsers = this.offerRepository
+                            .getOffersByListingAndStateAndUserNot(offer.getListing(), Offer.OfferState.PENDING,
+                                    offer.getUser())
+                            .stream().map(Offer::getUser).toList();
+
+                    // get all the remaining pending offers' users as we need to notify them
+                    this.offerRepository.declineAllOffersByListing(offer.getListing());
+                    yield Pair.of(ResponseEntity.ok("success"), declinedUsers);
+                }
             }
-            case DECLINED -> ResponseEntity.badRequest().body("Can't accept declined offer!");
+            case DECLINED ->
+                Pair.of(ResponseEntity.badRequest().body("Can't accept declined offer!"), new ArrayList<>());
         };
     }
 
     @Transactional
-    public ResponseEntity<String> declineOffer(Offer offer) {
+    public ResponseEntity<String> declineOffer(UUID userid, Offer offer) {
         // ensure that offer is first pending
         return switch (offer.getState()) {
-            case ACCEPTED -> ResponseEntity.badRequest().body("Can't declined accepted offer!");
+            case ACCEPTED -> ResponseEntity.badRequest().body("Can't decline accepted offer!");
             case PENDING -> {
-                offer.setState(Offer.OfferState.DECLINED);
-                this.offerRepository.save(offer);
-                yield ResponseEntity.ok("success");
+                if (userid == offer.getUser().getId()) {
+                    yield ResponseEntity.badRequest().body("Can't decline your own offer!");
+                } else {
+                    offer.setState(Offer.OfferState.DECLINED);
+                    this.offerRepository.save(offer);
+                    yield ResponseEntity.ok("success");
+                }
             }
             case DECLINED -> ResponseEntity.internalServerError().body("Offer already declined!");
         };
@@ -80,7 +96,7 @@ public class OfferService {
     }
 
     public List<Offer> getOffersReceivedBy(User user) {
-        return this.offerRepository.getAllByListing_User(user);
+        return this.offerRepository.getAllByListing_UserOrderByMadeAtDesc(user);
     }
 
     public List<Offer> getOffersFor(String listingPubID) {

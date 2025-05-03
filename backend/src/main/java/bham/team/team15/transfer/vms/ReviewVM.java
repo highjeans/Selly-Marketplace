@@ -1,0 +1,55 @@
+package bham.team.team15.transfer.vms;
+
+import org.hibernate.validator.constraints.UUID;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+
+public class ReviewVM {
+    @UUID
+    private String reviewee;
+
+    @UUID
+    private String reviewer;
+
+    @Min(1)
+    @Max(5)
+    private Integer starRating;
+
+    private String reviewText;
+
+    public ReviewVM() {
+    }
+
+    public String getReviewee() {
+        return reviewee;
+    }
+
+    public void setReviewee(String reviewee) {
+        this.reviewee = reviewee;
+    }
+
+    public String getReviewer() {
+        return reviewer;
+    }
+
+    public void setReviewer(String reviewer) {
+        this.reviewer = reviewer;
+    }
+
+    public Integer getStarRating() {
+        return starRating;
+    }
+
+    public void setStarRating(Integer starRating) {
+        this.starRating = starRating;
+    }
+
+    public String getReviewText() {
+        return reviewText;
+    }
+
+    public void setReviewText(String reviewText) {
+        this.reviewText = reviewText;
+    }
+}

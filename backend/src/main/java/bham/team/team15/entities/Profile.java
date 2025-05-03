@@ -1,5 +1,6 @@
 package bham.team.team15.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.UUID;
@@ -13,6 +14,7 @@ public class Profile implements Serializable {
     private UUID id;  // user_id
 
     @OneToOne
+    @JsonIgnore
     private User user;
 
     private String displayName;
