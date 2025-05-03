@@ -77,6 +77,9 @@ public class UsersRouteController {
         if (user.getPublicKey() != null && !user.getPublicKey().isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("There already exists a public key for this user");
         }
+        if (!userService.isValidPublicKey(publicKey)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid public key");
+        }
         user.setPublicKey(publicKey);
         userRepository.save(user);
         return ResponseEntity.ok("Public key updated successfully");

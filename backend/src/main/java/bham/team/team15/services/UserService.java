@@ -17,6 +17,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -108,5 +111,21 @@ public class UserService {
 
     public Optional<User> getUser(Authentication authentication) {
         return userRepository.findByEmail(((Jwt) authentication.getPrincipal()).getSubject());
+    }
+
+    public boolean isValidPublicKey(String publicKey) {
+        if (publicKey == null || publicKey.isEmpty()) return false;
+        try {
+            // Check if the public key is a valid Base64 encoded string
+            byte[] decodedKey = java.util.Base64.getDecoder().decode(publicKey);
+            // check if key is a valid ECDH with secp256r1 and x509 format
+            KeyFactory keyFactory = KeyFactory.getInstance("EC");
+            X509EncodedKeySpec keySpec = new X509EncodedKeySpec(decodedKey);
+            PublicKey key = keyFactory.generatePublic(keySpec);
+            // Check if the key is of the correct type
+            return key.getAlgorithm().equals("EC") && key.getFormat().equals("X.509");
+        } catch (Exception e) {
+            return false; // Invalid Base64 string
+        }
     }
 }
