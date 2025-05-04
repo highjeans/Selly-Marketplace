@@ -1,0 +1,53 @@
+services:
+  frontend:
+    build:
+      context: ./frontend/
+      args:
+        - VITE_PUBLIC_URL=
+        - VITE_API_URL=
+        - VITE_KEY=
+    ports:
+      - 69:80
+    restart: always
+    depends_on:
+      - backend
+    networks:
+      - prod-frontend
+
+  backend:
+    restart: always
+    image: ghcr.io/uob-team-project/uob-team-project/team15-backend:prod-latest
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://database/team15
+      - CORS_FRONTEND_URL=https://team15.bham.team
+      - URL=https://team15.bham.team
+      - MAIL_USERNAME=
+      - MAIL_PASSWORD=
+    depends_on:
+      database:
+          condition: service_healthy
+    networks:
+      - prod-frontend
+      - prod-backend
+
+  database:
+    image: postgres:17-alpine
+    restart: always
+    volumes:
+      - ~/postgres/prod:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: team15
+      POSTGRES_PASSWORD: team15
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U team15"]
+      interval: 3s
+      timeout: 5s
+      retries: 3
+    networks:
+      - prod-backend
+
+networks:
+  prod-frontend:
+    driver: bridge
+  prod-backend:
+    driver: bridge

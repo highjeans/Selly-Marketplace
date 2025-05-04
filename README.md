@@ -1,12 +1,17 @@
 # Selly Marketplace (Team 15)
 
+Team members:
    - Tahasin M. txm245@student.bham.ac.uk
    - Hux L. hxl407@student.bham.ac.uk
    - Vivan W. vxw397@student.bham.ac.uk
    - Joshua R. jxr133@student.bham.ac.uk
-   - Jamal B. jxb1498@student.bham.ac.uk 
+   - Jamal B. jxb1498@student.bham.ac.uk
    - Frederick S. fxs309@student.bham.ac.uk
    - Sam S. sxa1832@student.bham.ac.uk
+
+# GDPR Policy
+
+The GDPR Policy for this project is at https://team15.bham.team.
 
 # Required software
 
@@ -17,6 +22,24 @@ To run the code from this repository requires at least:
 The development environment is managed by a nix dev shell which will provide you with all* the tools you need to be able to run the project. Using nix with a flake.lock ensures that both the Linux and MacOS platforms will retain version parity.
 
 PostgreSQL 16+ will need to be installed on your local machine (with your preferred package manager) and have it's service running with a "team15" database owned by the `team15` user which should also have `team15` as it's password.
+
+### NON-NIX Tutorial (although nix is recommended)
+If you wish to not use nix then please install the following packages
+- `bun` (>= 1.2.0)
+- `husky`
+- `jdk` (Use JDK 21)
+- `mvn` (Optional, can use ./mvnw instead)
+
+Set the following environment variables:
+```sh
+export VITE_API_URL="http://localhost:8080"
+export VITE_PUBLIC_URL="http://localhost:5173"
+export VITE_KEY="YWFhYWFhYWFhYWFhYQ=="
+export DEV_ENV_LOADED="You have successfully loaded into the dev environment!"
+export MAIL_USERNAME="" # these can be set but its not necessary unless you need email service to work locally
+export MAIL_PASSWORD=""
+```
+
 
 ### Install and configure nix
 On non-nixos machines run the following in your preferred shell.
@@ -106,46 +129,63 @@ After entering the dev shell you can ensure the project's dependencies are insta
 % init
 ```
 
+If you are not using the nix shell, you may install dependencies by running `bun install` in the frontend folder and `./mvnw clean dependency:resolve` (or `mvnw.cmd clean dependency:resolve` if you are on Windows).
 
-# Run the application in development mode:
+# Run the application
 
-For development the backend and frontend are run separately. Both run in the foreground and so separate terminals should be used. Both exit cleanly when you stop the process using `CTRL+C`.
+### Backend on port 8080 - must restart every code change
 
-## Backend
+In a terminal, `clone` the repo, `cd` into the cloned folder then cd into the backend folder do on linux/mac:
 
-To start the backend run the Maven wrapper in the backend directory:
-```sh
-cd backend/
+```
 ./mvnw spring-boot:run
 ```
-This exposes the API on port `8080` with CORS protections disabled.
-The backend must be re-started for any changes to take effect.
 
-The `MAIL_` environment variables are used to provide email information to the
-app. If you wish to test the account activation or password reset services
-please provide a username and password as follows:
-```sh
-MAIL_USERNAME="myemail@addre.ss" MAIL_PASSWORD="myemailpassword" ./mvnw spring-boot:run
+or Windows:
+
+```
+mvnw.cmd spring-boot:run
 ```
 
-## Frontend
+This compiles and runs the backend
 
-To start the frontend run the Bun command (installed by the nix development shell) in the frontend directory:
-```sh
-cd frontend/
-bun run dev
-```
+### For frontend development on port 5173 - automatically updated frontend
 
-This hosts the frontend on port `5173` and can be accessed from your web browser.
+`bun run dev` within the frontend folder
 
-In order to access the frontend on a different device (eg: for mobile testing) you will need to host it on your local IP:
-```sh
-cd frontend/
-VITE_API_URL="http://LOCALIP:8080" VITE_PUBLIC_URL="http://LOCALIP:5173" bun run dev --host
-```
-Where `LOCALIP` is the IP address of the host device on the local network (eg: `192.168.0.34`).
+This compiles and runs the frontend only, the back end needs to be running. open a web browser at http://localhost:5173, it will show front end changes straight away.
 
-# Changes for team project 2024
+### Warning
 
-Added a GDPR policy that can be found at `frontend/src/pages/gdpr-policy.tsx`, accessible on the frontend from the page footer.
+Both the frontend and the backend need to be running at the same time for full functionality.
 
+### Docker compose containerised run
+
+In a terminal, `clone` the repo, `cd` into the folder.
+
+Ensure you are authenticated with ghcr: https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
+
+Once done, you will need to add some environment variables to make sure the backend runs properly. These are listed below:
+
+- MAIL\_USERNAME
+- MAIL\_PASSWORD
+- URL (make sure this is frontend url + "/api")
+- SPRING\_DATASOURCE\_PASSWORD
+- SPRING\_DATASOURCE\_URL (make sure the database name is the same as the username)
+- SPRING\_DATASOURCE\_USERNAME
+
+You may change existing env variables as you like by modifying the env variables in the compose file.
+
+You will need to also add the `POSTGRES_USER` and `POSTGRES_PASSWORD` to the database environment as per the env variables for the backend (make sure user and password match)
+
+Once done, you can then run the app through docker with `docker compose up -d`
+
+#### Warning
+
+Even though the app will work, the frontend is compiled to have the frontend url and backend url be `https://team15.bham.team` and `https://team15.bham.team/api`. To make sure running locally is possible, the `local.compose.yaml` file is a compose file that will build the frontend before starting the container. You will need to set the following env variables for the frontend to work:
+
+- VITE\_PUBLIC\_URL: the url the frontend will run on
+- VITE\_API\_URL: the url the backend will be ran on (usually this is VITE\_PUBLIC\_URL/api when running inside docker)
+- VITE\_KEY: the key to encrypting and decrypting private keys stored on the browser (IMPORTANT: This must be a base64 encoded string or else the app will not work as expected).
+
+Lastly, if you use the ghcr frontend container, you *may* notice that the VITE\_KEY environment variable is not used at all. This is true only for security reasons, locally it does not matter if the key can be read from the browser console.
