@@ -19,7 +19,7 @@ import { BookText, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from 'react-query';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { twMerge } from 'tailwind-merge';
 import { zPassword } from './auth/signup';
 import Avatar from '@/components/common/Avatar';
@@ -372,21 +372,20 @@ function Admin() {
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [deletingUser, setDeletingUser] = useState<User | null>(null);
 
-    const navigate = useNavigate();
-
     if (!isAdmin) return <Navigate to="/" />;
     return (
         <>
             <div className="flex flex-grow flex-col gap-4">
                 <div className="flex flex-row justify-between">
-                    <Button
-                        variant="primary"
-                        onClick={() => navigate('/admin/swagger-ui')}
-                        className="flex flex-row items-center gap-1 py-0 pr-2 pl-0"
-                    >
-                        <BookText size={18} className="ml-1" />
-                        <span className="my-1">Swagger UI</span>
-                    </Button>
+                    <Link to="/admin/swagger-ui" aria-label="Go to Swagger UI">
+                        <Button
+                            variant="primary"
+                            className="flex flex-row items-center gap-1 py-0 pr-2 pl-0"
+                        >
+                            <BookText size={18} className="ml-1" />
+                            <span className="my-1">Swagger UI</span>
+                        </Button>
+                    </Link>
                     <div className="ml-auto flex flex-row gap-2">
                         <Button
                             variant="secondary"
