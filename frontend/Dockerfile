@@ -8,10 +8,11 @@ ARG VITE_KEY
 # Install dependencies into temporary directory.
 # Increases caching and saves build time.
 FROM base AS install
+RUN apt update && apt install python3 -y
 RUN mkdir -p /temp/prod
 COPY package.json bun.lock /temp/prod/
-RUN cd /temp/prod && bun install
-# RUN cd /temp/prod && bun install --production
+# RUN cd /temp/prod && bun install
+RUN cd /temp/prod && bun install --ignore-scripts
 
 # Pre-release step
 FROM base AS prerelease

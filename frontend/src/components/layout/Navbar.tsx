@@ -14,6 +14,7 @@ import {
     Mail,
     MenuIcon,
     X,
+    Shield,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -45,10 +46,12 @@ function MobileNav({
     isLoggedIn,
     mobileNavOpen,
     setMobileNavOpen,
+    isAdmin,
 }: {
     isLoggedIn: boolean;
     mobileNavOpen: boolean;
     setMobileNavOpen: (open: boolean) => void;
+    isAdmin: boolean;
 }) {
     return (
         <Dialog
@@ -72,6 +75,13 @@ function MobileNav({
                 />
                 {isLoggedIn ? (
                     <>
+                        {isAdmin && (
+                            <Link to="/admin" aria-label="Go to admin">
+                                <Button variant="secondary" className="w-full">
+                                    Admin
+                                </Button>
+                            </Link>
+                        )}
                         <Link
                             to="/notifications"
                             aria-label="Go to notifications"
@@ -128,6 +138,7 @@ function Nav() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
     const { token, user, isLoggedIn } = useAuth();
+    const isAdmin = user?.roles.includes('ROLE_ADMIN') ?? false;
     const [me, setMe] = useState<{
         displayName: string;
         profileImage: Blob;
@@ -173,6 +184,15 @@ function Nav() {
                     <div className="hidden flex-row items-center gap-8 sm:flex">
                         {user ? (
                             <>
+                                {isAdmin && (
+                                    <Link
+                                        to="/admin"
+                                        aria-label="Go to admin"
+                                        className="text-secondary-2"
+                                    >
+                                        <Shield size={28} />
+                                    </Link>
+                                )}
                                 <NotificationButon />
                                 <Popover>
                                     <PopoverButton>
@@ -268,6 +288,7 @@ function Nav() {
                 isLoggedIn={isLoggedIn()}
                 mobileNavOpen={mobileNavOpen}
                 setMobileNavOpen={setMobileNavOpen}
+                isAdmin={isAdmin}
             />
         </>
     );

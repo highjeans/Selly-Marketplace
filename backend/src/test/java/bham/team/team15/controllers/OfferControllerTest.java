@@ -90,8 +90,6 @@ public class OfferControllerTest {
 
     }
 
-    // Attempt to do 10 offers in a single day
-
     @Test
     void OfferOnYourself() throws Exception {
         // setting listings owner to self

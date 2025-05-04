@@ -11,7 +11,6 @@ export default function KeyInput() {
     const auth = useAuth();
     const [params, setParams] = useSearchParams();
     if (params.get('userId')?.trim() === '') setParams({});
-    console.log(params.get('userId'));
     if (auth.privateKey)
         return (
             <Navigate
@@ -51,7 +50,7 @@ const KeyInputPage: React.FC<{ userId: string | null }> = ({ userId }) => {
             const pubKeyRes = await fetch(
                 env.VITE_API_URL + '/users/publicKey?id=' + user?.id
             );
-            if (!pubKeyRes.ok) {
+            if (!pubKeyRes.ok || (await pubKeyRes.text()).trim().length === 0) {
                 navigate('/gen-key' + (userId ? `?userId=${userId}` : ''));
             }
         })();
