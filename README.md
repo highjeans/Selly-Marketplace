@@ -9,6 +9,10 @@ Team members:
    - Frederick S. fxs309@student.bham.ac.uk
    - Sam S. sxa1832@student.bham.ac.uk
 
+# GDPR Policy
+
+The GDPR Policy for this project is at https://team15.bham.team.
+
 # Required software
 
 To run the code from this repository requires at least:
@@ -125,6 +129,8 @@ After entering the dev shell you can ensure the project's dependencies are insta
 % init
 ```
 
+If you are not using the nix shell, you may install dependencies by running `bun install` in the frontend folder and `./mvnw clean dependency:resolve` (or `mvnw.cmd clean dependency:resolve` if you are on Windows).
+
 # Run the application
 
 ### Backend on port 8080 - must restart every code change
@@ -132,13 +138,13 @@ After entering the dev shell you can ensure the project's dependencies are insta
 In a terminal, `clone` the repo, `cd` into the cloned folder then cd into the backend folder do on linux/mac:
 
 ```
-./mvnw
+./mvnw spring-boot:run
 ```
 
 or Windows:
 
 ```
-mvnw.cmd
+mvnw.cmd spring-boot:run
 ```
 
 This compiles and runs the backend
