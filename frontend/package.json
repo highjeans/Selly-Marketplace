@@ -56,6 +56,6 @@
         "vite": "^6.0.5"
     },
     "scarfSettings": {
-      "enabled": false
+        "enabled": false
     }
 }

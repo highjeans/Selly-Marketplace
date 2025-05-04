@@ -1,1 +1,2403 @@
-{"openapi":"3.1.0","info":{"title":"OpenAPI definition","version":"v0"},"servers":[{"url":"https://team15.bham.team","description":"Selly Marketplace API"}],"paths":{"/watchlist/{listingPubId}":{"get":{"tags":["watchlist-controller"],"operationId":"isWatched","parameters":[{"name":"listingPubId","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK"}}},"put":{"tags":["watchlist-controller"],"operationId":"toggle","parameters":[{"name":"listingPubId","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK"}}},"post":{"tags":["watchlist-controller"],"operationId":"watch","parameters":[{"name":"listingPubId","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK"}}},"delete":{"tags":["watchlist-controller"],"operationId":"unwatch","parameters":[{"name":"listingPubId","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK"}}}},"/users/publicKey":{"get":{"tags":["users-route-controller"],"operationId":"getPublicKey","parameters":[{"name":"id","in":"query","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}},"put":{"tags":["users-route-controller"],"operationId":"setPublicKey","requestBody":{"content":{"application/json":{"schema":{"type":"string"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/reviews/{reviewId}":{"get":{"tags":["review-controller"],"operationId":"getById","parameters":[{"name":"reviewId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ReviewDTO"}}}}}},"put":{"tags":["review-controller"],"operationId":"updateReview","parameters":[{"name":"reviewId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Review"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ReviewDTO"}}}}}},"delete":{"tags":["review-controller"],"operationId":"deleteReview","parameters":[{"name":"reviewId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK"}}}},"/profiles/me":{"get":{"tags":["profile-controller"],"operationId":"getMyProfile","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ProfileDTO"}}}}}},"put":{"tags":["profile-controller"],"operationId":"updateMyProfile","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Profile"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ProfileDTO"}}}}}},"patch":{"tags":["profile-controller"],"operationId":"partialUpdateMyProfile","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Profile"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ProfileDTO"}}}}}}},"/messages/{id}":{"put":{"tags":["messages-route-controller"],"operationId":"editmessage","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditMessageVM"}}},"required":true},"responses":{"204":{"description":"No Content"}}},"delete":{"tags":["messages-route-controller"],"operationId":"deleteMessage","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No Content"}}}},"/listings/{listingId}":{"get":{"tags":["listings-controller"],"operationId":"getListing","parameters":[{"name":"listingId","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ListingDetailsDTO"}}}}}},"put":{"tags":["listings-controller"],"operationId":"updateListing","parameters":[{"name":"listingId","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ListingDetailsDTO"}}}}}},"delete":{"tags":["listings-controller"],"operationId":"deleteListing","parameters":[{"name":"listingId","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK"}}}},"/listing-pictures/{id}":{"get":{"tags":["listing-pictures-controller"],"operationId":"getListingPicture","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ListingPicture"}}}}}},"put":{"tags":["listing-pictures-controller"],"operationId":"updateListingPicture","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingPicture"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ListingPicture"}}}}}},"post":{"tags":["listing-pictures-controller"],"operationId":"createListingPicture","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingPicture"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ListingPicture"}}}}}},"delete":{"tags":["listing-pictures-controller"],"operationId":"deleteListingPicture","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"integer","format":"int64"}}}}}}},"/admin/users/{id}":{"get":{"tags":["admin-route-controller"],"operationId":"getUser","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/AdminUserDTO"}}}}}},"put":{"tags":["admin-route-controller"],"operationId":"updateUser","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AdminUser"}}},"required":true},"responses":{"204":{"description":"No Content"}}},"delete":{"tags":["admin-route-controller"],"operationId":"deleteUser","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No Content"}}}},"/users/signup":{"post":{"tags":["users-route-controller"],"operationId":"signup","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SignupVM"}}},"required":true},"responses":{"201":{"description":"Created","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/users/signup/activate":{"post":{"tags":["users-route-controller"],"operationId":"activate","parameters":[{"name":"token","in":"query","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/users/reset-password":{"post":{"tags":["users-route-controller"],"operationId":"resetPassword","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ResetPasswordVM"}}},"required":true},"responses":{"204":{"description":"No Content"}}}},"/users/reset-password/activate":{"post":{"tags":["users-route-controller"],"operationId":"activateResetPassword","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ResetPasswordCallbackVM"}}},"required":true},"responses":{"204":{"description":"No Content"}}}},"/users/login":{"post":{"tags":["users-route-controller"],"operationId":"login","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LoginVM"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/JWTToken"}}}}}}},"/reviews":{"get":{"tags":["review-controller"],"operationId":"getAllReviews","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ReviewDTO"}}}}}}},"post":{"tags":["review-controller"],"operationId":"createReview","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewVM"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ReviewDTO"}}}}}}},"/profiles/me/avatar":{"post":{"tags":["profile-controller"],"operationId":"uploadAvatar","requestBody":{"content":{"multipart/form-data":{"schema":{"type":"object","properties":{"avatar":{"type":"string","format":"binary"}},"required":["avatar"]}}}},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"object"}}}}}},"delete":{"tags":["profile-controller"],"operationId":"deleteAvatar","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"object"}}}}}}},"/offer/decline/{offerid}":{"post":{"tags":["offer-route-controller"],"operationId":"declineOffer","parameters":[{"name":"offerid","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/offer/create":{"post":{"tags":["offer-route-controller"],"operationId":"createOffer","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/OfferVM"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/offer/accept/{offerid}":{"post":{"tags":["offer-route-controller"],"operationId":"acceptOffer","parameters":[{"name":"offerid","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/notification/unread/{id}":{"post":{"tags":["notification-controller"],"operationId":"unread","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"boolean"}}}}}}},"/notification/read/{id}":{"post":{"tags":["notification-controller"],"operationId":"read","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"boolean"}}}}}}},"/messages/send":{"post":{"tags":["messages-route-controller"],"operationId":"sendMessage","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ConversationVM"}}},"required":true},"responses":{"201":{"description":"Created"}}}},"/messages/create":{"post":{"tags":["messages-route-controller"],"operationId":"sendMessage_1","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MessageVM"}}},"required":true},"responses":{"201":{"description":"Created","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/listings":{"post":{"tags":["listings-controller"],"operationId":"createListing","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ListingDetailsDTO"}}}}}}},"/admin/users":{"get":{"tags":["admin-route-controller"],"operationId":"getAllUsers","parameters":[{"name":"take","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":5,"minimum":0}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":0,"minimum":0}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/PageAdminUserDTO"}}}}}},"post":{"tags":["admin-route-controller"],"operationId":"createUser","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/NewUserBody"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/NewUser"}}}}}}},"/watchlist":{"get":{"tags":["watchlist-controller"],"operationId":"watchlist","parameters":[{"name":"pageLen","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":5,"minimum":0}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":0,"minimum":0}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/PageListingDetailsDTO"}}}}}}},"/users/usersFullName":{"get":{"tags":["users-route-controller"],"operationId":"getUsersFullName","parameters":[{"name":"id","in":"query","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/users/usersEmail":{"get":{"tags":["users-route-controller"],"operationId":"getUsersEmail","parameters":[{"name":"id","in":"query","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/users/publicKeyByEmail":{"get":{"tags":["users-route-controller"],"operationId":"getPublicKeyByEmail","parameters":[{"name":"email","in":"query","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/users/check":{"get":{"tags":["users-route-controller"],"operationId":"check","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/test/str":{"get":{"tags":["security-test-controller"],"operationId":"test","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/tag/regex":{"get":{"tags":["tag-controller"],"operationId":"tagNameRegex","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/tag/complete/{tag}":{"get":{"tags":["tag-controller"],"operationId":"recommendations","parameters":[{"name":"tag","in":"path","required":true,"schema":{"type":"string"}},{"name":"pageLen","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":5,"minimum":0}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":0,"minimum":0}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/PageTag"}}}}}}},"/search/{searchType}/{searchFor}":{"get":{"tags":["search-controller"],"operationId":"search","parameters":[{"name":"searchType","in":"path","required":true,"schema":{"type":"string"}},{"name":"searchFor","in":"path","required":true,"schema":{"type":"string"}},{"name":"pageLen","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":5,"minimum":0}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":0,"minimum":0}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/PageListingDetailsDTO"}}}}}}},"/search/all":{"get":{"tags":["search-controller"],"operationId":"all","parameters":[{"name":"pageLen","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":5,"minimum":0}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","format":"int32","default":0,"minimum":0}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/PageListingDetailsDTO"}}}}}}},"/reviews/{revieweeId}/average-rating":{"get":{"tags":["review-controller"],"operationId":"getAverageRating","parameters":[{"name":"revieweeId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"object","additionalProperties":{"type":"object"}}}}}}}},"/reviews/reviews/count/{revieweeId}":{"get":{"tags":["review-controller"],"operationId":"getReviewCount","parameters":[{"name":"revieweeId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"integer","format":"int64"}}}}}}},"/reviews/reviewer/{id}":{"get":{"tags":["review-controller"],"operationId":"getReviewsByReviewer","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ReviewDTO"}}}}}}}},"/reviews/reviewee/{id}":{"get":{"tags":["review-controller"],"operationId":"getReviewsByReviewee","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ReviewDTO"}}}}}}}},"/profiles/{profileId}":{"get":{"tags":["profile-controller"],"operationId":"getProfileById","parameters":[{"name":"profileId","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ProfileDTO"}}}}}}},"/profiles/avatars/{userId}":{"get":{"tags":["profile-controller"],"operationId":"serveAvatar","parameters":[{"name":"userId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"object"}}}}}}},"/offer/{offerid}":{"get":{"tags":["offer-route-controller"],"operationId":"getOffer","parameters":[{"name":"offerid","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferDTO"}}}}}},"delete":{"tags":["offer-route-controller"],"operationId":"deleteOffer","parameters":[{"name":"offerid","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"string"}}}}}}},"/offer/received/pending/{page}":{"get":{"tags":["offer-route-controller"],"operationId":"pendingReceivedOffers","parameters":[{"name":"page","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferPage"}}}}}}},"/offer/received/declined/{page}":{"get":{"tags":["offer-route-controller"],"operationId":"declinedReceivedOffers","parameters":[{"name":"page","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferPage"}}}}}}},"/offer/received/accepted/{page}":{"get":{"tags":["offer-route-controller"],"operationId":"acceptedReceivedOffers","parameters":[{"name":"page","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferPage"}}}}}}},"/offer/made/pending/{page}":{"get":{"tags":["offer-route-controller"],"operationId":"pendingMadeOffers","parameters":[{"name":"page","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferPage"}}}}}}},"/offer/made/declined/{page}":{"get":{"tags":["offer-route-controller"],"operationId":"declinedMadeOffers","parameters":[{"name":"page","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferPage"}}}}}}},"/offer/made/accepted/{page}":{"get":{"tags":["offer-route-controller"],"operationId":"acceptedMadeOffers","parameters":[{"name":"page","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferPage"}}}}}}},"/offer/for/{listingpubid}":{"get":{"tags":["offer-route-controller"],"operationId":"offersForListing","parameters":[{"name":"listingpubid","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/OfferDTO"}}}}}}}},"/offer/card/{offerid}":{"get":{"tags":["offer-route-controller"],"operationId":"getOfferCard","parameters":[{"name":"offerid","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/OfferCardDTO"}}}}}}},"/notification/{page}":{"get":{"tags":["notification-controller"],"operationId":"getNotifications","parameters":[{"name":"page","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/PageNotification"}}}}}}},"/notification/first/{n}":{"get":{"tags":["notification-controller"],"operationId":"getFirstN","parameters":[{"name":"n","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/PageNotification"}}}}}}},"/notification/count":{"get":{"tags":["notification-controller"],"operationId":"getUnreadCount","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"integer","format":"int64"}}}}}}},"/messages/unread":{"get":{"tags":["messages-route-controller"],"operationId":"countUnreadMessages","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"integer","format":"int32"}}}}}}},"/messages/latest":{"get":{"tags":["messages-route-controller"],"operationId":"getAllLatestMessages","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/MessageListDTO"}}}}}}}},"/messages/conversation":{"get":{"tags":["messages-route-controller"],"operationId":"getConversationMessages","parameters":[{"name":"user","in":"query","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/MessageDTO"}}}}}}}},"/listing-pictures/listing/{id}":{"get":{"tags":["listing-pictures-controller"],"operationId":"getListingPicturesByListingId","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ListingPicture"}}}}}}}},"/notification/{id}":{"delete":{"tags":["notification-controller"],"operationId":"delete","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"boolean"}}}}}}}},"components":{"schemas":{"Listing":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"user":{"$ref":"#/components/schemas/User"},"publicId":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"askingPrice":{"type":"number","format":"double"},"specifics":{"type":"array","items":{"$ref":"#/components/schemas/ListingSpecific"}},"tags":{"type":"array","items":{"$ref":"#/components/schemas/Tag"},"uniqueItems":true},"listingPictures":{"type":"array","items":{"$ref":"#/components/schemas/ListingPicture"},"uniqueItems":true},"paymentMethods":{"type":"array","items":{"type":"string","enum":["PAYPAL","CASH"]},"uniqueItems":true},"watchedBy":{"type":"array","items":{"$ref":"#/components/schemas/User"},"uniqueItems":true},"sold":{"type":"boolean"}}},"ListingPicture":{"type":"object","properties":{"id":{"type":"integer","format":"int64"},"picture":{"type":"string","format":"byte"},"position":{"type":"integer","format":"int32","maximum":19,"minimum":0}}},"ListingSpecific":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"listing":{"$ref":"#/components/schemas/Listing"},"name":{"type":"string"},"value":{"type":"string"}}},"Profile":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"displayName":{"type":"string"},"contact":{"type":"string"},"paymentType":{"type":"string"},"bio":{"type":"string"},"profileImage":{"type":"string","format":"byte"},"imageType":{"type":"string"}}},"Review":{"type":"object","properties":{"reviewId":{"type":"string","format":"uuid"},"reviewText":{"type":"string"},"starRating":{"type":"integer","format":"int32","maximum":5,"minimum":1},"reviewee":{"$ref":"#/components/schemas/User"},"reviewer":{"$ref":"#/components/schemas/User"}}},"Tag":{"type":"object","properties":{"popularity":{"type":"integer","format":"int64"},"listings":{"type":"array","items":{"$ref":"#/components/schemas/Listing"},"uniqueItems":true},"tagName":{"type":"string"}}},"User":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"publicKey":{"type":"string"},"fullName":{"type":"string"},"email":{"type":"string"},"profile":{"$ref":"#/components/schemas/Profile"},"listings":{"type":"array","items":{"$ref":"#/components/schemas/Listing"},"uniqueItems":true},"watchlist":{"type":"array","items":{"$ref":"#/components/schemas/Listing"},"uniqueItems":true}}},"ReviewDTO":{"type":"object","properties":{"starRating":{"type":"integer","format":"int32"},"reviewText":{"type":"string"},"reviewer":{"type":"string"},"reviewId":{"type":"string","format":"uuid"},"reviewerId":{"type":"string","format":"uuid"}}},"ProfileDTO":{"type":"object","properties":{"displayName":{"type":"string"},"contact":{"type":"string"},"paymentType":{"type":"string"},"bio":{"type":"string"},"profileImage":{"type":"string","format":"byte"},"id":{"type":"string"},"rating":{"type":"number","format":"double"}}},"EditMessageVM":{"type":"object","properties":{"message":{"type":"string"}}},"ListingDTO":{"type":"object","properties":{"title":{"type":"string"},"description":{"type":"string"},"askingPrice":{"type":"number","format":"double"},"specifics":{"type":"array","items":{"$ref":"#/components/schemas/ListingSpecificDTO"}},"tags":{"type":"array","items":{"type":"string"}},"paymentMethods":{"type":"array","items":{"type":"string","enum":["PAYPAL","CASH"]}}}},"ListingSpecificDTO":{"type":"object","properties":{"name":{"type":"string"},"value":{"type":"string"}}},"ListingDetailsDTO":{"type":"object","properties":{"title":{"type":"string"},"description":{"type":"string"},"askingPrice":{"type":"number","format":"double"},"specifics":{"type":"array","items":{"$ref":"#/components/schemas/ListingSpecificDTO"}},"tags":{"type":"array","items":{"type":"string"}},"paymentMethods":{"type":"array","items":{"type":"string","enum":["PAYPAL","CASH"]}},"publicId":{"type":"string"},"authorId":{"type":"string","format":"uuid"},"authorName":{"type":"string"},"authorAvatar":{"type":"string","format":"byte"},"authorRating":{"type":"number","format":"double"}}},"AdminUser":{"type":"object","properties":{"email":{"type":"string"},"activated":{"type":"boolean"},"password":{"type":"string"},"profile":{"$ref":"#/components/schemas/AdminUserProfile"}}},"AdminUserProfile":{"type":"object","properties":{"displayName":{"type":"string"},"bio":{"type":"string"},"profileImage":{"type":"string"},"contact":{"type":"string"},"paymentType":{"type":"string"}}},"SignupVM":{"type":"object","properties":{"email":{"type":"string"},"password":{"type":"string","pattern":"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=]).{8,}$"},"fullName":{"type":"string"},"secret":{"type":"string"}},"required":["email","fullName","password","secret"]},"ResetPasswordVM":{"type":"object","properties":{"email":{"type":"string"}},"required":["email"]},"ResetPasswordCallbackVM":{"type":"object","properties":{"password":{"type":"string","pattern":"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=]).{8,}$"},"token":{"type":"string"}},"required":["password","token"]},"LoginVM":{"type":"object","properties":{"email":{"type":"string"},"password":{"type":"string","pattern":"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=]).{8,}$"}},"required":["email","password"]},"JWTToken":{"type":"object","properties":{"token":{"type":"string"}}},"ReviewVM":{"type":"object","properties":{"reviewee":{"type":"string"},"reviewer":{"type":"string"},"starRating":{"type":"integer","format":"int32","maximum":5,"minimum":1},"reviewText":{"type":"string"}}},"OfferVM":{"type":"object","properties":{"message":{"type":"string"},"listingPubID":{"type":"string"},"price":{"type":"number","format":"double"},"paymentMethod":{"type":"string","enum":["PAYPAL","CASH"]}},"required":["paymentMethod","price"]},"ConversationVM":{"type":"object","properties":{"message":{"type":"string"},"id":{"type":"string"},"encrypted":{"type":"boolean"}},"required":["encrypted","id"]},"MessageVM":{"type":"object","properties":{"message":{"type":"string"},"email":{"type":"string"},"encrypted":{"type":"boolean"}},"required":["email","encrypted"]},"NewUserBody":{"type":"object","properties":{"email":{"type":"string","minLength":1}}},"NewUser":{"type":"object","properties":{"id":{"type":"string"}}},"PageListingDetailsDTO":{"type":"object","properties":{"totalPages":{"type":"integer","format":"int32"},"totalElements":{"type":"integer","format":"int64"},"first":{"type":"boolean"},"last":{"type":"boolean"},"size":{"type":"integer","format":"int32"},"content":{"type":"array","items":{"$ref":"#/components/schemas/ListingDetailsDTO"}},"number":{"type":"integer","format":"int32"},"sort":{"$ref":"#/components/schemas/SortObject"},"pageable":{"$ref":"#/components/schemas/PageableObject"},"numberOfElements":{"type":"integer","format":"int32"},"empty":{"type":"boolean"}}},"PageableObject":{"type":"object","properties":{"offset":{"type":"integer","format":"int64"},"sort":{"$ref":"#/components/schemas/SortObject"},"paged":{"type":"boolean"},"pageNumber":{"type":"integer","format":"int32"},"pageSize":{"type":"integer","format":"int32"},"unpaged":{"type":"boolean"}}},"SortObject":{"type":"object","properties":{"empty":{"type":"boolean"},"sorted":{"type":"boolean"},"unsorted":{"type":"boolean"}}},"PageTag":{"type":"object","properties":{"totalPages":{"type":"integer","format":"int32"},"totalElements":{"type":"integer","format":"int64"},"first":{"type":"boolean"},"last":{"type":"boolean"},"size":{"type":"integer","format":"int32"},"content":{"type":"array","items":{"$ref":"#/components/schemas/Tag"}},"number":{"type":"integer","format":"int32"},"sort":{"$ref":"#/components/schemas/SortObject"},"pageable":{"$ref":"#/components/schemas/PageableObject"},"numberOfElements":{"type":"integer","format":"int32"},"empty":{"type":"boolean"}}},"OfferDTO":{"type":"object","properties":{"offerid":{"type":"string","format":"uuid"},"offerMakerid":{"type":"string","format":"uuid"},"price":{"type":"number","format":"double"},"paymentMethod":{"type":"string","enum":["PAYPAL","CASH"]},"message":{"type":"string"},"state":{"type":"string","enum":["PENDING","ACCEPTED","DECLINED"]},"listingPubID":{"type":"string"},"madeAt":{"type":"string","format":"date-time"}}},"OfferCardDTO":{"type":"object","properties":{"offerId":{"type":"string","format":"uuid"},"price":{"type":"number","format":"double"},"paymentMethod":{"type":"string","enum":["PAYPAL","CASH"]},"listingTitle":{"type":"string"},"makerID":{"type":"string","format":"uuid"},"makerName":{"type":"string"},"message":{"type":"string"},"listingPubID":{"type":"string"},"offerState":{"type":"string","enum":["PENDING","ACCEPTED","DECLINED"]}}},"OfferPage":{"type":"object","properties":{"offers":{"type":"array","items":{"$ref":"#/components/schemas/OfferCardDTO"}},"elemCount":{"type":"integer","format":"int32"},"pageCount":{"type":"integer","format":"int32"},"error":{"type":"string"}}},"Button":{"type":"object","properties":{"toUrl":{"type":"string"},"label":{"type":"string"}}},"Notification":{"type":"object","properties":{"id":{"type":"string","format":"uuid"},"title":{"type":"string"},"body":{"type":"string"},"button":{"$ref":"#/components/schemas/Button"},"read":{"type":"boolean"},"sentAt":{"type":"string","format":"date-time"}}},"PageNotification":{"type":"object","properties":{"totalPages":{"type":"integer","format":"int32"},"totalElements":{"type":"integer","format":"int64"},"first":{"type":"boolean"},"last":{"type":"boolean"},"size":{"type":"integer","format":"int32"},"content":{"type":"array","items":{"$ref":"#/components/schemas/Notification"}},"number":{"type":"integer","format":"int32"},"sort":{"$ref":"#/components/schemas/SortObject"},"pageable":{"$ref":"#/components/schemas/PageableObject"},"numberOfElements":{"type":"integer","format":"int32"},"empty":{"type":"boolean"}}},"MessageListDTO":{"type":"object","properties":{"id":{"type":"string"},"sender":{"$ref":"#/components/schemas/UserDTO"},"receiver":{"$ref":"#/components/schemas/UserDTO"},"message":{"type":"string"},"timestamp":{"type":"string","format":"date-time"},"read":{"type":"boolean"},"modified":{"type":"boolean"},"encrypted":{"type":"boolean"}}},"UserDTO":{"type":"object","properties":{"id":{"type":"string"},"fullName":{"type":"string"},"publicKey":{"type":"string"}}},"MessageDTO":{"type":"object","properties":{"id":{"type":"string"},"message":{"type":"string"},"sender":{"type":"string"},"receiver":{"type":"string"},"timestamp":{"type":"string","format":"date-time"},"modified":{"type":"boolean"},"encrypted":{"type":"boolean"}}},"AdminUserDTO":{"type":"object","properties":{"email":{"type":"string"},"activated":{"type":"boolean"},"password":{"type":"string"},"profile":{"$ref":"#/components/schemas/AdminUserProfile"},"id":{"type":"string"},"roles":{"type":"array","items":{"type":"string"}}}},"PageAdminUserDTO":{"type":"object","properties":{"totalPages":{"type":"integer","format":"int32"},"totalElements":{"type":"integer","format":"int64"},"first":{"type":"boolean"},"last":{"type":"boolean"},"size":{"type":"integer","format":"int32"},"content":{"type":"array","items":{"$ref":"#/components/schemas/AdminUserDTO"}},"number":{"type":"integer","format":"int32"},"sort":{"$ref":"#/components/schemas/SortObject"},"pageable":{"$ref":"#/components/schemas/PageableObject"},"numberOfElements":{"type":"integer","format":"int32"},"empty":{"type":"boolean"}}}}}}
+{
+    "openapi": "3.1.0",
+    "info": { "title": "OpenAPI definition", "version": "v0" },
+    "servers": [
+        {
+            "url": "https://team15.bham.team",
+            "description": "Selly Marketplace API"
+        }
+    ],
+    "paths": {
+        "/watchlist/{listingPubId}": {
+            "get": {
+                "tags": ["watchlist-controller"],
+                "operationId": "isWatched",
+                "parameters": [
+                    {
+                        "name": "listingPubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            },
+            "put": {
+                "tags": ["watchlist-controller"],
+                "operationId": "toggle",
+                "parameters": [
+                    {
+                        "name": "listingPubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            },
+            "post": {
+                "tags": ["watchlist-controller"],
+                "operationId": "watch",
+                "parameters": [
+                    {
+                        "name": "listingPubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            },
+            "delete": {
+                "tags": ["watchlist-controller"],
+                "operationId": "unwatch",
+                "parameters": [
+                    {
+                        "name": "listingPubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/users/publicKey": {
+            "get": {
+                "tags": ["users-route-controller"],
+                "operationId": "getPublicKey",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            },
+            "put": {
+                "tags": ["users-route-controller"],
+                "operationId": "setPublicKey",
+                "requestBody": {
+                    "content": {
+                        "application/json": { "schema": { "type": "string" } }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/reviews/{reviewId}": {
+            "get": {
+                "tags": ["review-controller"],
+                "operationId": "getById",
+                "parameters": [
+                    {
+                        "name": "reviewId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReviewDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": ["review-controller"],
+                "operationId": "updateReview",
+                "parameters": [
+                    {
+                        "name": "reviewId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/Review" }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReviewDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["review-controller"],
+                "operationId": "deleteReview",
+                "parameters": [
+                    {
+                        "name": "reviewId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/profiles/me": {
+            "get": {
+                "tags": ["profile-controller"],
+                "operationId": "getMyProfile",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": ["profile-controller"],
+                "operationId": "updateMyProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/Profile" }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": ["profile-controller"],
+                "operationId": "partialUpdateMyProfile",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/Profile" }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/messages/{id}": {
+            "put": {
+                "tags": ["messages-route-controller"],
+                "operationId": "editmessage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EditMessageVM"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": { "204": { "description": "No Content" } }
+            },
+            "delete": {
+                "tags": ["messages-route-controller"],
+                "operationId": "deleteMessage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": { "204": { "description": "No Content" } }
+            }
+        },
+        "/listings/{listingId}": {
+            "get": {
+                "tags": ["listings-controller"],
+                "operationId": "getListing",
+                "parameters": [
+                    {
+                        "name": "listingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListingDetailsDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": ["listings-controller"],
+                "operationId": "updateListing",
+                "parameters": [
+                    {
+                        "name": "listingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingDTO"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListingDetailsDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["listings-controller"],
+                "operationId": "deleteListing",
+                "parameters": [
+                    {
+                        "name": "listingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/listing-pictures/{id}": {
+            "get": {
+                "tags": ["listing-pictures-controller"],
+                "operationId": "getListingPicture",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListingPicture"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": ["listing-pictures-controller"],
+                "operationId": "updateListingPicture",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingPicture"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListingPicture"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["listing-pictures-controller"],
+                "operationId": "createListingPicture",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingPicture"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListingPicture"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["listing-pictures-controller"],
+                "operationId": "deleteListingPicture",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int64"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/users/{id}": {
+            "get": {
+                "tags": ["admin-route-controller"],
+                "operationId": "getUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminUserDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": ["admin-route-controller"],
+                "operationId": "updateUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AdminUser"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": { "204": { "description": "No Content" } }
+            },
+            "delete": {
+                "tags": ["admin-route-controller"],
+                "operationId": "deleteUser",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": { "204": { "description": "No Content" } }
+            }
+        },
+        "/users/signup": {
+            "post": {
+                "tags": ["users-route-controller"],
+                "operationId": "signup",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignupVM"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/users/signup/activate": {
+            "post": {
+                "tags": ["users-route-controller"],
+                "operationId": "activate",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/users/reset-password": {
+            "post": {
+                "tags": ["users-route-controller"],
+                "operationId": "resetPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResetPasswordVM"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": { "204": { "description": "No Content" } }
+            }
+        },
+        "/users/reset-password/activate": {
+            "post": {
+                "tags": ["users-route-controller"],
+                "operationId": "activateResetPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResetPasswordCallbackVM"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": { "204": { "description": "No Content" } }
+            }
+        },
+        "/users/login": {
+            "post": {
+                "tags": ["users-route-controller"],
+                "operationId": "login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/LoginVM" }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/JWTToken"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reviews": {
+            "get": {
+                "tags": ["review-controller"],
+                "operationId": "getAllReviews",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ReviewDTO"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["review-controller"],
+                "operationId": "createReview",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewVM"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReviewDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/profiles/me/avatar": {
+            "post": {
+                "tags": ["profile-controller"],
+                "operationId": "uploadAvatar",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "avatar": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": ["avatar"]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "object" } } }
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["profile-controller"],
+                "operationId": "deleteAvatar",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "object" } } }
+                    }
+                }
+            }
+        },
+        "/offer/decline/{offerid}": {
+            "post": {
+                "tags": ["offer-route-controller"],
+                "operationId": "declineOffer",
+                "parameters": [
+                    {
+                        "name": "offerid",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/offer/create": {
+            "post": {
+                "tags": ["offer-route-controller"],
+                "operationId": "createOffer",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/OfferVM" }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/offer/accept/{offerid}": {
+            "post": {
+                "tags": ["offer-route-controller"],
+                "operationId": "acceptOffer",
+                "parameters": [
+                    {
+                        "name": "offerid",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/notification/unread/{id}": {
+            "post": {
+                "tags": ["notification-controller"],
+                "operationId": "unread",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": { "schema": { "type": "boolean" } }
+                        }
+                    }
+                }
+            }
+        },
+        "/notification/read/{id}": {
+            "post": {
+                "tags": ["notification-controller"],
+                "operationId": "read",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": { "schema": { "type": "boolean" } }
+                        }
+                    }
+                }
+            }
+        },
+        "/messages/send": {
+            "post": {
+                "tags": ["messages-route-controller"],
+                "operationId": "sendMessage",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConversationVM"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": { "201": { "description": "Created" } }
+            }
+        },
+        "/messages/create": {
+            "post": {
+                "tags": ["messages-route-controller"],
+                "operationId": "sendMessage_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MessageVM"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/listings": {
+            "post": {
+                "tags": ["listings-controller"],
+                "operationId": "createListing",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ListingDTO"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListingDetailsDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/users": {
+            "get": {
+                "tags": ["admin-route-controller"],
+                "operationId": "getAllUsers",
+                "parameters": [
+                    {
+                        "name": "take",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 5,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageAdminUserDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["admin-route-controller"],
+                "operationId": "createUser",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewUserBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewUser"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/watchlist": {
+            "get": {
+                "tags": ["watchlist-controller"],
+                "operationId": "watchlist",
+                "parameters": [
+                    {
+                        "name": "pageLen",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 5,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageListingDetailsDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/usersFullName": {
+            "get": {
+                "tags": ["users-route-controller"],
+                "operationId": "getUsersFullName",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/users/usersEmail": {
+            "get": {
+                "tags": ["users-route-controller"],
+                "operationId": "getUsersEmail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/users/publicKeyByEmail": {
+            "get": {
+                "tags": ["users-route-controller"],
+                "operationId": "getPublicKeyByEmail",
+                "parameters": [
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/users/check": {
+            "get": {
+                "tags": ["users-route-controller"],
+                "operationId": "check",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/test/str": {
+            "get": {
+                "tags": ["security-test-controller"],
+                "operationId": "test",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/tag/regex": {
+            "get": {
+                "tags": ["tag-controller"],
+                "operationId": "tagNameRegex",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/tag/complete/{tag}": {
+            "get": {
+                "tags": ["tag-controller"],
+                "operationId": "recommendations",
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    },
+                    {
+                        "name": "pageLen",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 5,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageTag"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/search/{searchType}/{searchFor}": {
+            "get": {
+                "tags": ["search-controller"],
+                "operationId": "search",
+                "parameters": [
+                    {
+                        "name": "searchType",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    },
+                    {
+                        "name": "searchFor",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    },
+                    {
+                        "name": "pageLen",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 5,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageListingDetailsDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/search/all": {
+            "get": {
+                "tags": ["search-controller"],
+                "operationId": "all",
+                "parameters": [
+                    {
+                        "name": "pageLen",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 5,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageListingDetailsDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reviews/{revieweeId}/average-rating": {
+            "get": {
+                "tags": ["review-controller"],
+                "operationId": "getAverageRating",
+                "parameters": [
+                    {
+                        "name": "revieweeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": { "type": "object" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reviews/reviews/count/{revieweeId}": {
+            "get": {
+                "tags": ["review-controller"],
+                "operationId": "getReviewCount",
+                "parameters": [
+                    {
+                        "name": "revieweeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int64"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reviews/reviewer/{id}": {
+            "get": {
+                "tags": ["review-controller"],
+                "operationId": "getReviewsByReviewer",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ReviewDTO"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reviews/reviewee/{id}": {
+            "get": {
+                "tags": ["review-controller"],
+                "operationId": "getReviewsByReviewee",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ReviewDTO"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/profiles/{profileId}": {
+            "get": {
+                "tags": ["profile-controller"],
+                "operationId": "getProfileById",
+                "parameters": [
+                    {
+                        "name": "profileId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/profiles/avatars/{userId}": {
+            "get": {
+                "tags": ["profile-controller"],
+                "operationId": "serveAvatar",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "object" } } }
+                    }
+                }
+            }
+        },
+        "/offer/{offerid}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "getOffer",
+                "parameters": [
+                    {
+                        "name": "offerid",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["offer-route-controller"],
+                "operationId": "deleteOffer",
+                "parameters": [
+                    {
+                        "name": "offerid",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "type": "string" } } }
+                    }
+                }
+            }
+        },
+        "/offer/received/pending/{page}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "pendingReceivedOffers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/offer/received/declined/{page}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "declinedReceivedOffers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/offer/received/accepted/{page}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "acceptedReceivedOffers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/offer/made/pending/{page}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "pendingMadeOffers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/offer/made/declined/{page}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "declinedMadeOffers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/offer/made/accepted/{page}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "acceptedMadeOffers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferPage"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/offer/for/{listingpubid}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "offersForListing",
+                "parameters": [
+                    {
+                        "name": "listingpubid",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/OfferDTO"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/offer/card/{offerid}": {
+            "get": {
+                "tags": ["offer-route-controller"],
+                "operationId": "getOfferCard",
+                "parameters": [
+                    {
+                        "name": "offerid",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OfferCardDTO"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/notification/{page}": {
+            "get": {
+                "tags": ["notification-controller"],
+                "operationId": "getNotifications",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int32" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageNotification"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/notification/first/{n}": {
+            "get": {
+                "tags": ["notification-controller"],
+                "operationId": "getFirstN",
+                "parameters": [
+                    {
+                        "name": "n",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int32" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PageNotification"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/notification/count": {
+            "get": {
+                "tags": ["notification-controller"],
+                "operationId": "getUnreadCount",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int64"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/messages/unread": {
+            "get": {
+                "tags": ["messages-route-controller"],
+                "operationId": "countUnreadMessages",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "integer",
+                                    "format": "int32"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/messages/latest": {
+            "get": {
+                "tags": ["messages-route-controller"],
+                "operationId": "getAllLatestMessages",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MessageListDTO"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/messages/conversation": {
+            "get": {
+                "tags": ["messages-route-controller"],
+                "operationId": "getConversationMessages",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MessageDTO"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/listing-pictures/listing/{id}": {
+            "get": {
+                "tags": ["listing-pictures-controller"],
+                "operationId": "getListingPicturesByListingId",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ListingPicture"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/notification/{id}": {
+            "delete": {
+                "tags": ["notification-controller"],
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "string", "format": "uuid" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": { "schema": { "type": "boolean" } }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Listing": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "user": { "$ref": "#/components/schemas/User" },
+                    "publicId": { "type": "string" },
+                    "title": { "type": "string" },
+                    "description": { "type": "string" },
+                    "askingPrice": { "type": "number", "format": "double" },
+                    "specifics": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListingSpecific"
+                        }
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/Tag" },
+                        "uniqueItems": true
+                    },
+                    "listingPictures": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListingPicture"
+                        },
+                        "uniqueItems": true
+                    },
+                    "paymentMethods": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["PAYPAL", "CASH"]
+                        },
+                        "uniqueItems": true
+                    },
+                    "watchedBy": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/User" },
+                        "uniqueItems": true
+                    },
+                    "sold": { "type": "boolean" }
+                }
+            },
+            "ListingPicture": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "integer", "format": "int64" },
+                    "picture": { "type": "string", "format": "byte" },
+                    "position": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 19,
+                        "minimum": 0
+                    }
+                }
+            },
+            "ListingSpecific": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "listing": { "$ref": "#/components/schemas/Listing" },
+                    "name": { "type": "string" },
+                    "value": { "type": "string" }
+                }
+            },
+            "Profile": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "displayName": { "type": "string" },
+                    "contact": { "type": "string" },
+                    "paymentType": { "type": "string" },
+                    "bio": { "type": "string" },
+                    "profileImage": { "type": "string", "format": "byte" },
+                    "imageType": { "type": "string" }
+                }
+            },
+            "Review": {
+                "type": "object",
+                "properties": {
+                    "reviewId": { "type": "string", "format": "uuid" },
+                    "reviewText": { "type": "string" },
+                    "starRating": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 5,
+                        "minimum": 1
+                    },
+                    "reviewee": { "$ref": "#/components/schemas/User" },
+                    "reviewer": { "$ref": "#/components/schemas/User" }
+                }
+            },
+            "Tag": {
+                "type": "object",
+                "properties": {
+                    "popularity": { "type": "integer", "format": "int64" },
+                    "listings": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/Listing" },
+                        "uniqueItems": true
+                    },
+                    "tagName": { "type": "string" }
+                }
+            },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "publicKey": { "type": "string" },
+                    "fullName": { "type": "string" },
+                    "email": { "type": "string" },
+                    "profile": { "$ref": "#/components/schemas/Profile" },
+                    "listings": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/Listing" },
+                        "uniqueItems": true
+                    },
+                    "watchlist": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/Listing" },
+                        "uniqueItems": true
+                    }
+                }
+            },
+            "ReviewDTO": {
+                "type": "object",
+                "properties": {
+                    "starRating": { "type": "integer", "format": "int32" },
+                    "reviewText": { "type": "string" },
+                    "reviewer": { "type": "string" },
+                    "reviewId": { "type": "string", "format": "uuid" },
+                    "reviewerId": { "type": "string", "format": "uuid" }
+                }
+            },
+            "ProfileDTO": {
+                "type": "object",
+                "properties": {
+                    "displayName": { "type": "string" },
+                    "contact": { "type": "string" },
+                    "paymentType": { "type": "string" },
+                    "bio": { "type": "string" },
+                    "profileImage": { "type": "string", "format": "byte" },
+                    "id": { "type": "string" },
+                    "rating": { "type": "number", "format": "double" }
+                }
+            },
+            "EditMessageVM": {
+                "type": "object",
+                "properties": { "message": { "type": "string" } }
+            },
+            "ListingDTO": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "description": { "type": "string" },
+                    "askingPrice": { "type": "number", "format": "double" },
+                    "specifics": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListingSpecificDTO"
+                        }
+                    },
+                    "tags": { "type": "array", "items": { "type": "string" } },
+                    "paymentMethods": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["PAYPAL", "CASH"]
+                        }
+                    }
+                }
+            },
+            "ListingSpecificDTO": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string" },
+                    "value": { "type": "string" }
+                }
+            },
+            "ListingDetailsDTO": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "description": { "type": "string" },
+                    "askingPrice": { "type": "number", "format": "double" },
+                    "specifics": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListingSpecificDTO"
+                        }
+                    },
+                    "tags": { "type": "array", "items": { "type": "string" } },
+                    "paymentMethods": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["PAYPAL", "CASH"]
+                        }
+                    },
+                    "publicId": { "type": "string" },
+                    "authorId": { "type": "string", "format": "uuid" },
+                    "authorName": { "type": "string" },
+                    "authorAvatar": { "type": "string", "format": "byte" },
+                    "authorRating": { "type": "number", "format": "double" }
+                }
+            },
+            "AdminUser": {
+                "type": "object",
+                "properties": {
+                    "email": { "type": "string" },
+                    "activated": { "type": "boolean" },
+                    "password": { "type": "string" },
+                    "profile": {
+                        "$ref": "#/components/schemas/AdminUserProfile"
+                    }
+                }
+            },
+            "AdminUserProfile": {
+                "type": "object",
+                "properties": {
+                    "displayName": { "type": "string" },
+                    "bio": { "type": "string" },
+                    "profileImage": { "type": "string" },
+                    "contact": { "type": "string" },
+                    "paymentType": { "type": "string" }
+                }
+            },
+            "SignupVM": {
+                "type": "object",
+                "properties": {
+                    "email": { "type": "string" },
+                    "password": {
+                        "type": "string",
+                        "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=]).{8,}$"
+                    },
+                    "fullName": { "type": "string" },
+                    "secret": { "type": "string" }
+                },
+                "required": ["email", "fullName", "password", "secret"]
+            },
+            "ResetPasswordVM": {
+                "type": "object",
+                "properties": { "email": { "type": "string" } },
+                "required": ["email"]
+            },
+            "ResetPasswordCallbackVM": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=]).{8,}$"
+                    },
+                    "token": { "type": "string" }
+                },
+                "required": ["password", "token"]
+            },
+            "LoginVM": {
+                "type": "object",
+                "properties": {
+                    "email": { "type": "string" },
+                    "password": {
+                        "type": "string",
+                        "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=]).{8,}$"
+                    }
+                },
+                "required": ["email", "password"]
+            },
+            "JWTToken": {
+                "type": "object",
+                "properties": { "token": { "type": "string" } }
+            },
+            "ReviewVM": {
+                "type": "object",
+                "properties": {
+                    "reviewee": { "type": "string" },
+                    "reviewer": { "type": "string" },
+                    "starRating": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 5,
+                        "minimum": 1
+                    },
+                    "reviewText": { "type": "string" }
+                }
+            },
+            "OfferVM": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" },
+                    "listingPubID": { "type": "string" },
+                    "price": { "type": "number", "format": "double" },
+                    "paymentMethod": {
+                        "type": "string",
+                        "enum": ["PAYPAL", "CASH"]
+                    }
+                },
+                "required": ["paymentMethod", "price"]
+            },
+            "ConversationVM": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" },
+                    "id": { "type": "string" },
+                    "encrypted": { "type": "boolean" }
+                },
+                "required": ["encrypted", "id"]
+            },
+            "MessageVM": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" },
+                    "email": { "type": "string" },
+                    "encrypted": { "type": "boolean" }
+                },
+                "required": ["email", "encrypted"]
+            },
+            "NewUserBody": {
+                "type": "object",
+                "properties": { "email": { "type": "string", "minLength": 1 } }
+            },
+            "NewUser": {
+                "type": "object",
+                "properties": { "id": { "type": "string" } }
+            },
+            "PageListingDetailsDTO": {
+                "type": "object",
+                "properties": {
+                    "totalPages": { "type": "integer", "format": "int32" },
+                    "totalElements": { "type": "integer", "format": "int64" },
+                    "first": { "type": "boolean" },
+                    "last": { "type": "boolean" },
+                    "size": { "type": "integer", "format": "int32" },
+                    "content": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListingDetailsDTO"
+                        }
+                    },
+                    "number": { "type": "integer", "format": "int32" },
+                    "sort": { "$ref": "#/components/schemas/SortObject" },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
+                    },
+                    "numberOfElements": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "empty": { "type": "boolean" }
+                }
+            },
+            "PageableObject": {
+                "type": "object",
+                "properties": {
+                    "offset": { "type": "integer", "format": "int64" },
+                    "sort": { "$ref": "#/components/schemas/SortObject" },
+                    "paged": { "type": "boolean" },
+                    "pageNumber": { "type": "integer", "format": "int32" },
+                    "pageSize": { "type": "integer", "format": "int32" },
+                    "unpaged": { "type": "boolean" }
+                }
+            },
+            "SortObject": {
+                "type": "object",
+                "properties": {
+                    "empty": { "type": "boolean" },
+                    "sorted": { "type": "boolean" },
+                    "unsorted": { "type": "boolean" }
+                }
+            },
+            "PageTag": {
+                "type": "object",
+                "properties": {
+                    "totalPages": { "type": "integer", "format": "int32" },
+                    "totalElements": { "type": "integer", "format": "int64" },
+                    "first": { "type": "boolean" },
+                    "last": { "type": "boolean" },
+                    "size": { "type": "integer", "format": "int32" },
+                    "content": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/Tag" }
+                    },
+                    "number": { "type": "integer", "format": "int32" },
+                    "sort": { "$ref": "#/components/schemas/SortObject" },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
+                    },
+                    "numberOfElements": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "empty": { "type": "boolean" }
+                }
+            },
+            "OfferDTO": {
+                "type": "object",
+                "properties": {
+                    "offerid": { "type": "string", "format": "uuid" },
+                    "offerMakerid": { "type": "string", "format": "uuid" },
+                    "price": { "type": "number", "format": "double" },
+                    "paymentMethod": {
+                        "type": "string",
+                        "enum": ["PAYPAL", "CASH"]
+                    },
+                    "message": { "type": "string" },
+                    "state": {
+                        "type": "string",
+                        "enum": ["PENDING", "ACCEPTED", "DECLINED"]
+                    },
+                    "listingPubID": { "type": "string" },
+                    "madeAt": { "type": "string", "format": "date-time" }
+                }
+            },
+            "OfferCardDTO": {
+                "type": "object",
+                "properties": {
+                    "offerId": { "type": "string", "format": "uuid" },
+                    "price": { "type": "number", "format": "double" },
+                    "paymentMethod": {
+                        "type": "string",
+                        "enum": ["PAYPAL", "CASH"]
+                    },
+                    "listingTitle": { "type": "string" },
+                    "makerID": { "type": "string", "format": "uuid" },
+                    "makerName": { "type": "string" },
+                    "message": { "type": "string" },
+                    "listingPubID": { "type": "string" },
+                    "offerState": {
+                        "type": "string",
+                        "enum": ["PENDING", "ACCEPTED", "DECLINED"]
+                    }
+                }
+            },
+            "OfferPage": {
+                "type": "object",
+                "properties": {
+                    "offers": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/OfferCardDTO" }
+                    },
+                    "elemCount": { "type": "integer", "format": "int32" },
+                    "pageCount": { "type": "integer", "format": "int32" },
+                    "error": { "type": "string" }
+                }
+            },
+            "Button": {
+                "type": "object",
+                "properties": {
+                    "toUrl": { "type": "string" },
+                    "label": { "type": "string" }
+                }
+            },
+            "Notification": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "title": { "type": "string" },
+                    "body": { "type": "string" },
+                    "button": { "$ref": "#/components/schemas/Button" },
+                    "read": { "type": "boolean" },
+                    "sentAt": { "type": "string", "format": "date-time" }
+                }
+            },
+            "PageNotification": {
+                "type": "object",
+                "properties": {
+                    "totalPages": { "type": "integer", "format": "int32" },
+                    "totalElements": { "type": "integer", "format": "int64" },
+                    "first": { "type": "boolean" },
+                    "last": { "type": "boolean" },
+                    "size": { "type": "integer", "format": "int32" },
+                    "content": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/Notification" }
+                    },
+                    "number": { "type": "integer", "format": "int32" },
+                    "sort": { "$ref": "#/components/schemas/SortObject" },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
+                    },
+                    "numberOfElements": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "empty": { "type": "boolean" }
+                }
+            },
+            "MessageListDTO": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string" },
+                    "sender": { "$ref": "#/components/schemas/UserDTO" },
+                    "receiver": { "$ref": "#/components/schemas/UserDTO" },
+                    "message": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "read": { "type": "boolean" },
+                    "modified": { "type": "boolean" },
+                    "encrypted": { "type": "boolean" }
+                }
+            },
+            "UserDTO": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string" },
+                    "fullName": { "type": "string" },
+                    "publicKey": { "type": "string" }
+                }
+            },
+            "MessageDTO": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string" },
+                    "message": { "type": "string" },
+                    "sender": { "type": "string" },
+                    "receiver": { "type": "string" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "modified": { "type": "boolean" },
+                    "encrypted": { "type": "boolean" }
+                }
+            },
+            "AdminUserDTO": {
+                "type": "object",
+                "properties": {
+                    "email": { "type": "string" },
+                    "activated": { "type": "boolean" },
+                    "password": { "type": "string" },
+                    "profile": {
+                        "$ref": "#/components/schemas/AdminUserProfile"
+                    },
+                    "id": { "type": "string" },
+                    "roles": { "type": "array", "items": { "type": "string" } }
+                }
+            },
+            "PageAdminUserDTO": {
+                "type": "object",
+                "properties": {
+                    "totalPages": { "type": "integer", "format": "int32" },
+                    "totalElements": { "type": "integer", "format": "int64" },
+                    "first": { "type": "boolean" },
+                    "last": { "type": "boolean" },
+                    "size": { "type": "integer", "format": "int32" },
+                    "content": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/AdminUserDTO" }
+                    },
+                    "number": { "type": "integer", "format": "int32" },
+                    "sort": { "$ref": "#/components/schemas/SortObject" },
+                    "pageable": {
+                        "$ref": "#/components/schemas/PageableObject"
+                    },
+                    "numberOfElements": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "empty": { "type": "boolean" }
+                }
+            }
+        }
+    }
+}
