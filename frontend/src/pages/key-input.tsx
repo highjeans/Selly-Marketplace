@@ -11,7 +11,6 @@ export default function KeyInput() {
     const auth = useAuth();
     const [params, setParams] = useSearchParams();
     if (params.get('userId')?.trim() === '') setParams({});
-    console.log(params.get('userId'));
     if (auth.privateKey)
         return (
             <Navigate
