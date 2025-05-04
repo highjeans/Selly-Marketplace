@@ -179,7 +179,7 @@ Once done, you can then run the app through docker with `docker compose up -d`
 Even though the app will work, the frontend is compiled to have the frontend url and backend url be `https://team15.bham.team` and `https://team15.bham.team/api`. To make sure running locally is possible, the `local.compose.yaml` file is a compose file that will build the frontend before starting the container. You will need to set the following env variables for the frontend to work:
 
 - VITE\_PUBLIC\_URL: the url the frontend will run on
-- VITE\_API\URL: the url the backend will be ran on (usually this is VITE\_PUBLIC\_URL/api when running inside docker)
+- VITE\_API\_URL: the url the backend will be ran on (usually this is VITE\_PUBLIC\_URL/api when running inside docker)
 - VITE\_KEY: the key to encrypting and decrypting private keys stored on the browser (IMPORTANT: This must be a base64 encoded string or else the app will not work as expected).
 
 Lastly, if you use the ghcr frontend container, you *may* notice that the VITE\_KEY environment variable is not used at all. This is true only for security reasons, locally it does not matter if the key can be read from the browser console.
