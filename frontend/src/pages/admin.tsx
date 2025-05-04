@@ -15,11 +15,11 @@ import {
     DialogPanel,
     DialogTitle,
 } from '@headlessui/react';
-import { RefreshCw, UserPlus } from 'lucide-react';
+import { BookText, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useQueryClient } from 'react-query';
-import { Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { twMerge } from 'tailwind-merge';
 import { zPassword } from './auth/signup';
 import Avatar from '@/components/common/Avatar';
@@ -372,27 +372,39 @@ function Admin() {
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [deletingUser, setDeletingUser] = useState<User | null>(null);
 
+    const navigate = useNavigate();
+
     if (!isAdmin) return <Navigate to="/" />;
     return (
         <>
             <div className="flex flex-grow flex-col gap-4">
-                <div className="ml-auto flex flex-row gap-2">
-                    <Button
-                        variant="secondary"
-                        onClick={() => users.refetch()}
-                        className="flex flex-row items-center gap-1 px-2 py-1"
-                    >
-                        <RefreshCw className="h-3 w-3" />
-                        Refresh
-                    </Button>
+                <div className="flex flex-row justify-between">
                     <Button
                         variant="primary"
-                        className="flex flex-row items-center gap-1 px-2 py-1"
-                        onClick={() => setCreatingUser(true)}
+                        onClick={() => navigate('/admin/swagger-ui')}
+                        className="flex flex-row items-center gap-1 py-0 pr-2 pl-0"
                     >
-                        <UserPlus className="h-3 w-3" />
-                        Create new user
+                        <BookText size={18} className="ml-1" />
+                        <span className="my-1">Swagger UI</span>
                     </Button>
+                    <div className="ml-auto flex flex-row gap-2">
+                        <Button
+                            variant="secondary"
+                            onClick={() => users.refetch()}
+                            className="flex flex-row items-center gap-1 px-2 py-1"
+                        >
+                            <RefreshCw className="h-3 w-3" />
+                            Refresh
+                        </Button>
+                        <Button
+                            variant="primary"
+                            className="flex flex-row items-center gap-1 px-2 py-1"
+                            onClick={() => setCreatingUser(true)}
+                        >
+                            <UserPlus className="h-3 w-3" />
+                            Create new user
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto">
