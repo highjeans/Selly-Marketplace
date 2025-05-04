@@ -138,7 +138,7 @@ function Nav() {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
     const { token, user, isLoggedIn } = useAuth();
-    const isAdmin = user?.roles.includes('ROLE_ADMIN');
+    const isAdmin = user?.roles.includes('ROLE_ADMIN') ?? false;
     const [me, setMe] = useState<{
         displayName: string;
         profileImage: Blob;
