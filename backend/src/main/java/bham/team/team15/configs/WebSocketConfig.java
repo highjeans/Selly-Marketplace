@@ -18,6 +18,6 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(new CryptoController(keyVerifyService), "/crypto").addInterceptors(new WebSocketHandshakeInterceptor()).setAllowedOrigins("*"); // TODO change allowed origins
+        registry.addHandler(new CryptoController(keyVerifyService), "/crypto").addInterceptors(new WebSocketHandshakeInterceptor()).setAllowedOrigins("*");
     }
 }
