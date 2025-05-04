@@ -109,4 +109,24 @@ public class NotificationController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(false);
     }
 
+    @PostMapping("/readall")
+    public ResponseEntity<Integer> readAll(Authentication authentication) {
+        var user = getUser(authentication);
+        int read = this.nService.readAll(user);
+        return ResponseEntity.ok(read);
+    }
+
+    @PostMapping("/unreadall")
+    public ResponseEntity<Integer> unreadAll(Authentication authentication) {
+        var user = getUser(authentication);
+        int unread = this.nService.unreadAll(user);
+        return ResponseEntity.ok(unread);
+    }
+
+    @DeleteMapping("/all")
+    public ResponseEntity<Integer> deleteAll(Authentication authentication) {
+        var user = getUser(authentication);
+        int deleted = this.nService.deleteAll(user);
+        return ResponseEntity.ok(deleted);
+    }
 }

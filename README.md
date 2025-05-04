@@ -1,5 +1,4 @@
-# Team 15
-
+# Selly Marketplace (Team 15)
 
 Team members:
    - Tahasin M. txm245@student.bham.ac.uk
@@ -10,8 +9,6 @@ Team members:
    - Frederick S. fxs309@student.bham.ac.uk
    - Sam S. sxa1832@student.bham.ac.uk
 
-<!-- this is a comment: delete lines TODO: and 1. 2. 3. once done... -->
-
 # Required software
 
 To run the code from this repository requires at least:
@@ -20,7 +17,7 @@ To run the code from this repository requires at least:
 
 The development environment is managed by a nix dev shell which will provide you with all* the tools you need to be able to run the project. Using nix with a flake.lock ensures that both the Linux and MacOS platforms will retain version parity.
 
-<sub>all: PostgreSQL 16+ will need to be installed on your local machine (with your preferred package manager) and have it's service running with a "team15" database owned by the `postgres` user which should also have `postgres` as it's password</sub>
+PostgreSQL 16+ will need to be installed on your local machine (with your preferred package manager) and have it's service running with a "team15" database owned by the `team15` user which should also have `team15` as it's password.
 
 ### NON-NIX Tutorial (although nix is recommended)
 If you wish to not use nix then please install the following packages
@@ -120,14 +117,13 @@ You have successfully loaded into the dev environment! # if you don't see this o
 
 If the dev environment does not load then you may have forgotten to add your shell hook.
 
-### Build programs
+### Install Dependencies
 
-After entering the dev shell you can build the front end and backend sequentially by running the init script (available inside flake.nix)
+After entering the dev shell you can ensure the project's dependencies are installed (through bun/maven) by running the init script (available inside flake.nix)
 
 ```sh
 % init
 ```
-
 
 # Run the application
 

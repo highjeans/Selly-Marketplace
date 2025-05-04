@@ -64,6 +64,10 @@ public class OfferRouteController {
 
     private static final NumberFormat formatter = NumberFormat.getCurrencyInstance(Locale.UK);
 
+    private static Double round(Double to) {
+        return Math.round(to * 100.0) / 100.0;
+    }
+
     public OfferRouteController(UserService userService, OfferService offerService, OfferRepository offerRepository,
             ListingRepository listingRepository, ReviewRepository reviewRepository, NotificationService nService) {
         this.userService = userService;
@@ -231,6 +235,15 @@ public class OfferRouteController {
 
     @PostMapping("/create")
     public ResponseEntity<String> createOffer(Authentication authentication, @Valid @RequestBody OfferVM offerVM) {
+        // ensure that the price is >= 0.01, this is already done as an entity
+        // constraint
+        // But it's also done here in-order to avoid stack traces
+        if (offerVM.getPrice() < 0.01) {
+            return ResponseEntity.badRequest().body("Offer price too low");
+        }
+        // Round to 2 d.p.
+        offerVM.setPrice(round(offerVM.getPrice()));
+
         Optional<User> useropt = this.userService.getUser(authentication);
         if (useropt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -247,7 +260,8 @@ public class OfferRouteController {
             listing = listingOptional.get();
         }
 
-        // check that user hasn't already got an active offer for the same price and payment method
+        // check that user hasn't already got an active offer for the same price and
+        // payment method
         long sameOffers = this.offerRepository.countOfferByUserAndListingAndPriceAndStateAndPaymentMethod(user, listing,
                 offerVM.getPrice(), Offer.OfferState.PENDING, offerVM.getPaymentMethod());
         if (sameOffers > 0) {
@@ -270,10 +284,14 @@ public class OfferRouteController {
         }
 
         Offer _offer = offerService.createOffer(user, offerVM, listing);
-        nService.notifyUser(listing.getUser(), "New offer for \"" + listing.getTitle() + "\"",
-                user.getFullName() + " made an offer of " + formatter.format(_offer.getPrice()) + " to you!",
-                new Notification.Button("See offer", "/offer/" + _offer.getOfferId()));
-        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+        if (_offer != null) {
+            nService.notifyUser(listing.getUser(), "New offer for \"" + listing.getTitle() + "\"",
+                    user.getFullName() + " made an offer of " + formatter.format(_offer.getPrice()) + " to you!",
+                    new Notification.Button("See offer", "/offer/" + _offer.getOfferId()));
+            return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+        }
+
+        return ResponseEntity.internalServerError().build();
 
     }
 

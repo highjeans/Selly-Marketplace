@@ -2,18 +2,29 @@ import { useAuth } from '@/hooks/useAuth';
 import env from '@/lib/env';
 import { db, encryptPrivateKey, importKeyWithoutSalt } from '@/lib/util';
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import { DoorOpen } from 'lucide-react';
 
 export default function KeyInput() {
     const auth = useAuth();
-    if (auth.privateKey) return <Navigate to="/messages" />;
-    return <KeyInputPage />;
+    const [params, setParams] = useSearchParams();
+    if (params.get('userId')?.trim() === '') setParams({});
+    console.log(params.get('userId'));
+    if (auth.privateKey)
+        return (
+            <Navigate
+                to={
+                    '/messages' +
+                    (params.has('userId') ? '/' + params.get('userId')! : '')
+                }
+            />
+        );
+    return <KeyInputPage userId={params.get('userId')} />;
 }
 
-const KeyInputPage: React.FC = () => {
+const KeyInputPage: React.FC<{ userId: string | null }> = ({ userId }) => {
     const [privateKeyInput, setPrivateKeyInput] = useState('');
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -29,7 +40,10 @@ const KeyInputPage: React.FC = () => {
                 privateKeyInput
             ),
         });
-        window.location.href = env.VITE_PUBLIC_URL + '/key-input';
+        window.location.href =
+            env.VITE_PUBLIC_URL +
+            '/key-input' +
+            (userId ? `?userId=${userId}` : '');
     };
 
     useEffect(() => {
@@ -38,7 +52,7 @@ const KeyInputPage: React.FC = () => {
                 env.VITE_API_URL + '/users/publicKey?id=' + user?.id
             );
             if (!pubKeyRes.ok) {
-                navigate('/gen-key');
+                navigate('/gen-key' + (userId ? `?userId=${userId}` : ''));
             }
         })();
     }, [user]);
