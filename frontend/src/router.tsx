@@ -37,6 +37,7 @@ import ForgotPasswordActivate from './pages/auth/forgot-password-activate';
 import Admin from './pages/admin';
 import Notifications from './pages/Notifications';
 import Offer from './pages/offers/Offer';
+import SwaggerUIPage from './pages/swagger-ui';
 
 function Router() {
     return (
@@ -185,6 +186,10 @@ function Router() {
                     </Route>
 
                     <Route path="admin" element={<Admin />} />
+                    <Route
+                        path="admin/swagger-ui"
+                        element={<SwaggerUIPage />}
+                    />
 
                     <Route path="*" element={<NotFound />} />
                     <Route element={<ProtectedRoute />}>
